@@ -14,7 +14,7 @@ $('export-save').addEventListener('click',()=>{try{
 }catch(e){dataMessage('Export failed: '+e.message);}});
 $('import-save').addEventListener('change',async e=>{const file=e.target.files[0];clearPending();const request=saveReadVersion;if(!file)return;try{
  if(file.size>1024*1024)throw Error('Backup exceeds 1 MiB');const b=parseBackup(await file.text());if(request!==saveReadVersion)return;pendingSave=JSON.stringify(b);
- preview.textContent=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
+ preview.textContent=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
  apply.disabled=cancel.disabled=false;dataMessage('Backup validated. Confirm to import.');
 }catch(e){if(request===saveReadVersion)dataMessage('Import rejected: '+e.message);}});
 cancel.addEventListener('click',()=>{clearPending();dataMessage('Import cancelled. No saved data changed.');});

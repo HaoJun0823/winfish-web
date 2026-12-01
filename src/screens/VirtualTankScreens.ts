@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
 import {VirtualTankModel,VIRTUAL_NAMES,type VirtualFish,type VirtualOffer,type VirtualSpecies,type VirtualColor,type ShellValue} from '../gameplay/VirtualTank.js';
+import {VT_ALIEN_ART,VT_ALIEN_HP,VT_ATTRACTOR_COORDS,vtAlienSize} from '../gameplay/VirtualCombat.js';
 import {PET_ART} from '../gameplay/Tank1Model.js';
 const ART:Record<VirtualSpecies,[string,number,number]>={guppy:['SMALLSWIM',0,80],oscar:['SMALLSWIM',4,80],penta:['STARCATCHER',0,80],grubber:['GRUBBER',0,80],gekko:['GEKKO',0,80],breeder:['BREEDER',6,80],ultra:['ULTRA',0,160],bi:['BILATERUS',2,80],ball:['BALLS',0,50],sylvester:['MINISYLV',0,80]};
 const PET_NAMES=['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto','Brinkley','Nostradamus','Stanley','Walter'];
@@ -8,7 +9,7 @@ function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:num
  let [art,row,cell]=ART[species];
  if(species==='guppy'){row=size===3?3:size;if(hungry)art='HUNGRYSWIM';}
  else if(species==='oscar'&&hungry)art='HUNGRYSWIM';
- else if(species==='breeder')row=Math.min(2,size);
+ else if(species==='breeder'){row=Math.min(2,size)*3;if(hungry)art='HUNGRYBREEDER';}
  else if(species==='ball')row=[0,2,1][Math.min(2,size)];
  else if(species==='sylvester'&&size>=2){art='SYLV';cell=160;}
  const image=res.GetImageThrow('IMAGE_'+art);
@@ -57,9 +58,20 @@ export class VirtualTankScreen extends VirtualScreen{
   });
   this.sync();
  }
+
+ petPosition(slot:number):[number,number,boolean]{
+  const d=this.model.data,id=slot===19?d.prestoForm:slot,t=d.tick*.012+slot*1.35,ground=id===0||id===7||id===14;
+  const x=id===1?[95,175,110,65,145,160][d.background-1]:270+Math.sin(t*.35)*235;
+  const y=id===1?[253,163,225,156,260,176][d.background-1]:ground?360:Math.min(345,190+Math.cos(t*.22+slot)*85);
+  return [x,y,Math.cos(t*.35)>0];
+ }
+ isPrestoAt(x:number,y:number){
+  if(!this.model.data.pets.includes(19))return false;const [px,py]=this.petPosition(19),art=this.im(PET_ART[this.model.data.prestoForm]);
+  return x>=px&&x<px+art.GetCelWidth()&&y>=py&&y<py+art.GetCelHeight();
+ }
  private sync(){this.actionButtons[1].mVisible=this.model.data.fish.length>0;this.actionButtons[2].mVisible=this.model.profile.unlockedPets.length>0;this.actionButtons[3].mVisible=this.model.requiredFoods.length>0;}
  ButtonDepress(id:number){this.hold=null;this.action(ACTIONS[id]);}
- override MouseDown(x:number,y:number){if(this.paused)return;if(!this.model.collect(x,y)&&this.model.dropFood(x,y))this.hold={x,y};}
+ override MouseDown(x:number,y:number){if(this.paused)return;if(this.model.collect(x,y)||this.model.shoot(x,y))return;if(this.model.dropFood(x,y))this.hold={x,y};}
  override MouseMove(x:number,y:number){if(this.hold)this.hold={x,y};}
  override MouseUp(){this.hold=null;}
  override Update(){if(!this.paused){if(this.hold&&this.model.data.tick%15===0)this.model.dropFood(this.hold.x,this.hold.y);this.model.tick();this.sync();}this.MarkDirty();}
@@ -69,7 +81,7 @@ export class VirtualTankScreen extends VirtualScreen{
   g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);const wave=im('WAVE'),frame=wave.GetAnimCel(d.tick);
   if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
   if(d.bubbulator){g.DrawImageCel(im('BUBBULATOR'),478,368,0,Math.floor(d.tick%500/3)%20);}
-  if(d.attractor){g.DrawImage(im('AA_BOTTOM'),18,365);if(d.attractorOn){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImage(im('AA_GLOW'),18,340);g.PopState();}}
+  if(d.attractor){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImage(im('AA_BOTTOM'),x,y);g.DrawImage(im(d.attractorOn?'AA_TOP2':'AA_TOP1'),x,y);if(d.attractorOn&&(d.combat.timer<30||d.combat.alien?.age!==undefined&&d.combat.alien.age<35)){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImage(im('AA_GLOW'),x,y-20);g.PopState();}}
   for(const f of d.fish){const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,f.vx>0,f.hunger<300);
    if(d.showNames)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',f.hunger<300?new Color(0xd6cf29):Color.White);}
   for(const p of d.food){
@@ -80,16 +92,35 @@ export class VirtualTankScreen extends VirtualScreen{
    else {const art=im(p.diet==='pizza'?'PIZZA':p.diet==='chicken'?'CHICKEN':'ICECREAM');g.DrawImage(art,Math.trunc(p.x-art.mWidth/2),Math.trunc(p.y-art.mHeight/2));}
   }
   for(const c of d.shells)shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));
-  for(const id of d.pets){
-   const image=im(PET_ART[id]),t=d.tick*.012+id*1.35;
-   const x=id===1?[95,175,110,65,145,160][d.background-1]:id===0||id===7||id===14?270+Math.sin(t*.35)*235:270+Math.sin(t*.35)*240;
-   const y=id===1?[253,163,225,156,260,176][d.background-1]:id===0||id===7||id===14?360:Math.min(345,190+Math.cos(t*.22+id)*85);
-   g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(Math.max(0,Math.floor(d.tick/3)%10),0),Math.cos(t*.35)>0);
+
+  for(const slot of d.pets){
+   const id=slot===19?d.prestoForm:slot,[x,y,mirror]=this.petPosition(slot),image=im(PET_ART[id]);
+   const frame=Math.floor(d.tick/3)%10;
+   g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(frame,0),mirror);
+   if(slot===19&&id!==19)this.label(g,'Presto',x+40,y+76,'TINY',new Color(0xb9ffbb));
   }
+  const a=d.combat.alien;
+  if(a){
+   const w=vtAlienSize(a),frame=Math.floor(a.age/3)%10,art=im(VT_ALIEN_ART[a.kind]),row=a.kind==='bilaterus'?(a.head?2:5):a.kind==='psychosquid'&&a.healing?2:0;
+   g.PushState();if(a.hit){g.SetColorizeImages(true);g.SetColor(new Color(0xffa0a0));}
+   // Native multipart Bilaterus is represented by the two head cels and
+   // short body segments in this reduced virtual encounter renderer.
+   if(a.kind==='bilaterus'&&a.heads===2){for(let i=0;i<5;i++)g.DrawImageCel(art,Math.trunc(a.x)-i*10,Math.trunc(a.y)+i*5,frame,6+i%2);g.DrawImageCel(art,Math.max(0,Math.trunc(a.x)-55),Math.trunc(a.y)+20,frame,a.head?5:2);}
+   g.DrawImageMirror(art,Math.trunc(a.x),Math.trunc(a.y),new Rect(frame*w,row*w,w,w),a.vx>0);g.PopState();
+   if(this.model.petForms.includes(13)){g.SetColor(new Color(0x184227));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,w,4);g.SetColor(new Color(0x9df65e));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,Math.round(w*Math.min(1,a.health/VT_ALIEN_HP[a.kind])),4);}
+  }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x-39,y-180,Math.floor(d.tick/4)%5);}
+  for(const p of d.combat.projectiles){
+   const art=im(p.kind==='energy'?'ENERGYBALL':'MISSILE'),frame=p.kind==='energy'?Math.floor(p.age/2)%5:((Math.round(Math.atan2(-p.vy,p.vx)*8/Math.PI)%16)+16)%16;
+   g.PushState();if(p.reflected){g.SetColorizeImages(true);g.SetColor(new Color(0xffdf88));}
+   g.DrawImageCel(art,Math.trunc(p.x-art.GetCelWidth()/2),Math.trunc(p.y-art.GetCelHeight()/2),frame);g.PopState();
+  }
+
   g.DrawImage(im('MENUBAR'),0,0);
   g.DrawImage(im('STORESHELL'),505,20);this.label(g,String(this.model.profile.shells),630,39,'JUNGLEFEVER12OUTLINE',new Color(0xffff00),'right');
   this.label(g,'Virtual Tank',15,471,'JUNGLEFEVER10OUTLINE',Color.White,'left');
   this.label(g,`${d.fish.length}/${this.model.capacity} fish`,625,471,'JUNGLEFEVER10OUTLINE',Color.White,'right');
+  if(d.combat.alien)this.label(g,d.combat.alien.kind==='gus'?'Feed the invader!':'Defend the tank!',320,87,'JUNGLEFEVER12OUTLINE',new Color(0xff8080));
+  else if(d.attractorOn&&d.combat.timer<=275)this.label(g,'ENEMY APPROACHING',320,87,'JUNGLEFEVER12OUTLINE',new Color(0xff8080));
   if(!d.fish.length)this.label(g,'Visit the Store to buy your first fish!',320,100,'JUNGLEFEVER12OUTLINE',new Color(0xffff88));
  }
 }
@@ -102,7 +133,7 @@ export class VirtualStoreScreen extends VirtualScreen{
  ButtonDepress(id:number){if(id===99)this.back();}
  override Update(){if(this.mUpdateCnt%150===0)this.model.refreshDay();this.MarkDirty();}
  override MouseMove(x:number,y:number){this.hover=STORE_RECTS.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);}
- override MouseDown(x:number,y:number){this.MouseMove(x,y);if(this.hover>=0&&!this.model.data.bought[this.hover]){this.click();this.buy(this.hover);}}
+ override MouseDown(x:number,y:number){this.model.refreshDay();this.MouseMove(x,y);if(this.hover>=0&&!this.model.data.bought[this.hover]){this.click();this.buy(this.hover);}}
  override Draw(g:Graphics){
   g.DrawImage(this.im('STORESCREEN'),0,0);
   for(let i=0;i<8;i++){
@@ -154,7 +185,7 @@ export class VirtualFishScreen extends VirtualScreen{
    this.label(g,`Diet: ${f.diet}`,484,250);
    this.label(g,`Growth: ${['Small','Medium','Large','Crowned'][f.size]}`,484,274);
    this.label(g,`Happiness: ${f.mood}/6   Fed today: ${f.fedToday}/3`,484,299,'TINY');
-   this.label(g,`Purchase: ${f.price} shells`,484,326);
+   this.label(g,f.born?'Born in this aquarium':`Purchase: ${f.price} shells`,484,326);
    this.label(g,`Resale: ${this.model.sellPrice(f.id)} shells`,484,350);
   }else this.label(g,'No fish selected',484,240);
   this.label(g,`${this.model.data.fish.length}/${this.model.capacity} fish`,320,467,'JUNGLEFEVER10OUTLINE',Color.White);
@@ -178,7 +209,7 @@ export class VirtualOptionsScreen extends VirtualScreen{
   this.label(g,`Backdrop ${d.background}  (${d.backgrounds.length}/6 owned)`,320,309);
   this.label(g,`Fish names: ${d.showNames?'ON':'OFF'}`,110,386,'TINY');
   this.label(g,`Attractor: ${d.attractor?d.attractorOn?'ON':'OFF':'Not owned'}`,110,431,'TINY');
-  this.label(g,'Attractor combat pending in this version.',320,456,'TINY',new Color(0xffff88));
+  this.label(g,'Owned fish are safe from invaders.',320,456,'TINY',new Color(0xffff88));
   this.label(g,`${this.model.profile.shells} shells`,580,468,'TINY');
  }
 }

@@ -160,3 +160,6 @@ shells, unlike breeder-born special guppies. The superseded audit
 was stopped and the corrected full run passed. These results are
 model and RecordingRenderer input verification, not actual browser
 GPU, file-picker, audible playback or native frame-equivalence tests.
+
+## v0.16.0 follow-up
+The earlier missing Attractor combat, permanent breeder offspring and Presto morph are now implemented in a reduced source-guided form. See [Virtual Tank combat and breeding](virtual-tank-combat.md) for exact scope, migration and remaining differences.

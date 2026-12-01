@@ -159,7 +159,7 @@ export class ClassicGame extends WinFishApp{
     const offer:VirtualOffer={...m.data.offers[slot]},day=m.data.day;
     const buy=(name?:string)=>{m.refreshDay();if(day!==m.data.day){this.notice('Fish Emporium','The daily stock has changed. Please select the item again.');return;}if(!m.purchase(slot,name,offer))this.notice('Fish Emporium',m.purchaseProblem(slot,offer)??'Choose a valid fish name.');};
     if(offer.kind==='fish')this.askFishName(offer.name??VIRTUAL_NAMES[offer.species],name=>{if(name!==null)buy(name);});
-    else this.virtualConfirm('Confirm Purchase',`Buy ${m.offerName(offer)} for ${offer.price} shells?${offer.kind==='attractor'?' (Combat is not yet implemented.)':''}`,()=>buy());
+    else this.virtualConfirm('Confirm Purchase',`Buy ${m.offerName(offer)} for ${offer.price} shells?`,()=>buy());
   }
   private showTrialTanks(challenge=false){
     this.closeModal();this.board=null;this.trialTank=null;this.challengeMode=challenge;
@@ -297,7 +297,14 @@ export class ClassicGame extends WinFishApp{
     },this.click);
     this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
   }
+
   RightClick(x:number,y:number){
+    if(this.virtual&&this.current instanceof VirtualTankScreen&&!this.modal&&this.current.isPrestoAt(x,y)){
+      const screen=this.current,model=this.virtual;screen.paused=true;
+      this.modal=new PrestoDialog(this.resources,this.profile.unlockedPets,id=>{
+        this.closeModal();if(id>=0)model.morphPresto(id);screen.paused=false;
+      },this.click);this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);return;
+    }
     if(this.board&&!this.modal&&y>40){this.board.MouseDown(x,y,-1);return;}
   }
   private showEnding(){this.setScreen(new InterludeScreen(this.resources,this.profile.bossCasualties??[],()=>this.showSelector(),name=>this.playSound(name)));this.options.onScreen?.('ending');this.options.onStatus?.('Adventure completed — Presto unlocked!');}

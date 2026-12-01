@@ -30,3 +30,4 @@ export * from './gameplay/SaveBackup.js';
 export * from './screens/StoryScreen.js';
 export * from './gameplay/VirtualTank.js';
 export * from './screens/VirtualTankScreens.js';
+export * from './gameplay/VirtualCombat.js';

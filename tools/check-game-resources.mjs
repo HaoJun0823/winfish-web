@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
@@ -948,6 +948,60 @@ else{
    click(467,32);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
    virtualResult={fish:1,name:'Goldie',capacity:20,pets:[1,4,6],drops,special,earned,initialShells:balance,finalShells:saved.shells,careTicks:ticks,backupBytes:Buffer.byteLength(json),nextDay:'passed',roundTrip:'passed',invalidRejected:'passed'};
  }
+
+ let virtualCombatResult;
+ {
+   const funded={...loadProfile('Player',storage),name:'CombatFixture',shells:100000};
+   delete funded.virtualTank;
+   const store=new Map(),local={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+   local.setItem('winfish-web:classic:v1:CombatFixture',JSON.stringify({version:1,...funded}));
+   let day=new Date(2026,0,15,12).getTime(),name='Keeper';
+   const rr=new RecordingRenderer(640,480),vg=new ClassicGame(rr,manager,{playerName:'CombatFixture',storage:local,random:()=>.5,now:()=>day,requestFishName:(_,done)=>done(name)});
+   const vw=vg.mWidgetManager,vc=(x,y)=>{vw.MouseDown(x,y);vw.MouseUp(x,y);},step=()=>vg.Step(28);
+   vg.enterVirtual();vc(320,330);step();
+   let tank=vw.mWidgets[0],m=tank.model;assert.ok(tank instanceof VirtualTankScreen);
+   const shop=id=>{const [x,y,w,h]=STORE_RECTS[id];vc(x+w/2,y+h/2);step();};
+   vc(99,32);step();shop(0);name='Hunter';shop(1);shop(2);vc(245,330);step();
+   assert.equal(m.capacity,20);assert.equal(vg.profile.shells,79875);
+   day+=86400000;shop(2);assert.ok(vw.mWidgets.at(-1) instanceof NoticeDialog);vc(245,330);step();assert.equal(m.data.attractor,true);assert.equal(vg.profile.shells,29875);
+   vc(65,457);step();assert.ok(vw.mWidgets[0] instanceof VirtualTankScreen);
+   vc(245,32);step();assert.ok(vw.mWidgets[0] instanceof PetsScreen);
+   vc(564,412);vc(470,329);vc(70,163);vc(318,264);step();
+   tank=vw.mWidgets[0];assert.ok(tank instanceof VirtualTankScreen);assert.deepEqual([...m.data.pets].sort((a,b)=>a-b),[1,13,19]);
+   const [px,py]=tank.petPosition(19);vg.RightClick(px+30,py+30);assert.ok(vw.mWidgets.at(-1) instanceof PrestoDialog);
+   const pausedTick=m.data.tick;for(let i=0;i<60;i++)step();assert.equal(m.data.tick,pausedTick);
+   vc(35,445);step();assert.equal(m.data.prestoForm,6);assert.ok(m.petForms.includes(6));
+   assert.ok(rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_VERT')));
+   let warning=false,art=false,projectiles=false,shots=0,earned=0;
+   // Actual timer path and normal special-food clicks. No forced spawn or HP.
+   for(let i=0;i<3400&&!m.data.combat.alien;i++){
+     step();warning||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_CROSSHAIR'));
+   }
+   assert.ok(warning);assert.ok(m.data.combat.alien);const kind=m.data.combat.alien.kind;assert.equal(kind,'destructor');
+   art=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+VT_ALIEN_ART[kind]));
+   for(let i=0;i<250;i++){
+     if(!m.data.food.some(f=>f.diet==='guppy'))vc(318,32);
+     step();projectiles||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_MISSILE'));
+   }
+   assert.ok(art&&projectiles);
+   // Persist a genuinely active encounter, including its missiles and morph.
+   vg.SaveVirtualCheckpoint();const backed=exportBackup('CombatFixture',local),copy=new Map(),dest={getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)};
+   importBackup(JSON.stringify(backed),dest);assert.deepEqual(exportBackup('CombatFixture',dest),backed);
+   const active=loadProfile('CombatFixture',dest).virtualTank;assert.equal(active.combat.alien.kind,kind);assert.equal(active.prestoForm,6);
+   const before=vg.profile.shells;
+   for(let i=0;i<1800&&m.data.combat.alien;i++){
+     const a=m.data.combat.alien;
+     for(const q of [...m.data.combat.projectiles])if(q.age>=15)vc(q.x,q.y);
+     if(!a.hit){vc(a.x+80,a.y+80);shots++;}
+     step();
+   }
+   assert.equal(m.data.combat.wins,1);assert.equal(m.data.fish.length,2);
+   for(const c of [...m.data.shells]){const old=vg.profile.shells;vc(c.x,c.y);earned+=vg.profile.shells-old;}step();
+   assert.ok(earned>=5);assert.equal(vg.profile.shells,before+earned);
+   vg.SaveVirtualCheckpoint();const saved=loadProfile('CombatFixture',local);
+   assert.equal(saved.virtualTank.combat.wins,1);assert.equal(saved.virtualTank.fish.length,2);assert.equal(saved.virtualTank.prestoForm,6);
+   virtualCombatResult={fixture:'separate funded 100000-shell profile',kind,shots,warning,projectiles,earned,fish:saved.virtualTank.fish.length,prestoForm:saved.virtualTank.prestoForm,activeBackup:'passed',wins:1};
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -956,7 +1010,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

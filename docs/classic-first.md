@@ -85,3 +85,6 @@ Tank 4-1 and 4-2 now implement the breeder/Ultra economy, Bilaterus, Rhubarb and
 
 ## v0.10.0 follow-up
 All regular levels 1-1 through 4-5 and three bonus rounds are connected; the mastermind reveal advances to Tank 5-1. See tank-4-complete.md.
+
+## v0.11.0 follow-up
+Tank 5-1, Presto hatch, finished profile and rolling ending are connected in v0.11.0. The classic release still requires all other modes, bonus pets, parity and actual browser validation. See adventure-complete.md.

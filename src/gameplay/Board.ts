@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Tank 1-1 through Tank 4-5 classic board: original resource IDs, sprite rectangles and HUD coordinates.
+// Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
+import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
 import {Gus,Psychosquid} from './Level2Entities.js';
@@ -47,8 +48,8 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4=1){
-    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank);
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0){
+    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
   }
@@ -84,7 +85,7 @@ export class Board extends Widget implements ButtonListener{
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
   override Draw(g:Graphics){
     const m=this.model,im=(name:string)=>this.im(name);
-    g.DrawImage(im('AQUARIUM'+m.tank),0,0);
+    g.DrawImage(im('AQUARIUM'+(m.tank===5?6:m.tank)),0,0);
     g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
     const wave=im('WAVE'),side=im('WAVESIDE'),cel=wave.GetAnimCel(m.tickCount);
     if(cel>=0){
@@ -183,7 +184,7 @@ export class Board extends Widget implements ButtonListener{
       g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(Math.abs(p.pulse)*255)));
       g.DrawImageMirror(im('HALO'),x,y,src,p.mirror);g.PopState();
     }
-    for(const a of m.aliens){
+    for(const a of [...m.aliens,...m.miniAliens,...(m.boss?[m.boss]:[])]){
       if(a instanceof Bilaterus){
         const drawHead=(h:typeof a.active)=>{
           g.PushState();if(h.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
@@ -196,7 +197,7 @@ export class Board extends Widget implements ButtonListener{
           g.DrawImageCel(im('BILATERUS'),Math.trunc(b.x),Math.trunc(b.y),frame,6+i%2);
         }
         drawHead(a.active);
-        if(m.blip){
+        if(m.blip&&m.tank!==5){
           const bar=im('HEALTHBAR'),w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/100)));
           const x=Math.trunc(a.x)-20,y=Math.trunc(a.y)+77;
           if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);
@@ -206,9 +207,10 @@ export class Board extends Widget implements ButtonListener{
       g.PushState();
       if(a.spawn){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round((15-a.spawn)*255/15)));}
       else if(a.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
-      g.DrawImageMirror(im(a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*160,(a instanceof Psychosquid?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):a instanceof Ulysees&&a.launchFlash?2:(a.turn?1:0))*160,160,160),a.mirror);g.PopState();
-      if(m.blip){
-        const bar=im('HEALTHBAR'),max=a instanceof Ulysees?220:a instanceof Destructor?150:a instanceof Psychosquid?260:a instanceof Gus?100:a.balrog?130:a.strong?60:50;
+      const cell=a instanceof MiniSylv?80:160;
+      g.DrawImageMirror(im(a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*cell,(a instanceof Psychosquid?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):a instanceof Ulysees&&a.launchFlash?2:(a.turn?1:0))*cell,cell,cell),a.mirror);g.PopState();
+      if(a instanceof Cyrax||m.blip&&m.tank!==5){
+        const bar=im('HEALTHBAR'),max=a instanceof Cyrax?a.maxHealth:a instanceof Ulysees?220:a instanceof Destructor?150:a instanceof Psychosquid?260:a instanceof Gus?100:a.balrog?130:a.strong?60:50;
         const w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/max)));
         const x=Math.trunc(a.x)+10,y=Math.trunc(a.y)+157;
         if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);
@@ -248,6 +250,9 @@ export class Board extends Widget implements ButtonListener{
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
       g.SetColor(new Color(0x6efa6e));g.DrawString('Click here to',65,95);g.DrawString('buy fish!',83,107);
+    }
+    if(m.tank===5&&m.bossDefeated){
+      g.DrawImage(im('HELPARROW'),460,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));g.SetColor(new Color(0x6efa6e));g.DrawString('Click here to',485,95);g.DrawString('end the level!',480,107);
     }
     if(m.beginner&&m.eggUnlocked&&m.eggPieces===0){
       g.DrawImage(im('HELPARROW'),460,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));

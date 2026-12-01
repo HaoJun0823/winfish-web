@@ -18,3 +18,5 @@ export * from './screens/BonusRoundScreen.js';
 export * from './gameplay/AdventureConfig.js';
 export * from './gameplay/Destructor.js';
 export * from './gameplay/Bilaterus.js';
+export * from './gameplay/Cyrax.js';
+export * from './screens/InterludeScreen.js';

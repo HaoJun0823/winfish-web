@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen} from '../dist/index.js';
 import assert from 'node:assert/strict';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
@@ -598,7 +598,65 @@ else{
   }
   assert.ok(success,`Tank 4-${level} not completed after five attempts`);
  }
- assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // Tank 5-1 pending
+
+ const bossRetries=[];let bossResult=null;
+ for(let attempt=1;attempt<=5&&!bossResult;attempt++){
+   const board=wm.mWidgets[0];assert.ok(board instanceof Board);const m=board.model;
+   assert.equal(m.tank,5);assert.equal(m.level,1);assert.equal(m.survivingPets.length,18);assert.equal(m.angie,null);
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM6')));
+   const before=loadProfile('Player',storage),seen=new Set();
+   let miniDrawn=false,bossDrawn=false,barDrawn=false,eggDrawn=false,miniShots=0,bossShots=0,missileShots=0,defeated=false;
+   for(let i=0;i<18000&&!m.won;i++){
+     if(m.paused){defeated=true;break;}
+     if(m.boss){
+       for(const a of [...m.miniAliens])if(m.boss&&!a.hitFlash){click(a.x+40,a.y+40);miniShots++;}
+       for(const b of [...m.missiles])if(m.boss&&!b.shield&&!b.removed){
+         if(b instanceof EnergyBall){if(b.reflected)continue;const a=m.boss,dx=a.x+80-b.x-40,dy=a.y+80-b.y-40,len=Math.hypot(dx,dy)||1;click(b.x+40-dx/len*25,b.y+40-dy/len*25);}
+         else click(b.x+40,b.y+40);missileShots++;
+       }
+       for(const a of [...m.aliens]){
+         seen.add(a.constructor.name);
+         if(m.boss&&!a.hitFlash&&!(a instanceof Psychosquid&&a.healing)){const h=a instanceof Bilaterus?40:80;click(a.x+h,a.y+h);}
+       }
+       if(m.boss&&!m.boss.hitFlash){click(m.boss.x+80,m.boss.y+80);bossShots++;}
+     }else if(m.eggUnlocked){
+       assert.ok(m.bossDefeated&&m.eggPrice===0&&m.eggPieces===2&&m.miniAliens.length===0&&m.aliens.length===0&&m.missiles.length===0);
+       eggDrawn||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_EGGPIECES'));
+       if(eggDrawn)click(465,32);
+     }
+     game.Step(28);
+     for(const c of renderer.commands)if(c.kind==='image'){
+       bossDrawn||=c.image===manager.GetImage('IMAGE_BOSS');
+       miniDrawn||=c.image===manager.GetImage('IMAGE_MINISYLV');
+       barDrawn||=c.image===manager.GetImage('IMAGE_HEALTHBAR');
+     }
+   }
+   if(defeated){bossRetries.push({attempt,ticks:m.tickCount,damage:m.boss?m.boss.maxHealth-m.boss.health:0});click(320,330);click(465,80);game.Step(28);continue;}
+   assert.ok(m.won&&bossDrawn&&miniDrawn&&barDrawn&&eggDrawn&&miniShots&&bossShots&&seen.size);
+   const hatch=wm.mWidgets[0];assert.ok(hatch instanceof HatchScreen);assert.equal(hatch.petId,19);
+   for(let i=0;i<175;i++)game.Step(28);
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_PRESTO')));
+   const saved=loadProfile('Player',storage);
+   assert.equal(saved.tank,5);assert.equal(saved.level,2);assert.equal(saved.finishedGame,true);assert.equal(saved.shells,before.shells+5000);assert.equal(saved.unlockedPets.length,20);assert.deepEqual(saved.bossCasualties,m.lostPets);
+   click(320,458);game.Step(28);
+   const ending=wm.mWidgets[0];assert.ok(ending instanceof InterludeScreen);assert.deepEqual(ending.casualties,m.lostPets);
+   const endingArt=new Set();
+   // Run the complete rolling interlude, not just its initial frame.
+   for(let i=0;i<=ending.end;i++){
+      game.Step(28);
+      for(const c of renderer.commands)if(c.kind==='image'){
+        for(const id of ['ANGIE','PRESTO','BOSS','EGGBRINKLEY','EGGWALTER'])
+          if(c.image===manager.GetImage('IMAGE_'+id))endingArt.add(id);
+      }
+   }
+   assert.equal(ending.scroll,ending.end);assert.deepEqual([...endingArt].sort(),['ANGIE','BOSS','EGGBRINKLEY','EGGWALTER','PRESTO']);
+   click(550,460);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+   // Challenge now passes its adventure-completion gate; mode itself stays pending.
+   click(465,237);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
+   bossResult={attempt,ticks:m.tickCount,bossShots,miniShots,missileShots,seen:[...seen],survivors:m.survivingPets.length,casualties:m.lostPets,shells:saved.shells,finishedGame:saved.finishedGame,endingFrames:ending.scroll,endingArt:[...endingArt]};
+ }
+ assert.ok(bossResult,'Final boss not completed after five attempts');
+
 
 
 
@@ -613,7 +671,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

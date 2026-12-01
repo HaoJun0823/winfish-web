@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// WinFish/HatchScreen.cpp: classic first nineteen pets and mastermind reveal.
+// WinFish/HatchScreen.cpp: classic first twenty pets and mastermind reveal.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 const PETS=[
  {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
@@ -20,18 +20,19 @@ const PETS=[
  {image:'NIMBUS',y:90,title:'NIMBUS the Manta Ray',description:['NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.']},
  {image:'AMP',y:100,title:'AMP the Electric Eel',description:['AMP can electrocute your','entire tank, killing your fish','and turning them into diamonds.']},
  {image:'GASH',y:90,title:'GASH the Shark',description:['GASH viciously attacks aliens,','but will snack on one of','your guppies from time to time.']},
- {image:'ANGIE',y:90,title:'ANGIE the Angelfish',description:['ANGIE has the ability to','resurrect dead fish.']}
+ {image:'ANGIE',y:90,title:'ANGIE the Angelfish',description:['ANGIE has the ability to','resurrect dead fish.']},
+ {image:'PRESTO',y:90,title:'PRESTO the Tadpole',description:['PRESTO has the ability to','metamorph into any of','your other pets.']}
 ] as const;
 export class HatchScreen extends Widget implements ButtonListener{
   ticks=0;private shakeX=0;private shakeY=0;
   readonly continueButton:DialogButton;
-  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|999,
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|999,
     private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
     private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
     super();this.Resize(0,0,640,480);
     this.continueButton=this.button(99,'Please Wait...',186,445,264,'FONT_JUNGLEFEVER12OUTLINE');
     this.continueButton.mMouseVisible=false;
-    this.button(100,'Menu',525,4,80,'FONT_JUNGLEFEVER10OUTLINE');
+    if(petId!==19)this.button(100,'Menu',525,4,80,'FONT_JUNGLEFEVER10OUTLINE');
   }
   private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
   private button(id:number,label:string,x:number,y:number,w:number,font:string){
@@ -72,8 +73,9 @@ export class HatchScreen extends Widget implements ButtonListener{
       const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE');g.SetFont(font);g.SetColor(Color.White);
       p.description.forEach((line,i)=>g.DrawString(line,Math.trunc((650-font.StringWidth(line))/2)-3,300+i*20));
       g.SetColor(new Color(0xffff64));
-      const msg=this.saved?'Your game has been saved.':'Progress saved for this session.';
+      const msg=this.petId===19?'You have been awarded 5000 shells':this.saved?'Your game has been saved.':'Progress saved for this session.';
       g.DrawString(msg,320-Math.trunc(font.StringWidth(msg)/2),390);
+      if(this.petId===19){const line="for defeating the Final Boss!";g.DrawString(line,320-Math.trunc(font.StringWidth(line)/2),410);}
     }
     g.DrawImage(this.im('HATCHREFLECTION'),240,60);
     if(this.petId!==999&&t>139&&t<200){

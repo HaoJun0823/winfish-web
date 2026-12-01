@@ -78,6 +78,7 @@ export class Sylv{
 export class Gus extends Sylv{
   constructor(x:number,y:number,dir:number){super(x,y,dir,true);this.health=100;}
   override shot(_x:number,_y:number,_weaponLevel=2){return false;}
+  bossShot(x:number,y:number,weaponLevel=10){return super.shot(x,y,weaponLevel);}
   tickWithFood(fish:Fish[],food:Food[],sound:(name:string)=>void):Fish|undefined{
     const available=food.filter(f=>!f.removed&&!f.delay);
     const d=(p:{x:number;y:number})=>(this.x+80-p.x-20)**2+(this.y+80-p.y-20)**2;
@@ -105,6 +106,10 @@ export class Psychosquid extends Sylv{
   constructor(x:number,y:number,dir:number,rand:(n:number)=>number){super(x,y,dir);this.health=260;this.speedMod=.5;this.random=rand;}
   private switchForm(healing:boolean){
     this.healing=healing;this.hasHealed||=healing;this.speedMod=healing?2:.5;this.transition=10;this.switchTicks=this.random(100);
+  }
+  bossShot(x:number,y:number,weaponLevel=10){
+    if(this.healing){if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;this.hitFlash=10;return true;}
+    return this.shot(x,y,weaponLevel);
   }
   override shot(x:number,y:number,weaponLevel=2):boolean{
     if(this.healing){

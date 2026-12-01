@@ -114,3 +114,6 @@ reinforcement and projectile rules, survival/defeat handling, the native
 victory egg, Presto and ending/finished-game progression. The eventual
 v1.0.0-classic tag remains reserved for consolidated validation of all
 classic modes; Overhaul is a separate future project.
+
+## v0.11.0 follow-up
+Tank 5-1 has now been implemented. See adventure-complete.md for the new scope.

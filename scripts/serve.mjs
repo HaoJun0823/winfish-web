@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {readFile,realpath,stat} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
 const root=process.cwd();
-const framework=resolve(root,'../poplib-web/dist');
+const framework=resolve(root,'poplib-web/dist');
 const vendor=resolve(root,'node_modules/pixi.js/dist/pixi.mjs');
 try{await stat(resolve(framework,'index.js'));}
 catch{console.error('Build ../poplib-web first.');process.exit(1);}

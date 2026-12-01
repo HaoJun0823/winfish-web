@@ -1,4 +1,5 @@
 import {storeDescription} from '../gameplay/StoreDescription.js';
+import {drawFloorLighting,drawShadow,petShadow,drawBubbulator,drawTankBubbles,drawDeadAliens,drawDeathBursts} from './TankAtmosphere.js';
 import {drawWarps,drawChomps} from './ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -117,9 +118,20 @@ export class VirtualTankScreen extends VirtualScreen{
   g.DrawImage(im('AQUARIUM'+d.background),0,0);
   g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);const wave=im('WAVE'),frame=wave.GetAnimCel(d.tick);
   if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
-  if(d.bubbulator){g.DrawImageCel(im('BUBBULATOR'),478,368,0,Math.floor(d.tick%500/3)%20);}
+  drawFloorLighting(g,this.res,d.background,d.tick);
+  if(d.bubbulator)drawBubbulator(g,this.res,d.background,d.tick);
   if(d.attractor){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImage(im('AA_BOTTOM'),x,y);g.DrawImage(im(d.attractorOn?'AA_TOP2':'AA_TOP1'),x,y);if(d.attractorOn&&(d.combat.timer<30||d.combat.alien?.age!==undefined&&d.combat.alien.age<35)){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImage(im('AA_GLOW'),x,y-20);g.PopState();}}
-  if(d.pets.includes(1)){const [x,y,mirror]=this.petPosition(1),image=im(PET_ART[1]);g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(Math.floor(d.tick/3)%10,0),mirror);}
+  if(d.pets.includes(1)){const [x,y]=this.petPosition(1),image=im(PET_ART[1]),t=d.petTimers[1];
+   const row=t<1224?0:t<1234?1:d.shells.some(c=>c.nikoSlot===1)?1:2;
+   const frame=t<1224?Math.abs(d.tick%19-9):t<1234?t-1224:t<1440?9:Math.max(0,1449-t);
+   g.DrawImageCel(image,Math.trunc(x),Math.trunc(y),frame,row);if(d.background===3)g.DrawImage(im('NIKOTOWER'),Math.trunc(x)+4,Math.trunc(y)+67);
+  }
+  for(const f of this.model.activeFish)drawShadow(g,this.res,d.background,f.x,f.y,f.species==='ultra'||f.species==='sylvester'&&f.size>=2?2:f.species==='penta'||f.species==='grubber'?1:0,fishVisibility(f));
+  for(const p of d.food)if(!p.sheltered&&['guppy','oscar','ultra'].includes(p.diet)){const half=p.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,p.x-half,p.y-half,p.diet==='ultra'?2:0);}
+  for(const c of d.corpses??[]){const half=c.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,c.x-half,c.y-half,c.diet==='ultra'?2:0);}
+  for(const slot of d.pets){const id=slot===19?d.prestoForm:slot,size=petShadow(id),[x,y]=this.petPosition(slot);if(size!==null)drawShadow(g,this.res,d.background,x,y,size);}
+  if(d.combat.alien&&d.combat.alien.kind!=='bilaterus'){const a=d.combat.alien;drawShadow(g,this.res,d.background,a.x,a.y,2,Math.min(255,Math.round(a.age*255/15)));}
+  drawDeadAliens(g,this.res,this.model,d.tick);
   drawWarps(g,this.res,this.model,d.tick);
   const drawOwned=(f:VirtualFish)=>{const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),f.hunger<300,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13);
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
@@ -163,8 +175,8 @@ export class VirtualTankScreen extends VirtualScreen{
   }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x-39,y-180,Math.floor(d.tick/4)%5);}
   for(const slot of [...d.pets].filter(slot=>slot!==1).sort((a,b)=>Number(![0,1,5,7,14].includes(a===19?d.prestoForm:a))-Number(![0,1,5,7,14].includes(b===19?d.prestoForm:b)))){
    const id=slot===19?d.prestoForm:slot,[x,y,mirror]=this.petPosition(slot),image=im(PET_ART[id]);
-   const frame=Math.floor(d.tick/3)%10;
-   const runtime=this.model.petRuntime(slot),row=id===23&&runtime?.walterTicks?2:id===9&&d.food.some(f=>f.sheltered)?2:id===20&&runtime?.brinkRest?1:0;
+   const t=d.petTimers[slot],frame=id===1?(t<1224?Math.abs(d.tick%19-9):t<1234?t-1224:t<1440?9:Math.max(0,1449-t)):Math.floor(d.tick/3)%10;
+   const runtime=this.model.petRuntime(slot),row=id===1?(t<1224?0:t<1234||d.shells.some(c=>c.nikoSlot===slot)?1:2):id===23&&runtime?.walterTicks?2:id===9&&d.food.some(f=>f.sheltered)?2:id===20&&runtime?.brinkRest?1:0;
    g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(frame,row),mirror);
    if(id===16&&d.petTimers[slot]>=3000){g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255-(runtime?.ampClicks??0)*70,180,180));g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageMirror(im('AMPCHARGE'),Math.trunc(x),Math.trunc(y),im('AMPCHARGE').GetCelRect(frame,0),mirror);g.PopState();}
    if(id===23&&runtime?.walterTicks&&runtime.walterTicks<35){g.DrawImageMirror(image,Math.trunc(x+(mirror?55:-55)),Math.trunc(y),new Rect(400,160,80,80),mirror);}
@@ -177,10 +189,12 @@ export class VirtualTankScreen extends VirtualScreen{
   }
 
 
+  drawDeathBursts(g,this.res,this.model,d.tick);
   drawChomps(g,this.res,this.model,d.tick);
   for(const p of d.food)if(p.diet==='star')drawFood(p);
-  for(const c of d.shells){if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));}
+  for(const c of d.shells){if(c.nikoSlot!==undefined)continue;if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));}
 
+  drawTankBubbles(g,this.res,this.model,d.tick,d.background,d.bubbulator);
   if(this.observation){
    // Source screensaver dimensions retained. This Web preview is explicitly
    // isolated and never changes the player's real wallet or ownership.

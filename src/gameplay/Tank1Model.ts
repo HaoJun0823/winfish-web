@@ -2,7 +2,7 @@
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
 // Fish.cpp 108,668,936,1109,1297,1355,1487,1658; Food.cpp; Coin.cpp.
 // Classic Tank 1-1 through 5-1. No rendering or native save format.
-import {spawnWarpEffect,spawnChompEffect} from './ClassicEffects.js';
+import {spawnWarpEffect,spawnChompEffect,spawnAlienDeath} from './ClassicEffects.js';
 import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,HomingMissile,Ulysees,EnergyBall} from './Destructor.js';
@@ -329,7 +329,7 @@ export class Tank1Model{
   private bossTargets(){return [...this.bossPets.filter(p=>!p.dead),...this.alienTargets];}
   private killBoss(){
     if(!this.boss||this.bossDefeated)return;
-    this.boss=null;this.bossDefeated=true;this.aliens=[];this.miniAliens=[];
+    this.deathEffect(this.boss);this.boss=null;this.bossDefeated=true;this.aliens=[];this.miniAliens=[];
     this.missiles=[];this.hold=null;this.eggUnlocked=true;this.eggPieces=2;this.sound('EXPLOSION1');
   }
   private bossReinforcement(type:number){
@@ -347,7 +347,7 @@ export class Tank1Model{
   private bossShoot(x:number,y:number):boolean{
     if(this.paused||!this.boss||y<=40)return false;
     let hit=false;
-    for(const a of [...this.miniAliens])if(a.shot(x,y,10)){this.miniAliens=this.miniAliens.filter(b=>b!==a);this.sound('EXPLOSION1');hit=true;break;}
+    for(const a of [...this.miniAliens])if(a.shot(x,y,10)){this.deathEffect(a);this.miniAliens=this.miniAliens.filter(b=>b!==a);this.sound('EXPLOSION1');hit=true;break;}
     if(this.boss.shot(x,y,10)){this.sound('HIT');hit=true;if(this.boss.health<=0){this.killBoss();return true;}}
     for(const a of [...this.aliens]){
       const shot=a instanceof Gus||a instanceof Psychosquid?a.bossShot(x,y,10):a.shot(x,y,10);
@@ -645,8 +645,13 @@ export class Tank1Model{
   }
   private warp(a:Sylv){const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);}
   private chomp(f:Fish){spawnChompEffect(this,this.tickCount,f.x,f.y,f.halfSize*2);}
+  private deathEffect(a:Sylv){
+    const art=a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':a instanceof Bilaterus?'BILATERUS':a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV';
+    spawnAlienDeath(this,this.tickCount,art,a.x,a.y,a.frame,a.mirror,a instanceof MiniSylv||a instanceof Bilaterus?80:160);
+  }
   private removeAlien(a:Sylv):void{
     if(!this.aliens.includes(a))return;
+    this.deathEffect(a);
     if(this.tank!==5)this.coins.push(new Coin(a.x+25,a.y+25,'diamond',20));
     this.aliens=this.aliens.filter(x=>x!==a);this.sound('EXPLOSION1');
     if(!this.aliens.length){this.alienTimer=3000;if(!this.missiles.length){this.feedDelay=36;this.hold=null;}}

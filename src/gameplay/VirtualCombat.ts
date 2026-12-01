@@ -42,7 +42,7 @@ export const isLivePrey=(f:VirtualFood)=>f.diet==='guppy'||f.diet==='oscar'||f.d
 export const preyReady=(f:VirtualFood)=>!f.prey?.delay;
 export const isTemporaryPrey=(f:VirtualFood)=>!f.sheltered&&isLivePrey(f);
 const ediblePrey=(f:VirtualFood)=>isTemporaryPrey(f)&&preyReady(f);
-type Hooks={random:()=>number;sound:(s:string)=>void;reward:(x:number,y:number)=>void;changed:()=>void;warp?:(x:number,y:number,bilaterus:boolean)=>void;chomp?:(f:VirtualFood)=>void};
+type Hooks={random:()=>number;sound:(s:string)=>void;reward:(x:number,y:number)=>void;changed:()=>void;warp?:(x:number,y:number,bilaterus:boolean)=>void;chomp?:(f:VirtualFood)=>void;death?:(a:VirtualAlien)=>void};
 export function spawnVirtualAlien(kind:VirtualAlienKind,background:number):VirtualAlien{
  const [x,y]=VT_ATTRACTOR_COORDS[background-1];
  return {kind,x:x+(kind==='bilaterus'?1:-39),y:y-180,vx:1,vy:0,health:VT_ALIEN_HP[kind],age:0,hit:0,healing:false,healed:false,phase:200,heads:kind==='bilaterus'?2:1,head:0,launch:0};
@@ -52,7 +52,7 @@ function damage(d:VirtualTankData,n:number,h:Hooks){
  a.health-=n;a.hit=10;
  if(a.health<=0){
   if(a.kind==='bilaterus'&&a.heads===2){a.heads=1;a.head=1;a.health=100;h.sound('EXPLODE');}
-  else{d.combat.wins=Math.min(9999999,d.combat.wins+1);d.combat.alien=null;d.combat.projectiles=[];d.combat.timer=3000;h.reward(a.x+vtAlienSize(a)/2,a.y+vtAlienSize(a)/2);h.sound('EXPLODE');h.changed();return;}
+  else{h.death?.(a);d.combat.wins=Math.min(9999999,d.combat.wins+1);d.combat.alien=null;d.combat.projectiles=[];d.combat.timer=3000;h.reward(a.x+vtAlienSize(a)/2,a.y+vtAlienSize(a)/2);h.sound('EXPLODE');h.changed();return;}
  }
  if(a.kind==='psychosquid'&&!a.healed&&a.health<100){a.healing=true;a.healed=true;a.phase=0;}
 }

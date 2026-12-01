@@ -26,7 +26,7 @@ export function validateVirtualPreyCorpses(value:unknown):VirtualPreyCorpse[]{
 export function virtualPetPosition(d:VirtualTankData,slot:number,ambientOnly=false):[number,number,boolean]{
  const r=d.petRuntime?.[slot];if(!ambientOnly&&r?.x!==undefined&&r.y!==undefined)return [r.x,r.y,r.right??false];
  const id=slot===19?d.prestoForm:slot,t=d.tick*.012+slot*1.35,ground=id===0||id===7||id===14;
- const x=id===1?[95,175,110,65,145,160][d.background-1]:id===16?230+Math.sin(t*.35)*220:270+Math.sin(t*.35)*235;
- const y=id===1?[253,163,225,156,260,176][d.background-1]:ground?360:id===15?320:Math.min(345,190+Math.cos(t*.22+slot)*85);
+ const x=id===1?[95,175,65,145,67,160][d.background-1]:id===16?230+Math.sin(t*.35)*220:270+Math.sin(t*.35)*235;
+ const y=id===1?[253,163,156,260,185,176][d.background-1]:ground?360:id===15?320:Math.min(345,190+Math.cos(t*.22+slot)*85);
  return [x,y,Math.cos(t*.35)>0];
 }

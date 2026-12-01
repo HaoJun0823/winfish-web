@@ -2,8 +2,8 @@ import {cleanDisplayName,validDisplayName} from './Names.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source-guided persistent virtual aquarium. This mode must not reuse Adventure
 // death, dollar economy, temporary fish ownership or three-egg victory rules.
-import {spawnWarpEffect,spawnChompEffect} from './ClassicEffects.js';
-import {VT_ALIENS,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData} from './VirtualCombat.js';
+import {spawnWarpEffect,spawnChompEffect,spawnAlienDeath} from './ClassicEffects.js';
+import {VT_ALIENS,VT_ALIEN_ART,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData} from './VirtualCombat.js';
 import {NAMED_FISH,NAMED_DEFINITIONS,VT_TRAITS,namedFishOffer,decorateSpecialOffer,specialPrice,traitAllowed,exoticDietAllowed,type FishSpecial} from './VirtualSpecialFish.js';
 import {nativeFishPalette,type FishPalette} from './VirtualColors.js';
 import {makeFishBiographySeed,validateFishBiographySeed,type FishBiographySeed} from './VirtualBiography.js';
@@ -38,7 +38,7 @@ export interface VirtualFood{x:number;y:number;diet:VirtualDiet|'snot';age:numbe
 function newPreyMotion(x:number,bought=false):VirtualPreyMotion{
  return {vx:x<320?1:-1,vy:bought?8:.3,hunger:550,delay:bought?40:0,entry:bought?45:0};
 }
-export interface VirtualShell{x:number;y:number;value:ShellValue;age:number;bottom:number;bomb?:boolean;bounced?:boolean;}
+export interface VirtualShell{x:number;y:number;value:ShellValue;age:number;bottom:number;bomb?:boolean;bounced?:boolean;nikoSlot?:number;}
 export interface VirtualTankData{
  version:1;day:number;tick:number;fish:VirtualFish[];pets:number[];background:number;backgrounds:number[];
  bubbulator:boolean;attractor:boolean;attractorOn:boolean;foodUpgrade:boolean;showNames:boolean;
@@ -159,7 +159,7 @@ export function validateVirtualTank(value:unknown,p:ClassicProfile):VirtualTankD
   if(f.prey!==undefined&&(!isLivePrey(f)||!f.prey||!number(f.prey.vx,-8,8)||!number(f.prey.vy,-8,8)||!integer(f.prey.hunger,0,1400)||!integer(f.prey.delay,0,40)||!integer(f.prey.entry,0,45)))fail();
   if(f.fade!==undefined&&(isLivePrey(f)||!integer(f.fade,0,15)))fail();
  }
- if(!Array.isArray(v.shells)||v.shells.length>100||v.shells.some(c=>!c||!SHELL_VALUES.includes(c.value)||!number(c.x,0,640)||!number(c.y,0,480)||!integer(c.age,0,100000)||!integer(c.bottom,0,200)||c.bomb!==undefined&&(typeof c.bomb!=='boolean'||c.bomb&&c.value!==5)||c.bounced!==undefined&&typeof c.bounced!=='boolean'))fail();
+ if(!Array.isArray(v.shells)||v.shells.length>100||v.shells.some(c=>!c||!SHELL_VALUES.includes(c.value)||!number(c.x,0,640)||!number(c.y,0,480)||!integer(c.age,0,100000)||!integer(c.bottom,0,200)||c.bomb!==undefined&&(typeof c.bomb!=='boolean'||c.bomb&&c.value!==5)||c.bounced!==undefined&&typeof c.bounced!=='boolean'||c.nikoSlot!==undefined&&(!integer(c.nikoSlot,0,23)||c.value!==10||c.bomb)))fail();
  // Reconstruct known fields only; never preserve unexpected imported object keys.
  const {version,day,tick,pets,background,backgrounds,bubbulator,attractor,attractorOn,foodUpgrade,showNames,bought}=v;
  return {version,day,tick,pets:[...pets],background,backgrounds:[...backgrounds],bubbulator,attractor,attractorOn,foodUpgrade,showNames,bought:[...bought],petTimers:[...v.petTimers],combat,prestoForm,...(v.petRuntime!==undefined?{petRuntime:validateVirtualPetRuntime(v.petRuntime)}:{}),...(v.corpses!==undefined?{corpses:validateVirtualPreyCorpses(v.corpses)}:{}),
@@ -169,7 +169,7 @@ export function validateVirtualTank(value:unknown,p:ClassicProfile):VirtualTankD
    ...(f.traits?{traits:[...f.traits]}:{}),...(f.palette?{palette:[...f.palette] as FishPalette}:{}),...(f.exoticDiet?{exoticDiet:true}:{}),
    ...(f.visibleTicks!==undefined?{visibleTicks:f.visibleTicks}:{}),...(f.speedTicks!==undefined?{speedTicks:f.speedTicks}:{}),
    ...(f.songTicks!==undefined?{songTicks:f.songTicks}:{}),...(f.songFile?{songFile:f.songFile,songElapsed:f.songElapsed}:{}),...(f.songCount!==undefined?{songCount:f.songCount}:{}),...(f.meals!==undefined?{meals:f.meals}:{}),...(f.screamTicks!==undefined?{screamTicks:f.screamTicks}:{}),...(f.hidden!==undefined?{hidden:f.hidden}:{}),...(f.parentId!==undefined?{parentId:f.parentId}:{}),...(f.bio!==undefined?{bio:validateFishBiographySeed(f.bio)}:{}),...(f.punchTicks!==undefined?{punchTicks:f.punchTicks}:{})})),
-   food:v.food.map(f=>({x:f.x,y:f.y,diet:f.diet,age:f.age,...(f.sheltered!==undefined?{sheltered:f.sheltered}:{}),...(f.prey?{prey:{vx:f.prey.vx,vy:f.prey.vy,hunger:f.prey.hunger,delay:f.prey.delay,entry:f.prey.entry}}:{}),...(f.fade!==undefined?{fade:f.fade}:{})})),shells:v.shells.map(c=>({x:c.x,y:c.y,value:c.value,age:c.age,bottom:c.bottom,...(c.bomb!==undefined?{bomb:c.bomb}:{}),...(c.bounced!==undefined?{bounced:c.bounced}:{})}))};
+   food:v.food.map(f=>({x:f.x,y:f.y,diet:f.diet,age:f.age,...(f.sheltered!==undefined?{sheltered:f.sheltered}:{}),...(f.prey?{prey:{vx:f.prey.vx,vy:f.prey.vy,hunger:f.prey.hunger,delay:f.prey.delay,entry:f.prey.entry}}:{}),...(f.fade!==undefined?{fade:f.fade}:{})})),shells:v.shells.map(c=>({x:c.x,y:c.y,value:c.value,age:c.age,bottom:c.bottom,...(c.bomb!==undefined?{bomb:c.bomb}:{}),...(c.bounced!==undefined?{bounced:c.bounced}:{}),...(c.nikoSlot!==undefined?{nikoSlot:c.nikoSlot}:{})}))};
 }
 export interface VirtualSongAudio{library:FishSongLibrary;note:(id:number,n:ToneEvent)=>void;stop:(id:number)=>void;}
 export class VirtualTankModel{
@@ -301,7 +301,7 @@ export class VirtualTankModel{
   }
   return false;
  }
- private combatHooks(){return {random:this.random,sound:this.sound,warp:(x:number,y:number,b:boolean)=>spawnWarpEffect(this,this.data.tick,x,y,b),chomp:(f:VirtualFood)=>this.chomp(f),reward:(x:number,y:number)=>this.spawnShell(x,y,5),changed:this.save};}
+ private combatHooks(){return {random:this.random,sound:this.sound,warp:(x:number,y:number,b:boolean)=>spawnWarpEffect(this,this.data.tick,x,y,b),chomp:(f:VirtualFood)=>this.chomp(f),death:(a:NonNullable<VirtualCombatData['alien']>)=>spawnAlienDeath(this,this.data.tick,VT_ALIEN_ART[a.kind],a.x,a.y,Math.floor(a.age/3)%10,a.vx>0,vtAlienSize(a)),reward:(x:number,y:number)=>this.spawnShell(x,y,5),changed:this.save};}
  shoot(x:number,y:number){return virtualShot(this.data,x,y,this.combatHooks());}
  private breed(f:VirtualFish){
   const d=this.data;if(f.species!=='breeder'||f.size<1)return;
@@ -400,7 +400,7 @@ export class VirtualTankModel{
  }
  private collectShell(c:VirtualShell){
   if(!this.data.shells.includes(c))return;
-  this.data.shells=this.data.shells.filter(v=>v!==c);this.profile.shells=Math.min(9999999,this.profile.shells+c.value);this.sound('POINTS');this.save();
+  this.data.shells=this.data.shells.filter(v=>v!==c);this.profile.shells=Math.min(9999999,this.profile.shells+c.value);this.sound(c.nikoSlot!==undefined?'PEARL':'POINTS');this.save();
  }
  private value(f:VirtualFish):ShellValue|0{
   if(f.specialId==='rocky')return 20;
@@ -501,13 +501,17 @@ export class VirtualTankModel{
    }
   }
   d.food=d.food.filter(f=>isLivePrey(f)||((f.fade===undefined||f.fade>0)&&f.age<600&&f.y>65&&(f.diet!=='snot'||f.y<430)));
-  for(const c of d.shells){c.age++;c.y=Math.min(425,c.y+((this.petForms.includes(10))?.8:1.5));if(c.y>=425)c.bottom++;}
+  for(const c of d.shells){
+   c.age++;
+   if(c.nikoSlot!==undefined){const slot=c.nikoSlot;if(!d.pets.includes(slot)||(slot===19?d.prestoForm:slot)!==1)c.age=217;else{const [x,y]=this.petPosition(slot);c.x=x+40;c.y=y+40;}continue;}
+   c.y=Math.min(425,c.y+((this.petForms.includes(10))?.8:1.5));if(c.y>=425)c.bottom++;
+  }
 
   for(const c of [...d.shells])if(c.bomb&&c.age>30){
    const prey=d.food.find(f=>isTemporaryPrey(f)&&Math.abs(f.x-c.x)<30&&Math.abs(f.y-c.y)<30);
    if(prey&&this.killPrey(prey)){d.shells=d.shells.filter(s=>s!==c);this.sound('EXPLODE');}
   }
-  d.shells=d.shells.filter(c=>c.bottom<200&&(!c.bomb||c.bottom===0));
+  d.shells=d.shells.filter(c=>c.nikoSlot!==undefined?c.age<217:c.bottom<200&&(!c.bomb||c.bottom===0));
   if(d.corpses){
    for(const corpse of [...d.corpses]){
     const angel=d.pets.find(slot=>(slot===19?d.prestoForm:slot)===18);
@@ -529,13 +533,13 @@ export class VirtualTankModel{
    if(id===8&&timer===1300)this.sound('SING');
    if(id===8&&timer>=1400)d.petTimers[slot]=0;
    if(id===3&&timer>=930){if(this.activeFish.some(f=>f.diet==='guppy')&&!d.food.some(f=>f.diet==='guppy')){this.dropFood(300,200,'guppy');d.petTimers[slot]=0;}else d.petTimers[slot]=630;}
-   if(id===15&&timer>=40){d.petTimers[slot]=0;const c=d.shells.find(c=>c.y>350&&!c.bomb&&!c.bounced);if(c){c.y=clamp(c.y-100,65,405);c.bottom=0;c.bounced=true;}}
+   if(id===15&&timer>=40){d.petTimers[slot]=0;const c=d.shells.find(c=>c.nikoSlot===undefined&&c.y>350&&!c.bomb&&!c.bounced);if(c){c.y=clamp(c.y-100,65,405);c.bottom=0;c.bounced=true;}}
    if(id===14&&timer>=40){d.petTimers[slot]=0;for(const f of this.activeFish)if(f.y>330)f.vy=-Math.max(1,Math.abs(f.vy));}
    if(id===6&&timer>=1080+id*13){d.petTimers[slot]=0;this.spawnShell(220,220,2);}
-   if(id===1&&timer>=1224){d.petTimers[slot]=0;this.spawnShell(135,300,10);}
+   if(id===1){if(timer===1224)this.sound('NIKOOPEN');if(timer===1233&&d.shells.length<100){const [x,y]=this.petPosition(slot);d.shells.push({x:x+40,y:y+40,value:10,age:0,bottom:0,nikoSlot:slot});}if(timer===1440)this.sound('NIKOCLOSE');if(timer>=1450)d.petTimers[slot]=0;}
    if(id===11&&timer>=1080+id*13){d.petTimers[slot]=0;const [x,y]=this.petPosition(slot);this.spawnShell(x+40,y+40,5,true);this.sound('UNLEASH');}
    if(id===4&&timer>=65){const hungry=this.activeFish.some(f=>f.diet==='pellet'&&f.hunger<300);const brink=this.petForms.includes(20);let extra=false;if(brink){const st=this.petState(slot);st.zorfDrops=(st.zorfDrops+1)%1000000;extra=st.zorfDrops%4===0;}if(hungry||brink){d.petTimers[slot]=0;if(hungry||extra)this.dropFood(280,110);}}
-   if((id===0||id===5)&&timer>=40){d.petTimers[slot]=0;const c=d.shells.find(c=>!c.bomb&&(id===5||c.y>385));if(c)this.collectShell(c);}
+   if((id===0||id===5)&&timer>=40){d.petTimers[slot]=0;const c=d.shells.find(c=>c.nikoSlot===undefined&&!c.bomb&&(id===5||c.y>385));if(c)this.collectShell(c);}
   }
 
 

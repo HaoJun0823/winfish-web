@@ -1,3 +1,4 @@
+import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
 import {drawWarps,drawChomps} from '../screens/ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -98,7 +99,8 @@ export class Board extends Widget implements ButtonListener{
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
   override Draw(g:Graphics){
     const m=this.model,im=(name:string)=>this.im(name);
-    g.DrawImage(im('AQUARIUM'+([1,2,4,5,6][m.tank-1])),0,0);
+    const bg=[1,2,4,5,6][m.tank-1];
+    g.DrawImage(im('AQUARIUM'+bg),0,0);
     g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
     const wave=im('WAVE'),side=im('WAVESIDE'),cel=wave.GetAnimCel(m.tickCount);
     if(cel>=0){
@@ -109,7 +111,15 @@ export class Board extends Widget implements ButtonListener{
     g.PopState();
     // Board::SortGameObjects: real Niko behind livestock; effects and coins in front.
     // Native shadows and exact intra-list ordering remain pending.
-    if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);}
+    drawFloorLighting(g,this.resources,bg,m.tickCount);
+    if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
+    for(const f of m.livestock)if(!f.dead&&!m.protectedGuppy(f))drawShadow(g,this.resources,bg,f.x,f.y,f instanceof Ultra?2:f instanceof Grubber||f instanceof Penta?1:0);
+    for(const d of m.deadFish)drawShadow(g,this.resources,bg,d.x,d.y,d.species==='ultra'?2:0,Math.max(0,255-Math.max(0,d.age-20)*5));
+    for(let id=0;id<PET_ART.length;id++){
+      const key=PET_ART[id].toLowerCase() as Parameters<Tank1Model['petCopies']>[0],size=petShadow(id);if(size===null)continue;
+      for(const p of m.petCopies(key))drawShadow(g,this.resources,bg,p.x,p.y,size);
+    }
+    for(const a of [...m.aliens,...m.miniAliens,...(m.boss?[m.boss]:[])])if(!(a instanceof Bilaterus))drawShadow(g,this.resources,bg,a.x,a.y,a instanceof MiniSylv?0:2,a.spawn?Math.max(0,Math.round((15-a.spawn)*255/15)):255);
     for(const d of m.deadFish){
       g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(255*Math.max(0,1-Math.max(0,d.age-20)/50))));
       const size=d.species==='ultra'?160:80;
@@ -119,6 +129,7 @@ export class Board extends Widget implements ButtonListener{
       g.DrawImageMirror(im(art),Math.trunc(d.x),Math.trunc(d.y),new Rect(frame*size,row*size,size,size),d.mirror);
       g.PopState();
     }
+    drawDeadAliens(g,this.resources,m,m.tickCount);
     drawWarps(g,this.resources,m,m.tickCount);
     for(const f of m.pentas)g.DrawImageCel(im('STARCATCHER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.hungryVisible?1:0);
     for(const f of m.grubbers)g.DrawImageCel(im('GRUBBER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.row);
@@ -269,8 +280,10 @@ export class Board extends Widget implements ButtonListener{
       g.DrawImageCel(im('LASERS'),x,y,frame,row);g.SetColor(Color.White);
       g.DrawImageCel(im('LASERS'),x,y,frame,row+1);g.PopState();
     }
+    drawDeathBursts(g,this.resources,m,m.tickCount);
     drawChomps(g,this.resources,m,m.tickCount);
     for(const coin of m.coins)if(coin.kind!=='larva')drawCoin(coin);
+    drawTankBubbles(g,this.resources,m,m.tickCount,bg);
     g.DrawImage(im('MENUBAR'),0,0);
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());

@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WinFish Web / Resource Lab</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#10232d;color:#e5efec}
+*{box-sizing:border-box}body{max-width:1120px;margin:32px auto;padding:0 20px}
+header{border-bottom:1px solid #46616a;padding-bottom:20px}small{color:#8ec7bf;letter-spacing:.16em}
+h1{font-size:32px;line-height:1.2;margin:12px 0}p{line-height:1.6;color:#b9ced0}
+main{display:grid;grid-template-columns:minmax(230px,1fr) minmax(300px,2fr);gap:24px;margin:24px 0}
+section{border:1px solid #46616a;border-radius:10px;padding:18px;background:#18333d;min-width:0}
+label{display:block;margin:14px 0 6px;color:#c5d7d6}button,select,input{max-width:100%;font:inherit}
+select,button,input[type=text]{background:#10262f;border:1px solid #58747c;border-radius:6px;color:inherit;padding:10px;width:100%}
+button{cursor:pointer;margin-top:14px;background:#316b66}button:disabled{opacity:.5;cursor:default}
+#canvas{aspect-ratio:4/3;background:#0b1920;border:1px solid #58747c;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:auto}#status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#d6cead}
+#meta{font:13px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9ced0}
+#frame{width:100%}footer{border-top:1px solid #46616a;padding-top:12px;color:#9cb5b5;font-size:12px}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><small>WINFISH WEB / RESOURCE LAB 02</small><h1>原版资源检查器</h1>
+<p>选择你自己的游戏安装目录，读取资源清单、图片和位图字体。所有游戏文件仅在浏览器内读取，不上传服务器。</p></header>
+<main><section>
+<label for="folder">游戏目录（包含 properties/resources.xml）</label>
+<input id="folder" type="file" webkitdirectory multiple disabled>
+<label for="group">资源组</label><select id="group" disabled></select>
+<label for="resource">资源 ID</label><select id="resource" disabled></select>
+<button id="load" disabled>加载选中资源</button>
+<p id="status" role="status">正在初始化 PixiJS…</p>
+<p id="meta"></p>
+</section><section>
+<div id="canvas"></div>
+<label for="frame">Sprite cel: <span id="frameValue">0</span></label>
+<input id="frame" type="range" min="0" max="0" value="0" disabled>
+<label for="sample">字体预览文字</label><input id="sample" type="text" value="0123456789 ABCDEFG" maxlength="100" disabled>
+<p>透明通道合成、图集分帧及字体基线均通过 PopLib Graphics 绘制接口预览。暂不播放音频。</p>
+</section></main><footer>AGPL-3.0 · Unofficial preservation project · No bundled game assets. This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
+<script type="module" src="/examples/resources/lab.mjs"></script></body></html>

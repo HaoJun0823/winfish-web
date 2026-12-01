@@ -103,3 +103,6 @@ descriptor parser and multi-layer rendering remain unimplemented.
 `python3 tools/audit_winfish.py ../WinFish-master.zip --json docs/api-audit.json`
 
 Neither the original C++ archive nor game asset files are included here.
+
+## v0.0.2 resource milestone
+WinFishApp.cpp:438 uses properties/resources.xml and :443 loads Init. These two entry points are implemented against the new poplib-web ResourceManager. The game ZIP has no actual resource manifest or game art. The local Resource Lab previews individual resources, not a complete game startup.

@@ -1,0 +1,47 @@
+# Classic-first cumulative acceptance checklist
+
+Intermediate Git tags are engineering checkpoints, not release candidates.
+No manual user playtest is required for each tag. Keep all tests executable
+and expand the cumulative scenarios whenever a level is added.
+
+## Reproduce automated checks
+
+Build both sibling repositories, then in winfish-web:
+
+```sh
+npm test
+python3 tools/check_game_resources.py "../Insaniquarium Deluxe.zip"
+```
+
+The optional resource audit requires Pillow. It reads the user's original
+game ZIP and writes only temporary decoded fixtures, removed on exit.
+The tests use a seeded substitute RNG, not a proven identical native stream.
+Targeted state setup in unit tests isolates rules; normal-action full-level
+and input tests do not force balances or growth.
+
+| Check | Status at v0.3.0 |
+|---|---|
+| Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
+| Framework automated tests | 31 passed |
+| Game automated tests | 24 passed |
+| Consecutive Tank 1-1 → 1-2 → 1-3 | Passed recording-renderer input audit |
+| Stinky, Niko and Itchy hatch / progress reload | Passed |
+| Tank 1-4 through final Adventure boss | Pending |
+| Remaining pets, aliens, economy and progression | Pending |
+| Pet selection, native profiles, settings and mid-level saves | Pending |
+| Time Trial, Challenge, Virtual Tank and other modes | Pending |
+| Native seeded trace comparison and update order | Pending |
+| PixiJS browser GPU output, texture filtering and blend correctness | Pending |
+| Actual SFX/music, audio unlock, pause, focus and input | Pending |
+| Full classic end-to-end manual playtest | Deferred until implemented |
+| InsaniquariumOverhaul | Separate future project |
+
+## Final consolidated validation
+
+Once all classic features are implemented, compare with the original game:
+fixed seed and recorded mouse inputs, entity positions and counters,
+currency transactions, level transitions, frame sequences, screenshots,
+audio events, save/reload behavior and the progression through every mode.
+Source-based unit tests do not establish visual equivalence or confirm all
+native execution paths. Preserve a separate list of known differences and
+decide which can remain in a preservation port before tagging v1.0.0-classic.

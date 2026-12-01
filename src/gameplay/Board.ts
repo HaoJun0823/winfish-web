@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Tank 1-1 and Tank 1-2 classic board: original resource IDs, sprite rectangles and HUD coordinates.
+// Tank 1-1 through Tank 1-3 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
-import {Tank1Model,RULES,type TankEvent,type Random} from './Tank1Model.js';
+import {Tank1Model,RULES,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
   private unlockTicks=8;
-  constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|2|3|11,listener:ButtonListener){
-    super(slot,listener);this.Resize(({0:18,2:87,3:144,11:436})[slot],3,58,60);this.mClip=false;this.mDoFinger=true;
+  constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|2|3|4|10|11,listener:ButtonListener){
+    super(slot,listener);this.Resize(({0:18,2:87,3:144,4:217,10:363,11:436})[slot],3,58,60);this.mClip=false;this.mDoFinger=true;
     this.mButtonImage=resources.GetImageThrow('IMAGE_MENUBTNU');
     this.mOverImage=resources.GetImageThrow('IMAGE_MENUBTNO');
     this.mDownImage=resources.GetImageThrow('IMAGE_MENUBTND2');
@@ -17,13 +17,15 @@ class ShopButton extends ButtonWidget{
       super.Draw(g);
       if(this.slot===11)g.DrawImageCel(im('EGGPIECES'),7,3,Math.min(2,this.board.eggPieces));
       else if(this.slot===0)g.DrawImageCel(im('SMALLSWIM'),-12,-18,Math.floor(this.board.tickCount/2)%10,0);
+      else if(this.slot===4)g.DrawImageCel(im('SCL_OSCAR'),8,3,Math.floor(this.board.tickCount/2)%10);
+      else if(this.slot===10)g.DrawImageCel(im('LASERUPGRADES'),7,3,Math.min(9,this.board.weaponLevel-2));
       else if(this.slot===2)g.DrawImageCel(im('FOOD'),9,3,0,Math.min(2,this.board.foodType+1));
       else {
         const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12OUTLINE'),label=String(Math.min(9,this.board.foodLimit+1));
         g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+9);
       }
     }
-    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?'$'+this.board.eggPrice:this.slot===0?'$100':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):(this.board.foodLimit>=9?'MAX':'$300');
+    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?'$'+this.board.eggPrice:this.slot===0?'$100':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$1000'):(this.board.foodLimit>=9?'MAX':'$300');
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));
     g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+45);
     if(this.unlockTicks>0&&this.unlockTicks<7)g.DrawImageCel(im('HATCHANIMATION'),0,0,Math.floor((6-this.unlockTicks)/2));
@@ -36,7 +38,7 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:1|2=1){
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1){
     super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
@@ -46,7 +48,7 @@ export class Board extends Widget implements ButtonListener{
   override Update(){
     if(!this.mIsDown)this.model.pointerUp();
     this.model.tick();
-    for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[11,this.model.eggUnlocked]] as const){
+    for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[4,this.model.oscarUnlocked],[10,this.model.weaponUnlocked],[11,this.model.eggUnlocked]] as const){
       if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);}
     }
     this.flush();this.MarkDirty();
@@ -60,6 +62,8 @@ export class Board extends Widget implements ButtonListener{
     else if(id===11)this.model.buyEgg();
     else if(id===2)this.model.buyFoodQuality();
     else if(id===3)this.model.buyFoodQuantity();
+    else if(id===4)this.model.buyOscar();
+    else if(id===10)this.model.buyWeapon();
     this.flush();
   }
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
@@ -76,7 +80,7 @@ export class Board extends Widget implements ButtonListener{
     g.PopState();
     // Render fish and falling objects using original atlas cells. Native shadows,
     // animated floor lighting, ambient bubbles, and full z-sort remain pending.
-    for(const f of m.fish){
+    for(const f of [...m.fish,...m.oscars]){
       const hungry=f.hungryVisible;
       const key=(hungry?'HUNGRY':'SMALL')+f.sheet;
       const src=new Rect(Math.max(0,Math.min(9,f.frame))*80,f.row*80,80,80);
@@ -95,8 +99,10 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const coin of m.coins){
       g.PushState();if(coin.fade){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(coin.fade*255/5)));}
-      g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.row);g.PopState();
+      if(coin.kind==='pearl'){if(coin.collected)g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));}
+      else g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.row);g.PopState();
     }
+    if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);}
     if(m.stinky){const s=m.stinky;g.DrawImageMirror(im('STINKY'),Math.trunc(s.x),s.y,new Rect(s.frame*80,s.row*80,80,80),s.mirror);}
     if(m.alien){
       const a=m.alien;g.PushState();
@@ -107,10 +113,12 @@ export class Board extends Widget implements ButtonListener{
     for(const shot of m.shots){
       g.PushState();g.SetColorizeImages(true);
       const frame=Math.max(0,shot.age-1),x=Math.trunc(shot.x),y=Math.trunc(shot.y);
-      g.SetColor(new Color(50,180,200,100));g.DrawImageCel(im('LASERS'),x,y,frame,0);
-      g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColor(new Color(50,180,200));
-      g.DrawImageCel(im('LASERS'),x,y,frame,0);g.SetColor(Color.White);
-      g.DrawImageCel(im('LASERS'),x,y,frame,1);g.PopState();
+      const level=m.weaponLevel,row=level>=10?4:level>6?2:0;
+      const rgb=[0x32b4c8,0xff0000,0xff3700,0xffc800,0x7dff5a,0x0ac823,0x0596fa,0xa000ff,0xff0000,0x32b4c8,0xeb00d7][level-2];
+      g.SetColor(new Color(rgb,100));g.DrawImageCel(im('LASERS'),x,y,frame,row);
+      g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColor(new Color(rgb));
+      g.DrawImageCel(im('LASERS'),x,y,frame,row);g.SetColor(Color.White);
+      g.DrawImageCel(im('LASERS'),x,y,frame,row+1);g.PopState();
     }
     g.DrawImage(im('MENUBAR'),0,0);
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);

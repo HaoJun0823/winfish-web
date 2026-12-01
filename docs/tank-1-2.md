@@ -90,3 +90,6 @@ dimensions and metadata, not a GPU screenshot comparison.
 
 Next: Tank 1-3, Niko pearl behavior, Oscar carnivore, stronger Sylv, weapon
 upgrades, and save/profile fidelity.
+
+## v0.3.0 follow-up
+Tank 1-3 now follows the Niko hatch. The limitations and results above describe v0.2.0; see tank-1-3.md for current scope.

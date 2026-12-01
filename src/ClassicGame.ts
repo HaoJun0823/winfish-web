@@ -6,7 +6,7 @@ import {GameSelector,type SelectorAction} from './screens/GameSelector.js';
 import {NoticeDialog} from './screens/NoticeDialog.js';
 import {TankMenu} from './screens/TankMenu.js';
 import {Board} from './gameplay/Board.js';
-import type {TankEvent} from './gameplay/Tank1Model.js';
+import type {TankEvent,AdventureLevel} from './gameplay/Tank1Model.js';
 import {HatchScreen} from './screens/HatchScreen.js';
 import {loadProfile,saveProfile,completeLevel,type ClassicProfile,type ProfileStorage} from './gameplay/Profile.js';
 export interface ClassicGameOptions{
@@ -17,7 +17,7 @@ export interface ClassicGameOptions{
   random?:()=>number;
   storage?:ProfileStorage;
 }
-/** Classic Adventure levels 1-1 and 1-2, pet hatching, and browser-local progression checkpoints. */
+/** Classic Adventure levels 1-1 through 1-3, pet hatching, and browser-local progression checkpoints. */
 export class ClassicGame extends WinFishApp{
   readonly profile:ClassicProfile;
   private title:TitleScreen|null=null;
@@ -61,7 +61,7 @@ export class ClassicGame extends WinFishApp{
     if(!this.booted)return;
     this.board=null;
     this.setScreen(new GameSelector(this.resources,this.profile,a=>this.select(a),this.click,this.options.random));
-    this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank 1-${this.profile.level}${this.profile.level>2?' is pending.':' is available.'}`);
+    this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank 1-${this.profile.level}${this.profile.level>3?' is pending.':' is available.'}`);
   }
   private select(action:SelectorAction):void{
     if(action==='adventure'){this.startTank();return;}
@@ -76,8 +76,8 @@ export class ClassicGame extends WinFishApp{
   }
   private startTank():void{
     this.closeModal();
-    if(this.profile.level>2){this.showSelector();this.notice('Web port preview','Tank 1-3 is not implemented yet.');return;}
-    const level=this.profile.level as 1|2;
+    if(this.profile.level>3){this.showSelector();this.notice('Web port preview','Tank 1-4 is not implemented yet.');return;}
+    const level=this.profile.level as AdventureLevel;
     this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,level);
     this.setScreen(this.board);
     this.options.onScreen?.('board');this.options.onStatus?.(`Tank 1-${level} — feed your fish, collect coins, buy three egg pieces.`);
@@ -105,14 +105,14 @@ export class ClassicGame extends WinFishApp{
       this.notice('GAME OVER','Oops! All of your fish have died!',()=>this.showSelector(),'Continue');return;
     }
     if(event.kind==='won'&&this.board){
-      const pet=completeLevel(this.profile,this.board.model.level) as 0|1;
+      const pet=completeLevel(this.profile,this.board.model.level) as 0|1|2;
       let saved=false;
       try{saved=saveProfile(this.profile,this.options.storage);}
       catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));}
       this.board=null;
       this.setScreen(new HatchScreen(this.resources,pet,saved,()=>this.startTank(),()=>this.showSelector(),name=>this.playSound(name),this.options.random));
       this.options.onScreen?.('hatch');
-      this.options.onStatus?.(`Pet unlocked: ${pet===0?'Stinky':'Niko'}. ${saved?'Checkpoint saved locally.':'Session progress only.'}`);
+      this.options.onStatus?.(`Pet unlocked: ${['Stinky','Niko','Itchy'][pet]}. ${saved?'Checkpoint saved locally.':'Session progress only.'}`);
     }
   }
   private closeModal():void{if(this.modal){this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;}}

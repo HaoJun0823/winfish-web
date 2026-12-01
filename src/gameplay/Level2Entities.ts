@@ -13,7 +13,7 @@ export class Stinky{
     this.shell=clamp(this.shell+(battle?1:-1),0,9);
     if(this.shell)this.vx=0;
     else{
-      const available=coins.filter(c=>!c.removed&&!c.collected);
+      const available=coins.filter(c=>!c.removed&&!c.collected&&c.kind!=='pearl');
       if(available.length){
         const distance=(c:Coin)=>(this.x+40-c.x-36)**2+(this.y+40-c.y-36)**2;
         const c=available.reduce((a,b)=>distance(a)<distance(b)?a:b);
@@ -34,21 +34,23 @@ export class Stinky{
     if(this.vx!==0)this.prev=this.vx;
     this.frame=this.shell|| (this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/(Math.abs(this.vx)>=.3?2:4))%10);
     if(battle||this.shell)return;
-    return coins.find(c=>!c.collected&&!c.removed&&Math.abs(this.x+40-c.x-36)<20&&Math.abs(this.y+40-c.y-36)<20);
+    return coins.find(c=>!c.collected&&!c.removed&&c.kind!=='pearl'&&Math.abs(this.x+40-c.x-36)<20&&Math.abs(this.y+40-c.y-36)<20);
   }
 }
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
-  health=50;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
-  constructor(public x:number,public y:number,dir:number){this.vx=dir*3;this.prev=dir;}
+  health:number;readonly speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
+  constructor(public x:number,public y:number,dir:number,readonly strong=false){
+    this.vx=dir*3;this.prev=dir;this.health=strong?60:50;this.speedMod=strong?1.6:2;
+  }
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
-  shot(x:number,y:number):boolean{
+  shot(x:number,y:number,weaponLevel=2):boolean{
     if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
-    this.health-=6;this.hitFlash=10;
+    this.health-=weaponLevel*3;this.hitFlash=10;
     const dx=x-this.x,dy=y-this.y;
-    if(dx<60){this.vx=dy<60||dy>100?5:6;if(dy<60)this.vy=5;else if(dy>=100)this.vy=-5;}
-    else if(dx>100){this.vx=dy<60||dy>100?-5:-6;if(dy<60)this.vy=5;else if(dy>100)this.vy=-5;}
-    else if(dy<60)this.vy=6;else if(dy>100)this.vy=-6;
+    if(dx<60){this.vx=this.speedMod*(dy<60||dy>=100?2.5:3);if(dy<60)this.vy=this.speedMod*2.5;else if(dy>=100)this.vy=-this.speedMod*2.5;}
+    else if(dx>100){this.vx=-this.speedMod*(dy<60||dy>100?2.5:3);if(dy<60)this.vy=this.speedMod*2.5;else if(dy>100)this.vy=-this.speedMod*2.5;}
+    else if(dy<60)this.vy=this.speedMod*3;else if(dy>100)this.vy=-this.speedMod*3;
     return true;
   }
   tick(fish:Fish[]):Fish|undefined{
@@ -63,7 +65,7 @@ export class Sylv{
       if(this.y+80<f.y+40&&this.vy<1.8)this.vy+=.1;
       else if(this.y+80>f.y+40&&this.vy>-1.8)this.vy-=.1;
     }
-    this.x=clamp(this.x+this.vx/2,-10,490);this.y=clamp(this.y+this.vy/2,55,300);
+    this.x=clamp(this.x+this.vx/this.speedMod,-10,490);this.y=clamp(this.y+this.vy/this.speedMod,55,300);
     if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
     if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
     if(this.vx!==0)this.prev=this.vx;

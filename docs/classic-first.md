@@ -61,3 +61,6 @@ Tank 1-1 is now implemented as a first gameplay milestone; see tank-1-1.md for t
 
 ## v0.2.0 follow-up
 See tank-1-2.md for the consecutive-level milestone, both hatch screens, local progression checkpoints and remaining differences. Earlier status sections are historical.
+
+## v0.3.0 follow-up
+Tank 1-3 and Itchy hatch are implemented as a partial classic port. See tank-1-3.md and classic-acceptance.md. Intermediate versions do not require individual manual user playtests.

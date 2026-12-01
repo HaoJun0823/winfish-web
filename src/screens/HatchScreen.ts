@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// WinFish/HatchScreen.cpp: classic Stinky and Niko animation and text.
+// WinFish/HatchScreen.cpp: classic Stinky, Niko and Itchy animation and text.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 const PETS=[
  {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
- {image:'NIKO',y:70,title:'NIKO the Oyster',description:['NIKO produces pearls that','you can click on for a','hefty sum of money.']}
+ {image:'NIKO',y:70,title:'NIKO the Oyster',description:['NIKO produces pearls that','you can click on for a','hefty sum of money.']},
+ {image:'ITCHY',y:90,title:'ITCHY the Swordfish',description:['ITCHY helps you by attacking','aliens when they appear.']}
 ] as const;
 export class HatchScreen extends Widget implements ButtonListener{
   ticks=0;private shakeX=0;private shakeY=0;
   readonly continueButton:DialogButton;
-  constructor(private readonly resources:ResourceManager,readonly petId:0|1,
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2,
     private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
     private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
     super();this.Resize(0,0,640,480);

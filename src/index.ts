@@ -10,3 +10,4 @@ export * from './screens/TankMenu.js';
 export * from './gameplay/Profile.js';
 export * from './gameplay/Level2Entities.js';
 export * from './screens/HatchScreen.js';
+export * from './gameplay/Niko.js';

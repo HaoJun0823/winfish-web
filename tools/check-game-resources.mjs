@@ -133,8 +133,43 @@ else{
  assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_NIKO')));
  assert.deepEqual(loadProfile('Player',storage).unlockedPets,[0,1]);assert.equal(loadProfile('Player',storage).level,3);
  assert.ok(alienCount>0&&shotCount>0&&renderedAlien);
- click(320,458);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // level 3 explicitly pending
+
  const level2Ticks=second.model.tickCount;
+ click(320,458);game.Step(28);
+ const third=wm.mWidgets[0];assert.ok(third instanceof Board);assert.equal(third.model.level,3);
+ const m=third.model;
+ assert.ok(m.niko&&m.stinky);assert.equal(m.eggPrice,2000);
+ let thirdBattles=0,pearls=0,oscarBought=false,upgrade=false,renderedOscar=false,renderedPearl=false;
+ for(let i=0;i<80000&&!m.won;i++){
+  if(m.paused)throw Error('Unexpected level-three pause');
+  if(m.alien&&!m.alien.hitFlash){
+    const a=m.alien;click(a.x+80,a.y+80);if(!m.alien)thirdBattles++;
+  }
+  for(const c of [...m.coins])if(!c.collected&&!c.removed){
+    click(c.x+36,c.y+36);if(c.kind==='pearl'&&c.collected)pearls++;
+  }
+  if(m.oscarUnlocked&&!oscarBought&&m.money>=1150){click(245,32);oscarBought=m.oscars.length>0;}
+  if(m.weaponUnlocked&&!upgrade&&m.money>=1100){click(390,32);upgrade=m.weaponLevel>2;}
+  if(m.foodQualityUnlocked&&m.foodType===0&&m.money>=300)click(115,32);
+  if(m.foodQuantityUnlocked&&m.foodLimit===1&&m.money>=400)click(170,32);
+  if(m.guppyUnlocked&&m.money>=200&&m.oscars.length&&!m.fish.some(f=>f.size===0))click(45,32);
+  if(m.eggUnlocked&&m.money>=2100)click(465,32);
+  if(!m.alien&&!m.won&&m.food.length<m.foodLimit){
+    const target=[...m.fish].sort((a,b)=>a.hunger-b.hunger)[0];
+    if(target&&target.hunger<490)click(Math.max(31,Math.min(586,target.x+25)),Math.max(61,Math.min(399,target.y+18)));
+  }
+  game.Step(28);
+  renderedOscar||=renderer.commands.some(c=>c.kind==='image'&&c.src.mY===320&&['SMALLSWIM','SMALLTURN','SMALLEAT','HUNGRYSWIM','HUNGRYTURN','HUNGRYEAT'].some(name=>c.image===manager.GetImage('IMAGE_'+name)));
+  renderedPearl||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_PEARL'));
+ }
+ assert.ok(m.won,`Tank 1-3 widget-input run failed: money=${m.money}, eggs=${m.eggPieces}, fish=${m.fish.length}, oscar=${m.oscars.length}, ticks=${m.tickCount}`);
+ assert.ok(oscarBought&&upgrade&&thirdBattles>0&&pearls>0&&renderedOscar&&renderedPearl);
+ const itchy=wm.mWidgets[0];assert.ok(itchy instanceof HatchScreen);assert.equal(itchy.petId,2);
+ for(let i=0;i<175;i++)game.Step(28);
+ assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_ITCHY')));
+ assert.deepEqual(loadProfile('Player',storage).unlockedPets,[0,1,2]);assert.equal(loadProfile('Player',storage).level,4);
+ click(320,458);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // level four explicitly pending
+ const level3Ticks=m.tickCount;
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -143,7 +178,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

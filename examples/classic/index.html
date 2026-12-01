@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WinFish Web — Classic port</title>
+<style>
+:root{color-scheme:dark;font:14px system-ui;color:#d9e8e9;background:#14242c}
+*{box-sizing:border-box}body{max-width:800px;margin:0 auto;padding:24px 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}a{color:#90d7d7}p{line-height:1.5;color:#b9cbd0}
+#setup{border:1px solid #45606b;padding:14px;margin:18px 0;border-radius:8px;background:#20343e}
+label{display:block;margin:8px 0}input{font:inherit;max-width:100%}input[type=text]{padding:7px;border:1px solid #6b818b;background:#152731;color:#fff;border-radius:4px}
+button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;border-radius:5px;padding:9px 16px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+#game{width:100%;max-width:640px;aspect-ratio:4/3;margin:24px auto 12px;background:#000;border:1px solid #55757c;overflow:hidden}
+#game canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+#status{min-height:42px;overflow-wrap:anywhere}footer{font-size:12px;color:#9ab1b6;border-top:1px solid #405861;padding-top:12px}
+</style>
+<script type="importmap">{"imports":{"poplib-web":"/framework/index.js","pixi.js":"/vendor/pixi.mjs"}}</script>
+</head>
+<body>
+<header><h1>WinFish Web</h1><a href="/examples/resources/index.html">Resource Lab</a></header>
+<p>Classic browser port · Original 640 × 480 viewport · Local assets only</p>
+<section id="setup">
+<label for="folder">Select your extracted game installation folder</label>
+<input type="file" id="folder" webkitdirectory multiple>
+<label for="name">Temporary player name (original Latin bitmap font)</label>
+<input id="name" type="text" maxlength="15" value="Player" autocomplete="off">
+<button id="boot" disabled>Load classic game</button>
+</section>
+<div id="game"></div><p id="status" role="status">Select the folder containing properties/resources.xml.</p>
+<footer>Unofficial AGPL-3.0 preservation project. Title screen and mode selector preview; gameplay, profiles and music are not implemented yet. Game files stay on this device.
+<br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
+<script type="module" src="/examples/classic/main.mjs"></script>
+</body></html>

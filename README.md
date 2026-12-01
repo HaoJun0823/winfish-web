@@ -2,7 +2,7 @@
 
 An unofficial browser preservation project based on the WinFish interface
 and timing audit. It depends on the separate `poplib-web` repository.
-This is the resource integration scaffold and local asset preview tool, **not a playable game**.
+This is the first classic title screen and mode-selector port, **not yet a playable game**. Modernization is reserved for a later InsaniquariumOverhaul project.
 
 ## Layout
 
@@ -26,9 +26,10 @@ npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:5174/ and select your own game installation directory
-containing `properties/resources.xml`. The Resource Lab previews images, individual
-sprite cels and supported bitmap fonts. Game files are read only by your browser;
+Open http://127.0.0.1:5174/ and select your own extracted game installation directory
+containing `properties/resources.xml`. Load the classic title screen, wait for Play,
+and enter the original-style mode selector. Unimplemented game modes display a preview notice.
+The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
 No remote is configured. Both archives retain their independent `.git` directories.
@@ -50,6 +51,9 @@ python3 tools/audit_winfish.py ../WinFish-master.zip
 - See `LICENSES/UPSTREAM.md` for the license scope.
 - Original resource initialization path and Init group entry point are wired.
 - Resource Lab loads individual images and supported single-layer fonts.
-- The real WinFish manifest and assets are absent from the source ZIP.
-- Audio, full font compatibility, actual browser/GPU validation and gameplay are pending.
+- The original installation ZIP was tested locally; no original assets are included here.
+- Original asset audit passed all 326 resource definitions and 15 AU conversions.
+- TitleScreen, GameSelector and a simple notice dialog are implemented.
+- Profiles, actual browser/GPU/audio validation, full controls, MO3 music and gameplay are pending.
+- See [classic-first plan](docs/classic-first.md).
 - Do not publish translated proprietary game code or original assets without verifying rights.

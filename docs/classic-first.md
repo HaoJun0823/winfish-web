@@ -1,0 +1,57 @@
+# Classic-first development decision
+
+Keep winfish-web as the faithful browser port of the supplied WinFish source.
+Keep poplib-web a separate AGPLv3 compatibility framework. Once the classic
+gameplay, rules, timing, progression and saves have been verified, derive
+InsaniquariumOverhaul as a separate modernization project from a stable classic
+tag. Do not start the overhaul or rename this reference port yet.
+
+## Current milestone
+
+- 640×480 logical viewport and 28 ms fixed updates.
+- Original asset file loading from the user-selected game root.
+- TitleScreen: loading bar, Stinky, mask, ready fade and Play transition.
+  Source: WinFish/TitleScreen.cpp; WinFishApp.cpp:438–445, LoadingThreadProc.
+- GameSelector: bitmap background, mode buttons, original coordinates and
+  labels, mermaid blink/tail animation, hover speech and fresh-profile locks.
+  Source: WinFish/GameSelector.cpp; WinFishCommon.cpp MakeDialogButton2 and
+  DefaultDialogButtonSettings.
+- Basic NoticeDialog renders an original-style panel for lock messages, with
+  a simplified layout. It is not a complete port of Dialog.
+- Profile is temporary and only used to test the selector. Player selection,
+  real profiles, save formats, mode transitions, game entities and progression
+  are not ported. Adventure and other unfinished actions show a preview notice.
+- Windows-specific executable, DRM, purchasing and registration flows are not
+  ported. The title displays an explicit web preview label rather than claiming
+  the original executable version. Original bitmap Latin text is retained for
+  this milestone; modern Unicode and i18n are deferred to the overhaul.
+
+## Verification
+
+- Framework tests: 31/31.
+- Game integration tests: 3/3.
+- Real game resource audit: Init 14, Register 16, LoadingThread 296;
+  326 definitions loaded, no failures. Images/fonts decoded using Pillow
+  and loaded by the core; sound existence checked; all 15 AU payloads converted.
+- Actual title and menu command generation, Play transition and mode-lock
+  dialog verified using RecordingRenderer, not a browser GPU.
+- Browser PixiJS runtime could not be installed in the offline environment
+  (npm cache does not contain pixi.js). No npm lockfile or real browser rendering
+  / audio playback verification is claimed.
+
+Run the optional audit locally, after building both repositories and installing
+Pillow:
+
+```sh
+python3 tools/check_game_resources.py "../Insaniquarium Deluxe.zip"
+```
+
+This creates temporary decoded assets outside the repositories, deletes them
+on exit, and never adds them to Git.
+
+## Next classic milestone
+
+Implement original profile selection and settings/dialog semantics, then
+Board and the minimal Adventure Tank 1-1 gameplay path. Audit exact update
+order, RNG, initial fish/food/coin rules and original coordinates before adding
+new features. Reuse original asset IDs rather than redesigning the UI.

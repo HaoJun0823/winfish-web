@@ -76,7 +76,7 @@ python3 tools/audit_winfish.py ../WinFish-master.zip
 - Tank 1-3 economy, Niko, Oscar, strong Sylv, weapon upgrades and Itchy hatching are connected.
 - Tank 1-4 and 1-5 gameplay, five pet hatches, original-art pet selection, multiple invaders, and Tank 1-6 bonus scoring and progression are connected.
 - Bonus results use original artwork and the sequential purchase flow. The native animation and precise UI parity remain pending.
-- Tank 2-1 through 2-3 gameplay and cross-tank progress are connected. Exact Presto and bonus-pet behavior, original profile management and save formats, actual browser/GPU/audio validation, full controls and direct browser-native MO3 decoding are pending.
+- Tank 2-1 through 2-3 gameplay and cross-tank progress are connected. Direct browser-native MO3 decoding is implemented via the official libopenmpt WebAssembly runtime; exact Presto and bonus-pet behavior, original profile management and save formats, full browser/GPU validation and full controls remain pending.
 - See [Tank 2 core mechanics](docs/tank-2-core.md) and [Tank 2 completion](docs/tank-2-complete.md).
 - See [Tank 1 completion milestone](docs/tank-1-complete.md).
 - See [third-level source audit](docs/tank-1-3.md) and [consolidated acceptance checklist](docs/classic-acceptance.md).
@@ -205,19 +205,25 @@ tone scheduler and portable singing state now use those local
 files. Music and SFX have separate controls in the original-style
 Options dialog, and settings are included in player JSON backups.
 
-To enable original background music, prepare your own MO3
-files locally with a shared libopenmpt library:
+Original background music now plays directly from the three `.mo3`
+modules in the selected game root. The official libopenmpt 0.8.10
+WebAssembly runtime is vendored in the `poplib-web` submodule and
+decodes the modules in the browser; no Python, shared library or
+audio conversion is required. The decoder streams short PCM blocks
+into Web Audio and follows the original order table (intro segment,
+then loop segment). Nothing is uploaded or shipped: the WASM runtime
+is the only bundled binary, and the player's modules stay local.
+
+`tools/prepare_music.py` remains as a fallback path: if the three
+MO3 modules are missing from the selected folder, the game looks for
+pre-rendered `music/web/*.wav` clips instead. To create them on a
+machine with libopenmpt installed:
 
 ```sh
 python3 tools/prepare_music.py "/path/to/Insaniquarium Deluxe"
-# Optional smaller WAV output:
-python3 tools/prepare_music.py "/path/to/Insaniquarium Deluxe" --rate 22050
 ```
 
-Select the same original game root again. The `music/web` clips
-remain local and are not shipped in this repository. Without them
-the game still loads and uses SFX and local fish songs. Press
-Enable audio if browser autoplay is blocked. See
+Press Enable audio if browser autoplay is blocked. See
 [Audio and settings](docs/audio-settings.md) for the 12 cue
 mappings, source references and remaining fidelity limitations.
 

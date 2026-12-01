@@ -1,5 +1,5 @@
-import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont} from 'poplib-web';
-import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile} from '/dist/index.js';
+import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont} from 'poplib-web';
+import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,openmptMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
 let renderer,game,resources,sounds,music,settings,fishSongs,glyphCache,busy=false,pendingSave=null,storyText,storyTextLocale="en",fishBios,saveReadVersion=0,bioReadVersion=0;
@@ -205,10 +205,20 @@ boot.addEventListener('click',async()=>{
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
   // Construct/resume audio inside the initial trusted click, before renderer awaits.
   const audioError=e=>{console.warn('Audio playback:',e);audioMessage('Audio blocked or unavailable. Press Enable audio to retry.');};
-  try{sounds=typeof AudioContext==='function'?new WebAudioSoundManager(source,audioError):new BrowserSoundManager(source,audioError);}catch(e){sounds=new BrowserSoundManager(source,audioError);}
-  music=new BrowserMusicPlayer(source,audioError);unlockAudio();
-  const available=CLASSIC_MUSIC_NAMES.filter(n=>music.has(classicMusicCue(n))).length;
-  audioMessage(available===CLASSIC_MUSIC_NAMES.length?'Local MO3-derived music cues found.':'Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');
+  const audioContext=typeof AudioContext==='function'?new AudioContext():null;
+  try{sounds=audioContext?new WebAudioSoundManager(source,audioError,audioContext):new BrowserSoundManager(source,audioError);}catch(e){sounds=new BrowserSoundManager(source,audioError);}
+  // Prefer decoding the player's original MO3 modules in the browser. The WAV
+  // path stays as a fallback for installations without the three modules.
+  const native=!!audioContext&&CLASSIC_MUSIC_NAMES.every(n=>!!source.getFile(openmptMusicCue(n).file));
+  music=native?new OpenmptMusicPlayer(audioContext,source,audioError):new BrowserMusicPlayer(source,audioError);
+  unlockAudio();
+  if(music instanceof OpenmptMusicPlayer){
+   try{await music.Prepare();audioMessage('Local MO3-derived music cues found.');}
+   catch(e){console.warn('MO3 decoder:',e);music.Dispose();music=new BrowserMusicPlayer(source,audioError);audioMessage('Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');}
+  }else{
+   const available=CLASSIC_MUSIC_NAMES.filter(n=>music.has(classicMusicCue(n))).length;
+   audioMessage(available===CLASSIC_MUSIC_NAMES.length?'Local MO3-derived music cues found.':'Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');
+  }
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
   if(new URLSearchParams(location.search).get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480);
   else renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0});
@@ -223,7 +233,7 @@ boot.addEventListener('click',async()=>{
     playerName:selected.name,persistRuns:true,language:ui.locale,storyText,storyTextLocale,fishBios,fishSongs,
     requestFishName:requestFishName,
     playSample:(id,opts)=>sounds.PlaySample(id,opts),stopSampleGroup:group=>sounds.StopGroup(group),stopSamples:()=>sounds.StopAll(),
-    onMusic:cue=>music.Play(cue?classicMusicCue(cue):null),onMusicPause:paused=>music.SetPaused(paused),onAudioPause:paused=>sounds.SetPaused(paused),onSettings:applySettings,toggleFullscreen,onStatus:message,
+    onMusic:cue=>music.Play(cue?(music instanceof OpenmptMusicPlayer?openmptMusicCue(cue):classicMusicCue(cue)):null),onMusicPause:paused=>music.SetPaused(paused),onAudioPause:paused=>sounds.SetPaused(paused),onSettings:applySettings,toggleFullscreen,onStatus:message,
     onScreen:screenChanged
   });
   game.BindInput(renderer.canvas);

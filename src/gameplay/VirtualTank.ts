@@ -1,0 +1,240 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Source-guided persistent virtual aquarium. This mode must not reuse Adventure
+// death, dollar economy, temporary fish ownership or three-egg victory rules.
+import type {ClassicProfile} from './Profile.js';
+
+export const VIRTUAL_SPECIES=['guppy','oscar','penta','grubber','gekko','breeder','ultra','bi','ball','sylvester'] as const;
+export type VirtualSpecies=typeof VIRTUAL_SPECIES[number];
+export type VirtualDiet='pellet'|'guppy'|'star'|'larva'|'oscar'|'ultra'|'chicken'|'pizza'|'ice-cream';
+export const VIRTUAL_NAMES:Record<VirtualSpecies,string>={guppy:'Guppy',oscar:'Carnivore',penta:'Starcatcher',grubber:'Guppycruncher',gekko:'Beetlemuncher',breeder:'Breeder',ultra:'Ultravore',bi:'Bilaterus Fish',ball:'Ball Fish',sylvester:'Sylvester Fish'};
+const DIETS:Record<VirtualSpecies,VirtualDiet>={guppy:'pellet',oscar:'guppy',penta:'star',grubber:'guppy',gekko:'larva',breeder:'pellet',ultra:'oscar',bi:'guppy',ball:'ice-cream',sylvester:'oscar'};
+const PRICES:Record<VirtualSpecies,number>={guppy:25,oscar:100,penta:2500,grubber:2500,gekko:3500,breeder:5000,ultra:10000,bi:10000,ball:20000,sylvester:15000};
+export type VirtualColor='normal'|'colored'|'rainbow';
+export type ShellValue=1|2|3|5|10|20;
+const SHELL_VALUES=[1,2,3,5,10,20] as const;
+const COLORS=['normal','colored','rainbow'] as const;
+const DIET_LIST=['pellet','guppy','star','larva','oscar','ultra','chicken','pizza','ice-cream'] as const;
+export interface FishOffer{kind:'fish';species:VirtualSpecies;color:VirtualColor;tint:number;price:number;name?:string;diet?:VirtualDiet;}
+export type VirtualOffer=FishOffer|{kind:'bubbulator'|'attractor'|'food-upgrade';price:number}|{kind:'background';price:number;background:number};
+export interface VirtualFish{
+ id:number;species:VirtualSpecies;name:string;price:number;color:VirtualColor;tint:number;diet:VirtualDiet;
+ boughtAt:number;boughtDay:number;size:0|1|2|3;growth:number;growthNeeded:number;
+ mood:number;fedToday:number;lastFedDay:number;hunger:number;coinTicks:number;coinInterval:number;
+ x:number;y:number;vx:number;vy:number;frame:number;
+}
+export interface VirtualFood{x:number;y:number;diet:VirtualDiet;age:number;}
+export interface VirtualShell{x:number;y:number;value:ShellValue;age:number;bottom:number;}
+export interface VirtualTankData{
+ version:1;day:number;tick:number;fish:VirtualFish[];pets:number[];background:number;backgrounds:number[];
+ bubbulator:boolean;attractor:boolean;attractorOn:boolean;foodUpgrade:boolean;showNames:boolean;
+ bought:boolean[];offers:VirtualOffer[];food:VirtualFood[];shells:VirtualShell[];petTimers:number[];
+}
+const DAY=86400000;
+const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
+export const virtualDay=(ms:number)=>{const d=new Date(ms);return Math.floor((ms-d.getTimezoneOffset()*60000)/DAY);};
+export function virtualFishPrice(species:VirtualSpecies,color:VirtualColor){
+ return species==='guppy'?color==='rainbow'?2500:color==='colored'?500:25:
+ species==='oscar'?color==='rainbow'?5000:color==='colored'?1000:100:PRICES[species];
+}
+export const virtualCapacity=(d:VirtualTankData)=>d.bubbulator?20:10;
+export const virtualPetCap=(p:ClassicProfile)=>Math.min((p.bonusItemId??0)>=6?7:(p.bonusItemId??0)>=5?4:3,p.unlockedPets.length);
+export const virtualSellPrice=(f:VirtualFish,now:number)=>now>=f.boughtAt&&now-f.boughtAt<DAY&&virtualDay(now)===f.boughtDay?f.price:Math.floor(f.price/2)*(f.species==='ball'?Math.min(3,f.size+1):f.species==='sylvester'&&f.size>=2?3:1);
+export const virtualName=(name:string)=>name.trim().replace(/[^\x20-\x7e]/g,'').slice(0,15);
+function dailyRandom(name:string,day:number){
+ let x=(day^0x7a8f7b91)>>>0;for(const c of name)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;
+ return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+}
+function stock(p:ClassicProfile,d:VirtualTankData,day:number):VirtualOffer[]{
+ const r=dailyRandom(p.name,day),n=(max:number)=>Math.floor(r()*max);
+ const fish=(species:VirtualSpecies,color:VirtualColor='normal'):FishOffer=>({kind:'fish',species,color,tint:color==='normal'?0xffffff:[0x85c8ff,0xff98d5,0x8ce5a1,0xffd58c,0xbfa4ff][n(5)],price:virtualFishPrice(species,color)});
+ const colored=(species:'guppy'|'oscar')=>fish(species,n(30)===0?'rainbow':'colored');
+ const special=()=>{const roll=n(100),species:VirtualSpecies=roll<26?'penta':roll<51?'grubber':roll<76?'gekko':roll<86?'breeder':roll<91?'ultra':roll<94?'bi':roll<97?'ball':'sylvester';return fish(species);};
+ const a=special(),b=n(4)<3?colored(n(2)?'guppy':'oscar'):special();
+ const item:VirtualOffer=!d.bubbulator?{kind:'bubbulator',price:20000}:!d.attractor?{kind:'attractor',price:50000}:!d.foodUpgrade?{kind:'food-upgrade',price:20000}:!d.fish.some(f=>f.name==='Cookie')?{...fish('gekko'),price:50000,name:'Cookie',diet:'chicken'}:special();
+ const candidates=[1,2,3,4,5,6].filter(i=>!d.backgrounds.includes(i)&&(i!==6||n(5)===0));
+ const background:VirtualOffer=candidates.length?{kind:'background',price:15000,background:candidates[((day%candidates.length)+candidates.length)%candidates.length]}:special();
+ return [fish('guppy'),fish('oscar'),item,colored('guppy'),colored('oscar'),a,b,background];
+}
+export function newVirtualTank(p:ClassicProfile,now:number):VirtualTankData{
+ const d:VirtualTankData={version:1,day:virtualDay(now),tick:0,fish:[],pets:[],background:1,backgrounds:[1],bubbulator:false,attractor:false,attractorOn:false,foodUpgrade:false,showNames:true,bought:Array(8).fill(false),offers:[],food:[],shells:[],petTimers:Array(24).fill(0)};
+ d.offers=stock(p,d,d.day);return d;
+}
+const integer=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
+const number=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+const uniqueInts=(v:unknown,min:number,max:number,cap:number):v is number[]=>Array.isArray(v)&&v.length<=cap&&new Set(v).size===v.length&&v.every(i=>integer(i,min,max));
+const validName=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=15&&virtualName(v)===v;
+function validOffer(o:any):o is VirtualOffer{
+ if(!o||!integer(o.price,0,50000))return false;
+ if(o.kind==='background')return integer(o.background,1,6)&&o.price===15000;
+ if(o.kind==='bubbulator'||o.kind==='food-upgrade')return o.price===20000;
+ if(o.kind==='attractor')return o.price===50000;
+ if(o.kind!=='fish'||!VIRTUAL_SPECIES.includes(o.species)||!COLORS.includes(o.color)||!integer(o.tint,0,0xffffff))return false;
+ if(o.name!==undefined)return o.name==='Cookie'&&o.species==='gekko'&&o.diet==='chicken'&&o.price===50000;
+ return o.price===virtualFishPrice(o.species,o.color)&&o.diet===undefined;
+}
+export function validateVirtualTank(value:unknown,p:ClassicProfile):VirtualTankData{
+ const v=value as VirtualTankData;
+ const fail=()=>{throw Error('Invalid Virtual Tank checkpoint');};
+ if(!v||v.version!==1||!integer(v.day,-100000,1000000)||!integer(v.tick,0,Number.MAX_SAFE_INTEGER)||
+   !['bubbulator','attractor','attractorOn','foodUpgrade','showNames'].every(k=>typeof (v as any)[k]==='boolean')||
+   v.attractorOn&&!v.attractor||!uniqueInts(v.backgrounds,1,6,6)||!v.backgrounds.includes(v.background)||
+   !uniqueInts(v.pets,0,23,virtualPetCap(p))||!v.pets.every(i=>p.unlockedPets.includes(i))||
+   !Array.isArray(v.petTimers)||v.petTimers.length!==24||v.petTimers.some(n=>!integer(n,0,1000000))||
+   !Array.isArray(v.bought)||v.bought.length!==8||v.bought.some(b=>typeof b!=='boolean')||
+   !Array.isArray(v.offers)||v.offers.length!==8||!v.offers.every(validOffer)||
+   !Array.isArray(v.fish)||v.fish.length>virtualCapacity(v)||!uniqueInts(v.fish.map(f=>f?.id),0,virtualCapacity(v)-1,virtualCapacity(v)))fail();
+ for(const f of v.fish)if(!VIRTUAL_SPECIES.includes(f.species)||!validName(f.name)||!integer(f.price,0,50000)||
+   !COLORS.includes(f.color)||!integer(f.tint,0,0xffffff)||!DIET_LIST.includes(f.diet)||
+   !integer(f.boughtAt,0,8640000000000000)||!integer(f.boughtDay,-100000,1000000)||
+   !integer(f.size,0,3)||!integer(f.growth,0,160)||!integer(f.growthNeeded,12,20)||
+   !integer(f.mood,0,6)||!integer(f.fedToday,0,3)||!integer(f.lastFedDay,-100000,1000000)||
+   !integer(f.hunger,-1,1400)||!integer(f.coinTicks,0,100000)||!integer(f.coinInterval,4320,4519)||
+   !number(f.x,0,600)||!number(f.y,60,440)||!number(f.vx,-6,6)||!number(f.vy,-6,6)||!integer(f.frame,0,9))fail();
+ if(!Array.isArray(v.food)||v.food.length>32||v.food.some(f=>!f||!DIET_LIST.includes(f.diet)||!number(f.x,0,640)||!number(f.y,0,480)||!integer(f.age,0,10000)))fail();
+ if(!Array.isArray(v.shells)||v.shells.length>100||v.shells.some(c=>!c||!SHELL_VALUES.includes(c.value)||!number(c.x,0,640)||!number(c.y,0,480)||!integer(c.age,0,100000)||!integer(c.bottom,0,200)))fail();
+ // Reconstruct known fields only; never preserve unexpected imported object keys.
+ const {version,day,tick,pets,background,backgrounds,bubbulator,attractor,attractorOn,foodUpgrade,showNames,bought}=v;
+ return {version,day,tick,pets:[...pets],background,backgrounds:[...backgrounds],bubbulator,attractor,attractorOn,foodUpgrade,showNames,bought:[...bought],petTimers:[...v.petTimers],
+   offers:v.offers.map(o=>o.kind==='fish'?{kind:o.kind,species:o.species,color:o.color,tint:o.tint,price:o.price,...(o.name?{name:o.name,diet:o.diet}:{})}:o.kind==='background'?{kind:o.kind,background:o.background,price:o.price}:{kind:o.kind,price:o.price}),
+   fish:v.fish.map(f=>({id:f.id,species:f.species,name:f.name,price:f.price,color:f.color,tint:f.tint,diet:f.diet,boughtAt:f.boughtAt,boughtDay:f.boughtDay,size:f.size,growth:f.growth,growthNeeded:f.growthNeeded,mood:f.mood,fedToday:f.fedToday,lastFedDay:f.lastFedDay,hunger:f.hunger,coinTicks:f.coinTicks,coinInterval:f.coinInterval,x:f.x,y:f.y,vx:f.vx,vy:f.vy,frame:f.frame})),
+   food:v.food.map(f=>({x:f.x,y:f.y,diet:f.diet,age:f.age})),shells:v.shells.map(c=>({x:c.x,y:c.y,value:c.value,age:c.age,bottom:c.bottom}))};
+}
+export class VirtualTankModel{
+ readonly data:VirtualTankData;
+ constructor(readonly profile:ClassicProfile,private readonly save:()=>void=()=>{},private readonly random:()=>number=Math.random,private readonly clock:()=>number=Date.now,private readonly sound:(s:string)=>void=()=>{}){
+  this.data=profile.virtualTank??newVirtualTank(profile,clock());profile.virtualTank=this.data;this.refreshDay();
+ }
+ get capacity(){return virtualCapacity(this.data);}
+ get petLimit(){return virtualPetCap(this.profile);}
+ get foodLimit(){return clamp(this.data.fish.filter(f=>f.diet==='pellet').length,5,9);}
+ private rand(n:number){return Math.floor(this.random()*n);}
+ refreshDay(){
+   const d=this.data,day=virtualDay(this.clock());if(day<=d.day)return false;
+   for(const f of d.fish){f.mood=Math.max(0,f.mood-Math.max(0,day-f.lastFedDay-1));f.fedToday=0;f.lastFedDay=day-1;}
+   d.day=day;d.bought=Array(8).fill(false);d.offers=stock(this.profile,d,day);this.save();return true;
+ }
+ offerName(o:VirtualOffer){return o.kind==='fish'?o.name??(o.color==='normal'?'':o.color==='rainbow'?'Rainbow ':'Colorful ')+VIRTUAL_NAMES[o.species]:o.kind==='bubbulator'?'Bubbulator':o.kind==='attractor'?'Alien Attractor':o.kind==='food-upgrade'?'Food Upgrade':`Backdrop ${o.kind==='background'?o.background:1}`;}
+ purchaseProblem(slot:number,expected?:VirtualOffer):string|null{
+   this.refreshDay();const o=this.data.offers[slot];
+   if(!o||this.data.bought[slot]||expected&&JSON.stringify(o)!==JSON.stringify(expected))return 'Sold out. Check back tomorrow!';
+   if(this.profile.shells<o.price)return 'Not enough shells.';
+   if(o.kind==='fish'&&this.data.fish.length>=this.capacity)return 'Your fishtank is full.';
+   if(o.kind==='background'&&this.data.backgrounds.includes(o.background)||o.kind==='bubbulator'&&this.data.bubbulator||o.kind==='attractor'&&this.data.attractor||o.kind==='food-upgrade'&&this.data.foodUpgrade)return 'Already purchased.';
+   return null;
+ }
+ purchase(slot:number,name?:string,expected?:VirtualOffer):boolean{
+  const d=this.data;if(this.purchaseProblem(slot,expected))return false;const o=d.offers[slot];
+  if(o.kind==='fish'){
+   const fishName=virtualName(name??o.name??VIRTUAL_NAMES[o.species]);if(!fishName)return false;
+   const id=Array.from({length:this.capacity},(_,i)=>i).find(i=>!d.fish.some(f=>f.id===i))!;
+   d.fish.push({id,species:o.species,name:fishName,price:o.price,color:o.color,tint:o.tint,diet:o.diet??DIETS[o.species],boughtAt:this.clock(),boughtDay:d.day,size:o.species==='sylvester'?1:0,growth:0,growthNeeded:12+this.rand(9),mood:3,fedToday:0,lastFedDay:d.day-1,hunger:500,coinTicks:0,coinInterval:4320+this.rand(200),x:20+this.rand(440),y:100+this.rand(240),vx:0.6,vy:0.25,frame:0});
+  }else if(o.kind==='bubbulator')d.bubbulator=true;
+  else if(o.kind==='attractor'){d.attractor=true;d.attractorOn=true;}
+  else if(o.kind==='food-upgrade')d.foodUpgrade=true;
+  else if(o.kind==='background'){d.backgrounds.push(o.background);d.backgrounds.sort((a,b)=>a-b);d.background=o.background;}
+  this.profile.shells-=o.price;d.bought[slot]=true;this.sound('BUY');this.save();return true;
+ }
+ rename(id:number,name:string){const f=this.data.fish.find(f=>f.id===id),n=virtualName(name);if(!f||!n)return false;f.name=n;this.save();return true;}
+ sellPrice(id:number){const f=this.data.fish.find(f=>f.id===id);return f?virtualSellPrice(f,this.clock()):0;}
+ sell(id:number){
+  const d=this.data,f=d.fish.find(f=>f.id===id);if(!f)return false;
+  this.profile.shells=Math.min(9999999,this.profile.shells+this.sellPrice(id));d.fish=d.fish.filter(other=>other!==f);
+  this.sound('BUY');this.save();return true;
+ }
+ setPets(ids:readonly number[]){
+  if(!uniqueInts(ids,0,23,this.petLimit)||!ids.every(i=>this.profile.unlockedPets.includes(i)))return false;
+  this.data.pets=[...ids];this.save();return true;
+ }
+ setBackground(id:number){if(!this.data.backgrounds.includes(id))return false;this.data.background=id;this.save();return true;}
+ sellBackground(){
+  const d=this.data;if(d.backgrounds.length<=1)return false;
+  const old=d.background;d.backgrounds=d.backgrounds.filter(i=>i!==old);d.background=d.backgrounds.find(i=>i>old)??d.backgrounds[0];
+  this.profile.shells=Math.min(9999999,this.profile.shells+10000);this.save();return true;
+ }
+ setShowNames(v:boolean){this.data.showNames=v;this.save();}
+ setAttractor(v:boolean){if(!this.data.attractor)return false;this.data.attractorOn=v;this.save();return true;}
+ dropFood(x:number,y:number,diet:VirtualDiet='pellet'){
+  if(x<20||x>620||y<65||y>405||!DIET_LIST.includes(diet)||this.data.food.length>=32)return false;
+  if(diet==='pellet'&&this.data.food.filter(f=>f.diet==='pellet').length>=this.foodLimit)return false;
+  if(diet!=='pellet'&&!this.data.fish.some(f=>f.diet===diet))return false;
+  this.data.food.push({x,y,diet,age:0});this.sound('DROPFOOD');return true;
+ }
+ get requiredFoods(){return [...new Set(this.data.fish.filter(f=>f.diet!=='pellet').map(f=>f.diet))];}
+ feedSpecial(){
+  let count=0;for(const diet of this.requiredFoods){
+   const needed=this.data.fish.filter(f=>f.diet===diet).length-this.data.food.filter(f=>f.diet===diet).length;
+   for(let i=0;i<needed;i++)if(this.dropFood(80+this.rand(470),80+this.rand(80),diet))count++;
+  }return count;
+ }
+ feedFish(f:VirtualFish){
+  this.refreshDay();const pellet=f.diet==='pellet';f.hunger=Math.min(pellet?800:1300,f.hunger+(pellet?500:900));
+  if(f.fedToday>=3)return;
+  f.fedToday++;if(f.fedToday===3){f.mood=Math.min(6,f.mood+1);f.lastFedDay=this.data.day;}
+  if(f.species==='guppy'||f.species==='breeder'||f.species==='ball'||f.species==='sylvester'){
+   f.growth+=f.diet==='pellet'&&this.data.foodUpgrade?2:1;
+   if(f.size<2&&f.growth>=f.growthNeeded){f.growth=0;f.size=(f.size+1) as 1|2;if(f.species==='ball')f.diet=f.size===1?'chicken':'pizza';if(f.species==='sylvester')f.diet='ultra';this.sound('GROW');}
+   else if(f.species==='guppy'&&f.color==='normal'&&f.size===2&&f.growth>=f.growthNeeded*8){f.size=3;f.growth=0;this.sound('CROWNED');}
+   f.growth=Math.min(f.growth,160);
+  }
+  this.save();
+ }
+ private spawnShell(x:number,y:number,value:ShellValue){if(this.data.shells.length<100)this.data.shells.push({x:clamp(x,20,600),y:clamp(y,65,405),value,age:0,bottom:0});}
+ collect(x:number,y:number){
+  const c=[...this.data.shells].reverse().find(c=>Math.abs(c.x-x)<28&&Math.abs(c.y-y)<28);
+  if(!c)return false;this.collectShell(c);return true;
+ }
+ private collectShell(c:VirtualShell){
+  if(!this.data.shells.includes(c))return;
+  this.data.shells=this.data.shells.filter(v=>v!==c);this.profile.shells=Math.min(9999999,this.profile.shells+c.value);this.sound('POINTS');this.save();
+ }
+ private value(f:VirtualFish):ShellValue|0{
+  if(f.species==='guppy')return [0,1,2,5][f.size] as ShellValue|0;
+  if(f.species==='oscar'||f.species==='penta')return 5;
+  if(f.species==='gekko')return 10;
+  if(f.species==='ultra')return 20;
+  if(f.species==='ball')return [1,2,5,5][f.size] as ShellValue;
+  if(f.species==='sylvester')return f.size<2?10:20;
+  return 2;
+ }
+ tick(){
+  const d=this.data;d.tick++;
+  if(d.tick%150===0)this.refreshDay();
+  for(const f of d.fish){
+   f.hunger=Math.max(-1,f.hunger-1);
+   const size=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80,half=size/2;
+   const target=f.hunger<500?d.food.filter(p=>p.diet===f.diet).sort((a,b)=>Math.hypot(a.x-f.x-half,a.y-f.y-half)-Math.hypot(b.x-f.x-half,b.y-f.y-half))[0]:undefined;
+   if(target){
+    const dx=target.x-f.x-half,dy=target.y-f.y-half,dist=Math.hypot(dx,dy)||1;
+    if(dist<18){d.food=d.food.filter(p=>p!==target);this.feedFish(f);this.sound('SLURP');}
+    else{f.vx=clamp(f.vx+dx/dist*.25,-2.8,2.8);f.vy=clamp(f.vy+dy/dist*.25,-2.2,2.2);}
+   }else if(d.tick%40===f.id%40){f.vx=clamp(f.vx+(this.random()-.5)*.9,-1.5,1.5);f.vy=clamp(f.vy+(this.random()-.5)*.6,-.8,.8);}
+   f.x+=f.vx;f.y+=f.vy;
+   if(f.x<10||f.x>630-size){f.x=clamp(f.x,10,630-size);f.vx=-f.vx||.5;}
+   if(f.y<90||f.y>450-size){f.y=clamp(f.y,90,450-size);f.vy=-f.vy||.4;}
+   f.frame=Math.floor(d.tick/3)%10;
+   const interval=Math.max(360,f.coinInterval-f.mood*540);
+   f.coinTicks=Math.min(interval,f.coinTicks+1);
+   if(f.hunger>=0&&f.coinTicks>=interval){
+    f.coinTicks=0;
+    if(f.species==='grubber'){if(this.requiredFoods.includes('larva'))this.dropFood(f.x+half,f.y+half,'larva');}
+    else if(f.species==='breeder'){if(f.size>=1&&this.requiredFoods.includes('guppy'))this.dropFood(f.x+half,f.y+half,'guppy');}
+    else {const value=this.value(f);if(value)this.spawnShell(f.x+half,f.y+half,value);}
+   }
+  }
+  for(const f of d.food){f.age++;f.y=Math.min(435,f.y+(f.diet==='larva'?-.3:.65));}
+  d.food=d.food.filter(f=>f.age<600&&f.y>65);
+  for(const c of d.shells){c.age++;c.y=Math.min(425,c.y+((d.pets.includes(10))?.8:1.5));if(c.y>=425)c.bottom++;}
+  d.shells=d.shells.filter(c=>c.bottom<200);
+  // A conservative first subset of virtual-specific pet support, not Adventure
+  // coin rates or mortal-fish behavior. All selected pets can be displayed.
+  for(const id of d.pets){
+   const timer=Math.min(1000000,d.petTimers[id]+1);d.petTimers[id]=timer;
+   if(id===6&&timer>=1080+id*13){d.petTimers[id]=0;this.spawnShell(220,220,2);}
+   if(id===1&&timer>=1224){d.petTimers[id]=0;this.spawnShell(135,300,10);}
+   if(id===11&&timer>=1080+id*13){d.petTimers[id]=0;this.spawnShell(340,260,5);}
+   if(id===4&&timer>=65&&d.fish.some(f=>f.diet==='pellet'&&f.hunger<300)){d.petTimers[id]=0;this.dropFood(280,110);}
+   if((id===0||id===5)&&timer>=40){d.petTimers[id]=0;const c=d.shells.find(c=>id===5||c.y>385);if(c)this.collectShell(c);}
+  }
+  if(d.tick%180===0)this.save();
+ }
+}

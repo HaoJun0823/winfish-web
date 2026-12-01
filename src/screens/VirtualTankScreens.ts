@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
+import {VirtualTankModel,VIRTUAL_NAMES,type VirtualFish,type VirtualOffer,type VirtualSpecies,type VirtualColor,type ShellValue} from '../gameplay/VirtualTank.js';
+import {PET_ART} from '../gameplay/Tank1Model.js';
+const ART:Record<VirtualSpecies,[string,number,number]>={guppy:['SMALLSWIM',0,80],oscar:['SMALLSWIM',4,80],penta:['STARCATCHER',0,80],grubber:['GRUBBER',0,80],gekko:['GEKKO',0,80],breeder:['BREEDER',6,80],ultra:['ULTRA',0,160],bi:['BILATERUS',2,80],ball:['BALLS',0,50],sylvester:['MINISYLV',0,80]};
+const PET_NAMES=['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto','Brinkley','Nostradamus','Stanley','Walter'];
+function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:number,color:VirtualColor,tint:number,frame:number,x:number,y:number,w:number,mirror=false,hungry=false){
+ let [art,row,cell]=ART[species];
+ if(species==='guppy'){row=size===3?3:size;if(hungry)art='HUNGRYSWIM';}
+ else if(species==='oscar'&&hungry)art='HUNGRYSWIM';
+ else if(species==='breeder')row=Math.min(2,size);
+ else if(species==='ball')row=[0,2,1][Math.min(2,size)];
+ else if(species==='sylvester'&&size>=2){art='SYLV';cell=160;}
+ const image=res.GetImageThrow('IMAGE_'+art);
+ g.PushState();
+ if(color!=='normal'){g.SetColorizeImages(true);g.SetColor(new Color(color==='rainbow'?[0xff9da3,0xf6dc80,0x9decb8,0x9ec4ff,0xe5a6ff][Math.floor(frame/2)]:tint));}
+ g.DrawImageMirror(image,new Rect(Math.trunc(x),Math.trunc(y),w,w),new Rect(frame*cell,row*cell,cell,cell),mirror);
+ g.PopState();
+}
+function shell(g:Graphics,res:ResourceManager,value:ShellValue,x:number,y:number,frame:number){
+ if(value===20)g.DrawImage(res.GetImageThrow('IMAGE_MONEYBAG'),x-18,y-18);
+ else g.DrawImageCel(res.GetImageThrow('IMAGE_SHELLS'),x-16,y-16,frame%20,value===1?0:value===2?1:value===10?3:2);
+}
+abstract class VirtualScreen extends Widget implements ButtonListener{
+ constructor(protected readonly res:ResourceManager,readonly model:VirtualTankModel,protected readonly click:()=>void){super();this.Resize(0,0,640,480);}
+ protected im(id:string){return this.res.GetImageThrow('IMAGE_'+id);}
+ protected label(g:Graphics,s:string,x:number,y:number,font='JUNGLEFEVER10OUTLINE',color=Color.White,align:'left'|'center'|'right'='center'){
+  const f=this.res.GetFontThrow('FONT_'+font);g.SetFont(f);g.SetColor(color);
+  g.DrawString(s,Math.trunc(x-(align==='center'?f.StringWidth(s)/2:align==='right'?f.StringWidth(s):0)),y);
+ }
+ protected button(id:number,label:string,x:number,y:number,w:number,art='MAINBUTTON'){
+  const i=this.im(art),cw=Math.floor(i.mWidth/3),b=new DialogButton(i,id,this);
+  b.mNormalRect=new Rect(0,0,cw,i.mHeight);b.mOverRect=new Rect(cw,0,cw,i.mHeight);b.mDownRect=new Rect(cw*2,0,cw,i.mHeight);
+  b.mLabel=label;b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.SetColor(0,new Color(0xfff000));b.SetColor(1,Color.White);b.Resize(x,y,w,i.mHeight);this.AddWidget(b);return b;
+ }
+ protected title(g:Graphics,s:string){
+  g.DrawImageBox(new Rect(-5,-5,650,490),this.im('SCREENBACK'));
+  g.DrawImageBox(new Rect(20,0,600,this.im('SCREENTITLE').mHeight),this.im('SCREENTITLE'));
+  this.label(g,s,320,25,'JUNGLEFEVER17OUTLINE',new Color(0xffc800));
+ }
+ ButtonPress(){this.click();}
+ abstract ButtonDepress(id:number):void;
+ override Update(){this.MarkDirty();}
+}
+export type VirtualAction='store'|'fish'|'pets'|'feed'|'tank'|'back';
+const ACTIONS=['store','fish','pets','feed','tank','back'] as const;
+export class VirtualTankScreen extends VirtualScreen{
+ private actionButtons:ButtonWidget[]=[];
+ private hold:{x:number;y:number}|null=null;
+ paused=false;
+ constructor(res:ResourceManager,model:VirtualTankModel,click:()=>void,private readonly action:(a:VirtualAction)=>void){
+  super(res,model,click);
+  [70,144,216,290,364,438].forEach((x,id)=>{
+   const b=new ButtonWidget(id,this);b.Resize(x,2,58,60);b.mButtonImage=this.im('MENUBTNU');b.mOverImage=this.im('MENUBTNO');b.mDownImage=this.im('MENUBTND2');b.mDoFinger=true;
+   const icon=[2,3,4,1,5,0][id],child=new class extends Widget{override Draw(g:Graphics){g.DrawImageCel(res.GetImageThrow('IMAGE_TROPHYBUTTONS'),6,2,icon);const font=res.GetFontThrow('FONT_TINY');g.SetFont(font);g.SetColor(new Color(0xaaffaa));const s=ACTIONS[id].toUpperCase();g.DrawString(s,Math.floor((58-font.StringWidth(s))/2),55);}}();
+   child.Resize(0,0,58,60);child.mMouseVisible=false;b.AddWidget(child);this.AddWidget(b);this.actionButtons.push(b);
+  });
+  this.sync();
+ }
+ private sync(){this.actionButtons[1].mVisible=this.model.data.fish.length>0;this.actionButtons[2].mVisible=this.model.profile.unlockedPets.length>0;this.actionButtons[3].mVisible=this.model.requiredFoods.length>0;}
+ ButtonDepress(id:number){this.hold=null;this.action(ACTIONS[id]);}
+ override MouseDown(x:number,y:number){if(this.paused)return;if(!this.model.collect(x,y)&&this.model.dropFood(x,y))this.hold={x,y};}
+ override MouseMove(x:number,y:number){if(this.hold)this.hold={x,y};}
+ override MouseUp(){this.hold=null;}
+ override Update(){if(!this.paused){if(this.hold&&this.model.data.tick%15===0)this.model.dropFood(this.hold.x,this.hold.y);this.model.tick();this.sync();}this.MarkDirty();}
+ override Draw(g:Graphics){
+  const d=this.model.data,im=(s:string)=>this.im(s);
+  g.DrawImage(im('AQUARIUM'+d.background),0,0);
+  g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);const wave=im('WAVE'),frame=wave.GetAnimCel(d.tick);
+  if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
+  if(d.bubbulator){g.DrawImageCel(im('BUBBULATOR'),478,368,0,Math.floor(d.tick%500/3)%20);}
+  if(d.attractor){g.DrawImage(im('AA_BOTTOM'),18,365);if(d.attractorOn){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImage(im('AA_GLOW'),18,340);g.PopState();}}
+  for(const f of d.fish){const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,f.vx>0,f.hunger<300);
+   if(d.showNames)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',f.hunger<300?new Color(0xd6cf29):Color.White);}
+  for(const p of d.food){
+   if(p.diet==='pellet')g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,d.foodUpgrade?2:0);
+   else if(p.diet==='guppy'||p.diet==='oscar'||p.diet==='ultra')drawFish(g,this.res,p.diet,0,'normal',0xffffff,Math.floor(p.age/4)%10,p.x-20,p.y-20,40);
+   else if(p.diet==='star')shell(g,this.res,3,p.x,p.y,p.age);
+   else if(p.diet==='larva')g.DrawImageCel(im('MONEY'),p.x-36,p.y-36,Math.floor(p.age/4)%10,5);
+   else {const art=im(p.diet==='pizza'?'PIZZA':p.diet==='chicken'?'CHICKEN':'ICECREAM');g.DrawImage(art,Math.trunc(p.x-art.mWidth/2),Math.trunc(p.y-art.mHeight/2));}
+  }
+  for(const c of d.shells)shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));
+  for(const id of d.pets){
+   const image=im(PET_ART[id]),t=d.tick*.012+id*1.35;
+   const x=id===1?[95,175,110,65,145,160][d.background-1]:id===0||id===7||id===14?270+Math.sin(t*.35)*235:270+Math.sin(t*.35)*240;
+   const y=id===1?[253,163,225,156,260,176][d.background-1]:id===0||id===7||id===14?360:Math.min(345,190+Math.cos(t*.22+id)*85);
+   g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(Math.max(0,Math.floor(d.tick/3)%10),0),Math.cos(t*.35)>0);
+  }
+  g.DrawImage(im('MENUBAR'),0,0);
+  g.DrawImage(im('STORESHELL'),505,20);this.label(g,String(this.model.profile.shells),630,39,'JUNGLEFEVER12OUTLINE',new Color(0xffff00),'right');
+  this.label(g,'Virtual Tank',15,471,'JUNGLEFEVER10OUTLINE',Color.White,'left');
+  this.label(g,`${d.fish.length}/${this.model.capacity} fish`,625,471,'JUNGLEFEVER10OUTLINE',Color.White,'right');
+  if(!d.fish.length)this.label(g,'Visit the Store to buy your first fish!',320,100,'JUNGLEFEVER12OUTLINE',new Color(0xffff88));
+ }
+}
+export const STORE_RECTS=[[1,5,109,140],[1,143,109,140],[1,282,109,140],[193,38,98,140],[303,38,98,140],[414,38,98,140],[525,38,98,140],[489,339,121,100]] as const;
+export class VirtualStoreScreen extends VirtualScreen{
+ private hover=-1;
+ constructor(res:ResourceManager,model:VirtualTankModel,click:()=>void,private readonly buy:(slot:number)=>void,private readonly back:()=>void){
+  super(res,model,click);model.refreshDay();this.button(99,'Back',6,440,113);
+ }
+ ButtonDepress(id:number){if(id===99)this.back();}
+ override Update(){if(this.mUpdateCnt%150===0)this.model.refreshDay();this.MarkDirty();}
+ override MouseMove(x:number,y:number){this.hover=STORE_RECTS.findIndex(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);}
+ override MouseDown(x:number,y:number){this.MouseMove(x,y);if(this.hover>=0&&!this.model.data.bought[this.hover]){this.click();this.buy(this.hover);}}
+ override Draw(g:Graphics){
+  g.DrawImage(this.im('STORESCREEN'),0,0);
+  for(let i=0;i<8;i++){
+   const [x,y,w,h]=STORE_RECTS[i],o=this.model.data.offers[i],sold=this.model.data.bought[i];
+   const xx=x+w/2,yy=y+12;
+   if(this.hover===i&&!sold){g.SetColor(new Color(255,240,140,110));g.DrawRect(x+2,y+2,w-4,h-4);}
+   if(sold){this.label(g,'SOLD OUT',xx,y+h/2,'JUNGLEFEVER10OUTLINE',new Color(0xffb5a0));continue;}
+   if(o.kind==='fish'){drawFish(g,this.res,o.species,0,o.color,o.tint,Math.floor(this.mUpdateCnt/3)%10,xx-39,yy,78);}
+   else if(o.kind==='background')g.DrawImage(this.im('TANKBACKDROP'+o.background),new Rect(xx-49,yy,98,61),new Rect(0,0,this.im('TANKBACKDROP'+o.background).mWidth,this.im('TANKBACKDROP'+o.background).mHeight));
+   else if(o.kind==='bubbulator'||o.kind==='attractor'){const art=this.im(o.kind==='bubbulator'?'BUBBULATOR_STORE':'AA_STORE');g.DrawImage(art,Math.trunc(xx-art.mWidth/2),yy);}
+   else g.DrawImageCel(this.im('FOOD'),Math.trunc(xx-20),yy+16,0,2);
+   const name=this.model.offerName(o);
+   // Shop labels use a small native font; wrap long names at spaces.
+   const f=this.res.GetFontThrow('FONT_TINY'),words=name.split(' ');let line='',lines:string[]=[];
+   for(const word of words){if(line&&f.StringWidth(line+' '+word)>w-6){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);
+   lines.slice(0,2).forEach((s,j)=>this.label(g,s,xx,y+h-32+j*11,'TINY'));
+   this.label(g,`${o.price}`,xx,y+h-6,'JUNGLEFEVER10OUTLINE',new Color(0xffff88));
+  }
+  this.label(g,String(this.model.profile.shells),315,457,'CONTINUUMBOLD12',new Color(250,155,150),'right');
+  if(this.hover>=0){const o=this.model.data.offers[this.hover],msg=this.model.data.bought[this.hover]?'Sold out. Check back tomorrow!':this.model.offerName(o);
+   g.DrawImage(this.im('SPEECHBUBBLE'),390,220);this.label(g,msg,490,257,'TINY',Color.Black);}
+ }
+}
+export class VirtualFishScreen extends VirtualScreen{
+ selected=-1;private renameButton:DialogButton;private sellButton:DialogButton;
+ constructor(res:ResourceManager,model:VirtualTankModel,click:()=>void,private readonly rename:(id:number)=>void,private readonly sell:(id:number)=>void,private readonly back:()=>void){
+  super(res,model,click);this.button(99,'Back',525,4,80);this.renameButton=this.button(100,'Rename',365,398,112);this.sellButton=this.button(101,'Sell',489,398,112);
+  this.selected=model.data.fish[0]?.id??-1;this.sync();
+ }
+ private sync(){const enabled=this.model.data.fish.some(f=>f.id===this.selected);this.renameButton.SetDisabled(!enabled);this.sellButton.SetDisabled(!enabled);}
+ ButtonDepress(id:number){if(id===99)this.back();else if(id===100)this.rename(this.selected);else if(id===101)this.sell(this.selected);}
+ override MouseDown(x:number,y:number){
+  if(x>=18&&x<330&&y>=48&&y<448){const col=Math.floor((x-18)/78),row=Math.floor((y-48)/80),f=this.model.data.fish[row*4+col];this.selected=f?.id??-1;this.sync();}
+ }
+ override Update(){if(!this.model.data.fish.some(f=>f.id===this.selected))this.selected=this.model.data.fish[0]?.id??-1;this.sync();this.MarkDirty();}
+ override Draw(g:Graphics){
+  this.title(g,'Your Fish');
+  for(let i=0;i<this.model.capacity;i++){
+   const x=18+(i%4)*78,y=48+Math.floor(i/4)*80,f=this.model.data.fish[i];
+   g.SetColor(new Color(10,45,83));g.FillRect(x,y,73,75);g.SetColor(new Color(f?.id===this.selected?0xffdc6b:0x5885ae));g.DrawRect(x,y,73,75);
+   if(f){drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,x+2,y,68);this.label(g,f.name,x+36,y+70,'TINY');}
+  }
+  const f=this.model.data.fish.find(f=>f.id===this.selected);
+  if(f){
+   g.DrawImageBox(new Rect(344,48,280,337),this.im('FISHBOX'));
+   drawFish(g,this.res,f.species,f.size,f.color,f.tint,Math.floor(this.mUpdateCnt/3)%10,424,70,120);
+   this.label(g,f.name,484,202,'JUNGLEFEVER15OUTLINE',new Color(0xffc800));
+   this.label(g,VIRTUAL_NAMES[f.species],484,225);
+   this.label(g,`Diet: ${f.diet}`,484,250);
+   this.label(g,`Growth: ${['Small','Medium','Large','Crowned'][f.size]}`,484,274);
+   this.label(g,`Happiness: ${f.mood}/6   Fed today: ${f.fedToday}/3`,484,299,'TINY');
+   this.label(g,`Purchase: ${f.price} shells`,484,326);
+   this.label(g,`Resale: ${this.model.sellPrice(f.id)} shells`,484,350);
+  }else this.label(g,'No fish selected',484,240);
+  this.label(g,`${this.model.data.fish.length}/${this.model.capacity} fish`,320,467,'JUNGLEFEVER10OUTLINE',Color.White);
+ }
+}
+export class VirtualOptionsScreen extends VirtualScreen{
+ constructor(res:ResourceManager,model:VirtualTankModel,click:()=>void,private readonly confirmSell:()=>void,private readonly back:()=>void){
+  super(res,model,click);this.button(99,'Back',525,4,80);this.button(1,'Previous',50,292,112);this.button(2,'Next',478,292,112);
+  this.button(3,'Sell backdrop',244,320,152).SetDisabled(model.data.backgrounds.length<=1);
+  this.button(4,'Toggle fish names',225,365,190);
+  this.button(5,'Toggle Alien Attractor',225,410,190).SetDisabled(!model.data.attractor);
+ }
+ ButtonDepress(id:number){const d=this.model.data;
+  if(id===99)this.back();
+  else if(id===1||id===2){const i=d.backgrounds.indexOf(d.background);this.model.setBackground(d.backgrounds[(i+(id===1?-1:1)+d.backgrounds.length)%d.backgrounds.length]);}
+  else if(id===3)this.confirmSell();else if(id===4)this.model.setShowNames(!d.showNames);else if(id===5)this.model.setAttractor(!d.attractorOn);
+ }
+ override Draw(g:Graphics){
+  this.title(g,'Tank Options');const d=this.model.data,image=this.im('AQUARIUM'+d.background);
+  g.DrawImage(image,new Rect(160,53,320,240),new Rect(0,0,image.mWidth,image.mHeight));
+  this.label(g,`Backdrop ${d.background}  (${d.backgrounds.length}/6 owned)`,320,309);
+  this.label(g,`Fish names: ${d.showNames?'ON':'OFF'}`,110,386,'TINY');
+  this.label(g,`Attractor: ${d.attractor?d.attractorOn?'ON':'OFF':'Not owned'}`,110,431,'TINY');
+  this.label(g,'Attractor combat pending in this version.',320,456,'TINY',new Color(0xffff88));
+  this.label(g,`${this.model.profile.shells} shells`,580,468,'TINY');
+ }
+}

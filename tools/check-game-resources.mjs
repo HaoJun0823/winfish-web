@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
@@ -47,7 +47,8 @@ else{
  let seed=2026;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const checkpoints=new Map(),storage={getItem:k=>checkpoints.get(k)??null,setItem:(k,v)=>checkpoints.set(k,v)};
  const storyText=process.argv[3]?parseStoryText(await readFile(process.argv[3],'utf8')):undefined;
- const game=new ClassicGame(renderer,manager,{random,storage,storyText});
+ let virtualNow=new Date(2026,0,15,12).getTime(),nextFishName=null;
+ const game=new ClassicGame(renderer,manager,{random,storage,storyText,now:()=>virtualNow,requestFishName:(initial,done)=>{done(nextFishName??initial);nextFishName=null;}});
  await game.Boot();
  const wm=game.mWidgetManager,title=wm.mWidgets[0];
  assert.ok(title instanceof TitleScreen);
@@ -876,6 +877,77 @@ else{
    const old=[...dest];assert.throws(()=>importBackup(JSON.stringify({...exported,profile:{...exported.profile,shells:-1}}),destination));assert.deepEqual([...dest],old);
    backupResult={bytes:Buffer.byteLength(json),profile:exported.profile.name,shells:exported.profile.shells,pets:exported.profile.unlockedPets.length,stories:exported.profile.stories.length,challengeScores:exported.profile.challengeScores,trialScores:exported.profile.timeTrialScores,reload:'passed',rejectInvalid:'passed',storyText:storyText?'original-local':'synopses'};
  }
+
+ let virtualResult;
+ {
+   // Use the actual cumulative player's balance after Challenge, not a funded
+   // fixture. Buy a guppy/carnivore, name them, care for them, expand capacity.
+   const initial=loadProfile('Player',storage),balance=initial.shells;
+   seed=2026;
+   click(465,320);game.Step(28);
+   assert.ok(wm.mWidgets[0] instanceof VirtualTankScreen);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);
+   click(320,330);game.Step(28);
+   let tank=wm.mWidgets[0],m=tank.model;
+   assert.equal(m.capacity,10);assert.equal(m.data.fish.length,0);assert.equal(game.profile.shells,balance);
+   click(99,32);game.Step(28);assert.ok(wm.mWidgets[0] instanceof VirtualStoreScreen);
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_STORESCREEN')));
+   const shop=(slot)=>{const [x,y,w,h]=STORE_RECTS[slot];click(x+w/2,y+h/2);game.Step(28);};
+   nextFishName='Nemo';shop(0);assert.equal(m.data.fish[0].name,'Nemo');assert.equal(game.profile.shells,balance-25);
+   nextFishName='Chomper';shop(1);assert.equal(m.data.fish[1].name,'Chomper');assert.equal(game.profile.shells,balance-125);
+   shop(0);assert.equal(m.data.fish.length,2);assert.equal(game.profile.shells,balance-125);
+   shop(2);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(390,330);game.Step(28);
+   assert.equal(m.capacity,10);assert.equal(game.profile.shells,balance-125);
+   shop(2);click(245,330);game.Step(28);assert.equal(m.capacity,20);assert.equal(game.profile.shells,balance-20125);
+   click(65,457);game.Step(28);tank=wm.mWidgets[0];assert.ok(tank instanceof VirtualTankScreen);
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BUBBULATOR')));
+   // Select persistent pets via the existing native-style picker.
+   click(245,32);game.Step(28);assert.ok(wm.mWidgets[0] instanceof PetsScreen);
+   click(164,163);click(70,163);click(70,412);click(318,264);game.Step(28);assert.ok(wm.mWidgets[0] instanceof VirtualTankScreen);
+   assert.deepEqual([...m.data.pets].sort((a,b)=>a-b),[1,4,6]);
+   // Run active ticks with normal feeding clicks. Owned carnivore gets special
+   // temporary prey, not the purchased guppy. Manual shell collection pays.
+   let drops=0,special=0,earned=0,foodArt=false,shellArt=false;
+   for(let i=0;i<6500;i++){
+     const d=m.data,guppy=d.fish.find(f=>f.species==='guppy'),oscar=d.fish.find(f=>f.species==='oscar');
+     if(guppy.hunger<420&&!d.food.some(f=>f.diet==='pellet')){const count=d.food.length;click(Math.min(600,guppy.x+68),Math.min(395,guppy.y+48));if(d.food.length>count)drops++;}
+     if(oscar.hunger<420&&!d.food.some(f=>f.diet==='guppy')){const count=d.food.length;click(318,32);if(d.food.length>count)special++;}
+     for(const c of [...d.shells]){const old=game.profile.shells;click(c.x,c.y);earned+=game.profile.shells-old;}
+     game.Step(28);
+     foodArt||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_FOOD'));
+     shellArt||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_SHELLS'));
+   }
+   assert.ok(drops>0&&special>0&&earned>0&&foodArt&&shellArt);
+   assert.equal(m.data.fish.length,2);assert.equal(m.data.fish[0].fedToday,3);
+   assert.equal(game.profile.shells,balance-20125+earned);
+   click(173,32);game.Step(28);let fishScreen=wm.mWidgets[0];assert.ok(fishScreen instanceof VirtualFishScreen);
+   const ticks=m.data.tick;for(let i=0;i<100;i++)game.Step(28);assert.equal(m.data.tick,ticks);
+   nextFishName='Goldie';click(421,412);game.Step(28);assert.equal(m.data.fish[0].name,'Goldie');
+   // Sell the second fish for the full same-day purchase price.
+   click(130,80);game.Step(28);assert.equal(fishScreen.selected,1);
+   click(545,412);game.Step(28);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(245,330);game.Step(28);
+   assert.equal(m.data.fish.length,1);assert.equal(m.data.fish[0].name,'Goldie');
+   assert.equal(game.profile.shells,balance-20025+earned);
+   click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof VirtualTankScreen);
+   click(393,32);game.Step(28);assert.ok(wm.mWidgets[0] instanceof VirtualOptionsScreen);
+   click(320,378);game.Step(28);assert.equal(m.data.showNames,false);click(565,20);game.Step(28);
+   assert.ok(wm.mWidgets[0] instanceof VirtualTankScreen);
+   game.SaveVirtualCheckpoint();
+   const backed=exportBackup('Player',storage),json=JSON.stringify(backed),dest=new Map(),dst={getItem:k=>dest.get(k)??null,setItem:(k,v)=>dest.set(k,v),removeItem:k=>dest.delete(k)};
+   importBackup(json,dst);assert.deepEqual(exportBackup('Player',dst),backed);
+   const bad=structuredClone(backed);bad.profile.virtualTank.fish[0].id=999;
+   assert.throws(()=>importBackup(JSON.stringify(bad),dst));assert.deepEqual(exportBackup('Player',dst),backed);
+   click(467,32);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+   const saved=loadProfile('Player',storage);assert.equal(saved.virtualTank.fish[0].name,'Goldie');assert.equal(saved.virtualTank.bubbulator,true);
+   assert.deepEqual([saved.tank,saved.level,saved.finishedGame,saved.unlockedPets,saved.challengeScores,saved.timeTrialScores],[initial.tank,initial.level,initial.finishedGame,initial.unlockedPets,initial.challengeScores,initial.timeTrialScores]);
+   // Next-day stock refresh and persistence on re-entering the aquarium.
+   virtualNow+=86400000;
+   click(465,320);game.Step(28);assert.ok(wm.mWidgets[0] instanceof VirtualTankScreen);
+   m=wm.mWidgets[0].model;assert.equal(m.data.fish[0].name,'Goldie');assert.equal(m.data.bought[0],false);
+   assert.equal(m.data.offers[2].kind,'attractor');assert.equal(m.data.fish[0].fedToday,0);
+   assert.deepEqual([...m.data.pets].sort((a,b)=>a-b),[1,4,6]);
+   click(467,32);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+   virtualResult={fish:1,name:'Goldie',capacity:20,pets:[1,4,6],drops,special,earned,initialShells:balance,finalShells:saved.shells,careTicks:ticks,backupBytes:Buffer.byteLength(json),nextDay:'passed',roundTrip:'passed',invalidRejected:'passed'};
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -884,7 +956,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

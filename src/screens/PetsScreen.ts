@@ -64,11 +64,12 @@ export class PetsScreen extends Widget implements ButtonListener{
   readonly selection=new Set<number>();private readonly buttons:PetButton[]=[];private hovered=-1;
   constructor(private readonly res:ResourceManager,private readonly unlocked:readonly number[],
     private readonly next:(pets:Tank1PetId[])=>void,private readonly menu:()=>void,
-    private readonly click:()=>void,private readonly confirm:(resume:()=>void)=>void,readonly limit=3){
+    private readonly click:()=>void,private readonly confirm:(resume:()=>void)=>void,readonly limit=3,initial:readonly number[]=[]){
     super();this.Resize(0,0,640,480);
     for(let i=0;i<24;i++){
       const b=new PetButton(res,i,unlocked.includes(i)&&i<INFO.length,this);this.buttons.push(b);this.AddWidget(b);
     }
+    for(const id of validatePetSelection(unlocked,initial,limit)){this.selection.add(id);this.buttons[id].setSelected(true);}
     this.button(99,'Click Here To Continue',225,250,186);
     this.button(100,'Menu',525,4,80);
   }

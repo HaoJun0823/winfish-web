@@ -9,8 +9,8 @@ function fixture(){
  const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
  const element=id=>{
   if(!elements.has(id))elements.set(id,{id,handlers:{},value:id==='name'?'Player':'',files:[],disabled:true,textContent:'',
-   addEventListener(event,fn){this.handlers[event]=fn;},replaceChildren(){},
-   async dispatch(event){return this.handlers[event]?.({target:this});}});
+   addEventListener(event,fn){this.handlers[event]=fn;},replaceChildren(){},open:false,showModal(){this.open=true;},close(){this.open=false;},focus(){},select(){},
+   async dispatch(event){return this.handlers[event]?.({target:this,preventDefault(){}});}});
   return elements.get(id);
  };
  const context=vm.createContext({document:{getElementById:element,createElement:()=>({click(){download.name=this.download;download.url=this.href;}})},
@@ -19,7 +19,7 @@ function fixture(){
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
    setTimeout(fn){fn();},console});
  vm.runInContext(script,context);
- return {element,storage,download};
+ return {element,storage,download,context};
 }
 test('Save UI previews and cancels before writes, confirms a valid backup and exports restored JSON',async()=>{
  const {element,storage,download}=fixture();
@@ -46,4 +46,16 @@ test('Save UI ignores stale asynchronous reads after a newer selection',async()=
  resolve(JSON.stringify({...b,profile:{...b.profile,shells:111}}));await old;
  assert.match(element('save-preview').textContent,/Shells: 444/);
  await element('apply-save').dispatch('click');assert.equal(loadProfile('Player',storage).shells,444);
+});
+
+test('Fish name dialog submits valid Latin text and cancellation changes no name',async()=>{
+ const {element,context}=fixture(),results=[];
+ context.recordName=value=>results.push(value);
+ vm.runInContext("requestFishName('Guppy', recordName)",context);
+ assert.equal(element('fish-name-dialog').open,true);
+ element('fish-name-input').value='  Goldie  ';
+ await element('fish-name-form').dispatch('submit');
+ assert.deepEqual(results,['Goldie']);assert.equal(element('fish-name-dialog').open,false);
+ vm.runInContext("requestFishName('Goldie', recordName)",context);
+ await element('fish-name-cancel').dispatch('click');assert.deepEqual(results,['Goldie',null]);
 });

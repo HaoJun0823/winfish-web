@@ -28,7 +28,7 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <button id="boot" disabled>Load classic game</button>
 <details id="data-tools" style="margin-top:16px">
 <summary>Save data &amp; local story text</summary>
-<p>Export the selected player's saved checkpoint and both local leaderboards. No original art, audio or unfinished tank state is included.</p>
+<p>Export the selected player's saved checkpoint and both local leaderboards. Includes Virtual Tank inventory, fish growth, daily shop, decorations and saved food/shell positions. No original assets or unfinished Adventure/Challenge/Time Trial state.</p>
 <button id="export-save" type="button">Export save (JSON)</button>
 <label for="import-save">Import save backup (replaces that player and local leaderboards)</label>
 <input type="file" id="import-save" accept=".json,application/json">
@@ -40,8 +40,16 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <p id="data-status" role="status"></p>
 </details>
 </section>
+<dialog id="fish-name-dialog">
+<form id="fish-name-form" method="dialog">
+<label for="fish-name-input">Choose a name for your fish</label>
+<input id="fish-name-input" type="text" maxlength="15" required autocomplete="off">
+<p>Use up to 15 characters supported by the original bitmap font.</p>
+<button id="fish-name-ok" type="submit">OK</button>
+<button id="fish-name-cancel" type="button">Cancel</button>
+</form></dialog>
 <div id="game"></div><p id="status" role="status">Select the folder containing properties/resources.xml.</p>
-<footer>Unofficial AGPL-3.0 preservation project. Adventure, Time Trial and Challenge core port; progress checkpoints are browser-local and portable as JSON. Virtual Tank, live-tank snapshots, music and exact fidelity remain in progress. Game files stay on this device.
+<footer>Unofficial AGPL-3.0 preservation project. Adventure, Time Trial and Challenge core port; progress checkpoints are browser-local and portable as JSON. Virtual Tank core management is available; remaining special fish/pet behavior, live Adventure snapshots, music and exact fidelity are in progress. Game files stay on this device.
 <br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
 <script type="module" src="/examples/classic/main.mjs"></script>
 </body></html>

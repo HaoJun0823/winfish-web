@@ -28,7 +28,7 @@ npm run dev
 
 Open http://127.0.0.1:5174/ and select your own extracted game installation directory
 containing `properties/resources.xml`. Load the classic title screen, wait for Play,
-and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 through 2-3 add star potions, starcatchers, Zorf/Clyde/Vert and Gus. Tank 2-4 and 2-5 add Destructor, homing missiles, Rufus and Meryl. The second shell bonus advances to Tank 3-1. Tank 3-1 through 3-3 add Grubber, larva, Gekko, Wadsworth, Seymour, Shrapnel and Psychosquid. Tank 3-4 and 3-5 add Ulysees, reflectable energy balls, Gumbo and Blip. Hatch Rhubarb and complete the third shell bonus to advance to Tank 4-1. Tank 4-1 and 4-2 add breeders, Ultravore, Bilaterus, Rhubarb and Nimbus. Tank 4-3 through 4-5 add Amp, Gash, Angie and the native paired invasions. Complete 4-5 to reveal the Evil Alien Mastermind and checkpoint Tank 5-1. Tank 5-1 features the eighteen-pet final battle, Cyrax and its reinforcements. Defeat Cyrax, click the free egg, hatch Presto, receive 5000 shells, and watch the source-guided ending/credits. The finished profile opens the selector with Challenge unlocked. Choose Bonus Adventure to start again with unlocked pets; each ordinary level now leads to a shell bonus and results/purchase screen. Right-click Presto (or its current form) to open the original-style morph picker. The six sequential bonus purchases unlock four extra pets and the four-/seven-pet caps. Time Trial now has all four tank choices, original active-time limits, randomized pet-egg purchases, 5% shell awards, personal bests and a local Hall of Fame page. Challenge now has all four sequential tank choices, rising slot prices, egg resets, escalating enemy groups, time records, shell rewards and a story collection. Virtual Tank remains pending.
+and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 through 2-3 add star potions, starcatchers, Zorf/Clyde/Vert and Gus. Tank 2-4 and 2-5 add Destructor, homing missiles, Rufus and Meryl. The second shell bonus advances to Tank 3-1. Tank 3-1 through 3-3 add Grubber, larva, Gekko, Wadsworth, Seymour, Shrapnel and Psychosquid. Tank 3-4 and 3-5 add Ulysees, reflectable energy balls, Gumbo and Blip. Hatch Rhubarb and complete the third shell bonus to advance to Tank 4-1. Tank 4-1 and 4-2 add breeders, Ultravore, Bilaterus, Rhubarb and Nimbus. Tank 4-3 through 4-5 add Amp, Gash, Angie and the native paired invasions. Complete 4-5 to reveal the Evil Alien Mastermind and checkpoint Tank 5-1. Tank 5-1 features the eighteen-pet final battle, Cyrax and its reinforcements. Defeat Cyrax, click the free egg, hatch Presto, receive 5000 shells, and watch the source-guided ending/credits. The finished profile opens the selector with Challenge unlocked. Choose Bonus Adventure to start again with unlocked pets; each ordinary level now leads to a shell bonus and results/purchase screen. Right-click Presto (or its current form) to open the original-style morph picker. The six sequential bonus purchases unlock four extra pets and the four-/seven-pet caps. Time Trial now has all four tank choices, original active-time limits, randomized pet-egg purchases, 5% shell awards, personal bests and a local Hall of Fame page. Challenge now has all four sequential tank choices, rising slot prices, egg resets, escalating enemy groups, time records, shell rewards and a story collection. Virtual Tank now has a persistent aquarium, eight-slot daily store, common and special fish purchase, care, shell collection, rename/sale, backgrounds, capacity upgrade and pet selection. Native attractor combat, full pet behavior, breeder-owned offspring, rare fish details and screensaver mode are not yet complete.
 The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
@@ -107,8 +107,7 @@ confirm replaces only that profile plus the two shared local leaderboards,
 and stops the current session. Load the game again with your own resources.
 Keep an exported backup before replacing data.
 
-This does not yet serialize an unfinished live tank, original game binaries,
-or the Virtual Tank inventory. The JSON format is validated but is not a
+Virtual Tank ownership, active food/shell objects, position and care data are included. Unfinished Adventure, Time Trial and Challenge boards and original game binaries are not yet serialized. The JSON format is validated but is not a
 signed or cheat-proof online account format.
 
 To use the original story prose rather than the included short synopses,
@@ -121,3 +120,24 @@ python3 tools/extract_story_text.py "../WinFish-master.zip" story-text.json
 Select that JSON in the optional story-text file input before loading the
 game. The original long story text and original game assets are not bundled.
 See [Challenge and save backups](docs/challenge-and-backup.md).
+
+
+## Virtual Tank
+
+Choose Virtual Tank on the selector (available with a fresh profile).
+Visit Store to buy fish; choose a name in the local naming dialog.
+Click inside the aquarium to feed or collect shells. FEED supplies
+temporary food for purchased special-diet fish. FISH opens ownership,
+rename and sale. PETS respects the currently purchased pet cap. TANK
+manages owned backgrounds and name display. BACK saves and returns
+to the selector.
+
+The store refreshes by local calendar day. Bubbulator costs 20000 shells
+and expands capacity from 10 to 20. The core care model counts a maximum
+of three growth/mental-state feedings per fish per day, while additional
+feeding still satisfies hunger. Purchased fish do not die from hunger.
+Ordinary small guppies need to grow before shell production.
+
+Virtual Tank is an engineering checkpoint: the attractor transaction
+and visual toggle are present but combat is pending (shown in-game).
+See [Virtual Tank scope and source notes](docs/virtual-tank.md).

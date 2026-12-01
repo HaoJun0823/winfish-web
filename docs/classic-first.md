@@ -97,3 +97,6 @@ Time Trial and its local records are implemented; see time-trial.md. Challenge a
 
 ## v0.14.0 follow-up
 Challenge, story collection and portable checkpoint UI are implemented; see challenge-and-backup.md. Virtual Tank remains pending.
+
+## v0.15.0 follow-up
+Virtual Tank ownership, store, care, management and portable persistent aquarium state are implemented. See virtual-tank.md for current scope and limitations.

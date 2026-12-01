@@ -154,3 +154,6 @@ needs a live browser check; the DOM handler tests use a test double.
 Machine-readable evidence: `verification/v0.14.0-resource-audit.json`.
 No original assets, original story pack or personal backup is included
 in the repository archive.
+
+## v0.15.0 follow-up
+Virtual Tank ownership, store, care, management and portable persistent aquarium state are implemented. See virtual-tank.md for current scope and limitations.

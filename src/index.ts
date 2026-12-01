@@ -28,3 +28,5 @@ export * from './screens/HighScoreScreen.js';
 export * from './gameplay/Challenge.js';
 export * from './gameplay/SaveBackup.js';
 export * from './screens/StoryScreen.js';
+export * from './gameplay/VirtualTank.js';
+export * from './screens/VirtualTankScreens.js';

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,type Renderer,ResourceManager} from 'poplib-web';
 import {WinFishApp} from './WinFishApp.js';
+import {VirtualTankModel,VIRTUAL_NAMES,type VirtualOffer} from './gameplay/VirtualTank.js';
+import {VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,type VirtualAction} from './screens/VirtualTankScreens.js';
 import {StoryScreen} from './screens/StoryScreen.js';
 import {challengeTankUnlocked,recordChallengeResult,loadChallengeRecords,saveChallengeRecords,unlockChallengeStory,type ChallengeResult} from './gameplay/Challenge.js';
 import {TankScreen} from './screens/TankScreen.js';
@@ -23,9 +25,11 @@ export interface ClassicGameOptions{
   playerName?:string;
   playSample?:(id:number)=>void;
   onStatus?:(message:string)=>void;
-  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story')=>void;
+  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options')=>void;
   random?:()=>number;
   storyText?:readonly string[];
+  now?:()=>number;
+  requestFishName?:(initial:string,complete:(name:string|null)=>void)=>void;
   storage?:ProfileStorage;
 }
 /** Classic Adventure Tank 1 through Tank 5-1, pet hatching, and browser-local progression checkpoints. */
@@ -39,6 +43,7 @@ export class ClassicGame extends WinFishApp{
   private current:Widget|null=null;
   private modal:Widget|null=null;
   private board:Board|null=null;
+  private virtual:VirtualTankModel|null=null;
   private booting=false;private booted=false;
   constructor(renderer:Renderer,readonly resources:ResourceManager,private readonly options:ClassicGameOptions={}){
     super(renderer,resources);
@@ -75,11 +80,13 @@ export class ClassicGame extends WinFishApp{
   }
   private showSelector():void{
     if(!this.booted)return;
+    if(this.virtual){this.saveCheckpoint();this.virtual=null;}
     this.board=null;this.trialTank=null;this.challengeMode=false;
     this.setScreen(new GameSelector(this.resources,this.profile,a=>this.select(a),this.click,this.options.random));
     this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.finishedGame?' — completed.':' is available.'}`);
   }
   private select(action:SelectorAction):void{
+    if(action==='virtual-tank'){this.enterVirtual();return;}
     if(action==='adventure'){if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();return;}
     if(action==='time-trial'&&this.profile.tank<2&&!this.profile.finishedGame){
       this.notice('Not Yet!',"You'll need to complete a tank in Adventure Mode before this option becomes available.");return;
@@ -92,6 +99,67 @@ export class ClassicGame extends WinFishApp{
     if(action==='challenge'){if(this.profile.pendingChallengeStory!==undefined)this.showStory(this.profile.pendingChallengeStory as TrialTank);else this.showTrialTanks(true);return;}
     this.notice('Web port preview',`${action.replaceAll('-',' ')} is not implemented yet.`);
     this.options.onStatus?.(`Selected ${action}; original game logic is pending.`);
+  }
+
+  /** Flush the live virtual aquarium before a local backup or session shutdown. */
+  SaveVirtualCheckpoint(){if(this.virtual)this.saveCheckpoint();}
+  private enterVirtual(){
+    this.closeModal();this.board=null;
+    const first=!this.profile.virtualTank;
+    this.virtual=new VirtualTankModel(this.profile,()=>this.saveCheckpoint(),this.options.random,this.options.now,name=>this.playSound(name));
+    this.saveCheckpoint();this.showVirtualTank();
+    if(first)this.notice('WELCOME TO VIRTUAL TANK!',"Customize your own aquarium! Buy fish in the Store. Your purchased fish never die. Earn shells in every game mode.");
+  }
+  private showVirtualTank(){
+    this.closeModal();const m=this.virtual;if(!m)return;
+    this.setScreen(new VirtualTankScreen(this.resources,m,this.click,a=>this.virtualAction(a)));
+    this.options.onScreen?.('virtual-tank');this.options.onStatus?.(`Virtual Tank — ${m.data.fish.length}/${m.capacity} fish. Shells: ${this.profile.shells}.`);
+  }
+  private virtualAction(action:VirtualAction){
+    const m=this.virtual;if(!m)return;this.saveCheckpoint();
+    if(action==='back'){this.showSelector();return;}
+    if(action==='feed'){m.feedSpecial();return;}
+    if(action==='store'){
+      this.setScreen(new VirtualStoreScreen(this.resources,m,this.click,slot=>this.virtualBuy(slot),()=>this.showVirtualTank()));
+      this.options.onScreen?.('virtual-store');return;
+    }
+    if(action==='fish'){
+      this.setScreen(new VirtualFishScreen(this.resources,m,this.click,id=>{
+        const fish=m.data.fish.find(f=>f.id===id);if(fish)this.askFishName(fish.name,name=>{if(name!==null)m.rename(id,name);});
+      },id=>{
+        const fish=m.data.fish.find(f=>f.id===id);if(fish)this.virtualConfirm('Sell Fish',`Sell ${fish.name} for ${m.sellPrice(id)} shells?`,()=>m.sell(id));
+      },()=>this.showVirtualTank()));
+      this.options.onScreen?.('virtual-fish');return;
+    }
+    if(action==='tank'){
+      this.setScreen(new VirtualOptionsScreen(this.resources,m,this.click,()=>{
+        this.virtualConfirm('Sell Backdrop','Sell this backdrop for 10000 shells?',()=>{m.sellBackground();this.virtualAction('tank');});
+      },()=>this.showVirtualTank()));
+      this.options.onScreen?.('virtual-options');return;
+    }
+    if(action==='pets'){
+      const screen=new PetsScreen(this.resources,this.profile.unlockedPets,ids=>{m.setPets(ids);this.showVirtualTank();},
+        ()=>this.showVirtualTank(),this.click,resume=>resume(),m.petLimit,[...m.data.pets]);
+      this.setScreen(screen);this.options.onScreen?.('pets');
+    }
+  }
+  private askFishName(initial:string,complete:(name:string|null)=>void){
+    const current=this.current,m=this.virtual;
+    const done=(name:string|null)=>{if(this.current===current&&this.virtual===m)complete(name);};
+    if(this.options.requestFishName)this.options.requestFishName(initial,done);else done(initial);
+  }
+  private virtualConfirm(title:string,text:string,yes:()=>void){
+    if(this.modal)return;
+    this.modal=new NoticeDialog(this.resources,title,text,()=>{this.closeModal();yes();},'Yes',()=>this.closeModal());
+    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+  }
+  private virtualBuy(slot:number){
+    const m=this.virtual;if(!m||this.modal)return;const problem=m.purchaseProblem(slot);
+    if(problem){this.notice('Fish Emporium',problem);return;}
+    const offer:VirtualOffer={...m.data.offers[slot]},day=m.data.day;
+    const buy=(name?:string)=>{m.refreshDay();if(day!==m.data.day){this.notice('Fish Emporium','The daily stock has changed. Please select the item again.');return;}if(!m.purchase(slot,name,offer))this.notice('Fish Emporium',m.purchaseProblem(slot,offer)??'Choose a valid fish name.');};
+    if(offer.kind==='fish')this.askFishName(offer.name??VIRTUAL_NAMES[offer.species],name=>{if(name!==null)buy(name);});
+    else this.virtualConfirm('Confirm Purchase',`Buy ${m.offerName(offer)} for ${offer.price} shells?${offer.kind==='attractor'?' (Combat is not yet implemented.)':''}`,()=>buy());
   }
   private showTrialTanks(challenge=false){
     this.closeModal();this.board=null;this.trialTank=null;this.challengeMode=challenge;

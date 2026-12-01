@@ -4,10 +4,10 @@ import {wrapLines} from './GameSelector.js';
 export class NoticeDialog extends Widget implements ButtonListener{
   readonly button:DialogButton;
   constructor(private readonly resources:ResourceManager,private readonly title:string,
-    private readonly message:string,private readonly close:()=>void){
+    private readonly message:string,private readonly close:()=>void,label='OK'){
     super();this.Resize(0,0,640,480);
     const image=resources.GetImageThrow('IMAGE_DIALOGBUTTON'),cw=Math.trunc(image.mWidth/3);
-    this.button=new DialogButton(image,1,this);this.button.mLabel='OK';
+    this.button=new DialogButton(image,1,this);this.button.mLabel=label;
     this.button.mNormalRect=new Rect(0,0,cw,image.mHeight);this.button.mOverRect=new Rect(cw,0,cw,image.mHeight);
     this.button.mDownRect=new Rect(cw*2,0,cw,image.mHeight);
     this.button.SetFont(resources.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));

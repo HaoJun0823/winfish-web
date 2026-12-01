@@ -1,5 +1,4 @@
-import * as PIXI from 'pixi.js';
-import {PixiRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,ButtonWidget} from 'poplib-web';
+import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,ButtonWidget} from 'poplib-web';
 import {ClassicGame} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
@@ -21,14 +20,15 @@ boot.addEventListener('click',async()=>{
   dispose();message('Initializing renderer…');
   const source=new DirectoryAssetSource(folder.files);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
-  renderer=await PixiRenderer.create(PIXI,640,480,{backgroundColor:0});
+  if(new URLSearchParams(location.search).get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480);
+  else renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0});
   $('game').appendChild(renderer.canvas);
   sounds=new BrowserSoundManager(source,e=>console.warn('SFX playback:',e));
   resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
   game=new ClassicGame(renderer,resources,{
     playerName:name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player',
     playSample:id=>sounds.PlaySample(id),onStatus:message,
-    onScreen:screen=>message(screen==='title'?'Loading classic assets…':'Classic mode selector.')
+    onScreen:screen=>message(screen==='title'?'Loading classic assets…':screen==='board'?'Tank 1-1':'Classic mode selector.')
   });
   game.BindInput(renderer.canvas);
   renderer.canvas.addEventListener('pointermove',()=>{

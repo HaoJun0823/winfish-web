@@ -55,3 +55,6 @@ Implement original profile selection and settings/dialog semantics, then
 Board and the minimal Adventure Tank 1-1 gameplay path. Audit exact update
 order, RNG, initial fish/food/coin rules and original coordinates before adding
 new features. Reuse original asset IDs rather than redesigning the UI.
+
+## v0.1.0 follow-up
+Tank 1-1 is now implemented as a first gameplay milestone; see tank-1-1.md for the exact scope, source evidence, tests and remaining differences. Earlier status statements in this document describe v0.0.3.

@@ -4,19 +4,23 @@ import {WinFishApp} from './WinFishApp.js';
 import {TitleScreen} from './screens/TitleScreen.js';
 import {GameSelector,type SelectorAction,type SelectorProfile} from './screens/GameSelector.js';
 import {NoticeDialog} from './screens/NoticeDialog.js';
+import {TankMenu} from './screens/TankMenu.js';
+import {Board} from './gameplay/Board.js';
+import type {TankEvent} from './gameplay/Tank1Model.js';
 export interface ClassicGameOptions{
   playerName?:string;
   playSample?:(id:number)=>void;
   onStatus?:(message:string)=>void;
-  onScreen?:(screen:'title'|'selector')=>void;
+  onScreen?:(screen:'title'|'selector'|'board')=>void;
   random?:()=>number;
 }
-/** First faithful-screen milestone. No Board simulation or save/profile port yet. */
+/** Classic screens and the first playable Adventure tank. Native profiles/saves and later levels are pending. */
 export class ClassicGame extends WinFishApp{
   readonly profile:SelectorProfile;
   private title:TitleScreen|null=null;
   private current:Widget|null=null;
-  private modal:NoticeDialog|null=null;
+  private modal:Widget|null=null;
+  private board:Board|null=null;
   private booting=false;private booted=false;
   constructor(renderer:Renderer,readonly resources:ResourceManager,private readonly options:ClassicGameOptions={}){
     super(renderer,resources);
@@ -52,10 +56,12 @@ export class ClassicGame extends WinFishApp{
   }
   private showSelector():void{
     if(!this.booted)return;
+    this.board=null;
     this.setScreen(new GameSelector(this.resources,this.profile,a=>this.select(a),this.click,this.options.random));
-    this.options.onScreen?.('selector');this.options.onStatus?.('Classic mode selector. Gameplay is not ported yet.');
+    this.options.onScreen?.('selector');this.options.onStatus?.('Classic mode selector. Adventure Tank 1-1 is available.');
   }
   private select(action:SelectorAction):void{
+    if(action==='adventure'){this.startTank();return;}
     if(action==='time-trial'&&this.profile.tank<2&&!this.profile.finishedGame){
       this.notice('Not Yet!',"You'll need to complete a tank in Adventure Mode before this option becomes available.");return;
     }
@@ -65,11 +71,48 @@ export class ClassicGame extends WinFishApp{
     this.notice('Web port preview',`${action.replaceAll('-',' ')} is not implemented yet.`);
     this.options.onStatus?.(`Selected ${action}; original game logic is pending.`);
   }
-  private notice(title:string,message:string):void{
+  private startTank():void{
+    this.closeModal();
+    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random);
+    this.setScreen(this.board);
+    this.options.onScreen?.('board');this.options.onStatus?.('Tank 1-1 — feed your fish, collect coins, buy three egg pieces.');
+    this.playSound('BUBBLES');
+  }
+  private playSound(name:string):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id);}
+  private tankEvent(event:TankEvent):void{
+    if(event.kind==='sound'){this.playSound(event.name);return;}
+    if(event.kind==='message')return;
+    if(event.kind==='loan'){
+      this.notice('OUT OF MONEY!',"You've run out of money! Because you're new, we'll float you a loan, but be careful next time!",
+        ()=>this.board?.model.acceptLoan(),'Continue');return;
+    }
+    if(event.kind==='rescue'){
+      this.notice('YOUR LAST FISH HAS DIED!',"Normally this would end your game, but this time we'll give you another fish to keep playing! Make sure you keep it well fed!",
+        ()=>this.board?.model.acceptRescue(),'Continue');return;
+    }
+    if(event.kind==='won'){
+      this.playSound('HATCH');this.options.onStatus?.('Tank 1-1 completed! HatchScreen and Tank 1-2 are pending.');
+      this.notice('LEVEL COMPLETE!', 'Tank 1-1 completed. The next classic milestone is hatching Stinky and Tank 1-2.',
+        ()=>this.showSelector(),'Main Menu');
+    }
+  }
+  private closeModal():void{if(this.modal){this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;}}
+  private showTankMenu():void{
+    if(!this.board||this.modal)return;
+    this.board.model.setPaused(true);
+    this.modal=new TankMenu(this.resources,action=>{
+      this.closeModal();this.click();
+      if(action==='resume')this.board?.model.setPaused(false);
+      else if(action==='restart')this.startTank();
+      else this.showSelector();
+    });
+    this.mWidgetManager.AddWidget(this.modal);
+  }
+  private notice(title:string,message:string,after:()=>void=()=>{},label='OK'):void{
     if(this.modal)return;
     this.modal=new NoticeDialog(this.resources,title,message,()=>{
-      if(this.modal)this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;this.click();
-    });
+      this.closeModal();this.click();after();
+    },label);
     this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
   }
 }

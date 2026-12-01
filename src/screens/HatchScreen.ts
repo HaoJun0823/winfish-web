@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// WinFish/HatchScreen.cpp: classic Stinky and Niko animation and text.
+import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
+const PETS=[
+ {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
+ {image:'NIKO',y:70,title:'NIKO the Oyster',description:['NIKO produces pearls that','you can click on for a','hefty sum of money.']}
+] as const;
+export class HatchScreen extends Widget implements ButtonListener{
+  ticks=0;private shakeX=0;private shakeY=0;
+  readonly continueButton:DialogButton;
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1,
+    private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
+    private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
+    super();this.Resize(0,0,640,480);
+    this.continueButton=this.button(99,'Please Wait...',186,445,264,'FONT_JUNGLEFEVER12OUTLINE');
+    this.continueButton.mMouseVisible=false;
+    this.button(100,'Menu',525,4,80,'FONT_JUNGLEFEVER10OUTLINE');
+  }
+  private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
+  private button(id:number,label:string,x:number,y:number,w:number,font:string){
+    const im=this.im('MAINBUTTON'),cw=Math.trunc(im.mWidth/3),b=new DialogButton(im,id,this);
+    b.mNormalRect=new Rect(0,0,cw,im.mHeight);b.mOverRect=new Rect(cw,0,cw,im.mHeight);
+    b.mDownRect=new Rect(cw*2,0,cw,im.mHeight);b.mLabel=label;b.mTextOffsetX=-2;
+    b.SetFont(this.resources.GetFontThrow(font));b.SetColor(0,new Color(0xfff000));b.SetColor(1,Color.White);
+    b.Resize(x,y,w,im.mHeight);b.mDoFinger=true;this.AddWidget(b);return b;
+  }
+  override Update(){
+    this.shakeX=Math.floor(this.random()*4);this.shakeY=Math.floor(this.random()*2);
+    if(this.mIsDown&&this.ticks<=139)this.ticks=140;
+    else if(this.ticks===141)this.sound('HATCH');
+    if(this.ticks===170){this.continueButton.mLabel='Click Here to Continue';this.continueButton.mMouseVisible=true;}
+    this.ticks++;this.MarkDirty();
+  }
+  override Draw(g:Graphics){
+    const t=this.ticks,p=PETS[this.petId];
+    g.DrawImage(this.im('HATCHSCREEN'),0,0);
+    g.DrawImageBox(new Rect(20,0,600,this.im('SCREENTITLE').mHeight),this.im('SCREENTITLE'));
+    g.DrawImageBox(new Rect(524,3,82,this.im('SCREENTITLEHOLE').mHeight),this.im('SCREENTITLEHOLE'));
+    g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER17OUTLINE'));g.SetColor(new Color(0xffc800));
+    g.DrawString('You have found:',215,25);
+    const dy=[0,-1,-2,-1,0,1,2,1][Math.floor(t%32/4)];
+    if(t<81)g.DrawImageCel(this.im('EGGCRACK1'),258,60+dy,t>55?Math.floor((t-56)/2):0);
+    else if(t<141)g.DrawImageCel(this.im('EGGCRACK2'),258+this.shakeX,60+dy+this.shakeY,t>119?Math.min(9,Math.floor((t-120)/2)):0);
+    else{
+      let frame=Math.floor(t%20/2);
+      if(this.petId===1){frame=t%20;if(frame>9)frame=19-frame;}
+      g.DrawImage(this.im(p.image),278,p.y,new Rect(frame*80,0,80,80));
+      g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE'));g.SetColor(new Color(0xffc800));
+      g.DrawString(p.title,Math.trunc((650-g.GetFont()!.StringWidth(p.title))/2)-3,260);
+    }
+    if(t>170){
+      const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE');g.SetFont(font);g.SetColor(Color.White);
+      p.description.forEach((line,i)=>g.DrawString(line,Math.trunc((650-font.StringWidth(line))/2)-3,300+i*20));
+      g.SetColor(new Color(0xffff64));
+      const msg=this.saved?'Your game has been saved.':'Progress saved for this session.';
+      g.DrawString(msg,320-Math.trunc(font.StringWidth(msg)/2),390);
+    }
+    g.DrawImage(this.im('HATCHREFLECTION'),240,60);
+    if(t>139&&t<200){
+      const v=[-10,-15,3,-13,10,5,14,12,1,-11,-14,12,-15,11,13,-1],offset=t-140;
+      for(let i=0;i<8;i++)g.DrawImageCel(this.im('EGGSHARDS'),268+v[i+8]*offset,70+v[i]*offset,i);
+    }
+  }
+  ButtonPress(){this.sound('BUTTONCLICK');}
+  ButtonDepress(id:number){if(id===100)this.menu();else if(id===99&&this.continueButton.mMouseVisible)this.next();}
+}

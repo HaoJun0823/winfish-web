@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import type {Coin,Fish} from './Tank1Model.js';
+const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
+const approach=(v:number,t:number,d:number)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
+// OtherTypePet.cpp:47-78,180-284,438-475,604-617,669-711.
+export class Stinky{
+  y=360;vx=0;prev=1;turn=0;shell=0;frame=0;age=0;chase=40;
+  constructor(public x:number){}
+  get row(){return this.shell?2:this.turn?1:0;}
+  get mirror(){return this.turn?this.turn>0:this.prev>0;}
+  tick(coins:Coin[],battle:boolean,rand:(n:number)=>number):Coin|undefined{
+    this.age++;this.chase++;
+    this.shell=clamp(this.shell+(battle?1:-1),0,9);
+    if(this.shell)this.vx=0;
+    else{
+      const available=coins.filter(c=>!c.removed&&!c.collected);
+      if(available.length){
+        const distance=(c:Coin)=>(this.x+40-c.x-36)**2+(this.y+40-c.y-36)**2;
+        const c=available.reduce((a,b)=>distance(a)<distance(b)?a:b);
+        if(this.chase>4){
+          this.chase=0;const dx=c.x+36-(this.x+40);
+          if(Math.abs(dx)>12&&Math.sign(dx)*this.vx<2.3)this.vx+=Math.sign(dx);
+          else if(Math.abs(dx)>4&&Math.sign(dx)*this.vx<1.3)this.vx+=Math.sign(dx)*.5;
+          else if(Math.abs(dx)<=4)this.vx=0;
+        }
+      }else{
+        if(this.age%21===0&&rand(10)===0)this.vx=(rand(3)-1)*.5;
+        if(this.x<=10)this.vx=.5;if(this.x>=550)this.vx=-.5;
+      }
+      this.x=clamp(this.x+this.vx/1.2,10,550);
+    }
+    if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
+    if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
+    if(this.vx!==0)this.prev=this.vx;
+    this.frame=this.shell|| (this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/(Math.abs(this.vx)>=.3?2:4))%10);
+    if(battle||this.shell)return;
+    return coins.find(c=>!c.collected&&!c.removed&&Math.abs(this.x+40-c.x-36)<20&&Math.abs(this.y+40-c.y-36)<20);
+  }
+}
+// Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
+export class Sylv{
+  health=50;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
+  constructor(public x:number,public y:number,dir:number){this.vx=dir*3;this.prev=dir;}
+  get mirror(){return this.turn?this.turn>0:this.prev>0;}
+  shot(x:number,y:number):boolean{
+    if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
+    this.health-=6;this.hitFlash=10;
+    const dx=x-this.x,dy=y-this.y;
+    if(dx<60){this.vx=dy<60||dy>100?5:6;if(dy<60)this.vy=5;else if(dy>=100)this.vy=-5;}
+    else if(dx>100){this.vx=dy<60||dy>100?-5:-6;if(dy<60)this.vy=5;else if(dy>100)this.vy=-5;}
+    else if(dy<60)this.vy=6;else if(dy>100)this.vy=-6;
+    return true;
+  }
+  tick(fish:Fish[]):Fish|undefined{
+    this.age++;if(this.hitFlash)this.hitFlash--;
+    if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
+    const alive=fish.filter(f=>!f.dead);
+    if(alive.length){
+      const distance=(f:Fish)=>(this.x+80-f.x-40)**2+(this.y+80-f.y-40)**2;
+      const f=alive.reduce((a,b)=>distance(a)<distance(b)?a:b);
+      if(this.x+80<f.x+40&&this.vx<1.8)this.vx+=.1;
+      else if(this.x+80>f.x+40&&this.vx>-1.8)this.vx-=.1;
+      if(this.y+80<f.y+40&&this.vy<1.8)this.vy+=.1;
+      else if(this.y+80>f.y+40&&this.vy>-1.8)this.vy-=.1;
+    }
+    this.x=clamp(this.x+this.vx/2,-10,490);this.y=clamp(this.y+this.vy/2,55,300);
+    if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
+    if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
+    if(this.vx!==0)this.prev=this.vx;
+    this.frame=this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/2)%10;
+    if(this.age>100&&!this.spawn)return alive.find(f=>Math.abs(this.x+80-f.x-40)<45&&Math.abs(this.y+80-f.y-40)<65);
+  }
+}

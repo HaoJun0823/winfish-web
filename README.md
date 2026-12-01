@@ -2,7 +2,7 @@
 
 An unofficial browser preservation project based on the WinFish interface
 and timing audit. It depends on the separate `poplib-web` repository.
-This release includes the first classic Tank 1-1 gameplay loop (work in progress). Modernization is reserved for a later InsaniquariumOverhaul project.
+This release includes classic Adventure Tank 1-1 and 1-2, Stinky and Niko hatching, and local progress checkpoints (work in progress). Modernization is reserved for a later InsaniquariumOverhaul project.
 
 ## Layout
 
@@ -28,7 +28,7 @@ npm run dev
 
 Open http://127.0.0.1:5174/ and select your own extracted game installation directory
 containing `properties/resources.xml`. Load the classic title screen, wait for Play,
-and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Other game modes and later levels are pending.
+and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 and other modes are pending.
 The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
@@ -55,7 +55,10 @@ python3 tools/audit_winfish.py ../WinFish-master.zip
 - Original asset audit passed all 326 resource definitions and 15 AU conversions.
 - TitleScreen, GameSelector and a simple notice dialog are implemented.
 - Tank 1-1 economy, feeding, growth, coin collection and victory are connected.
-- Profiles, saves, hatching, later levels, actual browser/GPU/audio validation, full controls and MO3 music are pending.
+- Tank 1-2 economy, Stinky, weak Sylv, laser combat, food upgrades, both hatching screens and versioned local progression checkpoints are connected.
+- The browser stores completed-level progress by player name in localStorage. A new name starts fresh. Reloading or leaving an unfinished tank restarts that tank; this is not a native binary save or a mid-tank snapshot.
+- Tank 1-3 onward, original profile management and save formats, actual browser/GPU/audio validation, full controls and MO3 music are pending.
+- See [second-tank audit and results](docs/tank-1-2.md).
 - See [first-tank source audit and test results](docs/tank-1-1.md).
 - See [classic-first plan](docs/classic-first.md).
 - Do not publish translated proprietary game code or original assets without verifying rights.

@@ -58,3 +58,6 @@ new features. Reuse original asset IDs rather than redesigning the UI.
 
 ## v0.1.0 follow-up
 Tank 1-1 is now implemented as a first gameplay milestone; see tank-1-1.md for the exact scope, source evidence, tests and remaining differences. Earlier status statements in this document describe v0.0.3.
+
+## v0.2.0 follow-up
+See tank-1-2.md for the consecutive-level milestone, both hatch screens, local progression checkpoints and remaining differences. Earlier status sections are historical.

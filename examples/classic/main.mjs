@@ -25,10 +25,10 @@ boot.addEventListener('click',async()=>{
   $('game').appendChild(renderer.canvas);
   sounds=new BrowserSoundManager(source,e=>console.warn('SFX playback:',e));
   resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
-  game=new ClassicGame(renderer,resources,{
+  game=new ClassicGame(renderer,resources,{storage:window.localStorage,
     playerName:name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player',
     playSample:id=>sounds.PlaySample(id),onStatus:message,
-    onScreen:screen=>message(screen==='title'?'Loading classic assets…':screen==='board'?'Tank 1-1':'Classic mode selector.')
+    onScreen:screen=>{if(screen==='title')message('Loading classic assets…');}
   });
   game.BindInput(renderer.canvas);
   renderer.canvas.addEventListener('pointermove',()=>{

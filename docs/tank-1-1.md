@@ -84,3 +84,6 @@ and removes them when finished.
 
 Next: native deterministic RNG/behavior comparison, profile/save flow and
 HatchScreen, then the Tank 1-2 alien and Stinky pet logic.
+
+## v0.2.0 follow-up
+The former completion notice was replaced by HatchScreen and progression to Tank 1-2; see tank-1-2.md for current status. The original limitations above describe v0.1.0.

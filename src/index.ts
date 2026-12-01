@@ -6,3 +6,7 @@ export * from './screens/NoticeDialog.js';
 export * from './gameplay/Tank1Model.js';
 export * from './gameplay/Board.js';
 export * from './screens/TankMenu.js';
+
+export * from './gameplay/Profile.js';
+export * from './gameplay/Level2Entities.js';
+export * from './screens/HatchScreen.js';

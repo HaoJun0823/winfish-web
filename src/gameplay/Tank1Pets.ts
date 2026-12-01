@@ -2,10 +2,10 @@
 import type {Coin} from './Tank1Model.js';
 import type {Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4|5|6|7|8;
+export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11;
 export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
   if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>8||!unlocked.includes(id)))
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>11||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
@@ -138,5 +138,36 @@ export class Meryl extends SwimmingPet{
       if(this.songTicks===4220){this.singing=true;sing();}
       if(this.songTicks>=4320){this.songTicks=0;this.singing=false;}
     }
+  }
+}
+
+// FishTypePet.cpp:77-81,726-759; Fish.cpp:390-419,540-545,1748-1752.
+export class Wadsworth extends SwimmingPet{
+  override speedMod=4;
+  protecting=false;mouthTimer=0;
+  get row(){return this.mouthTimer>0?2:this.turn?1:0;}
+  get mouthFrame(){
+    const t=this.mouthTimer;
+    return t===0?this.frame:Math.max(0,Math.min(9,!this.protecting&&t>20?9-Math.trunc((29-t)/2):this.protecting&&t>110?9-Math.trunc((119-t)/2):t<11?9-Math.trunc((t-1)/2):5));
+  }
+  tick(rand:(n:number)=>number,battle:boolean){
+    this.age++;if(this.mouthTimer>0)this.mouthTimer--;
+    if(battle!==this.protecting){this.protecting=battle;this.mouthTimer=battle?120:30;}
+    else if(battle&&this.mouthTimer===0)this.mouthTimer=100;
+    this.wander(rand);this.move();
+  }
+}
+export class Seymour extends SwimmingPet{
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number){this.age++;this.wander(rand);this.move();if(!this.turn)this.frame=Math.floor(this.age/8)%10;}
+}
+// FishTypePet.cpp:98-104,557-565. Bombs are collectible but hazardous after 30 ticks.
+export class Shrapnel extends SwimmingPet{
+  bombTicks=0;
+  constructor(x:number,y:number,readonly interval:number){super(x,y);}
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number,battle:boolean,drop:(x:number,y:number)=>void){
+    this.age++;this.wander(rand);this.move();
+    if(!battle&&++this.bombTicks>=this.interval){this.bombTicks=0;drop(this.x+15,this.y+10);}
   }
 }

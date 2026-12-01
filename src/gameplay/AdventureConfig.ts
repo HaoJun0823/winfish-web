@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Board.cpp DeterminePricesAndSlots, StartGame, MakeAndUnlockMenuButton.
 export type AdventureLevel=1|2|3|4|5;
-export type Invader='none'|'weak-sylv'|'strong-sylv'|'balrog'|'gus'|'destructor'|'mixed';
+export type TankId=1|2|3;
+export type Invader='none'|'weak-sylv'|'strong-sylv'|'balrog'|'gus'|'destructor'|'mixed'|'psychosquid'|'ulysees';
 export interface AdventureConfig{
-  tank:1|2;level:AdventureLevel;eggPrice:number;firstInvasion:number;invader:Invader;
+  tank:TankId;level:AdventureLevel;eggPrice:number;firstInvasion:number;invader:Invader;
   slotX:Readonly<Record<number,number>>;
 }
 const COMMON={0:18,2:87,3:144,10:363,11:436};
-export function adventureConfig(tank:1|2,level:AdventureLevel):AdventureConfig{
+export function adventureConfig(tank:TankId,level:AdventureLevel):AdventureConfig{
   if(tank===1)return {tank,level,eggPrice:[150,500,2000,3000,5000][level-1],
     firstInvasion:level===2?1750:3000,invader:(['none','weak-sylv','strong-sylv','balrog','balrog'] as const)[level-1],
     slotX:{...COMMON,4:217}};
-  return {tank,level,eggPrice:[750,3000,5000,7500,10000][level-1],
+  if(tank===2)return {tank,level,eggPrice:[750,3000,5000,7500,10000][level-1],
     firstInvasion:3000,invader:(['strong-sylv','balrog','gus','destructor','mixed'] as const)[level-1],
     slotX:{...COMMON,5:217,6:290}};
+  return {tank,level,eggPrice:[1000,5000,7500,10000,15000][level-1],
+    firstInvasion:3000,invader:(['balrog','gus','psychosquid','ulysees','psychosquid'] as const)[level-1],
+    slotX:{...COMMON,7:217,8:290}};
 }

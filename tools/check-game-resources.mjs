@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid} from '../dist/index.js';
 import assert from 'node:assert/strict';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
@@ -339,8 +339,85 @@ else{
  assert.equal(saved2.shells,saved.shells+bonus2.model.reward);
  assert.equal(saved2.unlockedPets.length,10);
  assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
- click(465,80);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // Tank 3-1 pending
+
+ click(465,80);game.Step(28);
  const bonus2Result={ticks:bonus2.model.tickCount,reward:bonus2.model.reward,shells:saved2.shells};
+ const tank3Results=[],tank3Retries=[];
+ for(let level=1;level<=3;level++){
+  let success=false;
+  for(let attempt=1;attempt<=5&&!success;attempt++){
+   const picker=wm.mWidgets[0];assert.ok(picker instanceof PetsScreen);
+   click(70,163);click(70,329);
+   // Select Wadsworth, Seymour, and (first attempt of 3-3) Shrapnel.
+   if(level===2)click(470,80);else if(level===3&&attempt===1)click(470,163);else click(164,412);
+   click(318,264);game.Step(28);
+   const board=wm.mWidgets[0];assert.ok(board instanceof Board);
+   const m=board.model;assert.equal(m.tank,3);assert.equal(m.level,level);
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM3')));
+   let grubber=false,gekko=false,larvaSold=false,pearl=false,larvaEaten=0,healingSeen=false,kills=0,intercepted=0,defeated=false;
+   let grubberDrawn=false,gekkoDrawn=false,psychoDrawn=false,petDrawn=false,bombDrawn=false,larvaDrawn=false;
+   for(let i=0;i<240000&&!m.won;i++){
+    if(m.paused){
+      if(!m.livestock.length){defeated=true;break;}
+      throw Error('Unexpected Tank 3 pause');
+    }
+    if(m.alien instanceof Gus){
+     const a=m.alien;
+     if(m.food.length<m.foodLimit)click(Math.max(31,Math.min(586,a.x+80)),Math.max(61,Math.min(379,a.y+55)));
+    }else{
+     for(const r of [...m.missiles])if(!r.shield&&!r.removed){click(r.x+40,r.y+40);if(r.removed)intercepted++;}
+     for(const a of [...m.aliens])if(!a.hitFlash){
+      if(a instanceof Psychosquid&&a.healing){healingSeen=true;continue;}
+      const f=m.alienTargets.sort((f,g)=>Math.hypot(f.x+40-a.x-80,f.y+40-a.y-80)-Math.hypot(g.x+40-a.x-80,g.y+40-a.y-80))[0];
+      click(a.x+(a.x<120||a.x>410||!f?80:f.x+40<a.x+80?35:125),a.y+(f&&f.y+40<a.y+80?30:125));
+      if(a.health<=0)kills++;
+     }
+    }
+    for(const c of [...m.coins])if(!c.collected&&!c.removed){
+     if(c.kind==='larva'&&m.gekkos.length)continue;
+     click(c.x+36,c.y+36);
+     if(c.kind==='larva'&&c.collected)larvaSold=true;
+     if(c.kind==='gekko-pearl'&&c.collected)pearl=true;
+    }
+    if(m.foodQualityUnlocked&&m.foodType<2&&m.money>=400)click(115,32);
+    if(m.foodQuantityUnlocked&&m.foodLimit<5&&m.money>=550)click(170,32);
+    if(m.guppyUnlocked&&m.money>=250&&(m.fish.length<3||m.grubbers.length&&m.fish.length<6&&m.fish.filter(f=>f.size===0).length<2))click(45,32);
+    if(m.grubberUnlocked&&!m.grubbers.length&&m.money>=1000){click(245,32);grubber||=m.grubbers.length>0;}
+    if(level>1&&m.gekkoUnlocked&&!m.gekkos.length&&m.money>=2300&&m.grubbers.length){click(318,32);gekko||=m.gekkos.length>0;}
+    if(m.weaponUnlocked&&m.weaponLevel<7&&m.money>=2500)click(390,32);
+    if(m.eggUnlocked&&m.money>=m.eggPrice+500&&grubber&&larvaSold&&(level===1||gekko&&pearl&&larvaEaten))click(465,32);
+    if(!m.alien&&!m.missiles.length&&!m.won&&m.food.length<m.foodLimit){
+     const f=[...m.fish].filter(f=>f.size>0||!m.grubbers.length||m.fish.length<=2).sort((a,b)=>a.hunger-b.hunger)[0];
+     if(f&&f.hunger<490)click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));
+    }
+    const liveLarvae=m.coins.filter(c=>c.kind==='larva'&&!c.collected&&!c.removed&&c.y>65);
+    game.Step(28);larvaEaten+=liveLarvae.filter(c=>c.removed).length;
+    for(const c of renderer.commands)if(c.kind==='image'){
+      grubberDrawn||=c.image===manager.GetImage('IMAGE_GRUBBER');
+      gekkoDrawn||=c.image===manager.GetImage('IMAGE_GEKKO');
+      psychoDrawn||=c.image===manager.GetImage('IMAGE_PSYCHOSQUID');
+      petDrawn||=c.image===manager.GetImage('IMAGE_'+(level===2?'SEYMOUR':level===3&&attempt===1?'SHRAPNEL':'WADSWORTH'));
+      bombDrawn||=c.image===manager.GetImage('IMAGE_SPARKS');
+      larvaDrawn||=c.image===manager.GetImage('IMAGE_MONEY')&&c.src.mY===360;
+    }
+   }
+   if(defeated){tank3Retries.push({level,attempt,ticks:m.tickCount});click(320,330);click(465,80);game.Step(28);continue;}
+   assert.ok(m.won,JSON.stringify({level,ticks:m.tickCount,money:m.money,eggs:m.eggPieces,grubber,gekko,larvaSold,pearl,larvaEaten,fish:m.fish.length}));
+   assert.ok(grubber&&larvaSold&&grubberDrawn&&petDrawn);
+   if(level>1)assert.ok(gekko&&pearl&&larvaEaten&&gekkoDrawn);
+   if(level===3)assert.ok(psychoDrawn&&healingSeen);
+   const hatch=wm.mWidgets[0];assert.ok(hatch instanceof HatchScreen);assert.equal(hatch.petId,level+9);
+   for(let i=0;i<175;i++)game.Step(28);
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+['SEYMOUR','SHRAPNEL','GUMBO'][level-1])));
+   const check=loadProfile('Player',storage);
+   assert.equal(check.tank,3);assert.equal(check.level,level+1);assert.equal(check.unlockedPets.length,10+level);
+   tank3Results.push({level,attempt,ticks:m.tickCount,larvaSold,pearl,larvaEaten,healingSeen,intercepted,bombDrawn,larvaDrawn});
+   click(320,458);game.Step(28);success=true;
+  }
+  assert.ok(success,`Tank 3-${level} not completed after five attempts`);
+ }
+ assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // Tank 3-4 pending
+
 
 
 
@@ -352,7 +429,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

@@ -99,3 +99,6 @@ remain unresolved. No intermediate user playtest is required.
 Next: Tank 3-1 onward, Wadsworth, Seymour, Shrapnel, Guppycruncher (Grubber),
 Beetlemuncher (Gekko), Ulysees energy balls and Psychosquid healing, then
 Tank 4 and the finale. Preserve the first two aquariums' cumulative audit.
+
+## v0.7.0 follow-up
+Tank 3-1 is now playable and progression reaches Tank 3-4. See tank-3-core.md; earlier limits describe v0.6.0.

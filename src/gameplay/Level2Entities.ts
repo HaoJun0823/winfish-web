@@ -39,7 +39,7 @@ export class Stinky{
 }
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
-  health:number;readonly speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
+  health:number;speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
   constructor(public x:number,public y:number,dir:number,readonly strong=false,readonly balrog=false){
     this.vx=dir*3;this.prev=dir;this.health=balrog?130:strong?60:50;this.speedMod=balrog?1.2:strong?1.6:2;
   }
@@ -96,5 +96,28 @@ export class Gus extends Sylv{
       }
     }
     if(this.age>100&&!this.spawn)return fish.find(f=>!f.dead&&Math.abs(this.x+80-f.x-40)<45&&Math.abs(this.y+80-f.y-40)<65);
+  }
+}
+
+// Alien.cpp:118-125,225-244,526-557. Shooting the healing form restores health.
+export class Psychosquid extends Sylv{
+  healing=false;hasHealed=false;switchTicks=200;transition=0;private random:(n:number)=>number;
+  constructor(x:number,y:number,dir:number,rand:(n:number)=>number){super(x,y,dir);this.health=260;this.speedMod=.5;this.random=rand;}
+  private switchForm(healing:boolean){
+    this.healing=healing;this.hasHealed||=healing;this.speedMod=healing?2:.5;this.transition=10;this.switchTicks=this.random(100);
+  }
+  override shot(x:number,y:number,weaponLevel=2):boolean{
+    if(this.healing){
+      if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
+      this.health+=weaponLevel*3;this.hitFlash=10;return true;
+    }
+    if(!super.shot(x,y,weaponLevel))return false;
+    if(this.health>0&&this.health<100&&!this.hasHealed)this.switchForm(true);
+    return true;
+  }
+  override tick(fish:Fish[]):Fish|undefined{
+    if(++this.switchTicks>=400)this.switchForm(!this.healing);
+    if(this.transition)this.transition--;
+    return super.tick(this.healing?[]:fish);
   }
 }

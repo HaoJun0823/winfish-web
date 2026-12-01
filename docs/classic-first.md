@@ -73,3 +73,6 @@ Tank 2-1 through 2-3 are connected with cross-tank progression, first-eight hatc
 
 ## v0.6.0 follow-up
 The first two aquariums now have a cumulative core-gameplay path through Tank 3-1, including both shell bonuses. See tank-2-complete.md.
+
+## v0.7.0 follow-up
+Tank 3-1 through 3-3 are connected, including the Grubber/Gekko economy, new pets, Psychosquid and thirteen-pet checkpoint. See tank-3-core.md.

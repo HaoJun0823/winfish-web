@@ -3,8 +3,9 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords} from '../dist/index.js';
 import assert from 'node:assert/strict';
+import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
  async readText(path){
@@ -353,7 +354,7 @@ else{
    click(318,264);game.Step(28);
    const board=wm.mWidgets[0];assert.ok(board instanceof Board);
    const m=board.model;assert.equal(m.tank,3);assert.equal(m.level,level);
-   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM3')));
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM4')));
    let grubber=false,gekko=false,larvaSold=false,pearl=false,larvaEaten=0,healingSeen=false,kills=0,intercepted=0,defeated=false;
    let grubberDrawn=false,gekkoDrawn=false,psychoDrawn=false,petDrawn=false,bombDrawn=false,larvaDrawn=false;
    let ulyseesDrawn=false,energyDrawn=false,lightDrawn=false,healthDrawn=false,hungerDrawn=false,reflections=0,reflectedHits=0;
@@ -463,7 +464,7 @@ else{
    const board=wm.mWidgets[0];assert.ok(board instanceof Board);
    const m=board.model;assert.equal(m.tank,4);assert.equal(m.level,level);
    assert.equal(m.breeders.length,1);assert.equal(m.fish.length,0);
-   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM4')));
+   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM5')));
    let oscarBought=false,ultraBought=false,treasures=0,heads=0,bred=false,defeated=false;
    let breederDrawn=false,ultraDrawn=false,bilaterusDrawn=false,petDrawn=false,treasureDrawn=false,bounceSeen=false;
    for(let i=0;i<350000&&!m.won;i++){
@@ -721,6 +722,65 @@ else{
  }
  assert.equal(shopGame.profile.shells,0);
  }
+ const trialResults=[],trialRetries=[];
+ {
+   // The same actual completed profile continues from the previous bonus-results screen.
+   click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+   const original=loadProfile('Player',storage);
+   for(let tank=1;tank<=4;tank++){
+     let completed=false;
+     for(let attempt=1;attempt<=5&&!completed;attempt++){
+       // Independent deterministic starting stream for each new scenario; no state overrides.
+       seed=2025+attempt;
+       click(465,165);game.Step(28);
+       const chooser=wm.mWidgets[0];assert.ok(chooser instanceof TankScreen);
+       assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_TANKBACKDROP'+[1,2,4,5][tank-1])));
+       click(180+280*((tank-1)%2),tank<3?218:411);game.Step(28);
+       assert.ok(wm.mWidgets[0] instanceof PetsScreen);
+       click(70,163);click(70,329);click(470,329);click(318,264);game.Step(28); // Niko, Prego, Blip
+       const trialBoard=wm.mWidgets[0];assert.ok(trialBoard instanceof Board);
+       const m=trialBoard.model;assert.ok(m.timeTrial&&m.tank===tank&&m.level===5);
+       assert.deepEqual([...m.selectedPets].sort((a,b)=>a-b),[1,3,13]);
+       assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM'+[1,2,4,5][tank-1])));
+       const before=loadProfile('Player',storage);
+       // Pause via the actual menu; the active-time clock must not advance.
+       click(575,16);const ticks=m.tickCount;for(let i=0;i<60;i++)game.Step(28);assert.equal(m.tickCount,ticks);
+       click(320,225);game.Step(28);assert.equal(m.tickCount,ticks+1);
+       const player=trialPlayer(m,{click,buy(id){const x=m.config.slotX[id];if(x!==undefined)click(x+29,32);}});
+       let eggDrawn=false;
+       for(let i=0;i<22000&&!m.won&&!m.paused;i++){
+         player.step();game.Step(28);
+         eggDrawn||=m.eggUnlocked&&renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_EGGPIECES'));
+       }
+       if(!m.trialFinished){
+         assert.ok(m.paused&&wm.mWidgets.at(-1) instanceof NoticeDialog);
+         const loss=loadProfile('Player',storage);assert.deepEqual(loss,before);
+         trialRetries.push({tank,attempt,ticks:m.tickCount});click(320,330);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);continue;
+       }
+       assert.ok(eggDrawn&&m.trialPurchasedPets.length>0);assert.equal(m.tickCount,Math.ceil((m.trialDuration+1)*1000/28));
+       const reward=Math.floor(m.money*5/100),saved=loadProfile('Player',storage);
+       assert.equal(saved.shells,before.shells+reward);assert.equal(saved.timeTrialScores[tank-1],m.money);
+       assert.deepEqual([saved.tank,saved.level,saved.finishedGame,saved.unlockedPets],[original.tank,original.level,original.finishedGame,original.unlockedPets]);
+       assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);
+       click(320,330);game.Step(28);
+       const results=wm.mWidgets[0];assert.ok(results instanceof BonusResultsScreen);
+       assert.deepEqual(results.trial,{tank,score:m.money,best:m.money,reward});
+       for(let i=0;i<100;i++)game.Step(28);
+       assert.equal(loadProfile('Player',storage).shells,saved.shells);
+       const records=loadTrialRecords(storage);assert.ok(records[tank-1].some(r=>r.name==='Player'&&r.score===m.money)||m.money<=records[tank-1].at(-1).score);
+       click(320,458);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+       trialResults.push({tank,attempt,...player.stats(),reward,shells:saved.shells,personalBest:saved.timeTrialScores[tank-1]});
+       completed=true;
+     }
+     assert.ok(completed,`Time Trial Tank ${tank} did not finish`);
+   }
+   click(465,393);game.Step(28);const hall=wm.mWidgets[0];assert.ok(hall instanceof HighScoreScreen);
+   assert.equal(hall.page,'time-trial');assert.deepEqual(hall.records,loadTrialRecords(storage));
+   click(550,456);game.Step(28);assert.equal(hall.page,'personal');
+   assert.deepEqual(hall.profile.timeTrialScores,trialResults.map(t=>t.score));
+   click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+ }
+
 
 
 
@@ -738,7 +798,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

@@ -19,7 +19,7 @@ class ShopButton extends ButtonWidget{
     const im=(name:string)=>this.resources.GetImageThrow('IMAGE_'+name);
     if(this.unlockTicks<7){
       super.Draw(g);
-      if(this.slot===11)g.DrawImageCel(im('EGGPIECES'),7,3,Math.min(2,this.board.eggPieces));
+      if(this.slot===11)g.DrawImageCel(im('EGGPIECES'),7,3,this.board.timeTrial?2:Math.min(2,this.board.eggPieces));
       else if(this.slot===0)g.DrawImageCel(im('SMALLSWIM'),-12,-18,Math.floor(this.board.tickCount/2)%10,0);
       else if(this.slot===1)g.DrawImageCel(im('SCL_BREEDER'),8,3,Math.floor(this.board.tickCount/2)%10);
       else if(this.slot===9)g.DrawImageCel(im('SCL_ULTRA'),8,3,Math.floor(this.board.tickCount/2)%10);
@@ -35,9 +35,10 @@ class ShopButton extends ButtonWidget{
         g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+9);
       }
     }
-    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?'$'+this.board.eggPrice:this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
+    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?(this.board.timeTrial&&!this.board.availableTrialPets.length?'MAX':'$'+this.board.eggPrice):this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));
     g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+45);
+    if(this.slot===11&&this.board.timeTrial){g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));g.SetColor(Color.White);g.DrawString('?',24,32);}
     if(this.unlockTicks>0&&this.unlockTicks<7)g.DrawImageCel(im('HATCHANIMATION'),0,0,Math.floor((6-this.unlockTicks)/2));
     g.DrawImage(im('MENUBUTTONREFLECTION'),0,0);
   }
@@ -48,8 +49,8 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void){
-    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit);
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'='adventure'){
+    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit,mode);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
   }
@@ -85,7 +86,7 @@ export class Board extends Widget implements ButtonListener{
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
   override Draw(g:Graphics){
     const m=this.model,im=(name:string)=>this.im(name);
-    g.DrawImage(im('AQUARIUM'+(m.tank===5?6:m.tank)),0,0);
+    g.DrawImage(im('AQUARIUM'+([1,2,4,5,6][m.tank-1])),0,0);
     g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
     const wave=im('WAVE'),side=im('WAVESIDE'),cel=wave.GetAnimCel(m.tickCount);
     if(cel>=0){
@@ -251,7 +252,8 @@ export class Board extends Widget implements ButtonListener{
     g.DrawImage(im('MENUBAR'),0,0);
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());
-    g.SetColor(new Color(0xa58c50));g.DrawString('Tank '+m.tank+'-'+m.level,15,470);
+    g.SetColor(new Color(0xa58c50));g.DrawString(m.timeTrial?'Time Trial':'Tank '+m.tank+'-'+m.level,15,470);
+    if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(`Time Remaining: ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,465,470);}
     if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
       const x=92+Math.trunc((460-outline.StringWidth(m.message))/2),y=448+outline.GetAscent();

@@ -20,7 +20,7 @@ export type Random=()=>number;
 export type Size=0|1|2|3|4;
 export type CoinKind='silver'|'gold'|'star'|'diamond'|'penta-diamond'|'pearl'|'larva'|'gekko-pearl'|'bomb'|'treasure'|'bonus-shell1'|'bonus-shell2'|'bonus-shell3'|'bonus-shell4';
 export type TankEvent={kind:'sound';name:string}|{kind:'message';text:string}|
-  {kind:'loan'}|{kind:'rescue'}|{kind:'won'}|{kind:'gameover'}|{kind:'warning';tip:0|1|2};
+  {kind:'loan'}|{kind:'rescue'}|{kind:'won'}|{kind:'gameover'}|{kind:'times-up';score:number}|{kind:'warning';tip:0|1|2};
 const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x));
 const approach=(x:number,target:number,d:number)=>x<target?Math.min(target,x+d):Math.max(target,x-d);
 export class Fish {
@@ -157,6 +157,30 @@ export class Tank1Model{
   prestoId=19;prestoCooldown=0;prestoForm:NonNullable<Tank1Model[PetKey]>|null=null;
   private prestoWalterUses=0;private prestoWalterCooldown=0;
   readonly unlockedPets:readonly number[];
+  trialEggPrice=100;trialFinished=false;
+  readonly trialPurchasedPets:number[]=[];
+  get timeTrial(){return this.mode==='time-trial';}
+  get trialDuration(){return this.tank===1?300:600;}
+  get secondsRemaining(){return Math.max(0,this.trialDuration-Math.floor(this.tickCount*28/1000));}
+  get availableTrialPets(){
+    return this.unlockedPets.filter(id=>id!==19&&id>=0&&id<24&&
+      !this.petCopies(PET_KEYS[id]).length);
+  }
+  private buyTrialPet():boolean{
+    const available=this.availableTrialPets;
+    if(!this.eggUnlocked||!available.length||!this.buy(this.trialEggPrice))return false;
+    const id=available[this.rand(available.length)],x=this.rand(520)+20,y=this.rand(265)+105;
+    Object.assign(this,{[PET_KEYS[id]]:id===1?new Niko(this.tank):this.makePet(id,x,y)});
+    this.trialPurchasedPets.push(id);this.trialEggPrice*=2;this.sound('BUY');return true;
+  }
+  private finishTimeTrial(){
+    if(this.trialFinished)return;
+    // Board::Unk04 / Unk10: credit picked-up cash still flying to the counter.
+    this.money=clamp(this.money+this.pendingMoney,0,9999999);
+    for(const c of this.coins)if(c.collected)c.removed=true;
+    this.trialFinished=true;this.won=true;this.paused=true;this.hold=null;
+    this.emit({kind:'times-up',score:this.money});
+  }
   readonly stanleyBalls:{x:number;y:number;target:Sylv;age:number;variant:number;intercept?:HomingMissile}[]=[];
   petCopies<K extends PetKey>(key:K):NonNullable<Tank1Model[K]>[]{
     const regular=this[key],morph=PET_KEYS[this.prestoId]===key?this.prestoForm:null;
@@ -367,20 +391,21 @@ export class Tank1Model{
   pentas:Penta[]=[];potionUnlocked=false;pentaUnlocked=false;potionArmed=false;
   readonly config:AdventureConfig;
   readonly selectedPets:readonly Tank1PetId[];
-  get beginner(){return !this.bonusAdventure&&this.tank===1&&this.level===1;}
+  get beginner(){return !this.timeTrial&&!this.bonusAdventure&&this.tank===1&&this.level===1;}
   aliens:Sylv[]=[];alienTimer=1750;alienSpawnX=200;alienSpawnY=120;
   private alienSpawnX2=300;private alienSpawnY2=180;nextDouble=false;
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
   shots:{x:number;y:number;age:number;hit:boolean}[]=[];private warnings=0;
   private feedDelay=0;
-  get eggPrice(){return this.config.eggPrice;}
+  get eggPrice(){return this.timeTrial?this.trialEggPrice:this.config.eggPrice;}
   fish:Fish[]=[];food:Food[]=[];coins:Coin[]=[];deadFish:DeadFish[]=[];
   message='Welcome to the Insaniquarium!';messageTicks=185;
   private events:TankEvent[]=[];private shown=new Set<string>();
   private waiting:'loan'|'rescue'|'gameover'|'warning'|null=null;
   private hold:{x:number;y:number;since:number}|null=null;
-  constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1,readonly bossLosses=0,readonly bonusAdventure=false,unlockedPets?:readonly number[],limit=3){
+  constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1,readonly bossLosses=0,readonly bonusAdventure=false,unlockedPets?:readonly number[],limit=3,readonly mode:'adventure'|'time-trial'='adventure'){
+    if(this.timeTrial&&(tank===5||level!==5))throw Error('Time Trial requires tanks 1-4, level 5 rules');
     this.config=adventureConfig(tank,level);
     this.nextInvader=this.config.invader;
     const unlocked=unlockedPets??Array.from({length:(tank-1)*5+level-1},(_,i)=>i);this.unlockedPets=[...unlocked];
@@ -417,6 +442,8 @@ export class Tank1Model{
     if(this.bonusAdventure&&tank===1&&level===1)this.message='Welcome to the Bonus Adventure!';
     if(tank===1&&level===2)this.message='Welcome to the next level!';
     if(tank>=2||level>=3){this.message='';this.messageTicks=0;}
+    if(this.timeTrial){this.message='Welcome to Time Trial mode!';this.messageTicks=150;}
+
   }
   private rand(n:number):number{return clamp(Math.floor(this.random()*n),0,n-1);}
   private emit(e:TankEvent){this.events.push(e);}
@@ -462,6 +489,7 @@ export class Tank1Model{
     this.spawn(true);this.sound('GROW');this.sound('SPLASH');return true;
   }
   buyEgg():boolean{
+    if(this.timeTrial)return !this.paused&&!this.won&&this.buyTrialPet();
     if(this.paused||this.won||!this.eggUnlocked||this.tank===5&&!this.bossDefeated||!this.buy(this.eggPrice))return false;
     this.eggPieces++;this.sound('BUY');
     if(this.eggPieces===1)this.say('Collect 2 more egg pieces to finish level!','first-egg',true);
@@ -874,7 +902,11 @@ export class Tank1Model{
   tick():void{
     if(this.paused||this.won)return;
     if(this.tank===5){this.tickFinalBattle();return;}
-    this.tickCount++;if(this.prestoCooldown)this.prestoCooldown--;if(this.prestoWalterCooldown)this.prestoWalterCooldown--;
+    this.tickCount++;
+    // Native source compares the integer elapsed seconds using a strict >.
+    if(this.timeTrial&&Math.floor(this.tickCount*28/1000)>this.trialDuration){this.finishTimeTrial();return;}
+    if(this.timeTrial&&this.tickCount===150){this.message='How much money can you earn before time runs out?';this.messageTicks=197;}
+    if(this.prestoCooldown)this.prestoCooldown--;if(this.prestoWalterCooldown)this.prestoWalterCooldown--;
     this.presto?.tick(n=>this.rand(n));if(this.messageTicks>0)this.messageTicks--;if(this.feedDelay>0)this.feedDelay--;
     if(this.nextInvader!=='none'&&!this.alien&&!this.missiles.length){
       if(!this.bonusAdventure&&this.tank===1&&this.level===2&&this.alienTimer===277&&this.warnings<2){

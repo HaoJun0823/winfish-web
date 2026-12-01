@@ -91,3 +91,6 @@ Tank 5-1, Presto hatch, finished profile and rolling ending are connected in v0.
 
 ## v0.12.0 follow-up
 See postgame.md for the repeat Adventure loop, Presto morphing and sequential bonus shop implementation.
+
+## v0.13.0 follow-up
+Time Trial and its local records are implemented; see time-trial.md. Challenge and Virtual Tank remain pending.

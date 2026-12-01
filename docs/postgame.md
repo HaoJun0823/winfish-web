@@ -126,3 +126,6 @@ The complete output is retained at
 `verification/v0.12.0-resource-audit.json`. No original game assets or
 temporary resource fixtures are included in the archive. These are CPU
 simulation and recording-renderer tests, not actual browser playback.
+
+## v0.13.0 follow-up
+Time Trial and its local records are implemented; see time-trial.md. Challenge and Virtual Tank remain pending.

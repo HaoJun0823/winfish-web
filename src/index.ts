@@ -22,3 +22,6 @@ export * from './gameplay/Cyrax.js';
 export * from './screens/InterludeScreen.js';
 export * from './screens/PrestoDialog.js';
 export * from './screens/BonusResultsScreen.js';
+export * from './gameplay/TimeTrial.js';
+export * from './screens/TankScreen.js';
+export * from './screens/HighScoreScreen.js';

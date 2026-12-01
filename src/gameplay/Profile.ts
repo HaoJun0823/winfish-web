@@ -2,7 +2,7 @@
 import type {SelectorProfile} from '../screens/GameSelector.js';
 export interface ClassicProfile extends SelectorProfile{
   unlockedPets:number[];bossLosses?:number;bossCasualties?:number[];
-  cyraxWins?:number;bonusItemId?:number;pendingBonus?:boolean;
+  cyraxWins?:number;bonusItemId?:number;pendingBonus?:boolean;timeTrialScores?:number[];
 }
 export interface ProfileStorage{getItem(key:string):string|null;setItem(key:string,value:string):void;}
 export function newProfile(name:string):ClassicProfile{
@@ -46,8 +46,9 @@ export function loadProfile(name:string,storage?:ProfileStorage):ClassicProfile{
   if(value.bossCasualties!==undefined&&(!finish||!validCasualties(value.bossCasualties)))throw Error('Invalid boss casualty record');
   if(value.cyraxWins!==undefined&&(!finish||!Number.isSafeInteger(value.cyraxWins)||value.cyraxWins<1))throw Error('Invalid boss victory count');
   if(value.pendingBonus!==undefined&&(typeof value.pendingBonus!=='boolean'||value.pendingBonus&&(!finish||value.tank===5)))throw Error('Invalid bonus phase');
+  if(value.timeTrialScores!==undefined&&(!Array.isArray(value.timeTrialScores)||value.timeTrialScores.length!==4||value.timeTrialScores.some((n:unknown)=>typeof n!=='number'||!Number.isInteger(n)||n< -1||n>9999999)))throw Error('Invalid Time Trial records');
   const result:ClassicProfile={name,tank:value.tank,level:value.level,finishedGame:finish,shells:value.shells,unlockedPets:[...value.unlockedPets]};
-  for(const k of ['bossLosses','bossCasualties','cyraxWins','bonusItemId','pendingBonus'] as const)if(value[k]!==undefined)Object.assign(result,{[k]:value[k]});
+  for(const k of ['bossLosses','bossCasualties','cyraxWins','bonusItemId','pendingBonus','timeTrialScores'] as const)if(value[k]!==undefined)Object.assign(result,{[k]:value[k]});
   return result;
 }
 export function saveProfile(profile:ClassicProfile,storage?:ProfileStorage):boolean{

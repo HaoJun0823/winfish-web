@@ -9,9 +9,9 @@ const codeExt=new Set(['.js','.mjs','.map','.wasm','.svg','.html','.json','.txt'
 const validCode=n=>codeExt.has(extname(n).toLowerCase())&&!/^(?:QA-|.*-save\.json$|story-text\.json$|fish-bios\.json$)/i.test(n);
 export async function stageClient(repo,destination){
  repo=resolve(repo);destination=resolve(destination);
- // Only permit these two exact disposable build directories. A caller
+ // Only permit these exact disposable build directories. A caller
  // cannot use the cleanup step to erase a different directory.
- const targets=['packaging/windows/web','packaging/android/app/src/main/assets/web'].map(p=>resolve(repo,p));
+ const targets=['packaging/windows/web','packaging/android/app/src/main/assets/web','release/static-site'].map(p=>resolve(repo,p));
  if(!targets.includes(destination))throw Error('Unsupported staging destination');
  const framework=resolve(repo,'poplib-web/dist'),vendor=resolve(repo,'node_modules/pixi.js/dist');
  for(const file of [
@@ -64,6 +64,6 @@ export async function stageClient(repo,destination){
  console.log(JSON.stringify(manifest));return manifest;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- if(!process.argv[2])throw Error('Usage: node scripts/stage-client.mjs packaging/windows/web|packaging/android/app/src/main/assets/web');
+ if(!process.argv[2])throw Error('Usage: node scripts/stage-client.mjs packaging/windows/web|packaging/android/app/src/main/assets/web|release/static-site');
  await stageClient(root,resolve(root,process.argv[2]));
 }

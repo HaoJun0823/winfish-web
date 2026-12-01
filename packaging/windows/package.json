@@ -1,8 +1,8 @@
 {
   "name": "winfish-web-desktop",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
-  "description": "WinFish Web desktop wrapper",
+  "description": "WinFish Web cross-platform desktop wrapper",
   "main": "main.cjs",
   "author": "WinFish Web contributors",
   "license": "AGPL-3.0-only",
@@ -12,7 +12,9 @@
   },
   "scripts": {
     "start": "electron .",
-    "package:win": "electron-builder --win portable --x64 --publish never"
+    "package:win": "electron-builder --win portable --x64 --publish never",
+    "package:linux": "electron-builder --linux --publish never",
+    "package:mac": "electron-builder --mac --publish never"
   },
   "build": {
     "appId": "io.github.haojun0823.winfishweb",
@@ -40,6 +42,27 @@
     },
     "portable": {
       "requestExecutionLevel": "user"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Game",
+      "icon": "icon.png",
+      "artifactName": "WinFish-Web-${version}-linux-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games",
+      "icon": "icon.icns",
+      "artifactName": "WinFish-Web-${version}-macos-${arch}.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "notarize": false
     }
   }
 }

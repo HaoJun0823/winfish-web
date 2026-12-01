@@ -844,5 +844,6 @@
   "Backup export cancelled.": "Backup export cancelled.",
   "Backup export failed.": "Backup export failed.",
   "PixiJS unavailable. Using Canvas2D rendering.": "PixiJS unavailable. Using Canvas2D rendering.",
-  "Fullscreen unavailable. Using expanded view.": "Fullscreen unavailable. Using expanded view."
+  "Fullscreen unavailable. Using expanded view.": "Fullscreen unavailable. Using expanded view.",
+  "Persistent storage is unavailable. Export your save before closing this page.": "Persistent storage is unavailable. Export your save before closing this page."
 }

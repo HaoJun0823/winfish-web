@@ -1,0 +1,62 @@
+name: Build a Linux or macOS desktop client
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      platform:
+        required: true
+        type: string
+      arch:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            poplib-web/package-lock.json
+      - name: Build shared web app
+        run: |
+          npm ci --prefix poplib-web
+          npm run build --prefix poplib-web
+          npm ci
+          npm run build
+          npm run stage:client -- packaging/windows/web
+      - name: Package desktop client
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          BUILD_PLATFORM: ${{ inputs.platform }}
+          BUILD_ARCH: ${{ inputs.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          WRAPPER=$(node -p "require('./packaging/windows/package.json').version")
+          [[ "$VERSION" == "$WRAPPER" ]]
+          if [[ -f packaging/windows/package-lock.json ]]; then
+            npm ci --prefix packaging/windows
+          else
+            npm install --prefix packaging/windows --no-audit --no-fund
+          fi
+          npm run "package:$BUILD_PLATFORM" --prefix packaging/windows -- "--$BUILD_ARCH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-${{ inputs.platform }}-${{ inputs.arch }}
+          if-no-files-found: error
+          path: |
+            packaging/windows/release/*.AppImage
+            packaging/windows/release/*.tar.gz
+            packaging/windows/release/*.dmg
+            packaging/windows/release/*.zip

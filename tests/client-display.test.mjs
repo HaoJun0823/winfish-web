@@ -112,6 +112,8 @@ test('Stage client copies local web app, WASM and licenses, excludes user assets
   assert.equal(await readFile(join(out,'framework/assets/libopenmpt/libopenmpt.wasm'),'utf8'),'wasm bytes');
   assert.equal(await readFile(join(out,'licenses/PixiJS-LICENSE.txt'),'utf8'),'MIT');
   for(const name of ['examples/classic/original.gif','examples/classic/Player-save.json','dist/hidden.mo3'])await assert.rejects(readFile(join(out,name)));
+  const staticSite=join(root,'release/static-site'),staticManifest=await stageClient(root,staticSite);
+  assert.equal(staticManifest.originalAssets,false);assert.equal(await readFile(join(staticSite,'framework/assets/libopenmpt/libopenmpt.wasm'),'utf8'),'wasm bytes');
   await assert.rejects(stageClient(root,root),/Unsupported staging/);
  }finally{await rm(root,{recursive:true,force:true});}
 });

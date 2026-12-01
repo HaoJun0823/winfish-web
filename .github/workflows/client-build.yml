@@ -1,4 +1,4 @@
-name: Build Windows and Android clients
+name: Build and release WinFish Web clients
 on:
   workflow_dispatch:
   push:
@@ -156,6 +156,64 @@ jobs:
           name: winfish-android
           path: release/*.apk
           if-no-files-found: error
+  linux-x64:
+    needs: verify
+    uses: ./.github/workflows/desktop-unix-build.yml
+    with:
+      runner: ubuntu-24.04
+      platform: linux
+      arch: x64
+  linux-arm64:
+    needs: verify
+    uses: ./.github/workflows/desktop-unix-build.yml
+    with:
+      runner: ubuntu-24.04-arm
+      platform: linux
+      arch: arm64
+  macos-x64:
+    needs: verify
+    uses: ./.github/workflows/desktop-unix-build.yml
+    with:
+      runner: macos-15-intel
+      platform: mac
+      arch: x64
+  macos-arm64:
+    needs: verify
+    uses: ./.github/workflows/desktop-unix-build.yml
+    with:
+      runner: macos-15
+      platform: mac
+      arch: arm64
+  web:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            poplib-web/package-lock.json
+      - name: Build portable HTML and static website
+        run: |
+          npm ci --prefix poplib-web
+          npm run build --prefix poplib-web
+          npm ci
+          npm run build:html
+          npm run stage:client -- release/static-site
+          VERSION=$(node -p "require('./package.json').version")
+          tar -czf "release/WinFish-Web-$VERSION-static-site.tar.gz" -C release/static-site .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-web
+          path: |
+            release/*-portable.html
+            release/*-static-site.tar.gz
+          if-no-files-found: error
   release:
     # Publish only builds that actually succeeded. A failed platform is
     # simply absent from the release; a fully failed run creates no release.
@@ -163,8 +221,13 @@ jobs:
       ${{ !cancelled() && github.ref_type == 'tag' &&
           (needs.verify.result == 'success' ||
            needs.windows.result == 'success' ||
-           needs.android.result == 'success') }}
-    needs: [verify, windows, android]
+           needs.android.result == 'success' ||
+           needs.linux-x64.result == 'success' ||
+           needs.linux-arm64.result == 'success' ||
+           needs.macos-x64.result == 'success' ||
+           needs.macos-arm64.result == 'success' ||
+           needs.web.result == 'success') }}
+    needs: [verify, windows, android, linux-x64, linux-arm64, macos-x64, macos-arm64, web]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -188,13 +251,43 @@ jobs:
         with:
           name: winfish-android
           path: release
+      - name: Download linux-x64 client
+        if: needs.linux-x64.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-linux-x64
+          path: release
+      - name: Download linux-arm64 client
+        if: needs.linux-arm64.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-linux-arm64
+          path: release
+      - name: Download macos-x64 client
+        if: needs.macos-x64.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-mac-x64
+          path: release
+      - name: Download macos-arm64 client
+        if: needs.macos-arm64.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-mac-arm64
+          path: release
+      - name: Download web builds
+        if: needs.web.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-web
+          path: release
       - name: Create checksums for published files
         shell: bash
         working-directory: release
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(*.exe *.apk *.zip)
+          files=(*.exe *.apk *.zip *.AppImage *.tar.gz *.dmg *.html)
           if ((${#files[@]} == 0)); then
             echo "No successful build artifacts found" >&2
             exit 1

@@ -846,7 +846,8 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Backup export cancelled.": "Backup export cancelled.",
     "Backup export failed.": "Backup export failed.",
     "PixiJS unavailable. Using Canvas2D rendering.": "PixiJS unavailable. Using Canvas2D rendering.",
-    "Fullscreen unavailable. Using expanded view.": "Fullscreen unavailable. Using expanded view."
+    "Fullscreen unavailable. Using expanded view.": "Fullscreen unavailable. Using expanded view.",
+    "Persistent storage is unavailable. Export your save before closing this page.": "Persistent storage is unavailable. Export your save before closing this page."
   },
   "zh-CN": {
     "Start Adventure": "开始冒险",
@@ -1694,7 +1695,8 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Backup export cancelled.": "已取消导出存档。",
     "Backup export failed.": "存档导出失败。",
     "PixiJS unavailable. Using Canvas2D rendering.": "PixiJS 无法启动，已使用 Canvas2D 渲染。",
-    "Fullscreen unavailable. Using expanded view.": "无法进入系统全屏，已切换为最大化游戏画面。"
+    "Fullscreen unavailable. Using expanded view.": "无法进入系统全屏，已切换为最大化游戏画面。",
+    "Persistent storage is unavailable. Export your save before closing this page.": "当前浏览器无法使用持久存储。关闭页面前请导出存档。"
   },
   "zh-TW": {
     "Start Adventure": "開始冒險",
@@ -2542,6 +2544,7 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Backup export cancelled.": "已取消匯出存檔。",
     "Backup export failed.": "存檔匯出失敗。",
     "PixiJS unavailable. Using Canvas2D rendering.": "PixiJS 無法啟動，已使用 Canvas2D 渲染。",
-    "Fullscreen unavailable. Using expanded view.": "無法進入系統全螢幕，已切換為最大化遊戲畫面。"
+    "Fullscreen unavailable. Using expanded view.": "無法進入系統全螢幕，已切換為最大化遊戲畫面。",
+    "Persistent storage is unavailable. Export your save before closing this page.": "目前的瀏覽器無法使用持久儲存。關閉頁面前請匯出存檔。"
   }
 };

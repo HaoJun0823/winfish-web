@@ -26,6 +26,10 @@ A failed platform is omitted rather than published.
 
 - Windows x64 免安装 EXE：未做代码签名，首次运行可能出现 SmartScreen 提示。
 - Android APK：配置了签名密钥时为正式包，否则为仅供测试的 debug 包。
+- Linux x64 / ARM64：AppImage 和 tar.gz。
+- macOS Intel / Apple Silicon：DMG 和 ZIP，默认 ad-hoc 签名、未公证；正式分发需 Developer ID 和 notarization。
+- Portable HTML：内嵌游戏代码和 MO3 解码器，Canvas 2D 兼容渲染，直接用浏览器打开并导入资源。若浏览器禁止本地持久存储，请及时导出 JSON。
+- Static site tar.gz：普通 PixiJS Web 版，部署到 HTTP(S) 静态站点。
 - 源码 ZIP：对应本次构建的 winfish-web 与 poplib-web 提交。
 - `SHA256SUMS.txt`：以上全部文件的 SHA-256 校验值。
 

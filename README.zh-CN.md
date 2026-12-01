@@ -1,0 +1,71 @@
+# WinFish Web
+
+[English](README.md) · [下载 Release](https://github.com/HaoJun0823/winfish-web/releases) · [PopLib Web 框架](https://github.com/HaoJun0823/poplib-web)
+
+WinFish Web 是《Insaniquarium Deluxe》（怪怪水族馆）的非官方开源移植。项目遵循 **Classic First**：先还原原版玩法、计时、画面和进度机制，现代化玩法留给后续独立项目。
+
+> 本项目不包含原版游戏文件。请准备自己合法拥有的游戏，例如 [Steam 版](https://store.steampowered.com/app/3320/Insaniquarium_Deluxe/)。导入的资源只在本机使用，不会上传。
+
+## 开始游戏
+
+从 Release 下载对应客户端，启动后选择包含 `properties/resources.xml` 的游戏目录或原版 ZIP，选择或创建玩家，然后开始游戏。
+
+| 客户端 | 格式 |
+| --- | --- |
+| 普通 Web | PixiJS，支持 Canvas 2D 回退；部署至 HTTP(S) |
+| 独立 HTML | 单文件离线运行，内嵌游戏代码与 MO3 WASM 解码器 |
+| Windows | x64 免安装 EXE |
+| Linux | x64 / ARM64 AppImage、tar.gz |
+| macOS | Intel / Apple Silicon DMG、ZIP |
+| Android | APK（无签名配置时生成 debug 包） |
+
+表中是构建目标，Release 只包含 CI 实际成功的产物。macOS 默认 ad-hoc 签名、未公证；Windows 免安装版默认未签名。独立 HTML 使用 Canvas 2D 兼容渲染，省去独立资源预览页面；有 WebGL2 时仍可使用显示滤镜，不支持时回退。
+
+点击或触摸投食、收集物品；右键切换 Presto，触屏使用「宠物技能」。F11 或 Alt+Enter 全屏（浏览器可能保留 F11）。设置中可关闭动态水族箱背景，切换平滑、最近邻、Scale2x 和自适应锐化。
+
+**存档：**支持多个本地玩家、未完成关卡、JSON 导入导出。不支持原版二进制 `.dat`。更换客户端、浏览器或 HTML 文件位置前请导出备份；若浏览器禁止持久存储，应用会提示并使用临时内存存档。
+
+## 当前进度
+
+- 冒险模式至 Tank 5-1、奖励关卡、宠物孵化、Cyrax 最终战。
+- 奖励冒险、四个计时挑战水族箱、四个挑战模式水族箱、排行榜、奖杯和故事。
+- 虚拟鱼缸：每日商店、特殊鱼、繁殖、宠物、贝壳经济、怪物吸引器和独立观赏模式。
+- 原版音效、WASM MO3 音乐、鱼歌、中文玩家名/鱼名、简繁英字典。
+- 640×480 逻辑画布、28 ms 更新周期、响应式主页、显示滤镜。
+- 传送门、吞食、怪物死亡、投影、底部光照、气泡、临时活鱼饵和 Niko 珍珠的原版还原。
+
+核心模式已实现，但不代表逐帧或逐状态完全一致。部分宠物状态机、怪物特殊死亡、特殊食物选择窗口和实际设备验收仍待完善。见[原版差异审计](docs/native-visual-fidelity-review.md)及[本轮迁移说明](docs/v0.25.0-migration.md)。
+
+## 开发
+
+需要 Node.js 20+（CI 使用 22）、npm 和 Git。先构建框架子模块，再构建游戏：
+
+```sh
+git clone --recurse-submodules https://github.com/HaoJun0823/winfish-web.git
+cd winfish-web
+npm ci --prefix poplib-web
+npm run build --prefix poplib-web
+npm ci
+npm test
+npm run dev
+```
+
+打开 <http://127.0.0.1:5174/>。添加 `?renderer=canvas` 可强制使用 Canvas 参考渲染器。已有仓库先执行 `git submodule update --init --recursive`。
+
+```sh
+npm test --prefix poplib-web
+npm test
+npm run build:html
+```
+
+如需验证自己的原版 ZIP，安装 Python 3 和 Pillow 后运行 `python3 tools/check_game_resources.py /path/to/Insaniquarium.zip`。这属于资源及 CPU 绘制命令验证，不等同于真实浏览器的画面/声音验收。
+
+## 打包与发布
+
+详见[客户端构建指南](docs/client-packaging.zh-CN.md)。Windows、Linux、macOS 共用 `packaging/windows/` 中的 Electron 包装器（沿用历史目录名）；Android 使用原有 WebView。`npm run build:html` 生成离线单文件 HTML。CI 统一构建各平台、对应源码与 SHA-256 清单，仅发布成功产物。推送前请先推送框架提交，再推送引用它的游戏提交；Tag 必须与游戏版本匹配。
+
+## 许可与致谢
+
+新编写的移植代码采用 AGPL-3.0-only。原版参考：[Vindirect/WinFish](https://github.com/Vindirect/WinFish)；框架参考：[teampopwork/PopLib](https://github.com/teampopwork/PopLib)。原版游戏及素材版权仍归原权利人，项目与 PopCap 无关联。完整许可与权利范围见 [LICENSE](LICENSE) 和 [LICENSES/UPSTREAM.md](LICENSES/UPSTREAM.md)。
+
+更多实现和历史审计文档请参见[英文 README 的 Documentation 章节](README.md#documentation)。

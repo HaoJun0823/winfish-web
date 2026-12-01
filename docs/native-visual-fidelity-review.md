@@ -1,8 +1,6 @@
 # 原版特效、虚拟鱼缸与图层核对
 
-基线：上传的 WinFish Web v0.22.1，Git `b49ea20`；原版参考：上传的 WinFish C++ 源码。
-本补丁不依赖桌面封装，不修改 PopLib、WASM、三语言字典、主页面或版本号。
-没有拿到 v0.24.0 的完整仓库，因此不能声称已在该版本上完成合并。
+原始审计在 v0.22.1 的工作分支完成。v0.25.0 已将两轮修复移入用户上传的 v0.24.0 CI 基线 `bf77c4b`，保留 v0.24.0 UI 与 PopLib v0.6.0 的修复。原版依据为用户提供的 WinFish C++ 源码。以下为已迁移的行为及尚存差异。
 
 ## 已实现
 - `Alien.cpp::SpawnWarp` / `Bilaterus.cpp::SpawnWarp` / `Warp.cpp`：
@@ -27,18 +25,17 @@
   参考原版顺序调整死亡鱼、传送门、底栖鱼、食品、主要鱼类、怪物、宠物、弹道、吞食特效与贝壳/金币。
   原版同类列表的稳定次序及部分叠加层仍未逐像素复刻。
 
-## 继续核对所得，尚未实现（Web 与原版的差异，不判定为原版 BUG）
+## 继续核对所得的差异（不判定为原版 BUG）
 | 编号 | 原版依据 | 当前 Web 差异 |
 |---|---|---|
-| VIS-01 | Board.cpp::MakeShadowForGameObject、SortGameObjects；Shadow.cpp::Draw | 鱼、宠物和怪物投影及其独立后层仍缺少。 |
-| VIS-02 | Board.cpp 的 mBubbleMgr 更新、DrawOverlay；BubbleMgr.cpp | 游戏内原版环境气泡、底部光照和叠加层尚未完整移植。 |
-| VIS-03 | Board.cpp::SpawnDeadAlien；DeadAlien.cpp；Alien.cpp::Remove | 怪物死亡时的独立死亡对象和爆炸帧并未完整呈现。 |
+| VIS-01 | Board.cpp::MakeShadowForGameObject、SortGameObjects；Shadow.cpp::Draw | 已恢复投影、原版背景色调和高度相关尺寸/透明度；少数叠加细节待验证。 |
+| VIS-02 | Board.cpp 的 mBubbleMgr 更新、DrawOverlay；BubbleMgr.cpp | 已恢复环境气泡、Bubbulator 及三层底部光照，随机时间线与原版不保证逐 tick 一致。 |
+| VIS-03 | Board.cpp::SpawnDeadAlien；DeadAlien.cpp；Alien.cpp::Remove | 已增加死亡对象、闪光、下沉、淡出及爆炸/烟雾；特殊怪物分支仍有近似。 |
 | VIS-04 | Board.cpp::HandleFeedButton、FoodDialog.cpp、GetExoticFoodsRequiredInTank；Alien.cpp::CountRequiredFood | 原版仅一种食物时每次投一份，多种食物时弹出食物选择框，怪物也影响所需饵料。Web 仍保留按永久鱼需求一次补足的便捷按钮；未擅自重做该 UI。 |
-| VIS-05 | FishTypePet.cpp / OtherTypePet.cpp、Board.cpp::SortGameObjects | 虚拟鱼缸宠物依然使用简化状态和统一帧计数（例如 Niko 开合），不是原版全部动画状态机。 |
-| VIS-06 | Alien.cpp::OnFoodAte / Board.cpp::SpawnShot、Shot.cpp | 爆炸、烟雾、某些特殊食物和吞食对象的特效细节仍有遗漏；本轮主要覆盖普通活鱼吞食。 |
+| VIS-05 | FishTypePet.cpp / OtherTypePet.cpp、Board.cpp::SortGameObjects | Niko 已补齐位置、开合和固定珍珠；其他宠物仍有简化状态和统一帧计数。 |
+| VIS-06 | Alien.cpp::OnFoodAte / Board.cpp::SpawnShot、Shot.cpp | 已接入普通活鱼吞食、死亡爆炸和烟雾；其余特殊 Shot 分支仍有遗漏。 |
 
 ## 验证
-上传的 v0.22.1 基线工程上，使用上传的框架 dist 与全局 TypeScript 编译，
-运行 node --test tests/*.test.mjs：253/253 通过（包括新增 8 项专项）。
-两个既有喂食测试更新了原先不正确的即时进食假设。
-没有运行真实浏览器 WebGL 或用户本地 v0.24.0 分支，没有验证原版随机序列逐帧一致。
+两次旧分支上的补丁均重新迁入 v0.24.0 CI 基线；见 [v0.25.0 迁移说明](v0.25.0-migration.md)。
+没有将旧分支的 README、主页、ZIP 解析器、旧框架生命周期或版本号覆盖到新基线上。
+真实浏览器/桌面客户端验收仍需独立进行。

@@ -7,10 +7,23 @@ import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFi
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
 let renderer,game,resources,sounds,music,settings,fishSongs,glyphCache,presenter,cursors={},dragging=false,folderChoice=null,folderGeneration=0,previewGeneration=-1,touchMode=false,nativeBackgrounded=false,expanded=false,secondaryArmed=false,secondaryPointer=null,busy=false,pendingSave=null,storyText,storyTextLocale="en",fishBios,saveReadVersion=0,bioReadVersion=0;
-const profiles=new ProfileManager(localStorage),profileList=$('profile-list'),profileInput=$('profile-new-name'),profileStatus=$('profile-status');
+// Some file:// browsers disable persistent storage. Keep the same save API
+// for the session and explicitly tell the player to export before closing.
+let transientStorage=false;
+const appStorage=(()=>{
+ try{
+  const store=window.localStorage,key='winfish-web:storage-probe',previous=store.getItem(key);
+  store.setItem(key,'1');if(previous===null)store.removeItem(key);else store.setItem(key,previous);
+  return store;
+ }catch{
+  transientStorage=true;const data=new Map();
+  return {get length(){return data.size;},key:i=>[...data.keys()][i]??null,getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(String(k),String(v)),removeItem:k=>data.delete(k)};
+ }
+})();
+const profiles=new ProfileManager(appStorage),profileList=$('profile-list'),profileInput=$('profile-new-name'),profileStatus=$('profile-status');
 const audioStatus=$('audio-status'),setup=$('setup'),folderStatus=$('folder-status'),reuseFolder=$('reuse-folder'),pickFolder=$('pick-folder'),zipInput=$('zip-file');
 const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false;
-let display=readDisplay(localStorage,{reducedMotion});
+let display=readDisplay(appStorage,{reducedMotion});
 const pageAquarium=new PageAquarium($('page-aquarium'),e=>console.warn('Page aquarium:',e));
 pageAquarium.set(display);
 const gameShell=$('game-shell'),displayDialog=$('display-dialog');
@@ -19,7 +32,7 @@ touchMode=globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches
 $('project-version').textContent='v'+PROJECT_VERSION;
 function folderAvailable(){return !!(folderChoice?.files.length||folder.files.length);}
 function showFolderStatus(){
- const last=localStorage.getItem(FOLDER_LABEL_KEY);
+ const last=appStorage.getItem(FOLDER_LABEL_KEY);
  folderStatus.textContent=folderChoice?ui.t('Game folder ready: {0}',folderChoice.label):folder.files.length?ui.t('Game folder ready: {0}',folderLabel(folder.files)):last?ui.t('Last loaded folder: {0}',last):ui.t('Select the folder containing properties/resources.xml.');
 }
 function showSetup(open=true){setup.hidden=!open;}
@@ -27,8 +40,9 @@ $('settings-toggle').addEventListener('click',()=>openDisplaySettings());
 
 const language=$('language'),LANGUAGE_KEY='winfish-web:language:v1';
 let preferred=browserLocale(globalThis.navigator?.language??'en');
-try{preferred=resolveLocale(localStorage.getItem(LANGUAGE_KEY),preferred);}catch{}
+try{preferred=resolveLocale(appStorage.getItem(LANGUAGE_KEY),preferred);}catch{}
 let ui=new Localizer(preferred);
+if(transientStorage)$('storage-notice').hidden=false;
 function translatePage(locale){
  ui=new Localizer(locale);language.value=locale;$('display-language').value=locale;
  if(document.documentElement)document.documentElement.lang=locale;
@@ -43,8 +57,8 @@ function rememberLanguage(locale){
  if(!validLocale(locale))return;
  const active=game?.profile.name??profiles.selected;
  flushSession();
- if(active){const p=loadProfile(active,localStorage);p.settings={...(p.settings??defaultClassicSettings()),language:locale};saveProfile(p,localStorage);}
- try{localStorage.setItem(LANGUAGE_KEY,locale);}catch(e){console.warn('Language preference:',e);}preferred=locale;dispose(false);translatePage(locale);refreshProfiles(active??'');
+ if(active){const p=loadProfile(active,appStorage);p.settings={...(p.settings??defaultClassicSettings()),language:locale};saveProfile(p,appStorage);}
+ try{appStorage.setItem(LANGUAGE_KEY,locale);}catch(e){console.warn('Language preference:',e);}preferred=locale;dispose(false);translatePage(locale);refreshProfiles(active??'');
  message(ui.t('Language changed. Load the game again to continue in the selected language.'));
 }
 language.addEventListener('change',()=>{
@@ -60,7 +74,7 @@ function syncDisplayControls(){
 }
 function applyDisplay(patch,persist=true){
  const next=normalizeDisplay({...display,...patch},{reducedMotion});
- if(persist)try{writeDisplay(localStorage,next);}catch(e){$('display-status').textContent=ui.t('Display settings could not be saved: {0}',e.message??String(e));}
+ if(persist)try{writeDisplay(appStorage,next);}catch(e){$('display-status').textContent=ui.t('Display settings could not be saved: {0}',e.message??String(e));}
  display=next;syncDisplayControls();pageAquarium.set(display);presenter?.set(display);
 }
 function syncPlayerSettingsControls(value=settings??defaultClassicSettings()){
@@ -73,7 +87,7 @@ function syncPlayerSettingsControls(value=settings??defaultClassicSettings()){
 function setPlayerSettings(patch){
  try{
   if(game)game.ApplySettings(patch);
-  else if(profiles.selected){const p=loadProfile(profiles.selected,localStorage);p.settings={...(p.settings??defaultClassicSettings()),...patch};saveProfile(p,localStorage);applySettings(p.settings);}
+  else if(profiles.selected){const p=loadProfile(profiles.selected,appStorage);p.settings={...(p.settings??defaultClassicSettings()),...patch};saveProfile(p,appStorage);applySettings(p.settings);}
  }catch(e){$('display-status').textContent=ui.t('Save failed: {0}',e.message??String(e));}
 }
 function syncTouchControls(){
@@ -90,7 +104,7 @@ function openDisplaySettings(){
  // Dialog outside a fullscreen subtree must not be hidden behind it.
  const show=()=>{
   if(displayDialog.open)return;
-  let value;try{value=game?.GetSettings?.()??(profiles.selected?loadProfile(profiles.selected,localStorage).settings:undefined)??defaultClassicSettings();}
+  let value;try{value=game?.GetSettings?.()??(profiles.selected?loadProfile(profiles.selected,appStorage).settings:undefined)??defaultClassicSettings();}
   catch(e){message(ui.t('Save failed: {0}',e.message??String(e)));return;}
   game?.SetHostSettingsOpen?.(true);syncDisplayControls();syncPlayerSettingsControls(value);
   $('display-language').value=ui.locale;syncTouchControls();$('display-status').textContent='';displayDialog.showModal();
@@ -194,10 +208,10 @@ $('profile-delete').addEventListener('click',()=>{
  }catch(e){profileMessage(String(e));}
 });
 $('save-now').addEventListener('click',()=>{if(busy)return;try{if(!game)throw Error('Load a player first.');flushSession();refreshProfiles(playerName());dataMessage('Checkpoint saved locally.');}catch(e){dataMessage('Save failed: '+e.message);}});
-try{if(profiles.selected){name.value=profiles.selected;setPlayerLanguage(loadProfile(profiles.selected,localStorage));}else translatePage(preferred);refreshProfiles();}catch(e){profileMessage('Player list unavailable: '+e.message);}
+try{if(profiles.selected){name.value=profiles.selected;setPlayerLanguage(loadProfile(profiles.selected,appStorage));}else translatePage(preferred);refreshProfiles();}catch(e){profileMessage('Player list unavailable: '+e.message);}
 function clearPending(){saveReadVersion++;pendingSave=null;preview.textContent='';apply.disabled=cancel.disabled=true;$('import-save').value='';}
 $('export-save').addEventListener('click',()=>{if(busy)return;try{
- flushSession();const b=exportBackup(playerName(),localStorage),raw=JSON.stringify(b),filename='winfish-'+b.profile.name.replace(/[\\/:*?"<>|]/g,'_')+'-save.json';
+ flushSession();const b=exportBackup(playerName(),appStorage),raw=JSON.stringify(b),filename='winfish-'+b.profile.name.replace(/[\\/:*?"<>|]/g,'_')+'-save.json';
  if(typeof window.WinFishNative?.saveBackup==='function'){window.WinFishNative.saveBackup(filename,raw);dataMessage('Choose where to save the backup.');return;}
  const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -214,7 +228,7 @@ $('import-save').addEventListener('change',async e=>{const file=e.target.files[0
 }catch(e){if(request===saveReadVersion)dataMessage('Import rejected: '+e.message);}});
 cancel.addEventListener('click',()=>{clearPending();dataMessage('Import cancelled. No saved data changed.');});
 apply.addEventListener('click',()=>{if(!pendingSave||busy)return;try{
- if(game&&game.profile.name!==parseBackup(pendingSave).profile.name)flushSession();const b=importBackup(pendingSave,localStorage);dispose(false);name.value=b.profile.name;setPlayerLanguage(b.profile);try{profiles.select(b.profile.name);}catch(e){profileMessage('Imported player; selection preference could not be stored: '+e.message);}clearPending();refreshProfiles(b.profile.name);dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
+ if(game&&game.profile.name!==parseBackup(pendingSave).profile.name)flushSession();const b=importBackup(pendingSave,appStorage);dispose(false);name.value=b.profile.name;setPlayerLanguage(b.profile);try{profiles.select(b.profile.name);}catch(e){profileMessage('Imported player; selection preference could not be stored: '+e.message);}clearPending();refreshProfiles(b.profile.name);dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
 }catch(e){dataMessage('Import failed: '+e.message);}});
 $('story-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{
  if(file.size>128*1024)throw Error('Story file exceeds 128 KiB');const text=await file.text();storyText=parseStoryText(text);storyTextLocale=resolveLocale(JSON.parse(text).language);dataMessage('33 original stories loaded for the next game session.');
@@ -344,7 +358,7 @@ function previewSelection(){
   preparePageAquarium(new DirectoryAssetSource(choice.files,choice.paths));
  }catch(e){console.warn('Page aquarium:',e);pageAquarium.dispose();}
 }
-function syncFolderControls(){boot.disabled=busy||!folderAvailable();pickFolder.disabled=busy;zipInput.disabled=busy;reuseFolder.disabled=busy||!localStorage.getItem(FOLDER_LABEL_KEY);showFolderStatus();}
+function syncFolderControls(){boot.disabled=busy||!folderAvailable();pickFolder.disabled=busy;zipInput.disabled=busy;reuseFolder.disabled=busy||!appStorage.getItem(FOLDER_LABEL_KEY);showFolderStatus();}
 
 pickFolder.hidden=typeof window.showDirectoryPicker!=='function';
 reuseFolder.hidden=typeof window.showDirectoryPicker!=='function';
@@ -377,7 +391,7 @@ boot.addEventListener('click',async()=>{
  busy=true;boot.disabled=folder.disabled=name.disabled=language.disabled=zipInput.disabled=true;refreshProfiles(playerName());
  try{
   try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
-  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);if(selected.settings?.language!==ui.locale){selected.settings={...(selected.settings??defaultClassicSettings()),language:ui.locale};saveProfile(selected,localStorage);}refreshProfiles(selected.name);message('Initializing renderer…');
+  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);if(selected.settings?.language!==ui.locale){selected.settings={...(selected.settings??defaultClassicSettings()),language:ui.locale};saveProfile(selected,appStorage);}refreshProfiles(selected.name);message('Initializing renderer…');
   const choice=folderChoice??{files:folder.files,label:folderLabel(folder.files),handle:null};
   const source=new DirectoryAssetSource(choice.files,choice.paths);preparePageAquarium(source);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
@@ -388,7 +402,7 @@ boot.addEventListener('click',async()=>{
   // Prefer decoding the player's original MO3 modules in the browser. The WAV
   // path stays as a fallback for installations without the three modules.
   const native=!!audioContext&&CLASSIC_MUSIC_NAMES.every(n=>!!source.getFile(openmptMusicCue(n).file));
-  music=native?new OpenmptMusicPlayer(audioContext,source,audioError):new BrowserMusicPlayer(source,audioError);
+  music=native?new OpenmptMusicPlayer(audioContext,source,audioError,globalThis.__WINFISH_PORTABLE_AUDIO__):new BrowserMusicPlayer(source,audioError);
   unlockAudio();
   if(music instanceof OpenmptMusicPlayer){
    try{await music.Prepare();audioMessage('Original MO3 music ready.');}
@@ -398,7 +412,7 @@ boot.addEventListener('click',async()=>{
    audioMessage(available===CLASSIC_MUSIC_NAMES.length?'Local MO3-derived music cues found.':'Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');
   }
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
-  if(new URLSearchParams(location.search).get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480);
+  if(globalThis.__WINFISH_PORTABLE_AUDIO__||new URLSearchParams(location.search).get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480);
   else try{renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0});}
   catch(e){console.warn('Pixi renderer:',e);renderer=new CanvasReferenceRenderer(640,480);audioMessage('PixiJS unavailable. Using Canvas2D rendering.');}
   gameShell.hidden=false;$('game').hidden=false;$('game').appendChild(renderer.canvas);
@@ -414,7 +428,7 @@ boot.addEventListener('click',async()=>{
    resources.SetFontDecorator((id,font)=>new UnicodeFallbackFont(font,glyphCache,id.includes('OUTLINE')));
   }
   if(!touchMode)try{cursors=await originalCursors(source,ImageLoader,Image);}catch(e){console.warn('Original cursors:',e);}
-  game=new ClassicGame(renderer,resources,{storage:window.localStorage,
+  game=new ClassicGame(renderer,resources,{storage:appStorage,
     playerName:selected.name,persistRuns:true,language:ui.locale,storyText,storyTextLocale,fishBios,fishSongs,
     requestFishName:requestFishName,openProject,cursorAvailable:()=>!touchMode,
     playSample:(id,opts)=>sounds.PlaySample(id,opts),stopSampleGroup:group=>sounds.StopGroup(group),stopSamples:()=>sounds.StopAll(),
@@ -443,7 +457,7 @@ boot.addEventListener('click',async()=>{
   for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])renderer.canvas.addEventListener(event,()=>{dragging=false;updateCursor();});
   await game.Boot(()=>game.Start());updateCursor();
   // A successful boot, not a selection or failed load, changes the memory.
-  try{localStorage.setItem(FOLDER_LABEL_KEY,choice.label||'Game data');}catch(e){console.warn('Folder name:',e);}
+  try{appStorage.setItem(FOLDER_LABEL_KEY,choice.label||'Game data');}catch(e){console.warn('Folder name:',e);}
   try{await rememberDirectory(choice.handle);}catch(e){console.warn('Folder permission memory:',e);}
   showSetup(false);
  }catch(e){message('Startup failed: '+(e?.message??String(e)));try{dispose();}catch(err){console.error(err);}}

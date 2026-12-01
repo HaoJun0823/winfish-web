@@ -110,7 +110,7 @@ export class Board extends Widget implements ButtonListener{
     }
     g.PopState();
     // Board::SortGameObjects: real Niko behind livestock; effects and coins in front.
-    // Native shadows and exact intra-list ordering remain pending.
+    // Shadows restored below; exact intra-list ordering still needs fidelity tests.
     drawFloorLighting(g,this.resources,bg,m.tickCount);
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
     for(const f of m.livestock)if(!f.dead&&!m.protectedGuppy(f))drawShadow(g,this.resources,bg,f.x,f.y,f instanceof Ultra?2:f instanceof Grubber||f instanceof Penta?1:0);

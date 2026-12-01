@@ -1,6 +1,6 @@
 {
   "name": "winfish-web",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
   "description": "Faithful WinFish browser port, before InsaniquariumOverhaul",
@@ -20,6 +20,7 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "dev": "npm run build && node scripts/serve.mjs",
     "verify:bonus": "node tools/check-bonus-adventure.mjs",
-    "stage:client": "node scripts/stage-client.mjs"
+    "stage:client": "node scripts/stage-client.mjs",
+    "build:html": "npm run build && node scripts/build-portable-html.mjs"
   }
 }

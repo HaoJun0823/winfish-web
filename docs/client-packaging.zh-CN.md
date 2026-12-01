@@ -1,7 +1,7 @@
-# WinFish Web v0.24.0：显示、移动端与客户端构建
+# WinFish Web：显示、移动端与客户端构建（v0.25.0）
 
-本轮以 v0.23.0（8a3165a）为基线。PopLib Web v0.6.0（9c10001）
-和原有 libopenmpt WASM 不改动。经典游戏仍在 640×480 逻辑画布、
+以下显示与移动端设计源自 v0.24.0（b3e6add / bf77c4b），在 v0.25.0 保留。
+当前使用 PopLib Web v0.6.1；原有 libopenmpt WASM 二进制不改动。经典游戏仍在 640×480 逻辑画布、
 28ms 固定步长上运行。三语言继续使用独立 JSON 字典。
 
 ## Web 显示和输入
@@ -46,8 +46,8 @@
 ## CI 构建
 
 文件：`.github/workflows/client-build.yml`。推送源码前确认两个仓库的
-gitlink 一致。框架没有新提交，本次无需先推一个新框架版本。GitHub
-Actions 手动运行可以测试构建。推送版本 tag（例如 v0.24.0）后会**自动公开**
+gitlink 一致。先推送 PopLib v0.6.1，再推送引用该提交的 WinFish。GitHub
+Actions 手动运行可以测试构建。推送版本 tag（例如 v0.25.0）后会**自动公开**
 该 tag 的 Release：每个构建成功的平台产物各自上传，构建失败的平台直接跳过、
 不会发布；如果全部 job 都失败则不会创建 Release。已存在的 Release 会被更新
 产物和说明（旧草稿会转为公开），不会漏掉成功的平台。Release 说明位于
@@ -71,7 +71,7 @@ npm install --prefix packaging/windows
 npm run package:win --prefix packaging/windows
 ```
 
-产物 `packaging/windows/release/WinFish-Web-0.24.0-x64-portable.exe`。
+产物 `packaging/windows/release/WinFish-Web-0.25.0-x64-portable.exe`。
 Electron 45.5.0 + electron-builder 26.18.1（顶层固定版本）。框架和
 游戏使用现有锁文件。新增 Windows 包装器由于本环境未安装其 npm 依赖，
 目前没有生成 transitive lockfile；第一次 CI 使用 npm install 并单独
@@ -104,7 +104,7 @@ gradle -p packaging/android :app:assembleDebug
 ```
 
 `packaging/android/app/build/outputs/apk/debug/app-debug.apk`。
-CI 未配置签名秘密时生成 `WinFish-Web-0.24.0-debug.apk`（调试签名，
+CI 未配置签名秘密时生成 `WinFish-Web-0.25.0-debug.apk`（调试签名，
 仅用于测试，不保证能覆盖安装下一次 CI 的调试包）。
 正式发行应使用长期保管的自己的签名密钥，通过仓库 Secrets 配置：
 
@@ -116,7 +116,7 @@ CI 未配置签名秘密时生成 `WinFish-Web-0.24.0-debug.apk`（调试签名�
 | ANDROID_KEY_PASSWORD | 私钥密码 |
 
 四项必须同时配置，CI 将临时还原密钥并执行 assembleRelease，
-验证 apksigner 签名，上传 `WinFish-Web-0.24.0-release.apk`。
+验证 apksigner 签名，上传 `WinFish-Web-0.25.0-release.apk`。
 签名文件不提交，不分发。调试包和正式包签名不同，切换前先备份；
 需要卸载时会清除 app 本地存档。未配置正式密钥不会伪造签名。
 这里提供的是 CI 工程与源码，不是已编译的 EXE/APK。
@@ -148,6 +148,44 @@ node_modules 或签名秘密。玩家通过自己的原版目录/ZIP 授权读�
 导入自己的 ZIP→开始游戏→切换滤镜→设置→全屏/旋转→退出→恢复存档。
 不需要重新逐关人工通关。
 
-## 最终自动化结果
+## v0.24.0 历史自动化结果
 
 PopLib 41/41，WinFish 264/264（新增 13 项），三份 JSON 字典每份 846 个 key。累计原版资源 326/326、15 个 AU 解码及 1277 次存档恢复通过，与 v0.23.0 的证据字段逐项完全一致。最后针对触屏、页面背景和全屏的宿主修改通过当前完整单元测试。报告位于 `verification/v0.24.0-client-validation.json` 与 `verification/v0.24.0-resource-audit.json`。真实 EXE/APK 和 WebGL2 像素仍待 CI/真机确认。
+
+
+## v0.25.0：Linux、macOS 与独立 HTML
+
+Windows、Linux、macOS 共用 `packaging/windows/` 的 Electron 工程（保留历史目录名），同一个 appId、`winfish://app/`、图标和安全配置，不再维护独立 desktop-unix 壳。
+
+在仓库根目录先执行：
+
+```sh
+npm ci --prefix poplib-web
+npm run build --prefix poplib-web
+npm ci
+npm run build
+npm run stage:client -- packaging/windows/web
+npm install --prefix packaging/windows
+```
+
+已存在 wrapper lockfile 时改用 `npm ci --prefix packaging/windows`。随后在对应系统执行：
+
+```sh
+npm run package:linux --prefix packaging/windows -- --x64
+npm run package:linux --prefix packaging/windows -- --arm64
+npm run package:mac --prefix packaging/windows -- --x64
+npm run package:mac --prefix packaging/windows -- --arm64
+```
+
+Linux 产物为 AppImage / tar.gz，macOS 为 DMG / ZIP，均在 `packaging/windows/release/`。macOS 默认 ad-hoc 签名、未公证；正式发行应配置 Developer ID Application、hardened runtime、签名与 notarization，并妥善保管密钥。Linux AppImage 需要发行版支持（FUSE 不可用时选择 tar.gz）。
+
+独立 HTML：
+```sh
+npm run build:html
+```
+输出 `release/WinFish-Web-0.25.0-portable.html`。双击打开，使用原版目录或 ZIP；不依赖 npm、CDN、本地服务器。内部固定使用 Canvas 2D，保留启动页、三语言、ZIP、设置和触屏支持；后处理需要 WebGL2。浏览器拒绝持久存储时会使用内存并提醒导出。普通静态网站可用 `npm run stage:client -- release/static-site` 生成，部署至 HTTP(S) 服务根路径。
+
+### CI
+原有 `client-build.yml` 仍是唯一 Release 发布入口：verify 先检查两个仓库、导出对应源码，Windows / Android / Linux x64 / Linux ARM64 / macOS Intel / macOS Apple Silicon / Web 各自构建。Linux/macOS 使用 `desktop-unix-build.yml` 可复用工作流，任何一个架构失败都不影响其他已成功产物。仅 Tag 构建才自动发布；手动运行仅生成 artifacts。保持原版正版购买提示和 SHA-256 校验，不包含商业资源。
+
+实际桌面二进制仍需目标平台 CI 首次运行确认。

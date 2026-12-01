@@ -53,6 +53,7 @@ else{
   session.defaultSession.setPermissionCheckHandler((wc,permission,origin)=>local(wc?.getURL())&&['fullscreen','fileSystem'].includes(permission));
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(details,callback)=>callback({cancel:true}));
   createWindow();
+  app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});
  });
- app.on('window-all-closed',()=>app.quit());
+ app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});
 }

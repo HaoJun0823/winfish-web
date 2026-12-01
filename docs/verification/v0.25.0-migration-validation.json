@@ -1,0 +1,70 @@
+{
+  "baseline": {
+    "game": "bf77c4b73486dcc13717100c62a368736f72a88b",
+    "framework": "9c10001f8ff6bc3631fc5fd897d20feb2e2a1648"
+  },
+  "versions": {
+    "game": "0.25.0",
+    "framework": "0.6.1"
+  },
+  "unitTests": {
+    "game": {
+      "passed": 281,
+      "total": 281
+    },
+    "framework": {
+      "passed": 42,
+      "total": 42
+    }
+  },
+  "resourceAudit": {
+    "definitions": 326,
+    "loaded": 326,
+    "auDecoded": 15,
+    "restoreProbes": 1277,
+    "originalZipFiles": 602,
+    "originalMo3": 3,
+    "importedExecutables": 0,
+    "optionalStoryText": "synopses",
+    "optionalBiography": "test-fixture"
+  },
+  "baselineComparison": {
+    "matchingTopLevelFields": 55,
+    "changedTopLevelFields": [
+      "backupResult",
+      "boardCommands",
+      "virtualManagementResult",
+      "virtualResult"
+    ],
+    "virtualTankDifferences": [
+      [
+        "virtualResult/backupBytes",
+        4104,
+        4223
+      ],
+      [
+        "virtualResult/drops",
+        17,
+        16
+      ],
+      [
+        "virtualResult/earned",
+        70,
+        60
+      ],
+      [
+        "virtualResult/finalShells",
+        8242,
+        8232
+      ]
+    ]
+  },
+  "checks": {
+    "portableHtml": "VM launcher + actual embedded WASM initialization",
+    "ci": "YAML structure / independent release gates",
+    "staticStage": "fixture",
+    "nativeBinaries": "not built",
+    "browser": "not live-tested",
+    "remoteCI": "not run"
+  }
+}

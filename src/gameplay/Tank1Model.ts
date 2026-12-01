@@ -2,6 +2,7 @@
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
 // Fish.cpp 108,668,936,1109,1297,1355,1487,1658; Food.cpp; Coin.cpp.
 // Classic Tank 1-1 through 5-1. No rendering or native save format.
+import {spawnWarpEffect,spawnChompEffect} from './ClassicEffects.js';
 import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,HomingMissile,Ulysees,EnergyBall} from './Destructor.js';
@@ -332,6 +333,7 @@ export class Tank1Model{
     this.missiles=[];this.hold=null;this.eggUnlocked=true;this.eggPieces=2;this.sound('EXPLOSION1');
   }
   private bossReinforcement(type:number){
+    const before=this.aliens.length;
     const x=this.rand(450)+20,y=this.rand(195)+105,dir=()=>this.rand(2)?1:-1;
     if(type===4)this.aliens.push(new Gus(x,y,dir()));
     else if(type===5)this.aliens.push(new Destructor(x,dir()));
@@ -339,6 +341,7 @@ export class Tank1Model{
     else if(type===7)this.aliens.push(new Psychosquid(x,y,dir(),n=>this.rand(n)));
     else if(type===8)this.aliens.push(new Bilaterus(x,y,dir()));
     else if(type===9)this.aliens.push(new Sylv(x,y,dir()),new Sylv(this.rand(450)+20,this.rand(195)+105,dir(),false,true));
+    for(const a of this.aliens.slice(before))this.warp(a);
     this.sound(type===4?'GUFFAW':type===5?'INTERFER':type===6?'ROAR2':type===7?'ROAR3':type===8?'RATTLE':'ROAR');
   }
   private bossShoot(x:number,y:number):boolean{
@@ -359,7 +362,7 @@ export class Tank1Model{
       if(--this.alienTimer===275){this.message='FINAL BOSS OF DOOM APPROACHING';this.messageTicks=274;this.sound('AWOOGA');}
       if(this.alienTimer<=0){
         this.boss=new Cyrax(this.rand(450)+20,this.rand(195)+105,this.rand(2)?1:-1,this.bossLosses);
-        this.weaponLevel=10;this.sound('EVILLAFF');
+        this.warp(this.boss);this.weaponLevel=10;this.sound('EVILLAFF');
       }
     }
     const r=(n:number)=>this.rand(n),battle=!!this.aliens.length;
@@ -381,7 +384,7 @@ export class Tank1Model{
     if(this.rhubarb)this.rhubarb.tick(this.fish,battle,r);
     if(this.nimbus)this.nimbus.tick(this.coins,this.food,battle,false,r);
     if(this.amp)this.amp.tick(r,battle,()=>this.sound('EEL2'));
-    if(this.gash)this.gash.tick(this.aliens,this.fish,r,a=>damage(a,a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3),f=>{f.dead=true;this.sound('CHOMP');});
+    if(this.gash)this.gash.tick(this.aliens,this.fish,r,a=>damage(a,a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3),f=>{f.dead=true;this.chomp(f);this.sound('CHOMP');});
     for(const f of this.fish)if(!f.dead)this.updateFish(f);
     for(const f of this.food)if(!f.removed)f.tick();
     for(const c of this.coins)if(!c.removed)this.money+=c.tick(!!this.seymour);
@@ -394,7 +397,7 @@ export class Tank1Model{
       for(const a of [...this.miniAliens,...this.aliens]){
         if(a instanceof Destructor){const n=this.missiles.length;a.tickWithMissiles(this.bossTargets(),this.missiles,r,m=>this.missiles.push(m));if(n!==this.missiles.length)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');continue;}
         const victim=a instanceof Gus?a.tickWithFood(this.bossTargets(),this.food,s=>this.sound(s)):a.tick(this.bossTargets());
-        if(victim){victim.dead=true;this.sound('CHOMP');if(a instanceof Gus)a.health-=15;}
+        if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');if(a instanceof Gus)a.health-=15;}
         if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
       }
       for(const b of this.missiles){
@@ -640,6 +643,8 @@ export class Tank1Model{
     this.clearMissiles();
     this.shots.push({x:x-40,y:y-40,age:0,hit});this.sound('ZAP');return hit;
   }
+  private warp(a:Sylv){const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);}
+  private chomp(f:Fish){spawnChompEffect(this,this.tickCount,f.x,f.y,f.halfSize*2);}
   private removeAlien(a:Sylv):void{
     if(!this.aliens.includes(a))return;
     if(this.tank!==5)this.coins.push(new Coin(a.x+25,a.y+25,'diamond',20));
@@ -774,7 +779,7 @@ export class Tank1Model{
     for(const preyFish of prey){
       const dx=f.x+40-preyFish.x,dy=f.y+45-preyFish.y;
       if(dx>10&&dx<70&&dy>22&&dy<58){
-        preyFish.dead=true;f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;
+        preyFish.dead=true;this.chomp(preyFish);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;
         this.sound('CHOMP');break;
       }else if(!f.eat&&dx>-7&&dx<87&&dy>10&&dy<70)f.eat=20;
     }
@@ -795,7 +800,7 @@ export class Tank1Model{
     }
     for(const g of prey){
       if(f.x+80>g.x-40&&f.x+80<g.x+120&&f.y+90>g.y&&f.y+90<g.y+80){
-        g.dead=true;f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;this.sound('CHOMP');break;
+        g.dead=true;this.chomp(g);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;this.sound('CHOMP');break;
       }
     }
     return true;
@@ -832,7 +837,7 @@ export class Tank1Model{
       if(f.x+40>g.x&&f.x+40<g.x+80&&f.y+40>g.y-20&&f.y+40<g.y+160&&f.y>=355)f.vy=-14;
       for(const g of prey){
         if(f.x+40>g.x&&f.x+40<g.x+80&&f.y+40>g.y+10&&f.y+40<g.y+70){
-          g.dead=true;f.timesFed++;f.hunger=Math.min(1400,f.hunger+1000);f.eat=f.eat||12;this.sound('CHOMP');break;
+          g.dead=true;this.chomp(g);f.timesFed++;f.hunger=Math.min(1400,f.hunger+1000);f.eat=f.eat||12;this.sound('CHOMP');break;
         }
       }
     }else{
@@ -986,6 +991,7 @@ export class Tank1Model{
         else if(this.nextInvader==='psychosquid')this.aliens=[new Psychosquid(this.alienSpawnX,this.alienSpawnY,dir(),n=>this.rand(n))];
         else this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),this.nextInvader==='strong-sylv',this.nextInvader==='balrog')];
         if(this.challenge)this.addChallengeWave();
+        for(const a of this.aliens)this.warp(a);
         if(this.tank===1&&this.level===5)this.nextDouble=this.rand(2)===0;
         this.hold=null;this.sound(this.nextInvader==='gus'?'GUFFAW':this.nextInvader==='destructor'?'INTERFER':this.nextInvader==='psychosquid'?'ROAR3':this.nextInvader==='ulysees'?'INTERFER':this.nextInvader==='bilaterus'?'RATTLE':'ROAR');
         if(this.tank===2&&this.level===5){
@@ -1068,7 +1074,7 @@ export class Tank1Model{
       a.health-=a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3;
       if(this.tickCount%9===0)this.sound('PUNCH');
       if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
-    },f=>{f.dead=true;this.sound('CHOMP');});
+    },f=>{f.dead=true;this.chomp(f);this.sound('CHOMP');});
     for(const p of this.petCopies('angie'))p.tick(this.deadFish,n=>this.rand(n));
     for(const p of this.petCopies('rhubarb'))p.tick([...this.fish,...this.oscars,...this.gekkos],!!this.alien,n=>this.rand(n));
     for(const p of this.petCopies('nimbus'))p.tick(this.coins,this.food,!!this.alien,!!this.pentas.length,n=>this.rand(n));
@@ -1086,7 +1092,7 @@ export class Tank1Model{
       const victim=a instanceof Gus?a.tickWithFood(fish,this.food,name=>this.sound(name)):a.tick(fish);
       if(victim&&a instanceof Gus)a.health-=15;
       if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
-      if(victim){victim.dead=true;this.sound('CHOMP');}
+      if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');}
     }
     for(const missile of this.missiles){
       if(missile.removed)continue;

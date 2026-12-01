@@ -1,4 +1,5 @@
 import {storeDescription} from '../gameplay/StoreDescription.js';
+import {drawWarps,drawChomps} from './ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
@@ -118,27 +119,49 @@ export class VirtualTankScreen extends VirtualScreen{
   if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
   if(d.bubbulator){g.DrawImageCel(im('BUBBULATOR'),478,368,0,Math.floor(d.tick%500/3)%20);}
   if(d.attractor){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImage(im('AA_BOTTOM'),x,y);g.DrawImage(im(d.attractorOn?'AA_TOP2':'AA_TOP1'),x,y);if(d.attractorOn&&(d.combat.timer<30||d.combat.alien?.age!==undefined&&d.combat.alien.age<35)){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImage(im('AA_GLOW'),x,y-20);g.PopState();}}
-  for(const f of this.model.activeFish){const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),f.hunger<300,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13);
+  if(d.pets.includes(1)){const [x,y,mirror]=this.petPosition(1),image=im(PET_ART[1]);g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(Math.floor(d.tick/3)%10,0),mirror);}
+  drawWarps(g,this.res,this.model,d.tick);
+  const drawOwned=(f:VirtualFish)=>{const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),f.hunger<300,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13);
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
    if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',f.hunger<300?new Color(0xd6cf29):Color.White,'center',true);}
-  for(const p of d.food){
-   if(p.sheltered)continue;
+  const drawFood=(p:typeof d.food[number])=>{
+   if(p.sheltered)return;
+   g.PushState();if(p.fade!==undefined){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(p.fade*255/15)));}
    if(p.diet==='snot'){g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,200));g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,4);g.PopState();}
    else if(p.diet==='pellet')g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,d.foodUpgrade?2:0);
-   else if(p.diet==='guppy'||p.diet==='oscar'||p.diet==='ultra')drawFish(g,this.res,p.diet,0,'normal',0xffffff,Math.floor(p.age/4)%10,p.x-20,p.y-20,40);
+   else if(p.diet==='guppy'||p.diet==='oscar'||p.diet==='ultra'){const w=p.diet==='ultra'?160:80;drawFish(g,this.res,p.diet,0,'normal',0xffffff,Math.floor(p.age/3)%10,p.x-w/2,p.y-w/2,w,(p.prey?.vx??-1)>0,(p.prey?.hunger??550)<300);}
    else if(p.diet==='star')shell(g,this.res,3,p.x,p.y,p.age);
    else if(p.diet==='larva')g.DrawImageCel(im('MONEY'),p.x-36,p.y-36,Math.floor(p.age/4)%10,5);
    else {const art=im(p.diet==='pizza'?'PIZZA':p.diet==='chicken'?'CHICKEN':'ICECREAM');g.DrawImage(art,Math.trunc(p.x-art.mWidth/2),Math.trunc(p.y-art.mHeight/2));}
+   g.PopState();
   }
 
-  for(const c of d.shells){if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));}
   for(const corpse of d.corpses??[]){
    const art=im(corpse.diet==='ultra'?'ULTRA':'SMALLDIE'),w=corpse.diet==='ultra'?160:80,row=corpse.diet==='ultra'?3:corpse.diet==='oscar'?4:0;
-   g.DrawImageMirror(art,Math.trunc(corpse.x-w/4),Math.trunc(corpse.y-w/4),new Rect((Math.floor((125-corpse.remaining)/4)%10)*w,row*w,w,w),false);
+   g.DrawImageMirror(art,Math.trunc(corpse.x-w/2),Math.trunc(corpse.y-w/2),new Rect((Math.floor((125-corpse.remaining)/4)%10)*w,row*w,w,w),false);
    if(corpse.revive)g.DrawImageCel(im('HALO'),Math.trunc(corpse.x)-40,Math.trunc(corpse.y)-60,Math.min(9,10-corpse.revive));
   }
 
-  for(const slot of d.pets){
+  for(const species of ['penta','grubber'] as const)for(const f of this.model.activeFish)if(f.species===species)drawOwned(f);
+  for(const p of d.food)if(p.diet!=='guppy'&&p.diet!=='oscar'&&p.diet!=='ultra'&&p.diet!=='star'&&p.diet!=='larva')drawFood(p);
+  const layers=['guppy','oscar','gekko','ultra','breeder','bi','ball','sylvester'] as const;
+  for(const species of layers){
+   for(const p of d.food)if(p.diet===species)drawFood(p);
+   for(const f of this.model.activeFish)if(f.species===species&&!(f.species==='guppy'&&f.size===3))drawOwned(f);
+   if(species==='oscar')for(const p of d.food)if(p.diet==='larva')drawFood(p);
+  }
+  for(const f of this.model.activeFish)if(f.species==='guppy'&&f.size===3)drawOwned(f);
+  const a=d.combat.alien;
+  if(a){
+   const w=vtAlienSize(a),frame=Math.floor(a.age/3)%10,art=im(VT_ALIEN_ART[a.kind]),row=a.kind==='bilaterus'?(a.head?2:5):a.kind==='psychosquid'&&a.healing?2:0;
+   g.PushState();if(a.age<15){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(a.age*255/15)));}else if(a.hit){g.SetColorizeImages(true);g.SetColor(new Color(0xffa0a0));}
+   // Native multipart Bilaterus is represented by the two head cels and
+   // short body segments in this reduced virtual encounter renderer.
+   if(a.kind==='bilaterus'&&a.heads===2){for(let i=0;i<5;i++)g.DrawImageCel(art,Math.trunc(a.x)-i*10,Math.trunc(a.y)+i*5,frame,6+i%2);g.DrawImageCel(art,Math.max(0,Math.trunc(a.x)-55),Math.trunc(a.y)+20,frame,a.head?5:2);}
+   g.DrawImageMirror(art,Math.trunc(a.x),Math.trunc(a.y),new Rect(frame*w,row*w,w,w),a.vx>0);g.PopState();
+   if(this.model.petForms.includes(13)){g.SetColor(new Color(0x184227));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,w,4);g.SetColor(new Color(0x9df65e));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,Math.round(w*Math.min(1,a.health/VT_ALIEN_HP[a.kind])),4);}
+  }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x-39,y-180,Math.floor(d.tick/4)%5);}
+  for(const slot of [...d.pets].filter(slot=>slot!==1).sort((a,b)=>Number(![0,1,5,7,14].includes(a===19?d.prestoForm:a))-Number(![0,1,5,7,14].includes(b===19?d.prestoForm:b)))){
    const id=slot===19?d.prestoForm:slot,[x,y,mirror]=this.petPosition(slot),image=im(PET_ART[id]);
    const frame=Math.floor(d.tick/3)%10;
    const runtime=this.model.petRuntime(slot),row=id===23&&runtime?.walterTicks?2:id===9&&d.food.some(f=>f.sheltered)?2:id===20&&runtime?.brinkRest?1:0;
@@ -147,22 +170,16 @@ export class VirtualTankScreen extends VirtualScreen{
    if(id===23&&runtime?.walterTicks&&runtime.walterTicks<35){g.DrawImageMirror(image,Math.trunc(x+(mirror?55:-55)),Math.trunc(y),new Rect(400,160,80,80),mirror);}
    if(!this.observation&&slot===19&&id!==19)this.label(g,'Presto',x+40,y+76,'TINY',new Color(0xb9ffbb));
   }
-  const a=d.combat.alien;
-  if(a){
-   const w=vtAlienSize(a),frame=Math.floor(a.age/3)%10,art=im(VT_ALIEN_ART[a.kind]),row=a.kind==='bilaterus'?(a.head?2:5):a.kind==='psychosquid'&&a.healing?2:0;
-   g.PushState();if(a.hit){g.SetColorizeImages(true);g.SetColor(new Color(0xffa0a0));}
-   // Native multipart Bilaterus is represented by the two head cels and
-   // short body segments in this reduced virtual encounter renderer.
-   if(a.kind==='bilaterus'&&a.heads===2){for(let i=0;i<5;i++)g.DrawImageCel(art,Math.trunc(a.x)-i*10,Math.trunc(a.y)+i*5,frame,6+i%2);g.DrawImageCel(art,Math.max(0,Math.trunc(a.x)-55),Math.trunc(a.y)+20,frame,a.head?5:2);}
-   g.DrawImageMirror(art,Math.trunc(a.x),Math.trunc(a.y),new Rect(frame*w,row*w,w,w),a.vx>0);g.PopState();
-   if(this.model.petForms.includes(13)){g.SetColor(new Color(0x184227));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,w,4);g.SetColor(new Color(0x9df65e));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,Math.round(w*Math.min(1,a.health/VT_ALIEN_HP[a.kind])),4);}
-  }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x-39,y-180,Math.floor(d.tick/4)%5);}
   for(const p of d.combat.projectiles){
    const art=im(p.kind==='energy'?'ENERGYBALL':'MISSILE'),frame=p.kind==='energy'?Math.floor(p.age/2)%5:((Math.round(Math.atan2(-p.vy,p.vx)*8/Math.PI)%16)+16)%16;
    g.PushState();if(p.reflected){g.SetColorizeImages(true);g.SetColor(new Color(0xffdf88));}
    g.DrawImageCel(art,Math.trunc(p.x-art.GetCelWidth()/2),Math.trunc(p.y-art.GetCelHeight()/2),frame);g.PopState();
   }
 
+
+  drawChomps(g,this.res,this.model,d.tick);
+  for(const p of d.food)if(p.diet==='star')drawFood(p);
+  for(const c of d.shells){if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));}
 
   if(this.observation){
    // Source screensaver dimensions retained. This Web preview is explicitly

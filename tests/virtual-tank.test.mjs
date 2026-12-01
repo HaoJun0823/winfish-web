@@ -61,7 +61,7 @@ test('Care is daily-limited, growth thresholds, happiness and missed-day decay; 
 });
 test('Special feeding supplies only required diets and cannot consume purchased fish',()=>{
  const {p,m}=fixture();m.purchase(0,'A');m.purchase(1,'B');assert.deepEqual(m.requiredFoods,['guppy']);assert.equal(m.feedSpecial(),1);assert.equal(m.feedSpecial(),0);
- const f=m.data.fish[1],food=m.data.food[0];f.x=food.x-40;f.y=food.y-40;f.hunger=0;m.tick();
+ const f=m.data.fish[1],food=m.data.food[0];for(let i=0;i<40;i++)m.tick();assert.equal(food.prey.delay,0);f.x=food.x-40;f.y=food.y-40;f.hunger=0;m.tick();
  assert.equal(m.data.food.length,0);assert.equal(f.fedToday,1);assert.equal(m.data.fish.length,2);
 });
 test('Shell production uses mood-adjusted native cadence; hungry fish cannot produce; collection pays once',()=>{

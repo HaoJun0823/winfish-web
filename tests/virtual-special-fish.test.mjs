@@ -45,6 +45,7 @@ test('Santa is created from ordinary guppy purchase name, case-insensitively and
 test('Rocky eats temporary ultravore food, does not grow, and produces twenty-shell treasure',()=>{
  const {m}=fixture();m.data.offers[5]=namedFishOffer('rocky');assert.ok(m.purchase(5));const a=m.data.fish[0];
  assert.deepEqual(m.requiredFoods,['ultra']);assert.equal(m.feedSpecial(),1);const food=m.data.food[0];
+ for(let i=0;i<40;i++)m.tick();assert.equal(food.prey.delay,0);
  a.x=food.x-40;a.y=food.y-40;a.hunger=0;m.tick();assert.equal(a.fedToday,1);assert.equal(a.growth,0);assert.equal(a.size,0);
  a.coinTicks=a.coinInterval;a.hunger=500;m.tick();assert.equal(m.data.shells[0].value,20);assert.equal(m.data.fish.length,1);
 });

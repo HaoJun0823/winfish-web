@@ -1,0 +1,6480 @@
+{
+  "source_file_count": 150,
+  "explicit_framework_includes": {
+    "WidgetManager.h": [
+      {
+        "file": "Alien.cpp",
+        "line": 1
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 1
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 1
+      },
+      {
+        "file": "Bilaterus.cpp",
+        "line": 1
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 1
+      },
+      {
+        "file": "Board.cpp",
+        "line": 2
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 1
+      },
+      {
+        "file": "ContinueDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 1
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 1
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1
+      },
+      {
+        "file": "FishNamingDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 1
+      },
+      {
+        "file": "Food.cpp",
+        "line": 1
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 2
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 2
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 1
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 1
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "Larva.cpp",
+        "line": 1
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 1
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 1
+      },
+      {
+        "file": "NewUserDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 1
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 1
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "RegisterDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "ScreenSaverDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 1
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 1
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 1
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 2
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 1
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 3
+      },
+      {
+        "file": "Warp.cpp",
+        "line": 1
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 3
+      }
+    ],
+    "HTTPTransfer.h": [
+      {
+        "file": "BetaSupport.h",
+        "line": 3
+      },
+      {
+        "file": "InternetManager.cpp",
+        "line": 1
+      },
+      {
+        "file": "UpdateCheckDialog.cpp",
+        "line": 1
+      }
+    ],
+    "SexyAppBase.h": [
+      {
+        "file": "BetaSupport.h",
+        "line": 6
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 1
+      },
+      {
+        "file": "SexyApp.h",
+        "line": 3
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 2
+      }
+    ],
+    "ButtonWidget.h": [
+      {
+        "file": "Board.cpp",
+        "line": 1
+      },
+      {
+        "file": "FishButtonWidget.h",
+        "line": 3
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 3
+      },
+      {
+        "file": "MenuButtonWidget.h",
+        "line": 3
+      },
+      {
+        "file": "PetButtonWidget.h",
+        "line": 5
+      },
+      {
+        "file": "StoreButtonWidget.h",
+        "line": 3
+      }
+    ],
+    "SexyMatrix.h": [
+      {
+        "file": "Board.cpp",
+        "line": 3
+      }
+    ],
+    "trivertex.h": [
+      {
+        "file": "Board.cpp",
+        "line": 4
+      }
+    ],
+    "DialogButton.h": [
+      {
+        "file": "Board.cpp",
+        "line": 5
+      },
+      {
+        "file": "BonusScreen.h",
+        "line": 6
+      },
+      {
+        "file": "ContinueDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 4
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "MoneyDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 3
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 4
+      },
+      {
+        "file": "RegisterDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 6
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 1
+      }
+    ],
+    "ImageFont.h": [
+      {
+        "file": "Board.cpp",
+        "line": 6
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 5
+      }
+    ],
+    "DDImage.h": [
+      {
+        "file": "Board.cpp",
+        "line": 7
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 1
+      }
+    ],
+    "BassMusicInterface.h": [
+      {
+        "file": "Board.cpp",
+        "line": 8
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 9
+      }
+    ],
+    "SoundManager.h": [
+      {
+        "file": "Board.cpp",
+        "line": 9
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "FishSongMgr.cpp",
+        "line": 2
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 10
+      }
+    ],
+    "SoundInstance.h": [
+      {
+        "file": "Board.cpp",
+        "line": 10
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "FishSongMgr.cpp",
+        "line": 3
+      }
+    ],
+    "Buffer.h": [
+      {
+        "file": "Board.cpp",
+        "line": 11
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 11
+      }
+    ],
+    "Widget.h": [
+      {
+        "file": "Board.h",
+        "line": 3
+      },
+      {
+        "file": "BonusScreen.h",
+        "line": 3
+      },
+      {
+        "file": "GameObject.h",
+        "line": 5
+      },
+      {
+        "file": "GameSelector.h",
+        "line": 3
+      },
+      {
+        "file": "HatchScreen.h",
+        "line": 3
+      },
+      {
+        "file": "HelpScreen.h",
+        "line": 3
+      },
+      {
+        "file": "HighScoreScreen.h",
+        "line": 3
+      },
+      {
+        "file": "InterludeScreen.h",
+        "line": 3
+      },
+      {
+        "file": "MessageWidget.h",
+        "line": 3
+      },
+      {
+        "file": "MyLabelWidget.h",
+        "line": 3
+      },
+      {
+        "file": "PetsScreen.h",
+        "line": 3
+      },
+      {
+        "file": "SimFishScreen.h",
+        "line": 3
+      },
+      {
+        "file": "SimSetupScreen.h",
+        "line": 3
+      },
+      {
+        "file": "StoreScreen.h",
+        "line": 3
+      },
+      {
+        "file": "StoryScreen.h",
+        "line": 3
+      },
+      {
+        "file": "TankScreen.h",
+        "line": 3
+      },
+      {
+        "file": "TitleScreen.h",
+        "line": 3
+      }
+    ],
+    "ButtonListener.h": [
+      {
+        "file": "Board.h",
+        "line": 5
+      },
+      {
+        "file": "BonusScreen.h",
+        "line": 5
+      },
+      {
+        "file": "GameSelector.h",
+        "line": 5
+      },
+      {
+        "file": "HatchScreen.h",
+        "line": 5
+      },
+      {
+        "file": "HelpScreen.h",
+        "line": 5
+      },
+      {
+        "file": "HighScoreScreen.h",
+        "line": 5
+      },
+      {
+        "file": "InterludeScreen.h",
+        "line": 5
+      },
+      {
+        "file": "MoneyDialog.h",
+        "line": 5
+      },
+      {
+        "file": "NewUserDialog.h",
+        "line": 5
+      },
+      {
+        "file": "OptionsDialog.h",
+        "line": 5
+      },
+      {
+        "file": "PetButtonWidget.h",
+        "line": 3
+      },
+      {
+        "file": "PetsScreen.h",
+        "line": 5
+      },
+      {
+        "file": "SimFishScreen.h",
+        "line": 5
+      },
+      {
+        "file": "SimSetupScreen.h",
+        "line": 5
+      },
+      {
+        "file": "StoreButtonWidget.h",
+        "line": 5
+      },
+      {
+        "file": "StoreScreen.h",
+        "line": 5
+      },
+      {
+        "file": "StoryScreen.h",
+        "line": 5
+      },
+      {
+        "file": "TankScreen.h",
+        "line": 5
+      },
+      {
+        "file": "TitleScreen.h",
+        "line": 5
+      },
+      {
+        "file": "UserDialog.h",
+        "line": 5
+      }
+    ],
+    "Color.h": [
+      {
+        "file": "Board.h",
+        "line": 6
+      },
+      {
+        "file": "ColorUtils.h",
+        "line": 3
+      },
+      {
+        "file": "DataSync.h",
+        "line": 5
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 12
+      },
+      {
+        "file": "WinFishApp.h",
+        "line": 6
+      }
+    ],
+    "Font.h": [
+      {
+        "file": "BonusScreen.cpp",
+        "line": 4
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 2
+      },
+      {
+        "file": "FishNamingDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 1
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 3
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 1
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 2
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 1
+      },
+      {
+        "file": "MyLabelWidget.cpp",
+        "line": 1
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 2
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 2
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 3
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 1
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 2
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 1
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 3
+      }
+    ],
+    "Common.h": [
+      {
+        "file": "BubbleMgr.h",
+        "line": 3
+      },
+      {
+        "file": "DataSync.h",
+        "line": 3
+      },
+      {
+        "file": "FishSongMgr.cpp",
+        "line": 1
+      },
+      {
+        "file": "FishSongMgr.h",
+        "line": 3
+      },
+      {
+        "file": "HighScoreMgr.h",
+        "line": 3
+      },
+      {
+        "file": "ProfileMgr.cpp",
+        "line": 1
+      },
+      {
+        "file": "ProfileMgr.h",
+        "line": 3
+      },
+      {
+        "file": "StarField.h",
+        "line": 3
+      }
+    ],
+    "Graphics.h": [
+      {
+        "file": "BubbleMgr.h",
+        "line": 5
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 2
+      }
+    ],
+    "Debug.h": [
+      {
+        "file": "DataSync.cpp",
+        "line": 1
+      }
+    ],
+    "EditListener.h": [
+      {
+        "file": "FishNamingDialog.h",
+        "line": 5
+      },
+      {
+        "file": "NewUserDialog.h",
+        "line": 6
+      },
+      {
+        "file": "RegisterDialog.h",
+        "line": 5
+      },
+      {
+        "file": "UserDialog.h",
+        "line": 7
+      }
+    ],
+    "MemoryImage.h": [
+      {
+        "file": "GameObject.cpp",
+        "line": 4
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 2
+      },
+      {
+        "file": "WinFishCommon.h",
+        "line": 8
+      }
+    ],
+    "D3DInterface.h": [
+      {
+        "file": "HelpScreen.cpp",
+        "line": 4
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 4
+      }
+    ],
+    "DDInterface.h": [
+      {
+        "file": "HelpScreen.cpp",
+        "line": 5
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 5
+      }
+    ],
+    "HyperlinkWidget.h": [
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 1
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 5
+      },
+      {
+        "file": "WinFishCommon.h",
+        "line": 7
+      }
+    ],
+    "Dialog.h": [
+      {
+        "file": "MoneyDialog.h",
+        "line": 3
+      },
+      {
+        "file": "UpdateCheckDialog.h",
+        "line": 3
+      },
+      {
+        "file": "WinFishCommon.h",
+        "line": 3
+      }
+    ],
+    "Slider.h": [
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 1
+      }
+    ],
+    "SliderListener.h": [
+      {
+        "file": "OptionsDialog.h",
+        "line": 6
+      }
+    ],
+    "CheckboxListener.h": [
+      {
+        "file": "OptionsDialog.h",
+        "line": 7
+      },
+      {
+        "file": "ScreenSaverDialog.h",
+        "line": 5
+      },
+      {
+        "file": "SimSetupScreen.h",
+        "line": 6
+      }
+    ],
+    "ResourceManager.h": [
+      {
+        "file": "Res.cpp",
+        "line": 2
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 4
+      }
+    ],
+    "MTRand.h": [
+      {
+        "file": "StoreScreen.cpp",
+        "line": 4
+      },
+      {
+        "file": "WinFishApp.h",
+        "line": 5
+      }
+    ],
+    "Rect.h": [
+      {
+        "file": "TitleScreen.cpp",
+        "line": 4
+      }
+    ],
+    "ScrollbarWidget.h": [
+      {
+        "file": "UserDialog.cpp",
+        "line": 1
+      }
+    ],
+    "ListWidget.h": [
+      {
+        "file": "UserDialog.cpp",
+        "line": 4
+      },
+      {
+        "file": "WinFishApp.cpp",
+        "line": 13
+      }
+    ],
+    "ListListener.h": [
+      {
+        "file": "UserDialog.h",
+        "line": 6
+      }
+    ],
+    "SEHCatcher.h": [
+      {
+        "file": "WinFishApp.cpp",
+        "line": 1
+      }
+    ],
+    "SWTri.h": [
+      {
+        "file": "WinFishApp.cpp",
+        "line": 7
+      }
+    ],
+    "Checkbox.h": [
+      {
+        "file": "WinFishApp.cpp",
+        "line": 8
+      },
+      {
+        "file": "WinFishCommon.h",
+        "line": 6
+      }
+    ],
+    "KeyCodes.h": [
+      {
+        "file": "WinFishApp.h",
+        "line": 7
+      }
+    ],
+    "EditWidget.h": [
+      {
+        "file": "WinFishCommon.h",
+        "line": 5
+      }
+    ]
+  },
+  "graphics_call_candidates": {
+    "SetFastStretch": [
+      {
+        "file": "Alien.cpp",
+        "line": 1098
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 186
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 345
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5888
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1136
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1038
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 107
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 205
+      }
+    ],
+    "DrawImageMirror": [
+      {
+        "file": "Alien.cpp",
+        "line": 1099
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1103
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1112
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1124
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 169
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 187
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 202
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 314
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 320
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 346
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5698
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5699
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5713
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5716
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5893
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5896
+      },
+      {
+        "file": "BoxingGlove.cpp",
+        "line": 119
+      },
+      {
+        "file": "BoxingGlove.cpp",
+        "line": 123
+      },
+      {
+        "file": "BoxingGlove.cpp",
+        "line": 125
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1105
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1141
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1146
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 368
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 374
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 378
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 119
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 126
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 256
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 878
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 881
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 883
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1001
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1044
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1054
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1065
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1080
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1085
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1089
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1098
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 857
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 1980
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2010
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2030
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2048
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2088
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2102
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2108
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2119
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2126
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2137
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2167
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2186
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2194
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2199
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2245
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2264
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2275
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 417
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 433
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 438
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 530
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 373
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 568
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 572
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 348
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 123
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 128
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 132
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 136
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 177
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 198
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 214
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 219
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 223
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 226
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 234
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 967
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1000
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 365
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 108
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 225
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 188
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 206
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 124
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 155
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 187
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 195
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 199
+      }
+    ],
+    "SetDrawMode": [
+      {
+        "file": "Alien.cpp",
+        "line": 1109
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1114
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1118
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1126
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 304
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 308
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 317
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 321
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1285
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1293
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5687
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5701
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5710
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5717
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5894
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5897
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 283
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 285
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 369
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 379
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 528
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 530
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 122
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 128
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 879
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 884
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1047
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1055
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1082
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1090
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 854
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 859
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2106
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2109
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2124
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2127
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2148
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2154
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2168
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2197
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2200
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 559
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 561
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 237
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 241
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 164
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 166
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 412
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 416
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 666
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 672
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 711
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 721
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 733
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 743
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 397
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 402
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 569
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 573
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 324
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 336
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 124
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 137
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 216
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 227
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 964
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 968
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 125
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 148
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 157
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 158
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 162
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 164
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 168
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 170
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 84
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 89
+      },
+      {
+        "file": "Warp.cpp",
+        "line": 43
+      },
+      {
+        "file": "Warp.cpp",
+        "line": 45
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 126
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 132
+      }
+    ],
+    "SetColorizeImages": [
+      {
+        "file": "Alien.cpp",
+        "line": 1110
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1113
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1119
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1125
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 123
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 189
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 144
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 203
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 305
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 309
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 318
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 322
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1659
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1662
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5688
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5700
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5737
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5740
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5748
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5751
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5837
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5861
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5891
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5898
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 642
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1148
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 370
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 380
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 380
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 397
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 411
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 428
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 436
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 441
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 451
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 456
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 464
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 471
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 482
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 522
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 533
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 538
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 544
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 101
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 130
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 191
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 257
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 886
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1092
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1101
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 855
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 858
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2105
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2110
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2123
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2128
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2147
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2153
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2169
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2196
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2201
+      },
+      {
+        "file": "Food.cpp",
+        "line": 179
+      },
+      {
+        "file": "Food.cpp",
+        "line": 184
+      },
+      {
+        "file": "Food.cpp",
+        "line": 187
+      },
+      {
+        "file": "Food.cpp",
+        "line": 192
+      },
+      {
+        "file": "Food.cpp",
+        "line": 197
+      },
+      {
+        "file": "Food.cpp",
+        "line": 202
+      },
+      {
+        "file": "Food.cpp",
+        "line": 215
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 669
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 1017
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 238
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 507
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 514
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 89
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 440
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 219
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 551
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 413
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 417
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 667
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 673
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 712
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 722
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 734
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 744
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 396
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 403
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 570
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 574
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 609
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 612
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 325
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 335
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 109
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 116
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 139
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 230
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 235
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 329
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 965
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 969
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 984
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1001
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 221
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 386
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 488
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 505
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 62
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 65
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 78
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 109
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 111
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 149
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 188
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 85
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 88
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 121
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 128
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 147
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 208
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 110
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 115
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 103
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 152
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 156
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 202
+      }
+    ],
+    "SetColor": [
+      {
+        "file": "Alien.cpp",
+        "line": 1111
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1123
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 306
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 319
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1182
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1233
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1660
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1669
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5579
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5583
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5594
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5622
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5639
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5650
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5665
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5689
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5693
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5697
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5738
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5749
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5798
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5811
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5821
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5852
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5855
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5892
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5895
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5902
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 195
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 219
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 253
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 413
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 421
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 427
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 436
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 442
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 447
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 463
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 481
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 495
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 497
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 499
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 502
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 504
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 508
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 510
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 517
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 519
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 521
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 525
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 529
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 532
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 536
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 543
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 371
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 375
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 381
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 520
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 102
+      },
+      {
+        "file": "DeadAlien.cpp",
+        "line": 123
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 192
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 212
+      },
+      {
+        "file": "DeadFish.cpp",
+        "line": 226
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1053
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 777
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 856
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2107
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2125
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2166
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2198
+      },
+      {
+        "file": "Food.cpp",
+        "line": 178
+      },
+      {
+        "file": "Food.cpp",
+        "line": 185
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 61
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 63
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 65
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 542
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 543
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 551
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 672
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 686
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 797
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 1020
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 1027
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 239
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 266
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 472
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 508
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 519
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 531
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 153
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 408
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 435
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 567
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 578
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 591
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 143
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 160
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 162
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 235
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 238
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 248
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 281
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 290
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 292
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 294
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 414
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 422
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 455
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 471
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 480
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 611
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 633
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 650
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 668
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 670
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 692
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 713
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 717
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 735
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 739
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 754
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 772
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 822
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 847
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 93
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 124
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 131
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 167
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 190
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 262
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 272
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 313
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 351
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 370
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 407
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 435
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 163
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 400
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 517
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 547
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 552
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 571
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 610
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 74
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 80
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 57
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 60
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 331
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 333
+      },
+      {
+        "file": "MyLabelWidget.cpp",
+        "line": 22
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 110
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 966
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 985
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 56
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 62
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 66
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 200
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 233
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 489
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 507
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 514
+      },
+      {
+        "file": "RegisterDialog.cpp",
+        "line": 62
+      },
+      {
+        "file": "ScreenSaverDialog.cpp",
+        "line": 86
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 74
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 112
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 146
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 212
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 214
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 216
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 218
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 220
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 222
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 224
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 226
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 228
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 230
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 930
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 942
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 951
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 960
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 984
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1000
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1016
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1020
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1024
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1038
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1042
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1046
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1050
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1069
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1072
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1082
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 1084
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 138
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 145
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 150
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 180
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 185
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 97
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 117
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 86
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 105
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 110
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 120
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 212
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 181
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 184
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 189
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 194
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 198
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 245
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 248
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 251
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 123
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 133
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 160
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 111
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 113
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 132
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 139
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 148
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 154
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 30
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 32
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 153
+      },
+      {
+        "file": "UpdateCheckDialog.cpp",
+        "line": 74
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 85
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 40
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 49
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 70
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 117
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 120
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 212
+      }
+    ],
+    "DrawImage": [
+      {
+        "file": "Alien.cpp",
+        "line": 1137
+      },
+      {
+        "file": "Alien.cpp",
+        "line": 1138
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 122
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 143
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 301
+      },
+      {
+        "file": "BilaterusBone.cpp",
+        "line": 307
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 91
+      },
+      {
+        "file": "BilaterusHead.cpp",
+        "line": 92
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1174
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1176
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1179
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1185
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1195
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1201
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1207
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1214
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1661
+      },
+      {
+        "file": "Board.cpp",
+        "line": 2916
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5670
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5690
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5691
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5694
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5695
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5703
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5724
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5732
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5736
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5739
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5744
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5750
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5755
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5775
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5786
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5792
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 188
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 329
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 340
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 353
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 354
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 355
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 356
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 360
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 361
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 362
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 370
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 372
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 641
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 435
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 463
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 537
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 872
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2093
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2251
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 2270
+      },
+      {
+        "file": "Food.cpp",
+        "line": 191
+      },
+      {
+        "file": "Food.cpp",
+        "line": 196
+      },
+      {
+        "file": "Food.cpp",
+        "line": 201
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 91
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 111
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 114
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 117
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 120
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 781
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 230
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 234
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 466
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 511
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 513
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 88
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 218
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 544
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 549
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 146
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 602
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 322
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 323
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 324
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 325
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 327
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 328
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 329
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 330
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 406
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 415
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 444
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 465
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 517
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 595
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 658
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 665
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 669
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 671
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 676
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 710
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 716
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 720
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 732
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 738
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 742
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 753
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 785
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 416
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 427
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 439
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 450
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 90
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 344
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 352
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 117
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 947
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 957
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 980
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1028
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1031
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1037
+      },
+      {
+        "file": "OtherTypePet.cpp",
+        "line": 1038
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 220
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 379
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 384
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 81
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 82
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 191
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 194
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 196
+      },
+      {
+        "file": "Shadow.cpp",
+        "line": 77
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 927
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 935
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 938
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 126
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 127
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 130
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 131
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 132
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 133
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 134
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 135
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 141
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 142
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 104
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 105
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 106
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 93
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 114
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 123
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 125
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 127
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 166
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 211
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 179
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 146
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 147
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 154
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 196
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 199
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 202
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 205
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 95
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 112
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 114
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 119
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 125
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 92
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 60
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 145
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 159
+      }
+    ],
+    "Translate": [
+      {
+        "file": "BallFish.cpp",
+        "line": 120
+      },
+      {
+        "file": "BallFish.cpp",
+        "line": 124
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 141
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 145
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1688
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1690
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5667
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5705
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 638
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 643
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 855
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 887
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 771
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 773
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 838
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 841
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 86
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 90
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 215
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 220
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 166
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 511
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 113
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 140
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 217
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 222
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 956
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 958
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 65
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 67
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 169
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 171
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 144
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 148
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 97
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 104
+      }
+    ],
+    "DrawImageCel": [
+      {
+        "file": "BallFish.cpp",
+        "line": 193
+      },
+      {
+        "file": "BiFish.cpp",
+        "line": 207
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1287
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1291
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1663
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5714
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5715
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5853
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 269
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 425
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1109
+      },
+      {
+        "file": "Breeder.cpp",
+        "line": 1153
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 284
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 396
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 410
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 427
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 440
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 450
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 455
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 470
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 481
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 527
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 529
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 543
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1005
+      },
+      {
+        "file": "Fish.cpp",
+        "line": 1106
+      },
+      {
+        "file": "Food.cpp",
+        "line": 186
+      },
+      {
+        "file": "Food.cpp",
+        "line": 214
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 96
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 99
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 102
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 105
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 108
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 560
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 240
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 421
+      },
+      {
+        "file": "Gekko.cpp",
+        "line": 446
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 534
+      },
+      {
+        "file": "Grubber.cpp",
+        "line": 555
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 182
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 199
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 206
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 620
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 349
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 502
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 505
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 520
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 537
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 543
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 548
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 552
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 558
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 562
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 566
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 569
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 586
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 589
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 592
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 654
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 748
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 776
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 779
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 782
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 323
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 325
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 327
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 329
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 331
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 333
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 335
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 337
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 339
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 341
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 343
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 345
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 347
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 350
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 351
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 352
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 353
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 354
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 355
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 356
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 357
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 360
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 362
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 364
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 366
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 368
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 370
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 372
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 374
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 376
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 378
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 380
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 382
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 384
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 386
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 388
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 390
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 392
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 394
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 401
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 406
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 410
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 421
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 432
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 444
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 455
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 611
+      },
+      {
+        "file": "Larva.cpp",
+        "line": 80
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 70
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 86
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 332
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 334
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 340
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 398
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 181
+      },
+      {
+        "file": "Oscar.cpp",
+        "line": 242
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 369
+      },
+      {
+        "file": "Penta.cpp",
+        "line": 390
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 504
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 124
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 127
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 147
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 153
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 163
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 169
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 174
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 178
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 182
+      },
+      {
+        "file": "Shot.cpp",
+        "line": 186
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 78
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 81
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 87
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 96
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 226
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 227
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 228
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 229
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 230
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 231
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 232
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 242
+      },
+      {
+        "file": "SylvesterFish.cpp",
+        "line": 212
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 102
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 160
+      },
+      {
+        "file": "Ultra.cpp",
+        "line": 206
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 51
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 64
+      },
+      {
+        "file": "Warp.cpp",
+        "line": 42
+      },
+      {
+        "file": "Warp.cpp",
+        "line": 44
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 128
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 129
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 130
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 131
+      }
+    ],
+    "SetFont": [
+      {
+        "file": "Board.cpp",
+        "line": 1181
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1223
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5582
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5593
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5621
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5795
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5810
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5820
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5841
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5901
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 194
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 218
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 232
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 252
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 412
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 420
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 426
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 437
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 441
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 446
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 462
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 469
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 475
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 480
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 494
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 501
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 516
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 526
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 542
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 488
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 492
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 66
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 544
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 798
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 265
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 471
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 517
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 523
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 152
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 409
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 413
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 416
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 436
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 593
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 234
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 247
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 280
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 295
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 300
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 421
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 454
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 470
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 476
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 612
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 651
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 693
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 755
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 773
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 823
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 830
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 848
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 123
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 130
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 166
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 189
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 261
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 271
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 312
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 350
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 546
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 551
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 73
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 79
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 58
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 61
+      },
+      {
+        "file": "MyLabelWidget.cpp",
+        "line": 23
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 108
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 67
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 199
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 232
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 506
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 513
+      },
+      {
+        "file": "RegisterDialog.cpp",
+        "line": 61
+      },
+      {
+        "file": "ScreenSaverDialog.cpp",
+        "line": 85
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 929
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 941
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 950
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 959
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 987
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 137
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 144
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 149
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 179
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 104
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 213
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 180
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 183
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 193
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 197
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 216
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 238
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 252
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 122
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 134
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 159
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 131
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 138
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 147
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 153
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 34
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 84
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 39
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 48
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 69
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 116
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 119
+      }
+    ],
+    "DrawString": [
+      {
+        "file": "Board.cpp",
+        "line": 1186
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1187
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1196
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1197
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1202
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1203
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1208
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1209
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1215
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1216
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1238
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1240
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1242
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1244
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1246
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1250
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1260
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1262
+      },
+      {
+        "file": "Board.cpp",
+        "line": 1275
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5859
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5916
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5935
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 250
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 470
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 472
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 503
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 507
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 509
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 512
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 527
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 530
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 533
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 537
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 521
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 68
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 70
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 546
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 552
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 801
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 281
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 287
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 520
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 533
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 155
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 424
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 429
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 568
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 574
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 575
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 576
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 586
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 595
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 302
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 304
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 484
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 634
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 832
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 181
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 223
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 226
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 239
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 265
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 296
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 300
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 326
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 341
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 345
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 372
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 382
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 409
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 412
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 437
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 455
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 562
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 75
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 82
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 59
+      },
+      {
+        "file": "MessageWidget.cpp",
+        "line": 62
+      },
+      {
+        "file": "MyLabelWidget.cpp",
+        "line": 39
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 111
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 112
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 113
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 114
+      },
+      {
+        "file": "OptionsDialog.cpp",
+        "line": 115
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 202
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 204
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 235
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 237
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 510
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 517
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 520
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 523
+      },
+      {
+        "file": "RegisterDialog.cpp",
+        "line": 63
+      },
+      {
+        "file": "RegisterDialog.cpp",
+        "line": 64
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 943
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 147
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 189
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 194
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 117
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 255
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 36
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 89
+      },
+      {
+        "file": "UserDialog.cpp",
+        "line": 90
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 72
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 74
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 76
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 118
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 121
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 167
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 171
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 175
+      }
+    ],
+    "GetFont": [
+      {
+        "file": "Board.cpp",
+        "line": 1260
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5585
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5597
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5797
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5814
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5824
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5857
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5937
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 235
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 247
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 468
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 506
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 511
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 530
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 537
+      },
+      {
+        "file": "Coin.cpp",
+        "line": 521
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 67
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 69
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 545
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 799
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 280
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 287
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 518
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 532
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 423
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 428
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 568
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 574
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 575
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 576
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 594
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 473
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 483
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 615
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 618
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 621
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 624
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 625
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 125
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 170
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 186
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 238
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 264
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 270
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 299
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 325
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 340
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 344
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 381
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 454
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 556
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 558
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 560
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 75
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 75
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 82
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 82
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 69
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 234
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 236
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 509
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 516
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 519
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 522
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 961
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 990
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 147
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 189
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 194
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 106
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 116
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 254
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 133
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 140
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 149
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 156
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 115
+      }
+    ],
+    "DrawImageBox": [
+      {
+        "file": "Board.cpp",
+        "line": 1677
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 189
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 192
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 147
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 150
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 137
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 244
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 245
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 335
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 387
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 443
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 126
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 128
+      },
+      {
+        "file": "MoneyDialog.cpp",
+        "line": 63
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 123
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 124
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 110
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 119
+      },
+      {
+        "file": "TankScreen.cpp",
+        "line": 120
+      },
+      {
+        "file": "VirtualDialog.cpp",
+        "line": 46
+      }
+    ],
+    "DrawImageF": [
+      {
+        "file": "Board.cpp",
+        "line": 2918
+      }
+    ],
+    "FillRect": [
+      {
+        "file": "Board.cpp",
+        "line": 5580
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5581
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5640
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5651
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5666
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 498
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 500
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 520
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 522
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 62
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 144
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 161
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 167
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 291
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 94
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 164
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 518
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 519
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 57
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 58
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 59
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 60
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 98
+      },
+      {
+        "file": "StarField.cpp",
+        "line": 118
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 190
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 249
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 250
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 31
+      }
+    ],
+    "GetColor": [
+      {
+        "file": "Board.cpp",
+        "line": 5762
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 114
+      }
+    ],
+    "ClipRect": [
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 118
+      },
+      {
+        "file": "BubbleMgr.cpp",
+        "line": 132
+      }
+    ],
+    "DrawRect": [
+      {
+        "file": "FoodDialog.cpp",
+        "line": 64
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 163
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 293
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 63
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 64
+      },
+      {
+        "file": "ToolTipWidget.cpp",
+        "line": 33
+      },
+      {
+        "file": "UpdateCheckDialog.cpp",
+        "line": 75
+      }
+    ],
+    "DrawImageAnim": [
+      {
+        "file": "GameSelector.cpp",
+        "line": 245
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 246
+      },
+      {
+        "file": "PetButtonWidget.cpp",
+        "line": 58
+      },
+      {
+        "file": "StoreScreen.cpp",
+        "line": 173
+      }
+    ],
+    "DrawLine": [
+      {
+        "file": "HelpScreen.cpp",
+        "line": 423
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 424
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 425
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 426
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 427
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 428
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 429
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 430
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 456
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 457
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 458
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 459
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 460
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 461
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 462
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 463
+      }
+    ],
+    "WriteString": [
+      {
+        "file": "TitleScreen.cpp",
+        "line": 134
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 141
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 150
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 157
+      }
+    ]
+  },
+  "font_call_candidates": {
+    "StringWidth": [
+      {
+        "file": "Board.cpp",
+        "line": 1260
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5585
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5597
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5797
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5814
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5824
+      },
+      {
+        "file": "Board.cpp",
+        "line": 5857
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 235
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 506
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 511
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 530
+      },
+      {
+        "file": "BonusScreen.cpp",
+        "line": 537
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 545
+      },
+      {
+        "file": "GameObject.cpp",
+        "line": 799
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 280
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 287
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 518
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 423
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 428
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 568
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 574
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 575
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 576
+      },
+      {
+        "file": "HatchScreen.cpp",
+        "line": 594
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 473
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 483
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 615
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 618
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 621
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 624
+      },
+      {
+        "file": "HelpScreen.cpp",
+        "line": 625
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 125
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 170
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 238
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 264
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 299
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 325
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 340
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 344
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 381
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 454
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 556
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 558
+      },
+      {
+        "file": "InterludeScreen.cpp",
+        "line": 560
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 75
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 82
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 234
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 236
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 509
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 516
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 519
+      },
+      {
+        "file": "PetsScreen.cpp",
+        "line": 522
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 961
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 147
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 189
+      },
+      {
+        "file": "SimSetupScreen.cpp",
+        "line": 194
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 106
+      },
+      {
+        "file": "StoryScreen.cpp",
+        "line": 254
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 133
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 140
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 149
+      },
+      {
+        "file": "TitleScreen.cpp",
+        "line": 156
+      }
+    ],
+    "CharWidthKern": [
+      {
+        "file": "Board.cpp",
+        "line": 5937
+      }
+    ],
+    "GetHeight": [
+      {
+        "file": "Coin.cpp",
+        "line": 521
+      },
+      {
+        "file": "FoodDialog.cpp",
+        "line": 69
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 186
+      },
+      {
+        "file": "HighScoreScreen.cpp",
+        "line": 270
+      },
+      {
+        "file": "SimFishScreen.cpp",
+        "line": 990
+      }
+    ],
+    "GetAscent": [
+      {
+        "file": "FoodDialog.cpp",
+        "line": 67
+      },
+      {
+        "file": "GameSelector.cpp",
+        "line": 532
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 75
+      },
+      {
+        "file": "MenuButtonWidget.cpp",
+        "line": 82
+      },
+      {
+        "file": "PetDialog.cpp",
+        "line": 69
+      },
+      {
+        "file": "StoreButtonWidget.cpp",
+        "line": 116
+      }
+    ]
+  },
+  "graphics_member_candidates": {
+    "mTransX": [
+      {
+        "file": "FishTypePet.cpp",
+        "line": 771
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 773
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 392
+      },
+      {
+        "file": "MoneyDialog.cpp",
+        "line": 63
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 167
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 171
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 175
+      }
+    ],
+    "mTransY": [
+      {
+        "file": "FishTypePet.cpp",
+        "line": 771
+      },
+      {
+        "file": "FishTypePet.cpp",
+        "line": 773
+      },
+      {
+        "file": "Missle.cpp",
+        "line": 393
+      },
+      {
+        "file": "MoneyDialog.cpp",
+        "line": 63
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 167
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 171
+      },
+      {
+        "file": "WinFishCommon.cpp",
+        "line": 175
+      }
+    ]
+  },
+  "limitations": "Regex-based static candidates, not C++ AST or runtime coverage; aliases, macros, implicit/inherited calls may be omitted."
+}

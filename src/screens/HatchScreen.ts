@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// WinFish/HatchScreen.cpp: classic first seventeen pets animation and text.
+// WinFish/HatchScreen.cpp: classic first nineteen pets and mastermind reveal.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 const PETS=[
  {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
@@ -18,12 +18,14 @@ const PETS=[
  {image:'BLIP',y:90,title:'BLIP the Porpoise',description:['BLIP provides you with info','that helps you better combat','aliens and keep your fish fed.']},
  {image:'RHUBARB',y:100,title:'RHUBARB the Hermit Crab',description:['RHUBARB snaps his claws at','fish, keeping them off the','bottom of your tank.']},
  {image:'NIMBUS',y:90,title:'NIMBUS the Manta Ray',description:['NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.']},
- {image:'AMP',y:100,title:'AMP the Electric Eel',description:['AMP can electrocute your','entire tank, killing your fish','and turning them into diamonds.']}
+ {image:'AMP',y:100,title:'AMP the Electric Eel',description:['AMP can electrocute your','entire tank, killing your fish','and turning them into diamonds.']},
+ {image:'GASH',y:90,title:'GASH the Shark',description:['GASH viciously attacks aliens,','but will snack on one of','your guppies from time to time.']},
+ {image:'ANGIE',y:90,title:'ANGIE the Angelfish',description:['ANGIE has the ability to','resurrect dead fish.']}
 ] as const;
 export class HatchScreen extends Widget implements ButtonListener{
   ticks=0;private shakeX=0;private shakeY=0;
   readonly continueButton:DialogButton;
-  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16,
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|999,
     private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
     private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
     super();this.Resize(0,0,640,480);
@@ -47,7 +49,7 @@ export class HatchScreen extends Widget implements ButtonListener{
     this.ticks++;this.MarkDirty();
   }
   override Draw(g:Graphics){
-    const t=this.ticks,p=PETS[this.petId];
+    const t=this.ticks,p=this.petId===999?{image:'BOSS',y:75,title:'Evil Alien Mastermind',description:["EVIL ALIEN MASTERMIND actually","isn't very helpful at all.  Unless","you consider devouring the entire","contents of your fishtank helpful."]}:PETS[this.petId];
     g.DrawImage(this.im('HATCHSCREEN'),0,0);
     g.DrawImageBox(new Rect(20,0,600,this.im('SCREENTITLE').mHeight),this.im('SCREENTITLE'));
     g.DrawImageBox(new Rect(524,3,82,this.im('SCREENTITLEHOLE').mHeight),this.im('SCREENTITLEHOLE'));
@@ -60,7 +62,8 @@ export class HatchScreen extends Widget implements ButtonListener{
       let frame=Math.floor(t%20/2);
       if(this.petId===5||this.petId===7)frame=Math.floor(t%40/4);
       if(this.petId===1||this.petId===6){frame=t%20;if(frame>9)frame=19-frame;}
-      if(this.petId===16)g.DrawImage(this.im(p.image),236,p.y,new Rect(frame*160,0,160,60));
+      if(this.petId===999)g.DrawImage(this.im('BOSS'),238,p.y,new Rect(frame*160,0,160,160));
+      else if(this.petId===16)g.DrawImage(this.im(p.image),236,p.y,new Rect(frame*160,0,160,60));
       else g.DrawImage(this.im(p.image),278,p.y,new Rect(frame*80,0,80,80));
       g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE'));g.SetColor(new Color(0xffc800));
       g.DrawString(p.title,Math.trunc((650-g.GetFont()!.StringWidth(p.title))/2)-3,260);
@@ -73,7 +76,7 @@ export class HatchScreen extends Widget implements ButtonListener{
       g.DrawString(msg,320-Math.trunc(font.StringWidth(msg)/2),390);
     }
     g.DrawImage(this.im('HATCHREFLECTION'),240,60);
-    if(t>139&&t<200){
+    if(this.petId!==999&&t>139&&t<200){
       const v=[-10,-15,3,-13,10,5,14,12,1,-11,-14,12,-15,11,13,-1],offset=t-140;
       for(let i=0;i<8;i++)g.DrawImageCel(this.im('EGGSHARDS'),268+v[i+8]*offset,70+v[i]*offset,i);
     }

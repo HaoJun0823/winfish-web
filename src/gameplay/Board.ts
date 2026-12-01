@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Tank 1-1 through Tank 4-2 classic board: original resource IDs, sprite rectangles and HUD coordinates.
+// Tank 1-1 through Tank 4-5 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
@@ -111,7 +111,11 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const d of m.deadFish){
       g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(255*Math.max(0,1-Math.max(0,d.age-20)/50))));
-      g.DrawImageMirror(im('SMALLDIE'),Math.trunc(d.x),Math.trunc(d.y),new Rect(Math.min(9,Math.floor(d.age/2))*80,d.row*80,80,80),d.mirror);
+      const size=d.species==='ultra'?160:80;
+      const frame=d.reviveTicks!==undefined?Math.max(0,Math.min(9,d.reviveTicks)):Math.min(9,Math.floor(d.age/2));
+      const art=d.species==='ultra'?'ULTRA':d.species==='breeder'?'HUNGRYBREEDER':d.species==='gekko'?'GEKKO':d.species==='grubber'?'GRUBBER':d.species==='penta'?'STARCATCHER':'SMALLDIE';
+      const row=d.species==='ultra'?3:d.species==='breeder'?(d.size??0)*3+2:d.species==='gekko'?5:d.species==='grubber'?3:d.species==='penta'?2:d.row;
+      g.DrawImageMirror(im(art),Math.trunc(d.x),Math.trunc(d.y),new Rect(frame*size,row*size,size,size),d.mirror);
       g.PopState();
     }
     for(const food of m.food){
@@ -163,6 +167,22 @@ export class Board extends Widget implements ButtonListener{
     if(m.blip){const p=m.blip;g.DrawImageMirror(im('BLIP'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     if(m.rhubarb){const p=m.rhubarb;g.DrawImageCel(im('RHUBARB'),Math.trunc(p.x),p.y,p.frame,p.row);}
     if(m.nimbus){const p=m.nimbus;g.DrawImageMirror(im('NIMBUS'),Math.trunc(p.x),p.y,new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    if(m.amp){
+      const p=m.amp,x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*160,p.row*60,160,60);
+      g.DrawImageMirror(im('AMP'),x,y,src,p.mirror);
+      if(p.ready||p.chargeTicks<0&&!m.alien){
+        g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
+        g.SetColor(new Color(255,p.clicks===2?100:p.clicks===1?200:255,p.clicks?100:200,Math.min(255,Math.trunc(Math.abs(p.pulse)*510))));
+        g.DrawImageMirror(im('AMPCHARGE'),x,y,src,p.mirror);g.PopState();
+      }
+    }
+    if(m.gash){const p=m.gash;g.DrawImageMirror(im('GASH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    if(m.angie){
+      const p=m.angie,x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*80,p.row*80,80,80);
+      g.DrawImageMirror(im('ANGIE'),x,y,src,p.mirror);
+      g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(Math.abs(p.pulse)*255)));
+      g.DrawImageMirror(im('HALO'),x,y,src,p.mirror);g.PopState();
+    }
     for(const a of m.aliens){
       if(a instanceof Bilaterus){
         const drawHead=(h:typeof a.active)=>{

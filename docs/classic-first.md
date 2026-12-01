@@ -82,3 +82,6 @@ The first three aquariums now have a connected core-gameplay path and three bonu
 
 ## v0.9.0 follow-up
 Tank 4-1 and 4-2 now implement the breeder/Ultra economy, Bilaterus, Rhubarb and Nimbus. See tank-4-core.md.
+
+## v0.10.0 follow-up
+All regular levels 1-1 through 4-5 and three bonus rounds are connected; the mastermind reveal advances to Tank 5-1. See tank-4-complete.md.

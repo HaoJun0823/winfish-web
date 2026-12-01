@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type {Coin,Fish,Food} from './Tank1Model.js';
+import type {Coin,Fish,Food,DeadFish} from './Tank1Model.js';
+import {Bilaterus} from './Bilaterus.js';
 import {Psychosquid,type Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15;
+export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18;
 export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
   if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>15||!unlocked.includes(id)))
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>18||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
@@ -244,5 +245,73 @@ export class Nimbus extends SwimmingPet{
     if(c)c.bounce(this.y-25);
     const f=fs.find(f=>Math.abs(f.x+20-this.x-40)<30&&Math.abs(f.y+20-this.y-40)<30);
     if(f)f.bounce(this.y-30);
+  }
+}
+
+// FishTypePet.cpp:110–119,635–644,1703–1776. Three separate clicks.
+export class Amp extends SwimmingPet{
+  override speedMod=.5;
+  chargeTicks=300;chargeInterval=3000;clicks=0;pulse=0;
+  get row(){return this.turn?1:0;}
+  get ready(){return this.chargeTicks>=this.chargeInterval;}
+  tick(rand:(n:number)=>number,battle:boolean,ready:()=>void){
+    this.age++;this.wander(rand);this.move();this.x=Math.min(460,this.x);
+    if(!battle&&++this.chargeTicks===this.chargeInterval)ready();
+    this.pulse+=this.ready?.1:.5;if(this.pulse>=1)this.pulse=-1;
+  }
+  click(x:number,y:number,sound:(s:string)=>void,discharge:()=>void):boolean{
+    if(!this.ready||x<this.x||x>=this.x+160||y<this.y||y>=this.y+60)return false;
+    if(++this.clicks<3)sound('EEL3');
+    else{discharge();sound('EEL1');this.chargeInterval+=200;this.chargeTicks=-20;this.clicks=0;this.pulse=0;}
+    return true;
+  }
+}
+// FishTypePet.cpp:121–126,631–634,711–718,896–923,1088–1134,1276–1351.
+export class Gash extends SwimmingPet{
+  hungerTicks=-1550;eatTicks=0;
+  get row(){return this.turn?1:this.eatTicks?2:0;}
+  tick(aliens:readonly Sylv[],fish:readonly Fish[],rand:(n:number)=>number,damage:(a:Sylv)=>void,eat:(f:Fish)=>void){
+    this.age++;if(this.eatTicks)this.eatTicks--;if(!aliens.length)this.hungerTicks++;
+    const enemies=aliens.filter(a=>!(a instanceof Psychosquid&&a.healing));
+    const candidates=aliens.length?enemies.map(a=>({x:a.x,y:a.y,half:a instanceof Bilaterus?40:80,a,f:undefined})):
+      this.hungerTicks>1570?fish.filter(f=>!f.dead).map(f=>({x:f.x,y:f.y,half:40,a:undefined,f})):[];
+    if(candidates.length){
+      const d=(v:typeof candidates[number])=>(v.x+v.half-this.x-40)**2+(v.y+v.half-this.y-40)**2;
+      const target=candidates.reduce((a,b)=>d(a)<=d(b)?a:b);
+      const dx=target.x+target.half-this.x-40,dy=target.y+target.half-this.y-40;
+      if(++this.steer>=3){
+        this.steer=0;if(dx&&Math.sign(dx)*this.vx<(aliens.length?9:8))this.vx+=Math.sign(dx)*2.5;
+        if(dy&&Math.sign(dy)*this.vy<4)this.vy+=Math.sign(dy)*1.5;
+      }
+      if(Math.abs(dx)<30&&Math.abs(dy)<30&&!this.eatTicks)this.eatTicks=10;
+      if(Math.abs(dx)<20&&Math.abs(dy)<20){
+        if(target.a)damage(target.a);else if(target.f){eat(target.f);this.hungerTicks=0;}
+      }
+    }else this.wander(rand);
+    this.move();if(!this.turn&&this.eatTicks)this.frame=Math.max(0,9-this.eatTicks);
+  }
+}
+// FishTypePet.cpp:676–680,937–971,1164–1180,1353–1376; DeadFish.cpp Update.
+export class Angie extends SwimmingPet{
+  pulse=0;
+  get row(){return this.turn?1:0;}
+  tick(corpses:readonly DeadFish[],rand:(n:number)=>number){
+    this.age++;this.pulse+=.1;if(this.pulse>=1)this.pulse=-1;
+    const eligible=corpses.filter(d=>(d.remaining??125-d.age)>95&&d.reviveTicks===undefined);
+    if(eligible.length){
+      const half=(d:DeadFish)=>d.species==='ultra'?80:40;
+      const d=(a:DeadFish)=>(a.x+half(a)-this.x-40)**2+(a.y+half(a)-this.y-40)**2;
+      const target=eligible.reduce((a,b)=>d(a)<=d(b)?a:b);
+      const dx=target.x+half(target)-this.x-40,dy=target.y+half(target)-this.y-40;
+      if(++this.steer>=3){
+        this.steer=0;
+        if(dx&&Math.sign(dx)*this.vx<3)this.vx+=Math.sign(dx)*(Math.abs(dx)>4?1:Math.abs(dx)>2?.1:.05);
+        if(dy<0&&this.vy>-2)this.vy-=Math.abs(dy)>3?.6:.3;
+        if(dy>0&&this.vy<3)this.vy+=Math.abs(dy)>3?1:.5;
+      }
+      const reach=target.species==='ultra'?60:30;
+      if(Math.abs(dx)<reach&&Math.abs(dy)<reach)target.reviveTicks=10;
+    }else this.wander(rand);
+    this.move();
   }
 }

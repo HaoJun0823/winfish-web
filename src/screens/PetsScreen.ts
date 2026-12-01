@@ -18,7 +18,10 @@ const INFO=[
  ['GUMBO','Gumbo','GUMBO attracts guppies using','the lantern on his head,','luring them away from aliens.'],
  ['BLIP','Blip','BLIP provides you with info','that helps you better combat','aliens and keep your fish fed.'],
  ['RHUBARB','Rhubarb','RHUBARB snaps his claws at','fish, keeping them off the','bottom of your tank.'],
- ['NIMBUS','Nimbus','NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.']
+ ['NIMBUS','Nimbus','NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.'],
+ ['AMP','Amp','AMP can electrocute your','entire tank, killing your fish','and turning them into diamonds.'],
+ ['GASH','Gash','GASH viciously attacks aliens,','but will snack on one of','your guppies from time to time.'],
+ ['ANGIE','Angie','ANGIE has the ability to','resurrect dead fish.']
 ] as const;
 export function petPosition(id:number):[number,number]{
   if(id<0||id>=24)throw Error('Invalid pet ID');
@@ -86,7 +89,7 @@ export class PetsScreen extends Widget implements ButtonListener{
     const id=this.hovered>=0?this.hovered:[...this.selection].at(-1)??-1;
     if(id>=0&&id<INFO.length){
       const [image,name,...lines]=INFO[id];const i=im(image);
-      g.DrawImageCel(i,280,id===1?85:90,i.GetAnimCel(this.mUpdateCnt),0);
+      g.DrawImageCel(i,id===16?240:280,id===1?85:90,i.GetAnimCel(this.mUpdateCnt),0);
       text(name,180,'FONT_JUNGLEFEVER15OUTLINE',new Color(0xffc800));
       lines.forEach((line,j)=>text(line,200+j*15,'FONT_TINY',Color.White));
     }

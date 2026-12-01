@@ -109,3 +109,6 @@ final playtest candidates.
 Next: Tank 4-3 through 4-5, Amp, Gash, Angie and the original mixed-invasion
 rules; then Cyrax and the Adventure ending. Keep the complete cumulative
 regression test.
+
+## v0.10.0 follow-up
+Tank 4-3 through 4-5, Amp, Gash, Angie and the mastermind reveal are now connected in v0.10.0. See tank-4-complete.md.

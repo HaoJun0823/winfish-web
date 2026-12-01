@@ -123,3 +123,17 @@ test('Language selector saves preference per player and exports it without chang
  element('language').value='en';await element('language').dispatch('change');
  assert.equal(element('language').value,'zh-CN');assert.equal(loadProfile('Alice',storage).settings.language,'zh-CN');
 });
+
+test('Shell-transfer UI identifies source, confirms and conserves wallets; cancel leaves both unchanged',async()=>{
+ const {element,storage,context}=fixture();
+ const pm=new ProfileManager(storage);pm.create('Alice');pm.create('Bob');
+ saveProfile({...newProfile('Alice'),tank:2,level:1,unlockedPets:[0,1,2,3,4],shells:1500},storage);
+ pm.select('Alice');vm.runInContext("name.value='Alice';refreshProfiles('Alice')",context);
+ assert.match(element('transfer-source').textContent,/Alice/);
+ element('transfer-to').value='Bob';element('transfer-amount').value='250';
+ vm.runInContext('window.confirm=()=>false',context);
+ await element('transfer-confirm').dispatch('click');assert.equal(loadProfile('Alice',storage).shells,1500);
+ vm.runInContext('window.confirm=()=>true',context);
+ await element('transfer-confirm').dispatch('click');assert.equal(loadProfile('Alice',storage).shells,1250);assert.equal(loadProfile('Bob',storage).shells,450);
+ assert.match(element('transfer-status').textContent,/Transferred 250 shells to Bob/);
+});

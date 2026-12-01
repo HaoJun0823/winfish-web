@@ -103,7 +103,7 @@ Open **Save data & local story text** under the browser game's setup controls.
 Export writes a versioned JSON backup of the selected player's persisted
 checkpoint and the two local score lists. Import previews the player,
 Adventure progress, shell balance, pets, cleared challenges and stories;
-confirm replaces only that profile plus the two shared local leaderboards,
+confirm replaces only that profile plus the shared local leaderboards,
 and stops the current session. Load the game again with your own resources.
 Keep an exported backup before replacing data.
 
@@ -245,3 +245,19 @@ the matching language if translated. See
 
 Native WinFish `.dat` compatibility is not a requirement for
 the Classic release; the validated Web JSON format is retained.
+
+
+## Records, trophies, help and shell transfer (v0.22.0)
+
+Adventure records now cover all 20 regular levels and final boss
+survivor counts. The Hall of Fame includes Adventure and expanded
+personal records; JSON backups carry these optional new fields.
+The main selector displays the original silver or gold trophy
+as the bonus-item and story collection is completed.
+
+The Help menu opens the eight native help topics and an optional
+instructions page with translated summaries and local game art.
+The setup page can transfer shells between existing local
+players after the first tank is cleared. Transfers require
+confirmation, validate both wallets, conserve shells and save the
+current game first. See [implementation notes](docs/records-trophies-help.md).

@@ -42,3 +42,5 @@ export * from './screens/OptionsDialog.js';
 export * from './gameplay/RunSnapshot.js';
 export * from './gameplay/ProfileManager.js';
 export * from './i18n/Localizer.js';
+export * from './gameplay/AdventureRecords.js';
+export * from './screens/HelpScreen.js';

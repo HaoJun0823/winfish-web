@@ -46,7 +46,32 @@ function refreshProfiles(preferred=profiles.selected??playerName()){
  profileList.value=entries.some(e=>e.name===preferred)?preferred:'';
  $('profile-rename').disabled=$('profile-delete').disabled=!profileList.value||busy;
  $('profile-create').disabled=profileList.disabled=busy;
+ const source=game?.profile.name??profiles.selected;
+ $('transfer-source').textContent=source?ui.t('Transfer from: {0}',source):ui.t('Choose a player');
+ const target=$('transfer-to'),old=target.value;target.replaceChildren();
+ const opt=document.createElement('option');opt.value='';opt.textContent=ui.t('Choose a player');target.appendChild(opt);
+ for(const entry of entries)if(entry.name!==source&&entry.profile){const o=document.createElement('option');o.value=entry.name;o.textContent=entry.name;target.appendChild(o);}
+ target.value=entries.some(e=>e.name===old&&e.name!==source&&e.profile)?old:'';
+ $('transfer-confirm').disabled=busy||!entries.some(e=>e.name===source&&e.profile&&(e.profile.finishedGame||e.profile.tank!==1));
+
 }
+$('transfer-confirm').addEventListener('click',()=>{
+ if(busy)return;
+ const from=game?.profile.name??profiles.selected,to=$('transfer-to').value,raw=$('transfer-amount').value;
+ const result=$('transfer-status');
+ try{
+  if(!from||!to)throw Error('Choose a player');
+  if(!/^\d+$/.test(raw)||Number(raw)<1||!Number.isSafeInteger(Number(raw)))throw Error('Enter a positive whole number of shells.');
+  const amount=Number(raw);
+  if(!window.confirm(ui.t('Transfer {0} shells from {1} to {2}?',amount,from,to)))return;
+  flushSession();
+  const transfer=profiles.transferShells(from,to,amount);
+  // Dispose without saving the stale active profile, then reload on demand.
+  dispose(false);name.value=transfer.source.name;clearPending();refreshProfiles(from);
+  result.textContent=ui.t('Transferred {0} shells to {1}.',amount,to);
+  message(ui.t('Transfer complete. Load the game again to continue.'));
+ }catch(e){result.textContent=ui.text(e.message??String(e));}
+});
 function flushSession(){
  if(!game)return;
  if(!game.SaveCurrentCheckpoint())throw Error('Could not save the running game. Export a backup or free storage before switching players.');
@@ -84,7 +109,7 @@ $('export-save').addEventListener('click',()=>{if(busy)return;try{
 }catch(e){dataMessage('Export failed: '+e.message);}});
 $('import-save').addEventListener('change',async e=>{const file=e.target.files[0];clearPending();const request=saveReadVersion;if(!file)return;try{
  if(file.size>1024*1024)throw Error('Backup exceeds 1 MiB');const b=parseBackup(await file.text());if(request!==saveReadVersion)return;pendingSave=JSON.stringify(b);
- const lines=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nHidden fish: ${b.profile.virtualTank?.fish.filter(f=>f.hidden).length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nSaved runs: ${Object.keys(b.profile.liveRuns??{}).map(k=>ui.t(k)).join(', ')||ui.t('None')}\nAudio settings: ${b.profile.settings?ui.t('{0}% music / {1}% SFX',Math.round(b.profile.settings.musicVolume*100),Math.round(b.profile.settings.sfxVolume*100)):ui.t('defaults')}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
+ const lines=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nHidden fish: ${b.profile.virtualTank?.fish.filter(f=>f.hidden).length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nSaved runs: ${Object.keys(b.profile.liveRuns??{}).map(k=>ui.t(k)).join(', ')||ui.t('None')}\nAudio settings: ${b.profile.settings?ui.t('{0}% music / {1}% SFX',Math.round(b.profile.settings.musicVolume*100),Math.round(b.profile.settings.sfxVolume*100)):ui.t('defaults')}\nImport replaces this profile and the local leaderboards. Any running game will stop.`;
  preview.textContent=lines.split('\n').map(line=>ui.text(line)).join('\n');
  apply.disabled=cancel.disabled=false;dataMessage('Backup validated. Confirm to import.');
 }catch(e){if(request===saveReadVersion)dataMessage('Import rejected: '+e.message);}});

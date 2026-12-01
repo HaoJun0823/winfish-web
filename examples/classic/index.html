@@ -40,12 +40,23 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <button id="profile-delete" type="button" disabled data-i18n="Delete selected">Delete selected</button>
 </div>
 <p id="profile-status" role="status"></p>
+<details id="shell-transfer">
+<summary data-i18n="Transfer shells">Transfer shells</summary>
+<p data-i18n="Complete the first tank before transferring shells.">Complete the first tank before transferring shells.</p>
+<p id="transfer-source"></p>
+<label for="transfer-to" data-i18n="Recipient">Recipient</label>
+<select id="transfer-to" aria-label="Recipient"><option value="">Choose a player</option></select>
+<label for="transfer-amount" data-i18n="Transfer amount">Transfer amount</label>
+<input id="transfer-amount" type="number" min="1" max="9999999" step="1" value="100">
+<button id="transfer-confirm" type="button" data-i18n="Transfer shells">Transfer shells</button>
+<p id="transfer-status" role="status"></p>
+</details>
 <label for="name" data-i18n="Player to load (up to 15 original-font characters)">Player to load (up to 15 original-font characters)</label>
 <input id="name" type="text" maxlength="15" value="Player" autocomplete="off">
 <button id="boot" disabled data-i18n="Load classic game">Load classic game</button>
 <details id="data-tools" style="margin-top:16px">
 <summary data-i18n="Save data &amp; local story text">Save data &amp; local story text</summary>
-<p data-i18n="Export the selected player&#x27;s saved checkpoint and both local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.">Export the selected player's saved checkpoint and both local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.</p>
+<p data-i18n="Export the selected player&#x27;s saved checkpoint and all local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.">Export the selected player's saved checkpoint and all local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.</p>
 <button id="save-now" type="button" data-i18n="Save now">Save now</button> <button id="export-save" type="button" data-i18n="Export save (JSON)">Export save (JSON)</button>
 <label for="import-save" data-i18n="Import save backup (replaces that player and local leaderboards)">Import save backup (replaces that player and local leaderboards)</label>
 <input type="file" id="import-save" accept=".json,application/json">

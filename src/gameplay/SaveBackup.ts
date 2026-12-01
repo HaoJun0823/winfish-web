@@ -1,3 +1,4 @@
+import {ADVENTURE_RECORDS_KEY,loadAdventureRecords,validateAdventureRecords,type AdventureRecords} from './AdventureRecords.js';
 import {validLocale} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {loadProfile,profileKey,type ClassicProfile,type ProfileStorage} from './Profile.js';
@@ -8,11 +9,11 @@ const TRIAL='winfish-web:time-trial-scores:v1',CHALLENGE='winfish-web:challenge-
 export interface BackupStorage extends ProfileStorage{removeItem(key:string):void;}
 export interface SaveBackup{
   format:'winfish-web-checkpoint';version:1;
-  profile:ClassicProfile;timeTrialRecords:TrialRecords;challengeRecords:TrialRecords;
+  profile:ClassicProfile;timeTrialRecords:TrialRecords;challengeRecords:TrialRecords;adventureRecords?:AdventureRecords;
 }
 export function exportBackup(name:string,storage:ProfileStorage):SaveBackup{
   const b:SaveBackup={format:'winfish-web-checkpoint',version:1,profile:loadProfile(name,storage),
-    timeTrialRecords:loadTrialRecords(storage),challengeRecords:loadChallengeRecords(storage)};
+    timeTrialRecords:loadTrialRecords(storage),challengeRecords:loadChallengeRecords(storage),...(storage.getItem(ADVENTURE_RECORDS_KEY)!==null?{adventureRecords:loadAdventureRecords(storage)}:{})};
   if(JSON.stringify(b).length>1024*1024)throw Error('Backup exceeds 1 MiB');return b;
 }
 function parseRecords(raw:unknown,descending:boolean):TrialRecords{
@@ -27,7 +28,7 @@ export function parseBackup(text:string):SaveBackup{
  // Apply exactly the normal checkpoint validator, not arbitrary localStorage keys.
  const p=loadProfile(name,{getItem:key=>key===profileKey(name)?serialized:null,setItem:()=>{}});
  const timeTrialRecords=parseRecords(raw.timeTrialRecords,true),challengeRecords=parseRecords(raw.challengeRecords,false);
- return {format:'winfish-web-checkpoint',version:1,profile:p,timeTrialRecords,challengeRecords};
+ return {format:'winfish-web-checkpoint',version:1,profile:p,timeTrialRecords,challengeRecords,...(raw.adventureRecords!==undefined?{adventureRecords:validateAdventureRecords(raw.adventureRecords)}:{})};
 }
 export function importBackup(text:string,storage:BackupStorage):SaveBackup{
 
@@ -41,7 +42,8 @@ export function importBackup(text:string,storage:BackupStorage):SaveBackup{
  const changes:[string,string][]=[
    [profileKey(b.profile.name),JSON.stringify({version:1,...b.profile})],
    [TRIAL,JSON.stringify(b.timeTrialRecords)],
-   [CHALLENGE,JSON.stringify(b.challengeRecords)]
+   [CHALLENGE,JSON.stringify(b.challengeRecords)],
+   ...(b.adventureRecords?[[ADVENTURE_RECORDS_KEY,JSON.stringify(b.adventureRecords)] as [string,string]]:[])
  ];
  const before=changes.map(([k])=>[k,storage.getItem(k)] as const);
  try{for(const [k,v] of changes)storage.setItem(k,v);}

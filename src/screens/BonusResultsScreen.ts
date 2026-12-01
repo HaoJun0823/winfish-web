@@ -1,3 +1,4 @@
+import {trophyPreview} from '../gameplay/AdventureRecords.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
@@ -52,7 +53,7 @@ export class BonusResultsScreen extends Widget implements ButtonListener{
       if(this.bought&&this.reveal>=141){const i=im(item.image);g.DrawImageCel(i,320-i.GetCelWidth()/2,90,Math.floor(this.mUpdateCnt/(item.pet===20?4:2))%10,0);}
       else centered(item.egg!,85);
     }else if(item){const i=im('PETLIMITEGG'),n=this.itemIndex===4?4:7;for(let j=0;j<n;j++)g.DrawImage(i,320+(j%3-1)*36-i.mWidth/2,65+Math.floor(j/3)*42);}
-    else centered('BONUSAWARD',66);
+    else centered(trophyPreview(this.profile)==='gold'?'BONUSAWARD2':'BONUSAWARD',66);
     g.DrawImage(im('HATCHREFLECTION'),240,60);
     if(item&&!this.bought){
       g.DrawImage(im('BONUSBUTTONOVERLAY'),200,178);

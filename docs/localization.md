@@ -175,3 +175,6 @@ trips. Every prior v0.20.0 result field is unchanged. See
 `verification/v0.21.0-resource-audit.json`. Actual browser pixels,
 system CJK font availability, sound and GPU behavior are still
 acceptance tasks, rather than simulated-test claims.
+
+## v0.22.0 follow-up
+The three dictionaries now contain 760 keys each. Adventure records, trophies, all nine Help pages and the local shell transfer panel are included. See [records, trophies and help](records-trophies-help.md).

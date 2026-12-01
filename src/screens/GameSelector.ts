@@ -1,9 +1,10 @@
+import {earnedTrophy} from '../gameplay/AdventureRecords.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/GameSelector.cpp and WinFishCommon.cpp (button layouts).
 import {Widget,ButtonWidget,DialogButton,Graphics,ResourceManager,Color,Rect,Font,type ButtonListener} from 'poplib-web';
 export type SelectorAction='adventure'|'virtual-tank'|'options'|'quit'|'hall-of-fame'|'help'|'time-trial'|'challenge';
-export interface SelectorProfile{name:string;tank:number;level:number;finishedGame:boolean;shells:number;}
+export interface SelectorProfile{name:string;tank:number;level:number;finishedGame:boolean;shells:number;bonusItemId?:number;stories?:number[];}
 const LARGE_LABEL=new Color(0xfff000),LARGE_HOVER=new Color(200,200,255);
 const modes:readonly [number,SelectorAction,string,number,number,number,number,string,string][]=[
   [1,'adventure','Adventure',357,48,217,66,'BATTLETANKBUTTON','BATTLETANKBUTTOND'],
@@ -76,13 +77,16 @@ export class GameSelector extends Widget implements ButtonListener{
   override Update():void{
     if(--this.blink<1)this.blink=this.roll(7)===0?this.roll(15)+15:this.roll(150)+100;
     if(--this.flop<1)this.flop=this.roll(500)+200;
-    const active=hoverIds.findIndex(id=>{const b=this.buttons.get(id)!;return b.mIsOver||b.mIsDown;})+1;
+    const active=hoverIds.findIndex(id=>{const b=this.buttons.get(id)!;return b.mIsOver||b.mIsDown;})+1||(this.trophyHover?(earnedTrophy(this.profile)==='gold'?6:5):0);
     if(active!==this.hover){
       if(++this.hoverTimer>5){this.previousHover=this.hover;this.hover=active;this.speechFade=5;this.hoverTimer=0;}
     }else this.hoverTimer=0;
     if(this.speechFade>0)this.speechFade--;
     this.updateAdventureLabel();this.MarkDirty();
   }
+  private trophyHover=false;
+  override MouseMove(x:number,y:number){this.trophyHover=!!earnedTrophy(this.profile)&&x>=170&&x<320&&y>=310&&y<445;}
+  override MouseLeave(){this.trophyHover=false;}
   override MouseDown(x:number,y:number):void{if(x>19&&x<310&&y>149&&y<510&&this.flop>15)this.flop=15;}
   private speech(g:Graphics,id:number,alpha:number,drawBubble:boolean):void{
     const name=this.profile.name;
@@ -95,7 +99,9 @@ export class GameSelector extends Widget implements ButtonListener{
           'Feed fish and fight aliens!\nClick here to continue\nyour adventure...',
         'How much money can you earn before time runs out?',
         'Can you fend off the increasingly difficult aliens?',
-        'Buy and raise your own\ncustom fish, then use them\nas a screensaver!'
+        'Buy and raise your own\ncustom fish, then use them\nas a screensaver!',
+        'Wow! Nice trophy!',
+        'You have earned the gold trophy by collecting every story and bonus item!'
       ];
       const f=this.res.GetFontThrow('FONT_BLAMBOTPRO8'),rows=wrapLines(f,lt(this.res,messages[id-1]??''),214);
       g.SetFont(f);g.SetColor(new Color(0,0,100,alpha));
@@ -111,6 +117,7 @@ export class GameSelector extends Widget implements ButtonListener{
   }
   override Draw(g:Graphics):void{
     g.DrawImage(this.im('SELECTORSCREEN'),0,0);
+    const trophy=earnedTrophy(this.profile);if(trophy)g.DrawImage(this.im(trophy==='gold'?'BONUSAWARD2':'BONUSAWARD'),170,310);
     g.DrawImageAnim(this.im('MERYLBLINK'),139,196,this.blink);
     g.DrawImageAnim(this.im('MERYLTAIL'),39,301,this.flop);
     if(this.speechFade>0){

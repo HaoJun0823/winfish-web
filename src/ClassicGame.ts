@@ -1,3 +1,5 @@
+import {recordAdventureResult,loadAdventureRecords,saveAdventureRecords,type AdventureRecords} from './gameplay/AdventureRecords.js';
+import {HelpScreen} from './screens/HelpScreen.js';
 import {bindLocale,localizer,resolveLocale,lt,tr,type Locale} from './i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,type Renderer,ResourceManager,type SampleOptions} from 'poplib-web';
@@ -44,7 +46,7 @@ export interface ClassicGameOptions{
   toggleFullscreen?:()=>void;
   fishSongs?:FishSongLibrary;
   onStatus?:(message:string)=>void;
-  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options'|'virtual-observe')=>void;
+  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'help'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options'|'virtual-observe')=>void;
   random?:()=>number;
   storyText?:readonly string[];
   storyTextLocale?:Locale;
@@ -58,6 +60,8 @@ export class ClassicGame extends WinFishApp{
   readonly profile:ClassicProfile;
   readonly trialRecords:TrialRecords;
   readonly challengeRecords:TrialRecords;
+  readonly adventureRecords:AdventureRecords;
+  private helpPage=1;
   private challengeMode=false;
   private trialTank:TrialTank|null=null;
   private title:TitleScreen|null=null;
@@ -75,7 +79,7 @@ export class ClassicGame extends WinFishApp{
     if(renderer.width!==640||renderer.height!==480)throw new Error('Classic game requires logical 640x480');
     this.profile=loadProfile(options.playerName??'Player',options.storage);
     bindLocale(resources,resolveLocale(this.profile.settings?.language,resolveLocale(options.language)));
-    this.trialRecords=loadTrialRecords(options.storage);this.challengeRecords=loadChallengeRecords(options.storage);
+    this.adventureRecords=loadAdventureRecords(options.storage);this.trialRecords=loadTrialRecords(options.storage);this.challengeRecords=loadChallengeRecords(options.storage);
     this.options.onSettings?.(this.GetSettings());
   }
 
@@ -187,11 +191,12 @@ export class ClassicGame extends WinFishApp{
       this.notice('Not Yet!',"You'll need to complete a tank in Adventure Mode before this option becomes available.");return;
     }
     if(action==='time-trial'){if(!this.offerResume('time-trial'))this.showTrialTanks();return;}
-    if(action==='hall-of-fame'){this.setScreen(new HighScoreScreen(this.resources,this.profile,this.trialRecords,()=>this.showSelector(),this.click,this.challengeRecords));this.options.onScreen?.('hall-of-fame');return;}
+    if(action==='hall-of-fame'){this.setScreen(new HighScoreScreen(this.resources,this.profile,this.trialRecords,()=>this.showSelector(),this.click,this.challengeRecords,this.adventureRecords));this.options.onScreen?.('hall-of-fame');return;}
     if(action==='challenge'&&!this.profile.finishedGame){
       this.notice('Not Yet!',"You'll need to beat Adventure Mode before this option becomes available.");return;
     }
     if(action==='challenge'){if(this.profile.pendingChallengeStory!==undefined)this.showStory(this.profile.pendingChallengeStory as TrialTank);else if(!this.offerResume('challenge'))this.showTrialTanks(true);return;}
+    if(action==='help'){this.setScreen(new HelpScreen(this.resources,this.helpPage,()=>this.showSelector(),this.click,p=>{this.helpPage=p;}));this.options.onScreen?.('help');return;}
     this.notice('Web port preview',`${action.replaceAll('-',' ')} is not implemented yet.`);
     this.status(`Selected ${action}; original game logic is pending.`);
   }
@@ -398,6 +403,9 @@ export class ClassicGame extends WinFishApp{
         this.saveCheckpoint();try{saveChallengeRecords(this.challengeRecords,this.options.storage);}catch(e){this.status('Challenge records storage failed: '+String(e));}
         this.board=null;this.closeModal();this.showBonusResults(result.reward,false,undefined,undefined,result);return;
       }
+      const m=this.board.model;
+      recordAdventureResult(this.profile,m.tank,m.level,m.tank===5?m.survivingPets.length:m.elapsedSeconds,this.adventureRecords);
+      try{saveAdventureRecords(this.adventureRecords,this.options.storage);}catch(e){this.status('Adventure records storage failed: '+String(e));}
       if(this.profile.finishedGame){
         if(this.profile.tank===5){
           const m=this.board.model,reward=completeRepeatBoss(this.profile,m.lostPets);

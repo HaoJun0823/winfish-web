@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,type Renderer,ResourceManager} from 'poplib-web';
 import {WinFishApp} from './WinFishApp.js';
+import type {FishBiographyCatalog} from './gameplay/VirtualBiography.js';
 import {VirtualTankModel,VIRTUAL_NAMES,type VirtualOffer} from './gameplay/VirtualTank.js';
-import {VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,type VirtualAction} from './screens/VirtualTankScreens.js';
+import {VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,defaultObservationOptions,type VirtualObservationOptions,type VirtualAction} from './screens/VirtualTankScreens.js';
 import {StoryScreen} from './screens/StoryScreen.js';
 import {challengeTankUnlocked,recordChallengeResult,loadChallengeRecords,saveChallengeRecords,unlockChallengeStory,type ChallengeResult} from './gameplay/Challenge.js';
 import {TankScreen} from './screens/TankScreen.js';
@@ -25,9 +26,10 @@ export interface ClassicGameOptions{
   playerName?:string;
   playSample?:(id:number)=>void;
   onStatus?:(message:string)=>void;
-  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options')=>void;
+  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options'|'virtual-observe')=>void;
   random?:()=>number;
   storyText?:readonly string[];
+  fishBios?:FishBiographyCatalog;
   now?:()=>number;
   requestFishName?:(initial:string,complete:(name:string|null)=>void)=>void;
   storage?:ProfileStorage;
@@ -44,6 +46,7 @@ export class ClassicGame extends WinFishApp{
   private modal:Widget|null=null;
   private board:Board|null=null;
   private virtual:VirtualTankModel|null=null;
+  private observing=false;
   private booting=false;private booted=false;
   constructor(renderer:Renderer,readonly resources:ResourceManager,private readonly options:ClassicGameOptions={}){
     super(renderer,resources);
@@ -103,6 +106,21 @@ export class ClassicGame extends WinFishApp{
 
   /** Flush the live virtual aquarium before a local backup or session shutdown. */
   SaveVirtualCheckpoint(){if(this.virtual)this.saveCheckpoint();}
+  GetFishBiographyCatalog(){return this.options.fishBios;}
+  SetFishBiographyCatalog(catalog:FishBiographyCatalog){this.options.fishBios=catalog;}
+  IsObserving(){return this.observing;}
+  BeginObservation(options:VirtualObservationOptions={...defaultObservationOptions}){
+    if(!this.virtual||this.observing||this.modal||!(this.current instanceof VirtualTankScreen))return false;
+    this.SaveVirtualCheckpoint();const clone=JSON.parse(JSON.stringify(this.profile)) as ClassicProfile;
+    const frozenTime=this.options.now?.()??Date.now();
+    let seed=(clone.virtualTank?.tick??0)>>>0;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    const preview=new VirtualTankModel(clone,()=>{},random,()=>frozenTime,name=>{if(options.sound)this.playSound(name);});
+    preview.data.attractorOn=false;preview.data.combat.alien=null;preview.data.combat.projectiles=[];preview.data.food=preview.data.food.filter(f=>f.diet!=='snot');
+    this.observing=true;this.setScreen(new VirtualTankScreen(this.resources,preview,()=>{},()=>{},options,()=>this.EndObservation()));
+    this.options.onScreen?.('virtual-observe');this.options.onStatus?.('Observation preview - save and wallet unchanged. Click or press Escape to return.');return true;
+  }
+  EndObservation(){if(!this.observing)return false;this.observing=false;this.showVirtualTank();return true;}
   private enterVirtual(){
     this.closeModal();this.board=null;
     const first=!this.profile.virtualTank;
@@ -128,7 +146,7 @@ export class ClassicGame extends WinFishApp{
         const fish=m.data.fish.find(f=>f.id===id);if(fish)this.askFishName(fish.name,name=>{if(name!==null)m.rename(id,name);});
       },id=>{
         const fish=m.data.fish.find(f=>f.id===id);if(fish)this.virtualConfirm('Sell Fish',`Sell ${fish.name} for ${m.sellPrice(id)} shells?`,()=>m.sell(id));
-      },()=>this.showVirtualTank()));
+      },()=>this.showVirtualTank(),this.options.fishBios));
       this.options.onScreen?.('virtual-fish');return;
     }
     if(action==='tank'){
@@ -299,7 +317,7 @@ export class ClassicGame extends WinFishApp{
   }
 
   RightClick(x:number,y:number){
-    if(this.virtual&&this.current instanceof VirtualTankScreen&&!this.modal&&this.current.isPrestoAt(x,y)){
+    if(this.virtual&&!this.observing&&this.current instanceof VirtualTankScreen&&!this.modal&&this.current.isPrestoAt(x,y)){
       const screen=this.current,model=this.virtual;screen.paused=true;
       this.modal=new PrestoDialog(this.resources,this.profile.unlockedPets,id=>{
         this.closeModal();if(id>=0)model.morphPresto(id);screen.paused=false;

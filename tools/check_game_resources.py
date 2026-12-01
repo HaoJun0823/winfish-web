@@ -1,4 +1,5 @@
 """Verify an original game ZIP locally. Requires Python 3, Pillow, Node and built repos."""
+import argparse
 import io
 import json
 import struct
@@ -10,12 +11,15 @@ from pathlib import Path
 from PIL import Image
 
 repo=Path(__file__).resolve().parents[1]
-if len(sys.argv)!=2:
-    raise SystemExit('Usage: python3 tools/check_game_resources.py "Insaniquarium Deluxe.zip"')
+parser=argparse.ArgumentParser(description='Run the local real-resource regression audit')
+parser.add_argument('game_zip',type=Path)
+parser.add_argument('--story-text',type=Path)
+parser.add_argument('--fish-bios',type=Path)
+args=parser.parse_args()
 with tempfile.TemporaryDirectory(prefix='winfish-assets-') as tmp:
     dest=Path(tmp)
     index={}
-    with zipfile.ZipFile(sys.argv[1]) as z:
+    with zipfile.ZipFile(args.game_zip) as z:
         for name in z.namelist():
             if name.endswith('/') or not name.lower().startswith(('images/','data/','sounds/','properties/')):
                 continue
@@ -39,4 +43,4 @@ with tempfile.TemporaryDirectory(prefix='winfish-assets-') as tmp:
                     f.write_bytes(z.read(name))
                     index[key]['audio']=f.name
     (dest/'index.json').write_text(json.dumps(index),encoding='utf-8')
-    subprocess.run(['node',str(repo/'tools/check-game-resources.mjs'),str(dest)],cwd=repo,check=True)
+    subprocess.run(['node',str(repo/'tools/check-game-resources.mjs'),str(dest),str(args.story_text.resolve()) if args.story_text else '',str(args.fish_bios.resolve()) if args.fish_bios else ''],cwd=repo,check=True)

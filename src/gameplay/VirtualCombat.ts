@@ -38,7 +38,7 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
  return {timer:v.timer,next:v.next,alien:a,projectiles,wins:v.wins,escaped:v.escaped};
 }
 export const vtAlienSize=(a:VirtualAlien)=>a.kind==='bilaterus'?80:160;
-export const isTemporaryPrey=(f:VirtualFood)=>['guppy','oscar','ultra'].includes(f.diet);
+export const isTemporaryPrey=(f:VirtualFood)=>!f.sheltered&&['guppy','oscar','ultra'].includes(f.diet);
 type Hooks={random:()=>number;sound:(s:string)=>void;reward:(x:number,y:number)=>void;changed:()=>void};
 export function spawnVirtualAlien(kind:VirtualAlienKind,background:number):VirtualAlien{
  const [x,y]=VT_ATTRACTOR_COORDS[background-1];
@@ -53,6 +53,7 @@ function damage(d:VirtualTankData,n:number,h:Hooks){
  }
  if(a.kind==='psychosquid'&&!a.healed&&a.health<100){a.healing=true;a.healed=true;a.phase=0;}
 }
+export function virtualPetAttack(d:VirtualTankData,power:number,h:Hooks){const a=d.combat.alien;if(a&&!a.healing&&a.kind!=='gus')damage(d,power,h);}
 export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean{
  const a=d.combat.alien;if(!a)return false;
  for(const p of [...d.combat.projectiles].reverse()){
@@ -111,7 +112,7 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,petForms:readonly nu
  // Native combat pets cannot kill permanent virtual fish. Reduced support
  // uses a bounded hit cadence; exact steering/attack animation is pending.
  if(!a.healing&&a.kind!=='gus'&&a.age%20===0){
-  const power=petForms.reduce((s,id)=>s+(id===2?1:id===7?2:id===17?4:id===22?2:0),0);
+  const power=petForms.reduce((s,id)=>s+(id===2?1:id===7?2:id===17?4:0),0);
   if(power)damage(d,power,h);
  }
 }

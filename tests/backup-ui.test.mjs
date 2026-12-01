@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText} from '../dist/index.js';
+import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog} from '../dist/index.js';
 const script=readFileSync(new URL('../examples/classic/main.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 function fixture(){
  const map=new Map(),elements=new Map(),download={};
@@ -13,13 +13,14 @@ function fixture(){
    async dispatch(event){return this.handlers[event]?.({target:this,preventDefault(){}});}});
   return elements.get(id);
  };
- const context=vm.createContext({document:{getElementById:element,createElement:()=>({click(){download.name=this.download;download.url=this.href;}})},
+ const document={handlers:{},fullscreenElement:null,getElementById:element,addEventListener(event,fn){this.handlers[event]=fn;},createElement:()=>({click(){download.name=this.download;download.url=this.href;}}),async exitFullscreen(){this.fullscreenElement=null;this.handlers.fullscreenchange?.();}};
+ const context=vm.createContext({document,
    window:{localStorage:storage,addEventListener(){}},localStorage:storage,
-   exportBackup,parseBackup,importBackup,parseStoryText,Blob,
+   exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,Blob,
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
    setTimeout(fn){fn();},console});
  vm.runInContext(script,context);
- return {element,storage,download,context};
+ return {element,storage,download,context,document};
 }
 test('Save UI previews and cancels before writes, confirms a valid backup and exports restored JSON',async()=>{
  const {element,storage,download}=fixture();
@@ -58,4 +59,26 @@ test('Fish name dialog submits valid Latin text and cancellation changes no name
  assert.deepEqual(results,['Goldie']);assert.equal(element('fish-name-dialog').open,false);
  vm.runInContext("requestFishName('Goldie', recordName)",context);
  await element('fish-name-cancel').dispatch('click');assert.deepEqual(results,['Goldie',null]);
+});
+
+test('Local biography UI validates data and ignores stale reads',async()=>{
+ const {element,context}=fixture(),file=element('fish-bios-file');
+ const data={format:'winfish-fish-bios',version:1,hometowns:Array.from({length:375},(_,i)=>'Town '+i),likes:Array.from({length:331},(_,i)=>'Interest '+i)};
+ let resolve;file.files=[{size:50,text:()=>new Promise(r=>resolve=r)}];const old=file.dispatch('change');
+ file.files=[{size:100,text:async()=>JSON.stringify(data)}];await file.dispatch('change');resolve('invalid');await old;
+ assert.match(element('data-status').textContent,/375 original hometowns/);
+ assert.equal(vm.runInContext('fishBios.hometowns[2]',context),'Town 2');
+ file.files=[{size:100,text:async()=>JSON.stringify({...data,likes:['bad']})}];await file.dispatch('change');assert.match(element('data-status').textContent,/rejected/);
+ assert.equal(vm.runInContext('fishBios.hometowns[2]',context),'Town 2');
+});
+test('Observation browser controls enter, request fullscreen and exit without a real game mutation',async()=>{
+ const {element,context,document}=fixture(),calls=[];
+ context.stub={BeginObservation(o){calls.push(['begin',o]);this.active=true;vm.runInContext("screenChanged('virtual-observe')",context);return true;},EndObservation(){calls.push(['end']);this.active=false;vm.runInContext("screenChanged('virtual-tank')",context);return true;},IsObserving(){return this.active;}};
+ vm.runInContext("game=stub;screenChanged('virtual-tank')",context);
+ element('observe-rotate').checked=true;element('observe-dim').checked=true;element('observe-shells').checked=false;element('observe-sound').checked=false;
+ element('game').requestFullscreen=async()=>{calls.push(['fullscreen']);document.fullscreenElement=element('game');};
+ await element('observe-start').dispatch('click');assert.equal(calls[0][0],'begin');assert.equal(calls[0][1].sound,false);assert.equal(calls[1][0],'fullscreen');
+ assert.equal(element('observe-start').disabled,true);assert.equal(element('observe-stop').disabled,false);
+ document.fullscreenElement=null;document.handlers.fullscreenchange();assert.equal(calls.at(-1)[0],'end');
+ assert.equal(element('observe-start').disabled,false);
 });

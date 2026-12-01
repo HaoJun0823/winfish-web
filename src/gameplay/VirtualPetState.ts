@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import type {VirtualTankData} from './VirtualTank.js';
+export interface VirtualPetRuntime{
+ ampClicks:number; ampCool:number; brinkMeals:number; brinkRest:number; walterTicks:number; zorfDrops:number; x?:number;y?:number;right?:boolean;
+}
+export interface VirtualPreyCorpse{x:number;y:number;diet:'guppy'|'oscar'|'ultra';remaining:number;revive:number;}
+export const newVirtualPetRuntime=():VirtualPetRuntime=>({ampClicks:0,ampCool:0,brinkMeals:0,brinkRest:0,walterTicks:0,zorfDrops:0});
+const caps={ampClicks:2,ampCool:20,brinkMeals:1000000,brinkRest:108,walterTicks:40,zorfDrops:1000000} as const;
+const integer=(n:unknown,min:number,max:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max;
+const number=(n:unknown,min:number,max:number)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+export function validateVirtualPetRuntime(value:unknown):VirtualPetRuntime[]{
+ if(!Array.isArray(value)||value.length!==24)throw Error('Invalid virtual pet runtime');
+ return value.map(v=>{
+  if(!v||Object.keys(caps).some(k=>!integer(v[k],0,caps[k as keyof typeof caps])))throw Error('Invalid virtual pet counters');
+  if((v.x!==undefined||v.y!==undefined||v.right!==undefined)&&(!number(v.x,10,550)||!number(v.y,65,370)||typeof v.right!=='boolean'))throw Error('Invalid virtual pet position');
+  return {ampClicks:v.ampClicks,ampCool:v.ampCool,brinkMeals:v.brinkMeals,brinkRest:v.brinkRest,walterTicks:v.walterTicks,zorfDrops:v.zorfDrops,...(v.x!==undefined?{x:v.x,y:v.y,right:v.right}:{})};
+ });
+}
+export function validateVirtualPreyCorpses(value:unknown):VirtualPreyCorpse[]{
+ if(!Array.isArray(value)||value.length>32)throw Error('Invalid temporary prey corpses');
+ return value.map(v=>{
+  if(!v||!['guppy','oscar','ultra'].includes(v.diet)||!number(v.x,20,620)||!number(v.y,65,435)||!integer(v.remaining,1,125)||!integer(v.revive,0,10))throw Error('Invalid temporary prey corpse');
+  return {x:v.x,y:v.y,diet:v.diet,remaining:v.remaining,revive:v.revive};
+ });
+}
+export function virtualPetPosition(d:VirtualTankData,slot:number,ambientOnly=false):[number,number,boolean]{
+ const r=d.petRuntime?.[slot];if(!ambientOnly&&r?.x!==undefined&&r.y!==undefined)return [r.x,r.y,r.right??false];
+ const id=slot===19?d.prestoForm:slot,t=d.tick*.012+slot*1.35,ground=id===0||id===7||id===14;
+ const x=id===1?[95,175,110,65,145,160][d.background-1]:id===16?230+Math.sin(t*.35)*220:270+Math.sin(t*.35)*235;
+ const y=id===1?[253,163,225,156,260,176][d.background-1]:ground?360:id===15?320:Math.min(345,190+Math.cos(t*.22+slot)*85);
+ return [x,y,Math.cos(t*.35)>0];
+}

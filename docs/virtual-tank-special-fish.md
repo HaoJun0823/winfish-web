@@ -168,3 +168,6 @@ See `verification/v0.17.0-resource-audit.json`.
 The release contains no original art, audio, story pack, personal
 backup or extracted fixture files. Actual browser/GPU and audible
 verification remain outstanding.
+
+## v0.18.0 follow-up
+Fish visibility, original local biography catalog import, expanded pet interactions and a non-mutating browser observation preview are implemented. See [management and observation](virtual-tank-management.md) for limitations.

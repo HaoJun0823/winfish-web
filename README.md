@@ -28,7 +28,7 @@ npm run dev
 
 Open http://127.0.0.1:5174/ and select your own extracted game installation directory
 containing `properties/resources.xml`. Load the classic title screen, wait for Play,
-and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 through 2-3 add star potions, starcatchers, Zorf/Clyde/Vert and Gus. Tank 2-4 and 2-5 add Destructor, homing missiles, Rufus and Meryl. The second shell bonus advances to Tank 3-1. Tank 3-1 through 3-3 add Grubber, larva, Gekko, Wadsworth, Seymour, Shrapnel and Psychosquid. Tank 3-4 and 3-5 add Ulysees, reflectable energy balls, Gumbo and Blip. Hatch Rhubarb and complete the third shell bonus to advance to Tank 4-1. Tank 4-1 and 4-2 add breeders, Ultravore, Bilaterus, Rhubarb and Nimbus. Tank 4-3 through 4-5 add Amp, Gash, Angie and the native paired invasions. Complete 4-5 to reveal the Evil Alien Mastermind and checkpoint Tank 5-1. Tank 5-1 features the eighteen-pet final battle, Cyrax and its reinforcements. Defeat Cyrax, click the free egg, hatch Presto, receive 5000 shells, and watch the source-guided ending/credits. The finished profile opens the selector with Challenge unlocked. Choose Bonus Adventure to start again with unlocked pets; each ordinary level now leads to a shell bonus and results/purchase screen. Right-click Presto (or its current form) to open the original-style morph picker. The six sequential bonus purchases unlock four extra pets and the four-/seven-pet caps. Time Trial now has all four tank choices, original active-time limits, randomized pet-egg purchases, 5% shell awards, personal bests and a local Hall of Fame page. Challenge now has all four sequential tank choices, rising slot prices, egg resets, escalating enemy groups, time records, shell rewards and a story collection. Virtual Tank now has a persistent aquarium, eight-slot daily store, common and special fish purchase, care, shell collection, rename/sale, backgrounds, capacity upgrade and pet selection. Virtual Tank also includes source-guided Attractor encounters, permanent breeder offspring and persistent Presto forms. Virtual Tank includes Rocky, Ludwig, Cookie, Johnny V., Kilgore, Santa, special diets and traits, and original layered color-mask drawing. Exact native pet/combat/animation behavior, song playback and screensaver mode remain incomplete.
+and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 through 2-3 add star potions, starcatchers, Zorf/Clyde/Vert and Gus. Tank 2-4 and 2-5 add Destructor, homing missiles, Rufus and Meryl. The second shell bonus advances to Tank 3-1. Tank 3-1 through 3-3 add Grubber, larva, Gekko, Wadsworth, Seymour, Shrapnel and Psychosquid. Tank 3-4 and 3-5 add Ulysees, reflectable energy balls, Gumbo and Blip. Hatch Rhubarb and complete the third shell bonus to advance to Tank 4-1. Tank 4-1 and 4-2 add breeders, Ultravore, Bilaterus, Rhubarb and Nimbus. Tank 4-3 through 4-5 add Amp, Gash, Angie and the native paired invasions. Complete 4-5 to reveal the Evil Alien Mastermind and checkpoint Tank 5-1. Tank 5-1 features the eighteen-pet final battle, Cyrax and its reinforcements. Defeat Cyrax, click the free egg, hatch Presto, receive 5000 shells, and watch the source-guided ending/credits. The finished profile opens the selector with Challenge unlocked. Choose Bonus Adventure to start again with unlocked pets; each ordinary level now leads to a shell bonus and results/purchase screen. Right-click Presto (or its current form) to open the original-style morph picker. The six sequential bonus purchases unlock four extra pets and the four-/seven-pet caps. Time Trial now has all four tank choices, original active-time limits, randomized pet-egg purchases, 5% shell awards, personal bests and a local Hall of Fame page. Challenge now has all four sequential tank choices, rising slot prices, egg resets, escalating enemy groups, time records, shell rewards and a story collection. Virtual Tank now has a persistent aquarium, eight-slot daily store, common and special fish purchase, care, shell collection, rename/sale, backgrounds, capacity upgrade and pet selection. Virtual Tank also includes source-guided Attractor encounters, permanent breeder offspring and persistent Presto forms. Virtual Tank includes Rocky, Ludwig, Cookie, Johnny V., Kilgore, Santa, special diets and traits, and original layered color-mask drawing. Virtual Tank also includes fish visibility and biography management, additional pet interactions and an isolated observation preview. Exact native pet/combat/animation behavior, song playback and native OS screensaver behavior remain incomplete.
 The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
@@ -153,3 +153,29 @@ in the portable JSON checkpoint.
 
 See [Special fish and source color layers](docs/virtual-tank-special-fish.md)
 for the rules, old Cookie migration and remaining fidelity differences.
+
+
+## Fish biographies, pet interaction and observation
+
+The FISH screen supports Hide/Show, Hide All/Show All and Biography.
+Hidden fish remain owned and retain their save state. Newly bred
+juniors retain a parent link and inherited biography seed. Import
+the optional original hometown and interest catalog locally:
+
+```sh
+python3 tools/extract_fish_bios.py "/path/to/WinFish-master.zip" fish-bios.json
+```
+
+Choose the generated JSON in the local data tools; it is not bundled.
+The live aquarium supports Amp charge/discharge, Walter's punch,
+Brinkley rewards, snot, bombs, temporary prey protection and revival,
+and Stanley's projectile defense, with source-guided reduced behavior.
+
+While in the aquarium, the browser observation controls can open a
+fullscreen classic-ratio preview. The preview runs on an isolated
+copy, does not earn real shells or advance real fish, and can rotate
+owned backdrops or dim periodically. Click or Escape to restore the
+original live aquarium. If fullscreen is denied, it works in-page.
+
+See [Fish management and observation](docs/virtual-tank-management.md)
+for the current behavior, migration and fidelity limits.

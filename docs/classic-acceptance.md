@@ -11,6 +11,8 @@ Build both sibling repositories, then in winfish-web:
 ```sh
 npm test
 python3 tools/check_game_resources.py "../Insaniquarium Deluxe.zip"
+# Optional original text extracted locally with the two extraction scripts:
+python3 tools/check_game_resources.py "../Insaniquarium Deluxe.zip" --story-text story-text.json --fish-bios fish-bios.json
 ```
 
 The optional resource audit requires Pillow. It reads the user's original
@@ -19,11 +21,11 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.17.0 |
+| Check | Status at v0.18.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
 | Framework automated tests | 31 passed |
-| Game automated tests | 190 passed |
+| Game automated tests | 206 passed |
 | Consecutive Tank 1-1 through 5-1 and completed 5-2 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
 | Twenty pet hatches / mastermind reveal / progress reload / implemented pet selection | Passed |
 | Tank 5-1 final Adventure boss and ending | Passed model, real-resource input, Presto hatch, save/reload, full interlude and menu return |
@@ -36,7 +38,8 @@ and input tests do not force balances or growth.
 | Virtual Tank ownership, daily store, care, shell economy, management and backup | Passed unit, normal eight-day care, cumulative store/feeding/rename/sale, daily reset and portable backup scenario |
 | Virtual Tank attractor encounters, offspring, Presto and active combat snapshot | Seven encounter model scenarios, breeder tests and full cumulative funded resource-widget fixture passed |
 | Virtual Tank special fish, named IDs, traits, source mask layers and backup migration | Fourteen new tests and full cumulative daily-shop, mask draw, care, rename and backup fixture passed |
-| Virtual Tank exact combat/complete pets, biographies, visibility management, songs and screensaver | Pending |
+| Virtual Tank visibility, biographies, expanded pet interactions and isolated fullscreen observation | 16 added tests; full cumulative resource-widget and 10800-update isolated observation scenario passed |
+| Virtual Tank exact native combat/pet movement, effects and song playback | Pending |
 | Native seeded trace comparison and update order | Pending |
 | PixiJS browser GPU output, texture filtering and blend correctness | Pending |
 | Actual SFX/music, audio unlock, pause, focus and input | Pending |

@@ -20,3 +20,5 @@ export * from './gameplay/Destructor.js';
 export * from './gameplay/Bilaterus.js';
 export * from './gameplay/Cyrax.js';
 export * from './screens/InterludeScreen.js';
+export * from './screens/PrestoDialog.js';
+export * from './screens/BonusResultsScreen.js';

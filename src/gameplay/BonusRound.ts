@@ -25,7 +25,7 @@ export class BonusShell{
 export class BonusRound{
   readonly seconds:number;tickCount=0;startedAt:number|null=null;finished=false;
   shells:BonusShell[]=[];reward=0;lastKind=-1;chain=0;emptyTicks=0;
-  constructor(private readonly random:()=>number=Math.random,private readonly sound:(name:string)=>void=()=>{},readonly tank:1|2|3=1){this.seconds=10+5*tank;}
+  constructor(private readonly random:()=>number=Math.random,private readonly sound:(name:string)=>void=()=>{},readonly tank:1|2|3|4=1,readonly level=6){this.seconds=5+5*tank+Math.max(1,Math.min(6,level))-1;}
   private rand(n:number){return Math.max(0,Math.min(n-1,Math.floor(this.random()*n)));}
   get elapsed(){return this.startedAt===null?0:Math.floor((this.tickCount-this.startedAt)*28/1000);}
   get remaining(){return Math.max(0,this.seconds-this.elapsed);}

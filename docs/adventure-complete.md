@@ -124,3 +124,6 @@ The raw successful audit is retained at
 `verification/v0.11.0-resource-audit.json`. No original resource files
 are included. This is CPU and RecordingRenderer integration verification,
 not live browser pixel or sound playback verification.
+
+## v0.12.0 follow-up
+See postgame.md for the repeat Adventure loop, Presto morphing and sequential bonus shop implementation.

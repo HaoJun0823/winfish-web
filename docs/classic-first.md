@@ -88,3 +88,6 @@ All regular levels 1-1 through 4-5 and three bonus rounds are connected; the mas
 
 ## v0.11.0 follow-up
 Tank 5-1, Presto hatch, finished profile and rolling ending are connected in v0.11.0. The classic release still requires all other modes, bonus pets, parity and actual browser validation. See adventure-complete.md.
+
+## v0.12.0 follow-up
+See postgame.md for the repeat Adventure loop, Presto morphing and sequential bonus shop implementation.

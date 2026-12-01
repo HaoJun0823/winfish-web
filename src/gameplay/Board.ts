@@ -5,7 +5,7 @@ import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
 import {Gus,Psychosquid} from './Level2Entities.js';
-import {Tank1Model,RULES,Grubber,Penta,Breeder,Ultra,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
+import {Tank1Model,RULES,Grubber,Penta,Breeder,Ultra,PET_ART,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
   private unlockTicks=8;
   constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|1|2|3|4|5|6|7|8|9|10|11,listener:ButtonListener){
@@ -48,8 +48,8 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0){
-    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses);
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void){
+    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
   }
@@ -63,7 +63,7 @@ export class Board extends Widget implements ButtonListener{
     }
     this.flush();this.MarkDirty();
   }
-  override MouseDown(x:number,y:number){this.model.pointerDown(x,y);this.flush();}
+  override MouseDown(x:number,y:number,count=1){if(count<0){if(this.model.rightClick(x,y))this.openPresto?.();}else this.model.pointerDown(x,y);this.flush();}
   override MouseDrag(x:number,y:number){this.model.pointerMove(x,y);}
   override MouseUp(){this.model.pointerUp();}
   ButtonPress(id:number):void{
@@ -121,12 +121,13 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const food of m.food){
       g.PushState();if(food.fade){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(food.fade*255/15)));}
-      g.DrawImageCel(im('FOOD'),Math.trunc(food.x)-5,Math.trunc(food.y)-4,food.frame,food.type);g.PopState();
+      g.DrawImageCel(im('FOOD'),Math.trunc(food.x)-5,Math.trunc(food.y)-4,food.frame,food.snot?4:food.type);g.PopState();
     }
     for(const coin of m.coins){
       g.PushState();if(coin.fade){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(coin.fade*255/5)));}
       if(coin.kind==='pearl'){if(coin.collected)g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));}
       else if(coin.kind==='gekko-pearl')g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));
+      else if(coin.shellTier){if(coin.shellTier===3)g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));else g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.shellTier===1?2:coin.shellTier===2?3:4);}
       else if(coin.kind==='bomb'){
         g.DrawImageCel(im('MISCITEMS'),Math.trunc(coin.x),Math.trunc(coin.y),0);
         g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(im('SPARKS'),Math.trunc(coin.x)+10,Math.trunc(coin.y)-10,coin.frame%5);
@@ -143,33 +144,33 @@ export class Board extends Widget implements ButtonListener{
     for(const f of m.pentas)g.DrawImageCel(im('STARCATCHER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.hungryVisible?1:0);
     for(const f of m.grubbers)g.DrawImageCel(im('GRUBBER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.row);
     for(const f of m.gekkos)g.DrawImageMirror(im('GEKKO'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*80,f.row*80,80,80),f.mirror);
-    if(m.blip)for(const f of m.livestock){
+    if(m.hasBlip)for(const f of m.livestock){
       if(!f.dead&&!m.protectedGuppy(f)&&f.timesFed<3&&f.hunger<(f instanceof Grubber||f instanceof Penta?900:500))
         g.DrawImageCel(im('MISCITEMS'),Math.trunc(f.x),Math.trunc(f.y),2);
     }
-    if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);}
-    if(m.stinky){const s=m.stinky;g.DrawImageMirror(im('STINKY'),Math.trunc(s.x),s.y,new Rect(s.frame*80,s.row*80,80,80),s.mirror);}
-    if(m.itchy){const p=m.itchy;g.DrawImageMirror(im('ITCHY'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.prego){const p=m.prego;g.DrawImageMirror(im('PREGO'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.birthFrame*80,p.row*80,80,80),p.mirror);}
-    if(m.zorf){const p=m.zorf;g.DrawImageMirror(im('ZORF'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.clyde){const p=m.clyde;g.DrawImageCel(im('CLYDE'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
-    if(m.vert){const p=m.vert;g.DrawImageCel(im('VERT'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
-    if(m.rufus){const p=m.rufus;g.DrawImageCel(im('RUFUS'),Math.trunc(p.x),p.y,p.frame,p.row);}
-    if(m.meryl){const p=m.meryl;g.DrawImageMirror(im('MERYL'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.wadsworth){const p=m.wadsworth;g.DrawImageMirror(im('WADSWORTH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.mouthFrame*80,p.row*80,80,80),p.mirror);}
-    if(m.seymour){const p=m.seymour;g.DrawImageMirror(im('SEYMOUR'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.shrapnel){const p=m.shrapnel;g.DrawImageMirror(im('SHRAPNEL'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.gumbo){
-      const p=m.gumbo,x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*80,p.row*80,80,80);
+    for(const p of m.petCopies('niko')){g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);}
+    for(const s of m.petCopies('stinky')){g.DrawImageMirror(im('STINKY'),Math.trunc(s.x),s.y,new Rect(s.frame*80,s.row*80,80,80),s.mirror);}
+    for(const p of m.petCopies('itchy')){g.DrawImageMirror(im('ITCHY'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('prego')){g.DrawImageMirror(im('PREGO'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.birthFrame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('zorf')){g.DrawImageMirror(im('ZORF'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('clyde')){g.DrawImageCel(im('CLYDE'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
+    for(const p of m.petCopies('vert')){g.DrawImageCel(im('VERT'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
+    for(const p of m.petCopies('rufus')){g.DrawImageCel(im('RUFUS'),Math.trunc(p.x),p.y,p.frame,p.row);}
+    for(const p of m.petCopies('meryl')){g.DrawImageMirror(im('MERYL'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('wadsworth')){g.DrawImageMirror(im('WADSWORTH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.mouthFrame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('seymour')){g.DrawImageMirror(im('SEYMOUR'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('shrapnel')){g.DrawImageMirror(im('SHRAPNEL'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('gumbo')){
+      const x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*80,p.row*80,80,80);
       g.DrawImageMirror(im('GUMBO'),x,y,src,p.mirror);
       if(p.battle){g.PushState();g.SetColorizeImages(true);g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
         g.SetColor(new Color(255,255,0,Math.trunc(Math.abs(p.light)*255)));g.DrawImageMirror(im('GUMBOLIGHT'),x,y,src,p.mirror);g.PopState();}
     }
-    if(m.blip){const p=m.blip;g.DrawImageMirror(im('BLIP'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.rhubarb){const p=m.rhubarb;g.DrawImageCel(im('RHUBARB'),Math.trunc(p.x),p.y,p.frame,p.row);}
-    if(m.nimbus){const p=m.nimbus;g.DrawImageMirror(im('NIMBUS'),Math.trunc(p.x),p.y,new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.amp){
-      const p=m.amp,x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*160,p.row*60,160,60);
+    for(const p of m.petCopies('blip')){g.DrawImageMirror(im('BLIP'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('rhubarb')){g.DrawImageCel(im('RHUBARB'),Math.trunc(p.x),p.y,p.frame,p.row);}
+    for(const p of m.petCopies('nimbus')){g.DrawImageMirror(im('NIMBUS'),Math.trunc(p.x),p.y,new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('amp')){
+      const x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*160,p.row*60,160,60);
       g.DrawImageMirror(im('AMP'),x,y,src,p.mirror);
       if(p.ready||p.chargeTicks<0&&!m.alien){
         g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
@@ -177,12 +178,22 @@ export class Board extends Widget implements ButtonListener{
         g.DrawImageMirror(im('AMPCHARGE'),x,y,src,p.mirror);g.PopState();
       }
     }
-    if(m.gash){const p=m.gash;g.DrawImageMirror(im('GASH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    if(m.angie){
-      const p=m.angie,x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*80,p.row*80,80,80);
+    for(const p of m.petCopies('gash')){g.DrawImageMirror(im('GASH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('angie')){
+      const x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*80,p.row*80,80,80);
       g.DrawImageMirror(im('ANGIE'),x,y,src,p.mirror);
       g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(Math.abs(p.pulse)*255)));
       g.DrawImageMirror(im('HALO'),x,y,src,p.mirror);g.PopState();
+    }
+
+    for(const key of ['presto','brinkley','nostradamus','stanley','walter'] as const)for(const p of m.petCopies(key)){
+      const image=im(key.toUpperCase());g.DrawImageMirror(image,Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);
+    }
+    for(const ball of m.stanleyBalls)g.DrawImageCel(im('BALLS'),Math.trunc(ball.x),Math.trunc(ball.y),Math.floor(ball.age/2)%10,ball.variant);
+    if(m.prestoPet){
+      const p=m.prestoPet,f=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),w=f.StringWidth('Presto'),x=Math.trunc(p.x+(m.prestoId===16?80:40)-w/2),y=Math.trunc(p.y+(m.prestoId===16?58:78));
+      g.SetFont(f);g.SetColor(new Color(0xaaffaa));g.DrawString('Presto',x,y);
+      if(m.prestoCooldown){g.PushState();g.ClipRect(x+Math.floor(w*(360-m.prestoCooldown)/360),y-f.GetAscent(),w,f.GetHeight());g.SetColor(new Color(0xff3333));g.DrawString('Presto',x,y);g.PopState();}
     }
     for(const a of [...m.aliens,...m.miniAliens,...(m.boss?[m.boss]:[])]){
       if(a instanceof Bilaterus){
@@ -197,7 +208,7 @@ export class Board extends Widget implements ButtonListener{
           g.DrawImageCel(im('BILATERUS'),Math.trunc(b.x),Math.trunc(b.y),frame,6+i%2);
         }
         drawHead(a.active);
-        if(m.blip&&m.tank!==5){
+        if(m.hasBlip&&m.tank!==5){
           const bar=im('HEALTHBAR'),w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/100)));
           const x=Math.trunc(a.x)-20,y=Math.trunc(a.y)+77;
           if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);
@@ -209,7 +220,7 @@ export class Board extends Widget implements ButtonListener{
       else if(a.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
       const cell=a instanceof MiniSylv?80:160;
       g.DrawImageMirror(im(a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*cell,(a instanceof Psychosquid?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):a instanceof Ulysees&&a.launchFlash?2:(a.turn?1:0))*cell,cell,cell),a.mirror);g.PopState();
-      if(a instanceof Cyrax||m.blip&&m.tank!==5){
+      if(a instanceof Cyrax||m.hasBlip&&m.tank!==5){
         const bar=im('HEALTHBAR'),max=a instanceof Cyrax?a.maxHealth:a instanceof Ulysees?220:a instanceof Destructor?150:a instanceof Psychosquid?260:a instanceof Gus?100:a.balrog?130:a.strong?60:50;
         const w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/max)));
         const x=Math.trunc(a.x)+10,y=Math.trunc(a.y)+157;

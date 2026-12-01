@@ -3,10 +3,10 @@ import type {Coin,Fish,Food,DeadFish} from './Tank1Model.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Psychosquid,type Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18;
-export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
-  if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>18||!unlocked.includes(id)))
+export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23;
+export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[],limit=3):Tank1PetId[]{
+  if(chosen.length>Math.min(7,limit)||new Set(chosen).size!==chosen.length||
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>23||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
@@ -313,5 +313,65 @@ export class Angie extends SwimmingPet{
       if(Math.abs(dx)<reach&&Math.abs(dy)<reach)target.reviveTicks=10;
     }else this.wander(rand);
     this.move();
+  }
+}
+
+export class Presto extends SwimmingPet{
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number){this.age++;this.wander(rand);this.move();}
+}
+// FishTypePet.cpp:548–556,1420–1449,646–671 and 1779–1813.
+export class Brinkley extends SwimmingPet{
+  fed=0;chew=0;
+  get row(){return this.turn?1:0;}
+  tick(food:Food[],battle:boolean,rand:(n:number)=>number,drop:(tier:number,x:number,y:number)=>void,sound:(n:string)=>void){
+    this.age++;if(this.chew)this.chew--;
+    const options=food.filter(f=>!f.removed&&f.type<3&&!f.snot);
+    if(!battle&&options.length){
+      const d=(f:Food)=>(f.x+20-this.x-40)**2+(f.y+20-this.y-40)**2;
+      const f=options.reduce((a,b)=>d(a)<=d(b)?a:b);
+      const dx=f.x+20-this.x-40,dy=f.y+20-this.y-40;
+      if(dx&&Math.sign(dx)*this.vx<3)this.vx+=Math.sign(dx)*.6;
+      if(dy&&Math.sign(dy)*this.vy<3)this.vy+=Math.sign(dy)*.6;
+      if(this.x+40>f.x+5&&this.x+40<f.x+35&&this.y+40>f.y&&this.y+40<f.y+35){
+        f.removed=true;this.chew=45;this.fed++;sound('SLURP');
+        if(this.fed%3===0)drop(this.fed%135===0?4:this.fed%45===0?3:this.fed%15===0?2:1,this.x+5,this.y-10);
+      }
+    }else this.wander(rand);
+    this.move();
+  }
+}
+export class Nostradamus extends SwimmingPet{
+  dropTicks=0;
+  constructor(x:number,y:number,readonly interval:number){super(x,y);}
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number,battle:boolean,drop:(x:number,y:number)=>void){
+    this.age++;this.wander(rand);this.move();
+    if(!battle&&++this.dropTicks>=this.interval){this.dropTicks=0;drop(this.x+15,this.y+10);}
+  }
+}
+export class Stanley extends SwimmingPet{
+  launchTicks=0;interceptCooldown=0;attackTicks=0;battle=false;
+  get row(){return this.battle?(this.attackTicks?4:this.turn?3:2):this.turn?1:0;}
+  tick(rand:(n:number)=>number,battle:boolean,launch:()=>boolean,intercept:()=>boolean){
+    this.age++;this.battle=battle;if(this.attackTicks)this.attackTicks--;if(this.interceptCooldown)this.interceptCooldown--;
+    this.wander(rand);this.move();if(!battle)return;
+    if(!this.interceptCooldown&&intercept()){
+      const n=rand(100);this.interceptCooldown=n<10?30:n>59?90:60;this.launchTicks=0;this.attackTicks=10;
+    }
+    if(++this.launchTicks>100){this.launchTicks=0;if(launch())this.attackTicks=10;}
+  }
+}
+export class Walter extends SwimmingPet{
+  cooldown=0;uses=0;punchTicks=0;
+  get row(){return this.punchTicks?2:this.turn?1:0;}
+  tick(rand:(n:number)=>number,hit:(x:number,y:number,dir:number)=>void){
+    this.age++;if(this.cooldown)this.cooldown--;
+    if(this.punchTicks){this.punchTicks--;if(this.punchTicks===29||this.punchTicks===20||this.punchTicks===13)hit(this.x+40+(this.mirror?1:-1)*(this.punchTicks===29?20:this.punchTicks===20?50:80),this.y+40,this.mirror?1:-1);}
+    else{this.wander(rand);this.move();}
+  }
+  click(x:number,y:number):boolean{
+    if(this.cooldown||this.punchTicks||this.turn||x<this.x||x>=this.x+80||y<this.y+10||y>=this.y+65)return false;
+    this.punchTicks=40;if(++this.uses===5){this.uses=0;this.cooldown=360;}return true;
   }
 }

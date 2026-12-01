@@ -19,16 +19,16 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.11.0 |
+| Check | Status at v0.12.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
 | Framework automated tests | 31 passed |
-| Game automated tests | 109 passed |
+| Game automated tests | 121 passed |
 | Consecutive Tank 1-1 through 5-1 and completed 5-2 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
 | Twenty pet hatches / mastermind reveal / progress reload / implemented pet selection | Passed |
 | Tank 5-1 final Adventure boss and ending | Passed model, real-resource input, Presto hatch, save/reload, full interlude and menu return |
-| Presto morphing, bonus pets, Bonus Adventure and extended progression | Pending |
-| Native BonusScreen and bonus-purchase flow | Pending |
+| Presto morphing, bonus pets, Bonus Adventure and extended progression | Passed 20-level profile transitions and 1-1 bonus repeat input path; full repeat-cycle gameplay and parity pending |
+| Native BonusScreen and bonus-purchase flow | Passed actual-resource input, insufficient funds, cancel/confirm and all six purchase reloads in funded fixture |
 | Full pet selection parity, native profiles, settings and mid-level saves | Pending |
 | Time Trial, Challenge, Virtual Tank and other modes | Pending |
 | Native seeded trace comparison and update order | Pending |

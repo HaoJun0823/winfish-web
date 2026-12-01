@@ -21,7 +21,12 @@ const INFO=[
  ['NIMBUS','Nimbus','NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.'],
  ['AMP','Amp','AMP can electrocute your','entire tank, killing your fish','and turning them into diamonds.'],
  ['GASH','Gash','GASH viciously attacks aliens,','but will snack on one of','your guppies from time to time.'],
- ['ANGIE','Angie','ANGIE has the ability to','resurrect dead fish.']
+ ['ANGIE','Angie','ANGIE has the ability to','resurrect dead fish.'],
+ ['PRESTO','Presto','Right click PRESTO to change','into an unlocked pet.'],
+ ['BRINKLEY','Brinkley','BRINKLEY eats fish food','and drops valuable rewards.'],
+ ['NOSTRADAMUS','Nostradamus','NOSTRADAMUS drops snot and','may postpone an alien attack.'],
+ ['STANLEY','Stanley','STANLEY shoots balls at aliens','and intercepts missiles.'],
+ ['WALTER','Walter','Click WALTER to punch nearby','fish into producing money.']
 ] as const;
 export function petPosition(id:number):[number,number]{
   if(id<0||id>=24)throw Error('Invalid pet ID');
@@ -59,7 +64,7 @@ export class PetsScreen extends Widget implements ButtonListener{
   readonly selection=new Set<number>();private readonly buttons:PetButton[]=[];private hovered=-1;
   constructor(private readonly res:ResourceManager,private readonly unlocked:readonly number[],
     private readonly next:(pets:Tank1PetId[])=>void,private readonly menu:()=>void,
-    private readonly click:()=>void,private readonly confirm:(resume:()=>void)=>void){
+    private readonly click:()=>void,private readonly confirm:(resume:()=>void)=>void,readonly limit=3){
     super();this.Resize(0,0,640,480);
     for(let i=0;i<24;i++){
       const b=new PetButton(res,i,unlocked.includes(i)&&i<INFO.length,this);this.buttons.push(b);this.AddWidget(b);
@@ -84,7 +89,7 @@ export class PetsScreen extends Widget implements ButtonListener{
       const f=this.res.GetFontThrow(font);g.SetFont(f);g.SetColor(color);g.DrawString(s,320-Math.trunc(f.StringWidth(s)/2),y);
     };
     text('Choose Your Pets',25,'FONT_JUNGLEFEVER17OUTLINE',new Color(0xffc800));
-    const free=3-this.selection.size;
+    const free=Math.min(this.limit,this.unlocked.length)-this.selection.size;
     if(free>0){text(`Choose ${free} more pet${free===1?'':'s'}`,75,'FONT_TINY',Color.White);text('to take to the next level',90,'FONT_TINY',Color.White);}
     const id=this.hovered>=0?this.hovered:[...this.selection].at(-1)??-1;
     if(id>=0&&id<INFO.length){
@@ -100,11 +105,11 @@ export class PetsScreen extends Widget implements ButtonListener{
   ButtonDepress(id:number){
     if(id===100){this.menu();return;}
     if(id===99){
-      const chosen=validatePetSelection(this.unlocked,[...this.selection]);
-      if(chosen.length<3)this.confirm(()=>this.next(chosen));else this.next(chosen);return;
+      const chosen=validatePetSelection(this.unlocked,[...this.selection],this.limit);
+      if(chosen.length<Math.min(this.limit,this.unlocked.length))this.confirm(()=>this.next(chosen));else this.next(chosen);return;
     }
     if(!this.unlocked.includes(id)||id>=INFO.length)return;
-    if(this.selection.has(id))this.selection.delete(id);else if(this.selection.size<3)this.selection.add(id);
+    if(this.selection.has(id))this.selection.delete(id);else if(this.selection.size<this.limit)this.selection.add(id);
     this.buttons[id].setSelected(this.selection.has(id));this.MarkDirty();
   }
 }

@@ -9,14 +9,16 @@ import {Board} from './gameplay/Board.js';
 import type {TankEvent,AdventureLevel} from './gameplay/Tank1Model.js';
 import {PetsScreen} from './screens/PetsScreen.js';
 import {BonusRoundScreen} from './screens/BonusRoundScreen.js';
+import {BonusResultsScreen} from './screens/BonusResultsScreen.js';
+import {PrestoDialog} from './screens/PrestoDialog.js';
 import {InterludeScreen} from './screens/InterludeScreen.js';
 import {HatchScreen} from './screens/HatchScreen.js';
-import {loadProfile,saveProfile,completeLevel,completeBonus,completeBoss,recordBossLoss,type ClassicProfile,type ProfileStorage} from './gameplay/Profile.js';
+import {loadProfile,saveProfile,completeLevel,completeBonus,completeBoss,recordBossLoss,beginBonusAdventure,beginLevelBonus,completeRepeatBoss,bonusItem,purchaseBonus,petLimit,type ClassicProfile,type ProfileStorage} from './gameplay/Profile.js';
 export interface ClassicGameOptions{
   playerName?:string;
   playSample?:(id:number)=>void;
   onStatus?:(message:string)=>void;
-  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending')=>void;
+  onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results')=>void;
   random?:()=>number;
   storage?:ProfileStorage;
 }
@@ -67,7 +69,7 @@ export class ClassicGame extends WinFishApp{
     this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.finishedGame?' — completed.':' is available.'}`);
   }
   private select(action:SelectorAction):void{
-    if(action==='adventure'){this.startTank();return;}
+    if(action==='adventure'){if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();return;}
     if(action==='time-trial'&&this.profile.tank<2&&!this.profile.finishedGame){
       this.notice('Not Yet!',"You'll need to complete a tank in Adventure Mode before this option becomes available.");return;
     }
@@ -79,30 +81,21 @@ export class ClassicGame extends WinFishApp{
   }
   private startTank(pets?:readonly number[]):void{
     this.closeModal();
-    if(this.profile.finishedGame){this.showSelector();this.notice('Web port preview','Bonus Adventure is not implemented yet.');return;}
-    if(this.profile.level===6){
-      this.board=null;
-      this.setScreen(new BonusRoundScreen(this.resources,reward=>{
-        completeBonus(this.profile,reward);
-        try{saveProfile(this.profile,this.options.storage);}catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));}
-        this.showSelector();
-        this.notice('BONUS RESULTS',`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells. Tank ${this.profile.tank}-1 is available.`);
-      },name=>this.playSound(name),this.options.random,this.profile.tank as 1|2|3));
-      this.options.onScreen?.('bonus');this.options.onStatus?.('Bonus Round — collect as many shells as you can!');return;
-    }
+    if(this.profile.level===6||this.profile.pendingBonus){this.startShellBonus();return;}
+    if(this.profile.finishedGame&&this.profile.tank===5&&this.profile.level===2){this.showEnding();return;}
     if(this.profile.tank!==5&&this.profile.unlockedPets.length>3&&pets===undefined){
       this.board=null;
       this.setScreen(new PetsScreen(this.resources,this.profile.unlockedPets,chosen=>this.startTank(chosen),
         ()=>this.showSelector(),this.click,resume=>{
           this.modal=new NoticeDialog(this.resources,'Select More Pets?',
-            'Are you sure you want to continue to the next level without selecting 3 pets?',
+            `Are you sure you want to continue to the next level without selecting ${petLimit(this.profile)} pets?`,
             ()=>{this.closeModal();resume();},'Yes',()=>this.closeModal());
           this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
-        }));
+        },petLimit(this.profile)));
       this.options.onScreen?.('pets');this.options.onStatus?.('Choose your pets.');return;
     }
     const level=this.profile.level as AdventureLevel,tank=this.profile.tank as 1|2|3|4|5;
-    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,level,pets,tank,this.profile.bossLosses??0);
+    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,level,pets,tank,this.profile.bossLosses??0,this.profile.finishedGame,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto());
     this.setScreen(this.board);
     this.options.onScreen?.('board');this.options.onStatus?.(tank===5?'Final Boss — defend your pets!':`Tank ${tank}-${level} — feed your fish, collect coins, buy three egg pieces.`);
     this.playSound('BUBBLES');
@@ -130,6 +123,13 @@ export class ClassicGame extends WinFishApp{
       this.notice('GAME OVER',this.profile.tank===5?'Oops! All of your pets have died!':'Oops! All of your fish have died!',()=>this.showSelector(),'Continue');return;
     }
     if(event.kind==='won'&&this.board){
+      if(this.profile.finishedGame){
+        if(this.profile.tank===5){
+          const m=this.board.model,reward=completeRepeatBoss(this.profile,m.lostPets);
+          this.board=null;this.saveCheckpoint();this.showBonusResults(reward,true,m.survivingPets.length);
+        }else{beginLevelBonus(this.profile,this.board.model.level);this.board=null;this.saveCheckpoint();this.startShellBonus();}
+        return;
+      }
       const pet=(this.profile.tank===5?completeBoss(this.profile,this.board.model.lostPets):completeLevel(this.profile,this.board.model.level)) as 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|999;
       let saved=false;
       try{saved=saveProfile(this.profile,this.options.storage);}
@@ -139,6 +139,42 @@ export class ClassicGame extends WinFishApp{
       this.options.onScreen?.('hatch');
       this.options.onStatus?.(`${pet===999?'Evil Alien Mastermind revealed':`Pet unlocked: ${['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto'][pet]}`}. ${saved?'Checkpoint saved locally.':'Session progress only.'}`);
     }
+  }
+  private saveCheckpoint():boolean{
+    try{return saveProfile(this.profile,this.options.storage);}
+    catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));return false;}
+  }
+  private startShellBonus(){
+    const tank=this.profile.tank as 1|2|3|4,level=this.profile.level;
+    this.board=null;
+    this.setScreen(new BonusRoundScreen(this.resources,reward=>{
+      completeBonus(this.profile,reward);this.saveCheckpoint();this.showBonusResults(reward);
+    },name=>this.playSound(name),this.options.random,tank,level));
+    this.options.onScreen?.('bonus');this.options.onStatus?.('Bonus Round — collect as many shells as you can!');
+  }
+  private showBonusResults(reward:number,final=false,survivors?:number){
+    const screen=new BonusResultsScreen(this.resources,this.profile,reward,
+      ()=>final?this.showEnding():this.startTank(),()=>this.showSelector(),id=>{
+        const item=bonusItem(this.profile);
+        if(!item||id!==(this.profile.bonusItemId??0))return;
+        if(this.profile.shells<item.price){this.notice('Not Enough Shells',`Sorry, but you need more Shells to purchase this Bonus ${item.pet===null?'Upgrade':'Pet'}. Keep playing to earn more!`);return;}
+        if(this.modal)return;
+        this.modal=new NoticeDialog(this.resources,'Confirm Purchase',`Would you like to buy this Bonus ${item.pet===null?'Upgrade':'Pet'} for ${item.price.toLocaleString('en-US')} Shells?`,()=>{
+          this.closeModal();if(purchaseBonus(this.profile,id)){this.saveCheckpoint();screen.confirmBought();}
+        },'BUY',()=>this.closeModal());
+        this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+      },name=>this.playSound(name),final,survivors);
+    this.setScreen(screen);this.options.onScreen?.('bonus-results');this.options.onStatus?.(`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells.`);
+  }
+  private openPresto(){
+    if(!this.board||this.modal)return;
+    this.modal=new PrestoDialog(this.resources,this.profile.unlockedPets,id=>{
+      this.closeModal();if(id>=0)this.board?.model.morphPresto(id);
+    },this.click);
+    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+  }
+  RightClick(x:number,y:number){
+    if(this.board&&!this.modal&&y>40){this.board.MouseDown(x,y,-1);return;}
   }
   private showEnding(){this.setScreen(new InterludeScreen(this.resources,this.profile.bossCasualties??[],()=>this.showSelector(),name=>this.playSound(name)));this.options.onScreen?.('ending');this.options.onStatus?.('Adventure completed — Presto unlocked!');}
   private closeModal():void{if(this.modal){this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;}}

@@ -31,6 +31,10 @@ boot.addEventListener('click',async()=>{
     onScreen:screen=>{if(screen==='title')message('Loading classic assets…');}
   });
   game.BindInput(renderer.canvas);
+  renderer.canvas.addEventListener('contextmenu',e=>{
+    e.preventDefault();const r=renderer.canvas.getBoundingClientRect();
+    game?.RightClick((e.clientX-r.left)*640/r.width,(e.clientY-r.top)*480/r.height);
+  });
   renderer.canvas.addEventListener('pointermove',()=>{
     const w=game?.mWidgetManager.mOverWidget;
     renderer.canvas.style.cursor=w instanceof ButtonWidget&&w.mDoFinger?'pointer':'default';

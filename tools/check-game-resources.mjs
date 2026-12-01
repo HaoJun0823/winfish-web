@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog} from '../dist/index.js';
 import assert from 'node:assert/strict';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
@@ -247,7 +247,7 @@ else{
  const saved=loadProfile('Player',storage);
  assert.equal(saved.tank,2);assert.equal(saved.level,1);assert.equal(saved.shells,200+bonus.model.reward);
  assert.deepEqual(saved.unlockedPets,[0,1,2,3,4]);
- assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
+ assert.ok(wm.mWidgets[0] instanceof BonusResultsScreen);for(let i=0;i<30;i++)game.Step(28);click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
 
  click(465,80);game.Step(28);
  const bonusResult={ticks:bonus.model.tickCount,reward:bonus.model.reward,shells:saved.shells};
@@ -338,7 +338,7 @@ else{
  assert.equal(saved2.tank,3);assert.equal(saved2.level,1);
  assert.equal(saved2.shells,saved.shells+bonus2.model.reward);
  assert.equal(saved2.unlockedPets.length,10);
- assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
+ assert.ok(wm.mWidgets[0] instanceof BonusResultsScreen);for(let i=0;i<30;i++)game.Step(28);click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
 
  click(465,80);game.Step(28);
  const bonus2Result={ticks:bonus2.model.tickCount,reward:bonus2.model.reward,shells:saved2.shells};
@@ -447,7 +447,7 @@ else{
  const saved3=loadProfile('Player',storage);
  assert.equal(saved3.tank,4);assert.equal(saved3.level,1);assert.equal(saved3.shells,saved2.shells+bonus3.model.reward);
  assert.equal(saved3.unlockedPets.length,15);
- assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
+ assert.ok(wm.mWidgets[0] instanceof BonusResultsScreen);for(let i=0;i<30;i++)game.Step(28);click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
 
  click(465,80);game.Step(28);
  const bonus3Result={ticks:bonus3.model.tickCount,reward:bonus3.model.reward,shells:saved3.shells};
@@ -656,6 +656,73 @@ else{
    bossResult={attempt,ticks:m.tickCount,bossShots,miniShots,missileShots,seen:[...seen],survivors:m.survivingPets.length,casualties:m.lostPets,shells:saved.shells,finishedGame:saved.finishedGame,endingFrames:ending.scroll,endingArt:[...endingArt]};
  }
  assert.ok(bossResult,'Final boss not completed after five attempts');
+ let postgameResult,purchases;
+ {
+ const postgameBefore=loadProfile('Player',storage);
+ click(465,80);game.Step(28);
+ assert.ok(wm.mWidgets[0] instanceof PetsScreen);
+ assert.equal(game.profile.tank,1);assert.equal(game.profile.level,1);assert.ok(game.profile.finishedGame);
+ // Niko, Vert, Presto.
+ click(70,163);click(164,163);click(564,412);click(318,264);game.Step(28);
+ const secondBoard=wm.mWidgets[0];assert.ok(secondBoard instanceof Board);
+ const m=secondBoard.model;assert.ok(m.bonusAdventure&&m.presto&&m.vert);
+ assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_PRESTO')));
+ game.RightClick(m.presto.x+40,m.presto.y+40);game.Step(28);
+ assert.ok(wm.mWidgets.at(-1) instanceof PrestoDialog);
+ click(35,445);game.Step(28); // ID 6, Vert
+ assert.equal(m.prestoId,6);assert.equal(m.petCopies('vert').length,2);
+ assert.equal(wm.mWidgets.length,1);
+ let secondDrops=0;
+ for(let i=0;i<30000&&!m.won;i++){
+  assert.ok(!m.paused,'Bonus Adventure 1-1 game over');
+  for(const c of [...m.coins])if(!c.collected&&!c.removed)click(c.x+36,c.y+36);
+  const f=m.fish.filter(f=>f.hunger<490).sort((a,b)=>a.hunger-b.hunger)[0];
+  if(f&&m.food.length<m.foodLimit){const count=m.food.length;click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));if(m.food.length>count)secondDrops++;}
+  if(m.eggUnlocked&&m.money>=m.eggPrice+10)click(465,32);
+  game.Step(28);
+ }
+ assert.ok(m.won&&secondDrops);
+ const secondBonus=wm.mWidgets[0];assert.ok(secondBonus instanceof BonusRoundScreen);assert.equal(secondBonus.model.seconds,10);
+ assert.equal(loadProfile('Player',storage).pendingBonus,true);
+ click(320,240);
+ for(let i=0;i<1400&&!secondBonus.model.finished;i++){
+   for(const c of [...secondBonus.model.shells])if(!c.collected&&!c.removed)click(c.x+36,c.y+36);
+   game.Step(28);
+ }
+ assert.ok(secondBonus.model.finished&&secondBonus.model.reward>0);
+ const result=wm.mWidgets[0];assert.ok(result instanceof BonusResultsScreen);
+ const postgameAfter=loadProfile('Player',storage);
+ assert.equal(postgameAfter.tank,1);assert.equal(postgameAfter.level,2);assert.equal(postgameAfter.finishedGame,true);
+ assert.equal(postgameAfter.shells,postgameBefore.shells+secondBonus.model.reward);
+ assert.equal(postgameAfter.pendingBonus,undefined);assert.equal(postgameAfter.unlockedPets.length,20);
+ for(let i=0;i<30;i++)game.Step(28);
+ click(315,220);game.Step(28);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);game.Step(28);
+ assert.equal(game.profile.shells,postgameAfter.shells);assert.equal(game.profile.bonusItemId,undefined);
+ postgameResult={ticks:m.tickCount,drops:secondDrops,prestoForm:m.prestoId,bonusSeconds:secondBonus.model.seconds,bonusReward:secondBonus.model.reward,shells:postgameAfter.shells,insufficientFunds:'passed'};
+ // Separate UI fixture with explicitly funded profile; do not award shells to the actual cumulative player.
+ const fundedProfile={...postgameAfter,unlockedPets:[...postgameAfter.unlockedPets],shells:195000};
+ const fixtureStore=new Map(),fixtureStorage={getItem:k=>fixtureStore.get(k)??null,setItem:(k,v)=>fixtureStore.set(k,v)};
+ fixtureStorage.setItem('winfish-web:classic:v1:Player',JSON.stringify({version:1,...fundedProfile}));
+ const shopGame=new ClassicGame(new RecordingRenderer(640,480),manager,{random:()=>.5,storage:fixtureStorage});
+ // Existing manager already holds resources; initialize the isolated fixture's results screen directly.
+ const shopWM=shopGame.mWidgetManager,shopClick=(x,y)=>{shopWM.MouseDown(x,y);shopWM.MouseUp(x,y);};
+ purchases=[];
+ for(let i=0;i<6;i++){
+   shopGame.showBonusResults(0);
+   const screen=shopWM.mWidgets[0];assert.ok(screen instanceof BonusResultsScreen);assert.equal(screen.itemIndex,i);
+   for(let j=0;j<30;j++)shopGame.Step(28);
+   shopClick(315,220);shopGame.Step(28);assert.ok(shopWM.mWidgets.at(-1) instanceof NoticeDialog);
+   shopClick(390,330);assert.equal(shopGame.profile.bonusItemId??0,i); // cancel
+   shopClick(315,220);shopGame.Step(28);shopClick(245,330);shopGame.Step(28);
+   const savedShop=loadProfile('Player',fixtureStorage);
+   assert.equal(savedShop.bonusItemId,i+1);assert.equal(savedShop.unlockedPets.length,20+Math.min(4,i+1));
+   for(let j=0;j<175;j++)shopGame.Step(28);
+   purchases.push({item:i,balance:savedShop.shells,unlocked:savedShop.unlockedPets.length});
+ }
+ assert.equal(shopGame.profile.shells,0);
+ }
+
+
 
 
 
@@ -671,7 +738,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

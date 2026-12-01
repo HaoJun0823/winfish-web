@@ -2,7 +2,7 @@
 import type {SelectorProfile} from '../screens/GameSelector.js';
 export interface ClassicProfile extends SelectorProfile{
   unlockedPets:number[];bossLosses?:number;bossCasualties?:number[];
-  cyraxWins?:number;bonusItemId?:number;pendingBonus?:boolean;timeTrialScores?:number[];
+  cyraxWins?:number;bonusItemId?:number;pendingBonus?:boolean;timeTrialScores?:number[];challengeScores?:number[];challengeCleared?:boolean[];stories?:number[];pendingChallengeStory?:number;
 }
 export interface ProfileStorage{getItem(key:string):string|null;setItem(key:string,value:string):void;}
 export function newProfile(name:string):ClassicProfile{
@@ -47,8 +47,12 @@ export function loadProfile(name:string,storage?:ProfileStorage):ClassicProfile{
   if(value.cyraxWins!==undefined&&(!finish||!Number.isSafeInteger(value.cyraxWins)||value.cyraxWins<1))throw Error('Invalid boss victory count');
   if(value.pendingBonus!==undefined&&(typeof value.pendingBonus!=='boolean'||value.pendingBonus&&(!finish||value.tank===5)))throw Error('Invalid bonus phase');
   if(value.timeTrialScores!==undefined&&(!Array.isArray(value.timeTrialScores)||value.timeTrialScores.length!==4||value.timeTrialScores.some((n:unknown)=>typeof n!=='number'||!Number.isInteger(n)||n< -1||n>9999999)))throw Error('Invalid Time Trial records');
+  if(value.challengeScores!==undefined&&(!Array.isArray(value.challengeScores)||value.challengeScores.length!==4||value.challengeScores.some((n:unknown)=>typeof n!=='number'||!Number.isSafeInteger(n)||n< -1||n>9999999)))throw Error('Invalid Challenge records');
+  if(value.challengeCleared!==undefined&&(!finish||!Array.isArray(value.challengeCleared)||value.challengeCleared.length!==4||value.challengeCleared.some((n:unknown)=>typeof n!=='boolean')||value.challengeCleared.some((n:boolean,i:number)=>n&&i>0&&!value.challengeCleared[i-1])))throw Error('Invalid Challenge progression');
+  if(value.stories!==undefined&&(!finish||!Array.isArray(value.stories)||new Set(value.stories).size!==value.stories.length||value.stories.some((n:unknown)=>typeof n!=='number'||!Number.isInteger(n)||n<0||n>32)))throw Error('Invalid story collection');
+  if(value.pendingChallengeStory!==undefined&&(!Number.isInteger(value.pendingChallengeStory)||value.pendingChallengeStory<1||value.pendingChallengeStory>4||value.challengeCleared?.[value.pendingChallengeStory-1]!==true))throw Error('Invalid pending Challenge story');
   const result:ClassicProfile={name,tank:value.tank,level:value.level,finishedGame:finish,shells:value.shells,unlockedPets:[...value.unlockedPets]};
-  for(const k of ['bossLosses','bossCasualties','cyraxWins','bonusItemId','pendingBonus','timeTrialScores'] as const)if(value[k]!==undefined)Object.assign(result,{[k]:value[k]});
+  for(const k of ['bossLosses','bossCasualties','cyraxWins','bonusItemId','pendingBonus','timeTrialScores','challengeScores','challengeCleared','stories','pendingChallengeStory'] as const)if(value[k]!==undefined)Object.assign(result,{[k]:value[k]});
   return result;
 }
 export function saveProfile(profile:ClassicProfile,storage?:ProfileStorage):boolean{

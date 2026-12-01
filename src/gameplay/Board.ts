@@ -35,13 +35,14 @@ class ShopButton extends ButtonWidget{
         g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+9);
       }
     }
-    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?(this.board.timeTrial&&!this.board.availableTrialPets.length?'MAX':'$'+this.board.eggPrice):this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
-    g.SetFont(f);g.SetColor(new Color(0x6efa6e));
+    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.board.challenge?this.challengeLabel():this.slot===11?(this.board.timeTrial&&!this.board.availableTrialPets.length?'MAX':'$'+this.board.eggPrice):this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
+    g.SetFont(f);g.SetColor(new Color(this.board.challenge&&!this.board.challengePriceGrace?0xfa9b6e:0x6efa6e));
     g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+45);
     if(this.slot===11&&this.board.timeTrial){g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));g.SetColor(Color.White);g.DrawString('?',24,32);}
     if(this.unlockTicks>0&&this.unlockTicks<7)g.DrawImageCel(im('HATCHANIMATION'),0,0,Math.floor((6-this.unlockTicks)/2));
     g.DrawImage(im('MENUBUTTONREFLECTION'),0,0);
   }
+  private challengeLabel(){const b=this.board,id=this.slot;if(id===2&&b.foodType>=2||id===3&&b.foodLimit>=9||id===10&&b.weaponLevel>=12)return 'MAX';if(id===5&&b.potionArmed)return 'READY';return '$'+b.slotPrice(id);}
   override MouseDown(x:number,y:number,count:number){if(!this.board.paused)super.MouseDown(x,y,count);}
 }
 export class Board extends Widget implements ButtonListener{
@@ -49,7 +50,7 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'='adventure'){
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure'){
     super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit,mode);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
@@ -252,7 +253,7 @@ export class Board extends Widget implements ButtonListener{
     g.DrawImage(im('MENUBAR'),0,0);
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());
-    g.SetColor(new Color(0xa58c50));g.DrawString(m.timeTrial?'Time Trial':'Tank '+m.tank+'-'+m.level,15,470);
+    g.SetColor(new Color(0xa58c50));g.DrawString(m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level,15,470);
     if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(`Time Remaining: ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,465,470);}
     if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');

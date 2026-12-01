@@ -26,9 +26,22 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <label for="name">Player name (original Latin bitmap font; local progress key)</label>
 <input id="name" type="text" maxlength="15" value="Player" autocomplete="off">
 <button id="boot" disabled>Load classic game</button>
+<details id="data-tools" style="margin-top:16px">
+<summary>Save data &amp; local story text</summary>
+<p>Export the selected player's saved checkpoint and both local leaderboards. No original art, audio or unfinished tank state is included.</p>
+<button id="export-save" type="button">Export save (JSON)</button>
+<label for="import-save">Import save backup (replaces that player and local leaderboards)</label>
+<input type="file" id="import-save" accept=".json,application/json">
+<pre id="save-preview" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre>
+<button id="apply-save" type="button" disabled>Confirm import</button>
+<button id="cancel-save" type="button" disabled>Cancel import</button>
+<label for="story-file">Optional original story-text JSON (from tools/extract_story_text.py)</label>
+<input type="file" id="story-file" accept=".json,application/json">
+<p id="data-status" role="status"></p>
+</details>
 </section>
 <div id="game"></div><p id="status" role="status">Select the folder containing properties/resources.xml.</p>
-<footer>Unofficial AGPL-3.0 preservation project. Adventure first completion preview; progress checkpoints are browser-local. Later levels, native save files, music and exact fidelity are still in progress. Game files stay on this device.
+<footer>Unofficial AGPL-3.0 preservation project. Adventure, Time Trial and Challenge core port; progress checkpoints are browser-local and portable as JSON. Virtual Tank, live-tank snapshots, music and exact fidelity remain in progress. Game files stay on this device.
 <br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
 <script type="module" src="/examples/classic/main.mjs"></script>
 </body></html>

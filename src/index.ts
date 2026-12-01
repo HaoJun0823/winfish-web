@@ -25,3 +25,6 @@ export * from './screens/BonusResultsScreen.js';
 export * from './gameplay/TimeTrial.js';
 export * from './screens/TankScreen.js';
 export * from './screens/HighScoreScreen.js';
+export * from './gameplay/Challenge.js';
+export * from './gameplay/SaveBackup.js';
+export * from './screens/StoryScreen.js';

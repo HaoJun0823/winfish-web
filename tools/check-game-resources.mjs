@@ -3,9 +3,10 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
+import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
  async readText(path){
@@ -45,7 +46,8 @@ else{
  const manager=makeManager(),renderer=new RecordingRenderer(640,480);
  let seed=2026;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const checkpoints=new Map(),storage={getItem:k=>checkpoints.get(k)??null,setItem:(k,v)=>checkpoints.set(k,v)};
- const game=new ClassicGame(renderer,manager,{random,storage});
+ const storyText=process.argv[3]?parseStoryText(await readFile(process.argv[3],'utf8')):undefined;
+ const game=new ClassicGame(renderer,manager,{random,storage,storyText});
  await game.Boot();
  const wm=game.mWidgetManager,title=wm.mWidgets[0];
  assert.ok(title instanceof TitleScreen);
@@ -652,8 +654,8 @@ else{
    }
    assert.equal(ending.scroll,ending.end);assert.deepEqual([...endingArt].sort(),['ANGIE','BOSS','EGGBRINKLEY','EGGWALTER','PRESTO']);
    click(550,460);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
-   // Challenge now passes its adventure-completion gate; mode itself stays pending.
-   click(465,237);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
+   // Actual Challenge chooser and unlock checks follow after all previous audit stages.
+   assert.ok(game.profile.finishedGame);
    bossResult={attempt,ticks:m.tickCount,bossShots,miniShots,missileShots,seen:[...seen],survivors:m.survivingPets.length,casualties:m.lostPets,shells:saved.shells,finishedGame:saved.finishedGame,endingFrames:ending.scroll,endingArt:[...endingArt]};
  }
  assert.ok(bossResult,'Final boss not completed after five attempts');
@@ -790,6 +792,90 @@ else{
 
 
 
+
+ const challengeResults=[],challengeRetries=[];
+ let backupResult,challengePurchase;
+ {
+   const original=loadProfile('Player',storage);
+   for(let tank=1;tank<=4;tank++){
+     let completed=false;
+     for(let attempt=1;attempt<=4&&!completed;attempt++){
+       seed=2025+attempt;
+       click(465,237);game.Step(28);
+       const chooser=wm.mWidgets[0];assert.ok(chooser instanceof TankScreen&&chooser.mode==='challenge');
+       if(tank<4){
+         const locked=tank+1,lower=locked>2;
+         click(180+280*((locked-1)%2),lower?(game.profile.stories?.length?431:411):218);game.Step(28);
+         assert.equal(wm.mWidgets[0],chooser);
+       }
+       click(180+280*((tank-1)%2),tank<3?218:431);game.Step(28);
+       assert.ok(wm.mWidgets[0] instanceof PetsScreen);
+       click(70,163);click(70,329);click(470,329);click(318,264);game.Step(28);
+       const cb=wm.mWidgets[0];assert.ok(cb instanceof Board);const m=cb.model;
+       assert.ok(m.challenge&&m.tank===tank&&m.level===5);
+       assert.deepEqual([...m.selectedPets].sort((a,b)=>a-b),[1,3,13]);
+       assert.equal(m.eggPrice,[5000,5000,10000,25000][tank-1]);
+       const before=loadProfile('Player',storage);
+       click(575,16);const ticks=m.tickCount;for(let i=0;i<60;i++)game.Step(28);assert.equal(m.tickCount,ticks);
+       click(320,225);game.Step(28);assert.equal(m.tickCount,ticks+1);
+       const player=challengePlayer(m,{click,buy(id){const x=m.config.slotX[id];if(x!==undefined)click(x+29,32);}});
+       let inflation=false,reset=false,previousEgg=m.eggPieces;
+       for(let i=0;i<180000&&!m.won&&!m.paused;i++){
+         player.step();game.Step(28);
+         inflation||=m.eggPrice>[5000,5000,10000,25000][tank-1];
+         if(m.eggPieces>previousEgg){reset||=m.challengePriceGrace>0;previousEgg=m.eggPieces;}
+       }
+       if(!m.won){
+         assert.ok(m.paused&&wm.mWidgets.at(-1) instanceof NoticeDialog);
+         assert.deepEqual(loadProfile('Player',storage),before);
+         challengeRetries.push({tank,attempt,ticks:m.tickCount,egg:m.eggPieces});click(320,330);game.Step(28);continue;
+       }
+       assert.ok(inflation&&reset);assert.equal(m.eggPieces,3);
+       const reward=[2000,5000,10000,20000][tank-1],saved=loadProfile('Player',storage);
+       assert.equal(saved.shells,before.shells+reward);assert.equal(saved.challengeScores[tank-1],m.elapsedSeconds);
+       assert.equal(saved.pendingChallengeStory,tank);
+       assert.equal(saved.challengeCleared[tank-1],true);
+       assert.deepEqual([saved.tank,saved.level,saved.finishedGame,saved.unlockedPets],[original.tank,original.level,original.finishedGame,original.unlockedPets]);
+       const results=wm.mWidgets[0];assert.ok(results instanceof BonusResultsScreen);
+       assert.deepEqual(results.challenge,{tank,seconds:m.elapsedSeconds,best:m.elapsedSeconds,reward});
+       for(let i=0;i<100;i++)game.Step(28);
+       assert.equal(loadProfile('Player',storage).shells,saved.shells);
+       // Purchase from real cumulative earnings only after the final challenge.
+       if(tank===4){
+         assert.ok(saved.shells>=20000);
+         click(315,220);game.Step(28);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);
+         click(245,330);game.Step(28);const bought=loadProfile('Player',storage);
+         assert.equal(bought.shells,saved.shells-20000);assert.equal(bought.bonusItemId,1);assert.ok(bought.unlockedPets.includes(20));
+         for(let i=0;i<175;i++)game.Step(28);
+         assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BRINKLEY')));
+         challengePurchase={item:'Brinkley',price:20000,balance:bought.shells};
+       }
+       click(320,458);game.Step(28);
+       const story=wm.mWidgets[0];assert.ok(story instanceof StoryScreen);const storyId=[0,5,10,15][tank-1];assert.equal(story.storyId,storyId);
+       assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+['STINKY','CLYDE','SEYMOUR','NIMBUS'][tank-1])));
+       const after=loadProfile('Player',storage);assert.ok(after.stories.includes(storyId));assert.equal(after.pendingChallengeStory,undefined);
+       const leaderboard=loadChallengeRecords(storage);assert.ok(leaderboard[tank-1].some(r=>r.name==='Player'&&r.score===m.elapsedSeconds)||m.elapsedSeconds>=leaderboard[tank-1].at(-1).score);
+       click(550,458);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+       challengeResults.push({tank,attempt,...player.stats(),seconds:m.elapsedSeconds,reward,storyId,shells:after.shells});
+       completed=true;
+     }
+     assert.ok(completed,`Challenge Tank ${tank} did not finish`);
+   }
+   click(465,237);game.Step(28);assert.ok(wm.mWidgets[0] instanceof TankScreen);
+   click(320,260);game.Step(28);const stories=wm.mWidgets[0];assert.ok(stories instanceof StoryScreen);
+   assert.deepEqual(stories.ids,[0,5,10,15]);click(440,20);game.Step(28);assert.equal(stories.storyId,5);
+   click(180,20);game.Step(28);assert.equal(stories.storyId,0);click(550,458);game.Step(28);
+   click(465,393);game.Step(28);const hall=wm.mWidgets[0];assert.ok(hall instanceof HighScoreScreen);
+   click(400,456);game.Step(28);assert.equal(hall.page,'challenge');assert.deepEqual(hall.challengeRecords,loadChallengeRecords(storage));
+   click(550,456);game.Step(28);assert.equal(hall.page,'personal');assert.deepEqual(hall.profile.challengeScores,challengeResults.map(x=>x.seconds));
+   click(565,20);game.Step(28);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+   const exported=exportBackup('Player',storage),json=JSON.stringify(exported);
+   const dest=new Map(),destination={getItem:k=>dest.get(k)??null,setItem:(k,v)=>dest.set(k,v),removeItem:k=>dest.delete(k)};
+   assert.deepEqual(parseBackup(json),exported);
+   importBackup(json,destination);assert.deepEqual(exportBackup('Player',destination),exported);
+   const old=[...dest];assert.throws(()=>importBackup(JSON.stringify({...exported,profile:{...exported.profile,shells:-1}}),destination));assert.deepEqual([...dest],old);
+   backupResult={bytes:Buffer.byteLength(json),profile:exported.profile.name,shells:exported.profile.shells,pets:exported.profile.unlockedPets.length,stories:exported.profile.stories.length,challengeScores:exported.profile.challengeScores,trialScores:exported.profile.timeTrialScores,reload:'passed',rejectInvalid:'passed',storyText:storyText?'original-local':'synopses'};
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -798,7 +884,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

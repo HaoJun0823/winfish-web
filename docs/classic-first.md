@@ -94,3 +94,6 @@ See postgame.md for the repeat Adventure loop, Presto morphing and sequential bo
 
 ## v0.13.0 follow-up
 Time Trial and its local records are implemented; see time-trial.md. Challenge and Virtual Tank remain pending.
+
+## v0.14.0 follow-up
+Challenge, story collection and portable checkpoint UI are implemented; see challenge-and-backup.md. Virtual Tank remains pending.

@@ -157,6 +157,54 @@ export class Tank1Model{
   prestoId=19;prestoCooldown=0;prestoForm:NonNullable<Tank1Model[PetKey]>|null=null;
   private prestoWalterUses=0;private prestoWalterCooldown=0;
   readonly unlockedPets:readonly number[];
+
+  challengePrices:number[]=[];
+  challengePriceGrace=0;challengeWaves=0;
+  get challenge(){return this.mode==='challenge';}
+  get challengePriceInterval(){return [150,150,175,200][this.tank-1];}
+  get challengeWaveInterval(){return [4,5,5,6][this.tank-1];}
+  get elapsedSeconds(){return Math.floor(this.tickCount*28/1000);}
+  private baseSlotPrice(id:number){
+    return [100,200,200,300,1000,250,750,750,2000,10000,this.tank===4?5000:this.tank===3?2000:1000,this.challenge?[5000,5000,10000,25000][this.tank-1]:this.config.eggPrice][id];
+  }
+  slotPrice(id:number):number{
+    if(id===11&&this.timeTrial)return this.trialEggPrice;
+    return this.challenge?this.challengePrices[id]:this.baseSlotPrice(id);
+  }
+  slotUnlocked(id:number):boolean{
+    return [this.guppyUnlocked,this.breederUnlocked,this.foodQualityUnlocked,this.foodQuantityUnlocked,this.oscarUnlocked,this.potionUnlocked,this.pentaUnlocked,this.grubberUnlocked,this.gekkoUnlocked,this.ultraUnlocked,this.weaponUnlocked,this.eggUnlocked][id]??false;
+  }
+  private updateChallengePrices(){
+    if(!this.challenge)return;
+    if(this.tickCount>10800){
+      const slot=this.config.slotX;
+      this.guppyUnlocked=0 in slot;this.breederUnlocked=1 in slot;this.foodQualityUnlocked=2 in slot;
+      this.foodQuantityUnlocked=3 in slot;this.oscarUnlocked=4 in slot;this.potionUnlocked=5 in slot;
+      this.pentaUnlocked=6 in slot;this.grubberUnlocked=7 in slot;this.gekkoUnlocked=8 in slot;
+      this.ultraUnlocked=9 in slot;this.weaponUnlocked=10 in slot;this.eggUnlocked=11 in slot;
+    }
+    if((this.guppyUnlocked||this.breederUnlocked)&&!this.challengePriceGrace&&this.tickCount%this.challengePriceInterval===0)
+      for(let id=0;id<12;id++)if(this.slotUnlocked(id))this.challengePrices[id]=Math.min(99999,this.challengePrices[id]+Math.floor(this.baseSlotPrice(id)/100));
+    if(this.challengePriceGrace)this.challengePriceGrace--;
+  }
+  private resetChallengePrices(){
+    this.challengePriceGrace=500;
+    for(let id=0;id<11;id++)this.challengePrices[id]=this.baseSlotPrice(id);
+    if(this.eggPieces<3){this.message='Prices have been reset!';this.messageTicks=185;}
+  }
+  private addChallengeWave(){
+    // Native Board::SpawnAlien repeats the entire primary group for each extra wave.
+    const extra=Math.max(0,Math.floor(this.challengeWaves/this.challengeWaveInterval)-(this.nextInvader==='balrog-bilaterus'?1:0));
+    const group=[...this.aliens];
+    for(let n=0;n<extra;n++)for(const a of group){
+      const x=this.rand(450)+20,y=this.rand(195)+105,dir=this.rand(2)?1:-1;
+      this.aliens.push(a instanceof Bilaterus?new Bilaterus(x,y,dir):
+        a instanceof Ulysees?new Ulysees(x,dir):a instanceof Destructor?new Destructor(x,dir):
+        a instanceof Gus?new Gus(x,y,dir):a instanceof Psychosquid?new Psychosquid(x,y,dir,r=>this.rand(r)):
+        new Sylv(x,y,dir,a.strong,a.balrog));
+    }
+    this.challengeWaves++;
+  }
   trialEggPrice=100;trialFinished=false;
   readonly trialPurchasedPets:number[]=[];
   get timeTrial(){return this.mode==='time-trial';}
@@ -383,7 +431,7 @@ export class Tank1Model{
   rhubarb:Rhubarb|null=null;nimbus:Nimbus|null=null;
   amp:Amp|null=null;gash:Gash|null=null;angie:Angie|null=null;
   breeders:Breeder[]=[];ultras:Ultra[]=[];breederUnlocked=false;ultraUnlocked=false;
-  get weaponPrice(){return this.tank===4?5000:this.tank===3?2000:1000;}
+  get weaponPrice(){return this.slotPrice(10);}
   get livestock():Fish[]{return [...this.fish,...this.oscars,...this.pentas,...this.grubbers,...this.gekkos,...this.breeders,...this.ultras];}
   protectedGuppy(f:Fish){return !!this.activeWadsworth&&this.fish.includes(f)&&f.size<2;}
   get alienTargets(){return this.livestock.filter(f=>!f.dead&&!this.protectedGuppy(f));}
@@ -391,22 +439,23 @@ export class Tank1Model{
   pentas:Penta[]=[];potionUnlocked=false;pentaUnlocked=false;potionArmed=false;
   readonly config:AdventureConfig;
   readonly selectedPets:readonly Tank1PetId[];
-  get beginner(){return !this.timeTrial&&!this.bonusAdventure&&this.tank===1&&this.level===1;}
+  get beginner(){return !this.challenge&&!this.timeTrial&&!this.bonusAdventure&&this.tank===1&&this.level===1;}
   aliens:Sylv[]=[];alienTimer=1750;alienSpawnX=200;alienSpawnY=120;
   private alienSpawnX2=300;private alienSpawnY2=180;nextDouble=false;
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
   shots:{x:number;y:number;age:number;hit:boolean}[]=[];private warnings=0;
   private feedDelay=0;
-  get eggPrice(){return this.timeTrial?this.trialEggPrice:this.config.eggPrice;}
+  get eggPrice(){return this.slotPrice(11);}
   fish:Fish[]=[];food:Food[]=[];coins:Coin[]=[];deadFish:DeadFish[]=[];
   message='Welcome to the Insaniquarium!';messageTicks=185;
   private events:TankEvent[]=[];private shown=new Set<string>();
   private waiting:'loan'|'rescue'|'gameover'|'warning'|null=null;
   private hold:{x:number;y:number;since:number}|null=null;
-  constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1,readonly bossLosses=0,readonly bonusAdventure=false,unlockedPets?:readonly number[],limit=3,readonly mode:'adventure'|'time-trial'='adventure'){
-    if(this.timeTrial&&(tank===5||level!==5))throw Error('Time Trial requires tanks 1-4, level 5 rules');
+  constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1,readonly bossLosses=0,readonly bonusAdventure=false,unlockedPets?:readonly number[],limit=3,readonly mode:'adventure'|'time-trial'|'challenge'='adventure'){
+    if((this.timeTrial||this.challenge)&&(tank===5||level!==5))throw Error('Time Trial requires tanks 1-4, level 5 rules');
     this.config=adventureConfig(tank,level);
+    if(this.challenge)this.challengePrices=Array.from({length:12},(_,id)=>this.baseSlotPrice(id));
     this.nextInvader=this.config.invader;
     const unlocked=unlockedPets??Array.from({length:(tank-1)*5+level-1},(_,i)=>i);this.unlockedPets=[...unlocked];
     this.selectedPets=tank===5?Array.from({length:18},(_,i)=>i as Tank1PetId):validatePetSelection(unlocked,pets??defaultPets(level),limit);
@@ -442,7 +491,7 @@ export class Tank1Model{
     if(this.bonusAdventure&&tank===1&&level===1)this.message='Welcome to the Bonus Adventure!';
     if(tank===1&&level===2)this.message='Welcome to the next level!';
     if(tank>=2||level>=3){this.message='';this.messageTicks=0;}
-    if(this.timeTrial){this.message='Welcome to Time Trial mode!';this.messageTicks=150;}
+    if(this.timeTrial||this.challenge){this.message=this.challenge?'Welcome to Challenge mode!':'Welcome to Time Trial mode!';this.messageTicks=150;}
 
   }
   private rand(n:number):number{return clamp(Math.floor(this.random()*n),0,n-1);}
@@ -472,40 +521,41 @@ export class Tank1Model{
     this.money-=price;return true;
   }
   buyBreeder():boolean{
-    if(this.paused||this.won||!this.breederUnlocked||!this.buy(200))return false;
+    if(this.paused||this.won||!this.breederUnlocked||!this.buy(this.slotPrice(1)))return false;
     const f=new Breeder(this.rand(520)+20,this.rand(265)+105,n=>this.rand(n));
     f.y=30;f.vy=this.rand(5)+18;f.bought=45+this.rand(10);this.breeders.push(f);
     this.sound('GROW');this.sound('SPLASH');return true;
   }
   buyUltra():boolean{
-    if(this.paused||this.won||!this.ultraUnlocked||!this.buy(10000))return false;
+    if(this.paused||this.won||!this.ultraUnlocked||!this.buy(this.slotPrice(9)))return false;
     const f=new Ultra(this.rand(460)+20,this.rand(235)+75,n=>this.rand(n));
     f.y=40;f.vy=25+this.rand(5);f.bought=45+this.rand(10);this.ultras.push(f);
     this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASHBIG');return true;
   }
   buyGuppy():boolean{
     if(this.paused||this.won||!this.guppyUnlocked)return false;
-    if(!this.buy(RULES.guppyPrice)){this.say("You can't afford new fish yet! Collect more money!",'poor-fish');return false;}
+    if(!this.buy(this.slotPrice(0))){this.say("You can't afford new fish yet! Collect more money!",'poor-fish');return false;}
     this.spawn(true);this.sound('GROW');this.sound('SPLASH');return true;
   }
   buyEgg():boolean{
     if(this.timeTrial)return !this.paused&&!this.won&&this.buyTrialPet();
     if(this.paused||this.won||!this.eggUnlocked||this.tank===5&&!this.bossDefeated||!this.buy(this.eggPrice))return false;
     this.eggPieces++;this.sound('BUY');
+    if(this.challenge)this.resetChallengePrices();
     if(this.eggPieces===1)this.say('Collect 2 more egg pieces to finish level!','first-egg',true);
-    if(this.eggPieces===RULES.eggPieces){this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
+    if(this.eggPieces===RULES.eggPieces){if(this.challenge){this.money=clamp(this.money+this.pendingMoney,0,9999999);for(const c of this.coins)if(c.collected)c.removed=true;}this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
     return true;
   }
   buyFoodQuality():boolean{
-    if(this.paused||this.won||!this.foodQualityUnlocked||this.foodType>=2||!this.buy(200))return false;
+    if(this.paused||this.won||!this.foodQualityUnlocked||this.foodType>=2||!this.buy(this.slotPrice(2)))return false;
     this.foodType++;if(this.tank===1&&this.level===2){this.foodQuantityUnlocked=true;this.eggUnlocked=true;}this.sound('BUY');return true;
   }
   buyFoodQuantity():boolean{
-    if(this.paused||this.won||!this.foodQuantityUnlocked||this.foodLimit>=9||!this.buy(300))return false;
+    if(this.paused||this.won||!this.foodQuantityUnlocked||this.foodLimit>=9||!this.buy(this.slotPrice(3)))return false;
     this.foodLimit++;this.sound('BUY');return true;
   }
   buyOscar():boolean{
-    if(this.paused||this.won||!this.oscarUnlocked||!this.buy(1000))return false;
+    if(this.paused||this.won||!this.oscarUnlocked||!this.buy(this.slotPrice(4)))return false;
     const f=new Oscar(this.rand(520)+20,this.rand(265)+105,n=>this.rand(n));
     f.vy=this.rand(5)+23;f.y=40;f.bought=this.rand(10)+45;this.oscars.push(f);
     if(this.tank!==4||this.level>1)this.weaponUnlocked=true;
@@ -514,24 +564,24 @@ export class Tank1Model{
   }
 
   buyPotion():boolean{
-    if(this.paused||this.won||!this.potionUnlocked||this.potionArmed||!this.buy(250))return false;
+    if(this.paused||this.won||!this.potionUnlocked||this.potionArmed||!this.buy(this.slotPrice(5)))return false;
     this.potionArmed=true;this.sound('BUY');
     this.say('Click on tank to drop star potion!','potion',true);return true;
   }
   buyPenta():boolean{
-    if(this.paused||this.won||!this.pentaUnlocked||!this.buy(750))return false;
+    if(this.paused||this.won||!this.pentaUnlocked||!this.buy(this.slotPrice(6)))return false;
     this.pentas.push(new Penta(this.rand(520)+20,n=>this.rand(n)));
     this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASH');return true;
   }
 
   buyGrubber():boolean{
-    if(this.paused||this.won||!this.grubberUnlocked||!this.buy(750))return false;
+    if(this.paused||this.won||!this.grubberUnlocked||!this.buy(this.slotPrice(7)))return false;
     this.grubbers.push(new Grubber(this.rand(520)+20,n=>this.rand(n)));
     if(this.level===1)this.eggUnlocked=true;else this.gekkoUnlocked=true;
     this.sound('GROW');this.sound('SPLASH');return true;
   }
   buyGekko():boolean{
-    if(this.paused||this.won||!this.gekkoUnlocked||!this.buy(2000))return false;
+    if(this.paused||this.won||!this.gekkoUnlocked||!this.buy(this.slotPrice(8)))return false;
     const f=new Gekko(this.rand(520)+20,this.rand(265)+105,n=>this.rand(n));
     f.y=40;f.vy=this.rand(5)+23;f.bought=45+this.rand(10);this.gekkos.push(f);
     this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASH');return true;
@@ -905,6 +955,8 @@ export class Tank1Model{
     this.tickCount++;
     // Native source compares the integer elapsed seconds using a strict >.
     if(this.timeTrial&&Math.floor(this.tickCount*28/1000)>this.trialDuration){this.finishTimeTrial();return;}
+    this.updateChallengePrices();
+    if(this.challenge&&this.tickCount===150){this.message='Can you fend off the increasingly hungry aliens?';this.messageTicks=197;}
     if(this.timeTrial&&this.tickCount===150){this.message='How much money can you earn before time runs out?';this.messageTicks=197;}
     if(this.prestoCooldown)this.prestoCooldown--;if(this.prestoWalterCooldown)this.prestoWalterCooldown--;
     this.presto?.tick(n=>this.rand(n));if(this.messageTicks>0)this.messageTicks--;if(this.feedDelay>0)this.feedDelay--;
@@ -918,7 +970,7 @@ export class Tank1Model{
       this.alienTimer--;
       if(this.alienTimer===275){
         this.alienSpawnX=this.rand(450)+20;this.alienSpawnY=this.rand(195)+105;
-        if((this.tank===1||this.tank===2)&&this.level===5||this.tank===4&&(this.nextInvader==='psycho-balrog'||this.nextInvader==='destructor-ulysees')){this.alienSpawnX2=this.rand(450)+20;this.alienSpawnY2=this.rand(195)+105;}
+        if((this.tank===1||this.tank===2)&&this.level===5||this.tank===4&&(this.nextInvader==='psycho-balrog'||this.nextInvader==='destructor-ulysees'||this.nextInvader==='balrog-bilaterus')){this.alienSpawnX2=this.rand(450)+20;this.alienSpawnY2=this.rand(195)+105;}
         this.message=this.nextInvader==='gus'?'ALIEN SIGNATURE TYPE-G DETECTED':this.nextInvader==='destructor'?'ALIEN SIGNATURE TYPE-D DETECTED':this.nextInvader==='psychosquid'?'ALIEN SIGNATURE TYPE-P DETECTED':this.nextInvader==='ulysees'?'ALIEN SIGNATURE TYPE-U DETECTED':this.nextInvader==='bilaterus'?'ALIEN SIGNATURE TYPE-B DETECTED':this.nextInvader==='mixed'||this.nextInvader==='psycho-balrog'||this.nextInvader==='destructor-ulysees'||this.tank===1&&this.level===5&&this.nextDouble?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING';this.messageTicks=274;this.sound('AWOOGA');
       }
       if(this.alienTimer<=0){
@@ -926,12 +978,14 @@ export class Tank1Model{
         if(this.nextInvader==='mixed'||this.tank===1&&this.level===5&&this.nextDouble)this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir()),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
         else if(this.nextInvader==='psycho-balrog')this.aliens=[new Psychosquid(this.alienSpawnX,this.alienSpawnY,dir(),n=>this.rand(n)),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
         else if(this.nextInvader==='destructor-ulysees')this.aliens=[new Destructor(this.alienSpawnX,dir()),new Ulysees(this.alienSpawnX2,dir())];
+        else if(this.nextInvader==='balrog-bilaterus')this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),false,true),new Bilaterus(this.alienSpawnX2,this.alienSpawnY2,dir())];
         else if(this.nextInvader==='gus')this.aliens=[new Gus(this.alienSpawnX,this.alienSpawnY,dir())];
         else if(this.nextInvader==='destructor')this.aliens=[new Destructor(this.alienSpawnX,dir())];
         else if(this.nextInvader==='bilaterus')this.aliens=[new Bilaterus(this.alienSpawnX,this.alienSpawnY,dir())];
         else if(this.nextInvader==='ulysees')this.aliens=[new Ulysees(this.alienSpawnX,dir())];
         else if(this.nextInvader==='psychosquid')this.aliens=[new Psychosquid(this.alienSpawnX,this.alienSpawnY,dir(),n=>this.rand(n))];
         else this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),this.nextInvader==='strong-sylv',this.nextInvader==='balrog')];
+        if(this.challenge)this.addChallengeWave();
         if(this.tank===1&&this.level===5)this.nextDouble=this.rand(2)===0;
         this.hold=null;this.sound(this.nextInvader==='gus'?'GUFFAW':this.nextInvader==='destructor'?'INTERFER':this.nextInvader==='psychosquid'?'ROAR3':this.nextInvader==='ulysees'?'INTERFER':this.nextInvader==='bilaterus'?'RATTLE':'ROAR');
         if(this.tank===2&&this.level===5){
@@ -944,7 +998,7 @@ export class Tank1Model{
         if(this.tank===4){
           if(this.level===3)this.nextInvader=this.rand(2)?'gus':'psycho-balrog';
           else if(this.level===4)this.nextInvader=this.rand(2)?'bilaterus':'destructor-ulysees';
-          else if(this.level===5){const n=this.rand(5);this.nextInvader=n<2?'psycho-balrog':n>3?'bilaterus':'destructor-ulysees';}
+          else if(this.level===5){const n=this.rand(5);this.nextInvader=n<2?'psycho-balrog':n>3?(this.challenge&&this.challengeWaves>5?'balrog-bilaterus':'bilaterus'):'destructor-ulysees';}
         }
       }
     }

@@ -28,7 +28,7 @@ npm run dev
 
 Open http://127.0.0.1:5174/ and select your own extracted game installation directory
 containing `properties/resources.xml`. Load the classic title screen, wait for Play,
-and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 through 2-3 add star potions, starcatchers, Zorf/Clyde/Vert and Gus. Tank 2-4 and 2-5 add Destructor, homing missiles, Rufus and Meryl. The second shell bonus advances to Tank 3-1. Tank 3-1 through 3-3 add Grubber, larva, Gekko, Wadsworth, Seymour, Shrapnel and Psychosquid. Tank 3-4 and 3-5 add Ulysees, reflectable energy balls, Gumbo and Blip. Hatch Rhubarb and complete the third shell bonus to advance to Tank 4-1. Tank 4-1 and 4-2 add breeders, Ultravore, Bilaterus, Rhubarb and Nimbus. Tank 4-3 through 4-5 add Amp, Gash, Angie and the native paired invasions. Complete 4-5 to reveal the Evil Alien Mastermind and checkpoint Tank 5-1. Tank 5-1 features the eighteen-pet final battle, Cyrax and its reinforcements. Defeat Cyrax, click the free egg, hatch Presto, receive 5000 shells, and watch the source-guided ending/credits. The finished profile opens the selector with Challenge unlocked. Choose Bonus Adventure to start again with unlocked pets; each ordinary level now leads to a shell bonus and results/purchase screen. Right-click Presto (or its current form) to open the original-style morph picker. The six sequential bonus purchases unlock four extra pets and the four-/seven-pet caps. Time Trial now has all four tank choices, original active-time limits, randomized pet-egg purchases, 5% shell awards, personal bests and a local Hall of Fame page. Challenge and Virtual Tank remain pending.
+and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 through 2-3 add star potions, starcatchers, Zorf/Clyde/Vert and Gus. Tank 2-4 and 2-5 add Destructor, homing missiles, Rufus and Meryl. The second shell bonus advances to Tank 3-1. Tank 3-1 through 3-3 add Grubber, larva, Gekko, Wadsworth, Seymour, Shrapnel and Psychosquid. Tank 3-4 and 3-5 add Ulysees, reflectable energy balls, Gumbo and Blip. Hatch Rhubarb and complete the third shell bonus to advance to Tank 4-1. Tank 4-1 and 4-2 add breeders, Ultravore, Bilaterus, Rhubarb and Nimbus. Tank 4-3 through 4-5 add Amp, Gash, Angie and the native paired invasions. Complete 4-5 to reveal the Evil Alien Mastermind and checkpoint Tank 5-1. Tank 5-1 features the eighteen-pet final battle, Cyrax and its reinforcements. Defeat Cyrax, click the free egg, hatch Presto, receive 5000 shells, and watch the source-guided ending/credits. The finished profile opens the selector with Challenge unlocked. Choose Bonus Adventure to start again with unlocked pets; each ordinary level now leads to a shell bonus and results/purchase screen. Right-click Presto (or its current form) to open the original-style morph picker. The six sequential bonus purchases unlock four extra pets and the four-/seven-pet caps. Time Trial now has all four tank choices, original active-time limits, randomized pet-egg purchases, 5% shell awards, personal bests and a local Hall of Fame page. Challenge now has all four sequential tank choices, rising slot prices, egg resets, escalating enemy groups, time records, shell rewards and a story collection. Virtual Tank remains pending.
 The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
@@ -95,3 +95,29 @@ See [Adventure completion](docs/adventure-complete.md) for final battle rules an
 See [postgame progression](docs/postgame.md) for Bonus Adventure, Presto and bonus shop rules, tests and known differences.
 
 See [Time Trial](docs/time-trial.md) for the timed-mode rules, persistent records and verification.
+
+
+## Portable save checkpoints
+
+Open **Save data & local story text** under the browser game's setup controls.
+Export writes a versioned JSON backup of the selected player's persisted
+checkpoint and the two local score lists. Import previews the player,
+Adventure progress, shell balance, pets, cleared challenges and stories;
+confirm replaces only that profile plus the two shared local leaderboards,
+and stops the current session. Load the game again with your own resources.
+Keep an exported backup before replacing data.
+
+This does not yet serialize an unfinished live tank, original game binaries,
+or the Virtual Tank inventory. The JSON format is validated but is not a
+signed or cheat-proof online account format.
+
+To use the original story prose rather than the included short synopses,
+extract it from your own WinFish source archive locally:
+
+```sh
+python3 tools/extract_story_text.py "../WinFish-master.zip" story-text.json
+```
+
+Select that JSON in the optional story-text file input before loading the
+game. The original long story text and original game assets are not bundled.
+See [Challenge and save backups](docs/challenge-and-backup.md).

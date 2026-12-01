@@ -2,7 +2,7 @@
 // Board.cpp DeterminePricesAndSlots, StartGame, MakeAndUnlockMenuButton.
 export type AdventureLevel=1|2|3|4|5;
 export type TankId=1|2|3|4|5;
-export type Invader='none'|'weak-sylv'|'strong-sylv'|'balrog'|'gus'|'destructor'|'mixed'|'psychosquid'|'ulysees'|'bilaterus'|'psycho-balrog'|'destructor-ulysees'|'cyrax';
+export type Invader='none'|'weak-sylv'|'strong-sylv'|'balrog'|'gus'|'destructor'|'mixed'|'psychosquid'|'ulysees'|'bilaterus'|'psycho-balrog'|'destructor-ulysees'|'balrog-bilaterus'|'cyrax';
 export interface AdventureConfig{
   tank:TankId;level:AdventureLevel;eggPrice:number;firstInvasion:number;invader:Invader;
   slotX:Readonly<Record<number,number>>;

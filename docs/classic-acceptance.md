@@ -19,11 +19,11 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.13.0 |
+| Check | Status at v0.14.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
 | Framework automated tests | 31 passed |
-| Game automated tests | 133 passed |
+| Game automated tests | 152 passed |
 | Consecutive Tank 1-1 through 5-1 and completed 5-2 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
 | Twenty pet hatches / mastermind reveal / progress reload / implemented pet selection | Passed |
 | Tank 5-1 final Adventure boss and ending | Passed model, real-resource input, Presto hatch, save/reload, full interlude and menu return |
@@ -31,7 +31,9 @@ and input tests do not force balances or growth.
 | Native BonusScreen and bonus-purchase flow | Passed actual-resource input, insufficient funds, cancel/confirm and all six purchase reloads in funded fixture |
 | Full pet selection parity, native profiles, settings and mid-level saves | Pending |
 | Time Trial four tanks, pause/timeout, random eggs, results and records | Passed full normal-action model and cumulative input audit in all four tanks; personal/local scores persist |
-| Challenge, Virtual Tank and other modes | Pending |
+| Challenge four tanks, inflation, group scaling, rewards, records and stories | Passed all four normal-action model and cumulative resource-input scenarios, including story progression and records |
+| Portable JSON checkpoint UI and backup validation | Codec and DOM-handler tests passed; real browser pending |
+| Virtual Tank and other modes | Pending |
 | Native seeded trace comparison and update order | Pending |
 | PixiJS browser GPU output, texture filtering and blend correctness | Pending |
 | Actual SFX/music, audio unlock, pause, focus and input | Pending |

@@ -141,3 +141,6 @@ funded shop fixture remains unchanged. Machine-readable evidence:
 
 All results are CPU and RecordingRenderer verification, not an actual
 PixiJS framebuffer or sound comparison.
+
+## v0.14.0 follow-up
+Challenge, story collection and portable checkpoint UI are implemented; see challenge-and-backup.md. Virtual Tank remains pending.

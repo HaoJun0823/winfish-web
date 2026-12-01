@@ -1,8 +1,29 @@
 import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,ButtonWidget} from 'poplib-web';
-import {ClassicGame} from '/dist/index.js';
+import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
-let renderer,game,resources,sounds,busy=false;
+let renderer,game,resources,sounds,busy=false,pendingSave=null,storyText,saveReadVersion=0;
+const dataStatus=$('data-status'),preview=$('save-preview'),apply=$('apply-save'),cancel=$('cancel-save');
+const playerName=()=>game?.profile.name??(name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player');
+const dataMessage=s=>{dataStatus.textContent=s;};
+function clearPending(){saveReadVersion++;pendingSave=null;preview.textContent='';apply.disabled=cancel.disabled=true;$('import-save').value='';}
+$('export-save').addEventListener('click',()=>{try{
+ const b=exportBackup(playerName(),localStorage),url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='winfish-'+b.profile.name.replace(/[^a-z0-9_-]/gi,'_')+'-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ dataMessage('Saved checkpoint exported (not the current unfinished tank).');
+}catch(e){dataMessage('Export failed: '+e.message);}});
+$('import-save').addEventListener('change',async e=>{const file=e.target.files[0];clearPending();const request=saveReadVersion;if(!file)return;try{
+ if(file.size>1024*1024)throw Error('Backup exceeds 1 MiB');const b=parseBackup(await file.text());if(request!==saveReadVersion)return;pendingSave=JSON.stringify(b);
+ preview.textContent=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
+ apply.disabled=cancel.disabled=false;dataMessage('Backup validated. Confirm to import.');
+}catch(e){if(request===saveReadVersion)dataMessage('Import rejected: '+e.message);}});
+cancel.addEventListener('click',()=>{clearPending();dataMessage('Import cancelled. No saved data changed.');});
+apply.addEventListener('click',()=>{if(!pendingSave||busy)return;try{
+ const b=importBackup(pendingSave,localStorage);dispose();name.value=b.profile.name;clearPending();dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
+}catch(e){dataMessage('Import failed: '+e.message);}});
+$('story-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{
+ if(file.size>128*1024)throw Error('Story file exceeds 128 KiB');storyText=parseStoryText(await file.text());dataMessage('33 original stories loaded for the next game session.');
+}catch(e){dataMessage('Story text rejected: '+e.message);}});
 function message(s){status.textContent=s;}
 function dispose(){
  if(game)game.Stop();
@@ -26,7 +47,7 @@ boot.addEventListener('click',async()=>{
   sounds=new BrowserSoundManager(source,e=>console.warn('SFX playback:',e));
   resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
   game=new ClassicGame(renderer,resources,{storage:window.localStorage,
-    playerName:name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player',
+    playerName:name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player',storyText,
     playSample:id=>sounds.PlaySample(id),onStatus:message,
     onScreen:screen=>{if(screen==='title')message('Loading classic assets…');}
   });

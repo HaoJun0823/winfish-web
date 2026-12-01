@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "poplib-web": "file:../poplib-web",
+    "poplib-web": "file:./poplib-web",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {

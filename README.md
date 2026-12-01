@@ -2,25 +2,42 @@
 
 An unofficial browser preservation project based on the WinFish interface
 and timing audit. It depends on the separate `poplib-web` repository.
+
+## Provenance and upstream
+
+- **This archive:** `winfish-web` v0.22.1 (commit `279c215`), published at
+  https://github.com/HaoJun0823/winfish-web.
+- **Upstream reference:** [Vindirect/WinFish](https://github.com/Vindirect/WinFish) —
+  the reverse-engineered WinFish source used as the interface and timing audit
+  reference. Upstream marks its modifications MIT-licensed; this does not grant
+  rights to redistribute the original game or its assets.
+- **Bundled dependency:** `poplib-web` is vendored as a git submodule at
+  `poplib-web/` → https://github.com/HaoJun0823/poplib-web (v0.5.0), whose own
+  upstream is [teampopwork/PopLib](https://github.com/teampopwork/PopLib).
+- **License:** AGPL-3.0-only for newly authored port code (`LICENSE`). Full
+  provenance and rights caveats are in `LICENSES/UPSTREAM.md`. No original game
+  source or assets are distributed.
+
 This release includes the first complete core Adventure path through Tank 5-1, including three shell bonus rounds, twenty pet hatches, Cyrax, Presto, the ending interlude, pet selection, and local progress checkpoints (work in progress). Modernization is reserved for a later InsaniquariumOverhaul project.
 
 ## Layout
 
-Extract both repository archives into the same parent folder:
+`poplib-web` is included as a git submodule at `poplib-web/`. Clone with submodules:
 
-```text
-workspace/
-  poplib-web/
-  winfish-web/
+```sh
+git clone --recurse-submodules https://github.com/HaoJun0823/winfish-web.git
+cd winfish-web
+```
+
+Or, in an existing clone:
+
+```sh
+git submodule update --init --recursive
 ```
 
 From a machine with Node 20+ and npm:
 
 ```sh
-cd poplib-web
-npm install
-npm test
-cd ../winfish-web
 npm install
 npm test
 npm run dev
@@ -32,7 +49,6 @@ and enter the original-style mode selector. Choose Start Adventure to enter Tank
 The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
-No remote is configured. Both archives retain their independent `.git` directories.
 No proprietary game assets or original C++ sources are included.
 
 ## Status

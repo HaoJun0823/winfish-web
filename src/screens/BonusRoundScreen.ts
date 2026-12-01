@@ -3,14 +3,14 @@ import {Widget,Graphics,ResourceManager,Color} from 'poplib-web';
 import {BonusRound} from '../gameplay/BonusRound.js';
 export class BonusRoundScreen extends Widget{
   readonly model:BonusRound;private completed=false;
-  constructor(private readonly res:ResourceManager,private readonly done:(reward:number)=>void,sound:(name:string)=>void,random?:()=>number){
-    super();this.Resize(0,0,640,480);this.model=new BonusRound(random,sound);
+  constructor(private readonly res:ResourceManager,private readonly done:(reward:number)=>void,sound:(name:string)=>void,random?:()=>number,tank:1|2=1){
+    super();this.Resize(0,0,640,480);this.model=new BonusRound(random,sound,tank);
   }
   override MouseDown(x:number,y:number){this.model.click(x,y);}
   override Update(){this.model.tick();this.MarkDirty();if(this.model.finished&&!this.completed){this.completed=true;this.done(this.model.reward);}}
   override Draw(g:Graphics){
     const m=this.model,im=(id:string)=>this.res.GetImageThrow('IMAGE_'+id);
-    g.DrawImage(im('AQUARIUM1'),0,0);g.DrawImage(im('MENUBAR'),0,0);
+    g.DrawImage(im('AQUARIUM'+m.tank),0,0);g.DrawImage(im('MENUBAR'),0,0);
     const text=(s:string,x:number,y:number,font:string,color:Color,center=false)=>{
       const f=this.res.GetFontThrow(font);g.SetFont(f);g.SetColor(color);g.DrawString(s,center?x-Math.trunc(f.StringWidth(s)/2):x,y);
     };

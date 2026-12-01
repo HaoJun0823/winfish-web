@@ -94,3 +94,6 @@ not pixels. Prior network/browser limits remain unresolved.
 
 Next: Tank 2-4/2-5, Destructor and homing missiles, Rufus, Meryl, Wadsworth,
 and second shell bonus. Continue cumulative tests, then Tank 3.
+
+## v0.6.0 follow-up
+Tank 2-4 and 2-5 and the second bonus now follow Rufus hatching. See tank-2-complete.md for current scope; earlier results describe v0.5.0.

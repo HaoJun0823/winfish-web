@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// WinFish/HatchScreen.cpp: classic first eight pets animation and text.
+// WinFish/HatchScreen.cpp: classic first ten pets animation and text.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 const PETS=[
  {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
@@ -9,12 +9,14 @@ const PETS=[
  {image:'ZORF',y:90,title:'ZORF the Sea Horse',description:['ZORF gives you a hand in','keeping your fish fed.']},
  {image:'CLYDE',y:100,title:'CLYDE the Jellyfish',description:['CLYDE drifts slowly through','your tank, collecting any','coins it passes by.']},
  {image:'VERT',y:90,title:'VERT the Skeleton',description:['VERT drops gold coins just like','a large guppy, but doesn\'t need','fish food to survive.']},
- {image:'RUFUS',y:100,title:'RUFUS the Fiddler Crab',description:['RUFUS does heavy damage to','enemies you\'ve lured to the','bottom of the tank.']}
+ {image:'RUFUS',y:100,title:'RUFUS the Fiddler Crab',description:['RUFUS does heavy damage to','enemies you\'ve lured to the','bottom of the tank.']},
+ {image:'MERYL',y:70,title:'MERYL the Mermaid',description:["MERYL's song cheers up all the",'guppies in the tank, making','them drop coins faster.']},
+ {image:'WADSWORTH',y:90,title:'WADSWORTH the Whale',description:['WADSWORTH helps by sheltering','your baby and medium guppies','from hungry aliens.']}
 ] as const;
 export class HatchScreen extends Widget implements ButtonListener{
   ticks=0;private shakeX=0;private shakeY=0;
   readonly continueButton:DialogButton;
-  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7,
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9,
     private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
     private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
     super();this.Resize(0,0,640,480);

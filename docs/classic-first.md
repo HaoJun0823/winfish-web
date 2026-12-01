@@ -70,3 +70,6 @@ The first aquarium now has a continuous five-level and shell-bonus gameplay path
 
 ## v0.5.0 follow-up
 Tank 2-1 through 2-3 are connected with cross-tank progression, first-eight hatches and new mechanics. See tank-2-core.md and classic-acceptance.md.
+
+## v0.6.0 follow-up
+The first two aquariums now have a cumulative core-gameplay path through Tank 3-1, including both shell bonuses. See tank-2-complete.md.

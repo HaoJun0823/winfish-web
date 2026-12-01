@@ -16,3 +16,4 @@ export * from './screens/PetsScreen.js';
 export * from './gameplay/BonusRound.js';
 export * from './screens/BonusRoundScreen.js';
 export * from './gameplay/AdventureConfig.js';
+export * from './gameplay/Destructor.js';

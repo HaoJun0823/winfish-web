@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Tank 1-1 through Tank 2-3 classic board: original resource IDs, sprite rectangles and HUD coordinates.
+// Tank 1-1 through Tank 2-5 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
+import {Destructor} from './Destructor.js';
 import {Gus} from './Level2Entities.js';
 import {Tank1Model,RULES,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
@@ -120,11 +121,19 @@ export class Board extends Widget implements ButtonListener{
     if(m.zorf){const p=m.zorf;g.DrawImageMirror(im('ZORF'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     if(m.clyde){const p=m.clyde;g.DrawImageCel(im('CLYDE'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
     if(m.vert){const p=m.vert;g.DrawImageCel(im('VERT'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
+    if(m.rufus){const p=m.rufus;g.DrawImageCel(im('RUFUS'),Math.trunc(p.x),p.y,p.frame,p.row);}
+    if(m.meryl){const p=m.meryl;g.DrawImageMirror(im('MERYL'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     for(const a of m.aliens){
       g.PushState();
       if(a.spawn){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round((15-a.spawn)*255/15)));}
       else if(a.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
-      g.DrawImageMirror(im(a instanceof Gus?'GUS':a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*160,(a.turn?1:0)*160,160,160),a.mirror);g.PopState();
+      g.DrawImageMirror(im(a instanceof Gus?'GUS':a instanceof Destructor?'DESTRUCTOR':a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*160,(a.turn?1:0)*160,160,160),a.mirror);g.PopState();
+    }
+    for(const missile of m.missiles){
+      const f=missile.target,cross=im('CROSSHAIR');
+      if(!f.dead){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
+        g.DrawImageCel(cross,Math.trunc(f.x+40-cross.GetCelWidth()/2),Math.trunc(f.y+40-cross.GetCelHeight()/2),Math.floor(m.tickCount/4)%5);g.PopState();}
+      g.DrawImageCel(im('MISSILE'),Math.trunc(missile.x),Math.trunc(missile.y),missile.frame);
     }
     for(const shot of m.shots){
       g.PushState();g.SetColorizeImages(true);
@@ -143,8 +152,8 @@ export class Board extends Widget implements ButtonListener{
     if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
       const x=92+Math.trunc((460-outline.StringWidth(m.message))/2),y=448+outline.GetAscent();
-      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED')?0x641414:0x004b00));g.DrawString(m.message,x,y);
-      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED')?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
+      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED')?0x641414:0x004b00));g.DrawString(m.message,x,y);
+      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED')?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
     }
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));

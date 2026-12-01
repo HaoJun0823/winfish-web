@@ -2,10 +2,10 @@
 import type {Coin} from './Tank1Model.js';
 import type {Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4|5|6;
+export type Tank1PetId=0|1|2|3|4|5|6|7|8;
 export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
   if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>6||!unlocked.includes(id)))
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>8||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
@@ -102,5 +102,41 @@ export class Vert extends SwimmingPet{
   tick(rand:(n:number)=>number,battle:boolean,drop:(x:number,y:number)=>void){
     this.age++;this.wander(rand);this.move();
     if(!battle&&++this.coinTicks>=216){this.coinTicks=0;drop(this.x+15,this.y+10);}
+  }
+}
+
+// OtherTypePet.cpp:51-63,742-756,1100-1119.
+export class Rufus extends SwimmingPet{
+  override speedMod=2;
+  attacking=false;
+  constructor(x:number){super(x,365);}
+  get row(){return this.attacking||Math.abs(this.vx)>.01?1:0;}
+  tick(aliens:readonly Sylv[],rand:(n:number)=>number,damage:(a:Sylv)=>void){
+    this.age++;this.attacking=false;
+    if(aliens.length){
+      const d=(a:Sylv)=>(a.x+80-this.x-40)**2+(a.y+80-405)**2;
+      const a=aliens.reduce((a,b)=>d(a)<=d(b)?a:b);
+      const dx=a.x+80-this.x-40;
+      if(dx&&Math.sign(dx)*this.vx<5)this.vx+=Math.sign(dx)*1.8;
+      for(const a of aliens){
+        if(this.x+40>a.x+30&&this.x+40<a.x+140&&405>a.y+10&&405<a.y+150){
+          damage(a);this.vx=0;this.attacking=true;
+        }
+      }
+    }else this.wander(rand);
+    this.x=clamp(this.x+this.vx/2,10,560);this.y=365;this.frame=Math.floor(this.age/4)%10;
+  }
+}
+// FishTypePet.cpp:73-76,340-342,616-629; Fish.cpp:1302-1304.
+export class Meryl extends SwimmingPet{
+  songTicks=0;singing=false;
+  get row(){return (this.singing?2:0)+(this.turn?1:0);}
+  tick(rand:(n:number)=>number,battle:boolean,sing:()=>void){
+    this.age++;this.wander(rand);this.move();
+    if(!battle){
+      this.songTicks++;
+      if(this.songTicks===4220){this.singing=true;sing();}
+      if(this.songTicks>=4320){this.songTicks=0;this.singing=false;}
+    }
   }
 }

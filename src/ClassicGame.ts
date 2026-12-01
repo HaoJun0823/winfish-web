@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,type Renderer,ResourceManager,type SampleOptions} from 'poplib-web';
+import {captureRun,restoreRun,makeRunRandom,validateLiveRuns,pendingRunEvent,type RunMode,type RunSnapshot} from './gameplay/RunSnapshot.js';
+import {Tank1Model} from './gameplay/Tank1Model.js';
+import {BonusRound} from './gameplay/BonusRound.js';
 import {WinFishApp} from './WinFishApp.js';
 import {OptionsDialog} from './screens/OptionsDialog.js';
 import {defaultClassicSettings,validateClassicSettings,type ClassicSettings} from './gameplay/ClassicSettings.js';
@@ -28,6 +31,7 @@ import {HatchScreen} from './screens/HatchScreen.js';
 import {loadProfile,saveProfile,completeLevel,completeBonus,completeBoss,recordBossLoss,beginBonusAdventure,beginLevelBonus,completeRepeatBoss,bonusItem,purchaseBonus,petLimit,type ClassicProfile,type ProfileStorage} from './gameplay/Profile.js';
 export interface ClassicGameOptions{
   playerName?:string;
+  persistRuns?:boolean;
   playSample?:(id:number,options?:SampleOptions)=>void;
   stopSampleGroup?:(group:string)=>void;
   stopSamples?:()=>void;
@@ -62,6 +66,7 @@ export class ClassicGame extends WinFishApp{
   private backgrounded=false;private observationSound=true;
   private musicCue:ClassicMusicName|null|undefined;private audioPaused:boolean|undefined;private musicPaused:boolean|undefined;private gameAudioPaused=false;
   private booting=false;private booted=false;
+  private lastRunSave=-1;
   constructor(renderer:Renderer,readonly resources:ResourceManager,private readonly options:ClassicGameOptions={}){
     super(renderer,resources);
     if(renderer.width!==640||renderer.height!==480)throw new Error('Classic game requires logical 640x480');
@@ -76,7 +81,7 @@ export class ClassicGame extends WinFishApp{
     this.options.onSettings?.({...settings});this.saveCheckpoint();this.syncAudio();
   }
   SetBackgrounded(hidden:boolean){
-    if(this.backgrounded===hidden)return;this.backgrounded=hidden;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();
+    if(this.backgrounded===hidden)return;this.backgrounded=hidden;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();if(hidden&&this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private stopFishVoices(){
     for(let i=0;i<20;i++)this.options.stopSampleGroup?.('fish-'+i);
@@ -117,6 +122,7 @@ export class ClassicGame extends WinFishApp{
   override UpdateFrame(){
     if(this.backgrounded&&this.GetSettings().pauseOnBlur)return;
     super.UpdateFrame();this.syncAudio();
+    if(this.options.persistRuns){const model=this.activeRun();if(model&&model.tickCount!==this.lastRunSave&&model.tickCount%180===0)this.SaveCurrentCheckpoint();}
   }
   OpenSettings(fromPause=false){
     if(this.modal||this.observing||!this.current)return false;
@@ -133,6 +139,7 @@ export class ClassicGame extends WinFishApp{
   }
   private click=()=>{const id=this.resources.GetSound('SOUND_BUTTONCLICK');if(id>=0)this.options.playSample?.(id);};
   private setScreen(screen:Widget):void{
+    this.lastRunSave=-1;
     this.stopFishVoices();
     if(this.current)this.mWidgetManager.RemoveWidget(this.current);
     this.current=screen;this.mWidgetManager.AddWidget(screen);this.syncAudio();
@@ -169,18 +176,63 @@ export class ClassicGame extends WinFishApp{
   private select(action:SelectorAction):void{
     if(action==='options'){this.OpenSettings();return;}
     if(action==='virtual-tank'){this.enterVirtual();return;}
-    if(action==='adventure'){if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();return;}
+    if(action==='adventure'){if(this.offerResume('adventure'))return;if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();return;}
     if(action==='time-trial'&&this.profile.tank<2&&!this.profile.finishedGame){
       this.notice('Not Yet!',"You'll need to complete a tank in Adventure Mode before this option becomes available.");return;
     }
-    if(action==='time-trial'){this.showTrialTanks();return;}
+    if(action==='time-trial'){if(!this.offerResume('time-trial'))this.showTrialTanks();return;}
     if(action==='hall-of-fame'){this.setScreen(new HighScoreScreen(this.resources,this.profile,this.trialRecords,()=>this.showSelector(),this.click,this.challengeRecords));this.options.onScreen?.('hall-of-fame');return;}
     if(action==='challenge'&&!this.profile.finishedGame){
       this.notice('Not Yet!',"You'll need to beat Adventure Mode before this option becomes available.");return;
     }
-    if(action==='challenge'){if(this.profile.pendingChallengeStory!==undefined)this.showStory(this.profile.pendingChallengeStory as TrialTank);else this.showTrialTanks(true);return;}
+    if(action==='challenge'){if(this.profile.pendingChallengeStory!==undefined)this.showStory(this.profile.pendingChallengeStory as TrialTank);else if(!this.offerResume('challenge'))this.showTrialTanks(true);return;}
     this.notice('Web port preview',`${action.replaceAll('-',' ')} is not implemented yet.`);
     this.options.onStatus?.(`Selected ${action}; original game logic is pending.`);
+  }
+
+
+  private activeRun(){return this.current instanceof Board?this.current.model:this.current instanceof BonusRoundScreen?this.current.model:null;}
+  private runRandom(){return this.options.random??(this.options.persistRuns?makeRunRandom():undefined);}
+  private clearRun(mode:RunMode){
+    if(!this.profile.liveRuns?.[mode])return;
+    delete this.profile.liveRuns[mode];if(!Object.keys(this.profile.liveRuns).length)delete this.profile.liveRuns;
+  }
+  /** Capture an unfinished run at an update boundary. Terminal events never
+   * leave a resumable copy behind. The entire checkpoint is one storage write. */
+  SaveCurrentCheckpoint():boolean{
+    const model=this.activeRun();
+    if(!model||!this.options.persistRuns)return this.saveCheckpoint();
+    if(model instanceof Tank1Model&&(model.won||(model as any).waiting==='gameover')||model instanceof BonusRound&&model.finished)return this.saveCheckpoint();
+    const mode:RunMode=model instanceof Tank1Model?model.mode:'adventure',previous=this.profile.liveRuns;
+    try{
+      const live={...previous,[mode]:captureRun(model)};
+      this.profile.liveRuns=validateLiveRuns(live,this.profile);
+      if(!this.saveCheckpoint()){if(previous)this.profile.liveRuns=previous;else delete this.profile.liveRuns;return false;}
+      this.lastRunSave=model.tickCount;return true;
+    }catch(e){if(previous)this.profile.liveRuns=previous;else delete this.profile.liveRuns;this.options.onStatus?.('Run checkpoint failed: '+String(e));return false;}
+  }
+  private offerResume(mode:RunMode):boolean{
+    const snapshot=this.options.persistRuns&&this.profile.liveRuns?.[mode];
+    if(!snapshot)return false;
+    const state=snapshot.state,kind=snapshot.kind==='bonus'?'Bonus Round':`Tank ${state.tank}-${state.level}`;
+    this.modal=new NoticeDialog(this.resources,'Continue Saved Game?',`${kind} has a saved game. Continue it? Choose No to start over.`,()=>{
+      this.closeModal();this.resumeRun(snapshot);
+    },'Continue',()=>{
+      this.closeModal();
+      const previous=this.profile.liveRuns;this.profile.liveRuns={...previous};this.clearRun(mode);
+      if(!this.saveCheckpoint()){this.profile.liveRuns=previous;this.notice('Save Error','Could not discard the saved game. Please try again.');return;}
+      if(mode==='adventure'){if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();}
+      else this.showTrialTanks(mode==='challenge');
+    });
+    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);return true;
+  }
+  private resumeRun(snapshot:RunSnapshot){
+    const model=restoreRun(snapshot,this.options.random??makeRunRandom(),name=>this.playSound(name));
+    if(model instanceof BonusRound){this.startShellBonus(model);return;}
+    this.virtual=null;this.trialTank=model.mode==='adventure'?null:model.tank as TrialTank;this.challengeMode=model.mode==='challenge';
+    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),undefined,model.level,model.selectedPets,model.tank,model.bossLosses,model.bonusAdventure,model.unlockedPets,petLimit(this.profile),()=>this.openPresto(),model.mode,model);
+    this.setScreen(this.board);this.options.onScreen?.('board');this.options.onStatus?.(`Restored ${model.mode} Tank ${model.tank}-${model.level} at update ${model.tickCount}.`);
+    const pending=pendingRunEvent(model);if(pending)this.tankEvent(pending);
   }
 
   /** Flush the live virtual aquarium before a local backup or session shutdown. */
@@ -277,9 +329,9 @@ export class ClassicGame extends WinFishApp{
         },petLimit(this.profile)));
       this.options.onScreen?.('pets');return;
     }
-    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,5,pets??this.profile.unlockedPets,tank,0,false,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto(),this.challengeMode?'challenge':'time-trial');
+    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.runRandom(),5,pets??this.profile.unlockedPets,tank,0,false,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto(),this.challengeMode?'challenge':'time-trial');
     this.setScreen(this.board);this.options.onScreen?.('board');this.options.onStatus?.(this.challengeMode?`Challenge Tank ${tank} — buy three egg pieces.`:`Time Trial Tank ${tank} — ${this.board.model.trialDuration/60} minutes.`);
-    this.playSound('BUBBLES');
+    this.playSound('BUBBLES');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private startTank(pets?:readonly number[]):void{
     this.closeModal();
@@ -297,13 +349,14 @@ export class ClassicGame extends WinFishApp{
       this.options.onScreen?.('pets');this.options.onStatus?.('Choose your pets.');return;
     }
     const level=this.profile.level as AdventureLevel,tank=this.profile.tank as 1|2|3|4|5;
-    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,level,pets,tank,this.profile.bossLosses??0,this.profile.finishedGame,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto());
+    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.runRandom(),level,pets,tank,this.profile.bossLosses??0,this.profile.finishedGame,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto());
     this.setScreen(this.board);
     this.options.onScreen?.('board');this.options.onStatus?.(tank===5?'Final Boss — defend your pets!':`Tank ${tank}-${level} — feed your fish, collect coins, buy three egg pieces.`);
-    this.playSound('BUBBLES');
+    this.playSound('BUBBLES');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private playSound(name:string):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id);}
   private tankEvent(event:TankEvent):void{
+    if(this.board&&(event.kind==='won'||event.kind==='gameover'||event.kind==='times-up'))this.clearRun(this.board.model.mode);
     if(event.kind==='sound'){this.playSound(event.name);return;}
     if(event.kind==='message')return;
     if(event.kind==='times-up'&&this.board?.model.timeTrial&&this.trialTank){
@@ -330,6 +383,7 @@ export class ClassicGame extends WinFishApp{
     }
     if(event.kind==='gameover'){
       if(this.board?.model.tank===5&&this.board.model.boss){const b=this.board.model.boss;recordBossLoss(this.profile,b.maxHealth-b.health);try{saveProfile(this.profile,this.options.storage);}catch{}}
+      if(this.options.persistRuns)this.saveCheckpoint();
       this.closeModal();this.notice('GAME OVER',this.board?.model.tank===5?'Oops! All of your pets have died!':'Oops! All of your fish have died!',()=>this.showSelector(),'Continue');return;
     }
     if(event.kind==='won'&&this.board){
@@ -359,13 +413,13 @@ export class ClassicGame extends WinFishApp{
     try{return saveProfile(this.profile,this.options.storage);}
     catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));return false;}
   }
-  private startShellBonus(){
+  private startShellBonus(restored?:BonusRound){
     const tank=this.profile.tank as 1|2|3|4,level=this.profile.level;
     this.board=null;
     this.setScreen(new BonusRoundScreen(this.resources,reward=>{
-      completeBonus(this.profile,reward);this.saveCheckpoint();this.showBonusResults(reward);
-    },name=>this.playSound(name),this.options.random,tank,level));
-    this.options.onScreen?.('bonus');this.options.onStatus?.('Bonus Round — collect as many shells as you can!');
+      this.clearRun('adventure');completeBonus(this.profile,reward);this.saveCheckpoint();this.showBonusResults(reward);
+    },name=>this.playSound(name),this.runRandom(),tank,level,restored));
+    this.options.onScreen?.('bonus');this.options.onStatus?.('Bonus Round — collect as many shells as you can!');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private showBonusResults(reward:number,final=false,survivors?:number,trial?:TrialResult,challenge?:ChallengeResult){
     const screen=new BonusResultsScreen(this.resources,this.profile,reward,
@@ -409,12 +463,13 @@ export class ClassicGame extends WinFishApp{
   private showTankMenu():void{
     if(!this.board||this.modal)return;
     this.board.model.setPaused(true);
+    if(this.options.persistRuns)this.SaveCurrentCheckpoint();
     this.modal=new TankMenu(this.resources,action=>{
       this.closeModal();this.click();
       if(action==='resume')this.board?.model.setPaused(false);
       else if(action==='options'){this.OpenSettings(true);}
-      else if(action==='restart'){if(this.trialTank)this.startTimeTrial(this.trialTank,this.board?.model.selectedPets);else this.startTank();}
-      else this.showSelector();
+      else if(action==='restart'){const mode=this.board?.model.mode;if(mode)this.clearRun(mode);if(this.trialTank)this.startTimeTrial(this.trialTank,this.board?.model.selectedPets);else this.startTank(this.options.persistRuns?this.board?.model.selectedPets:undefined);}
+      else {if(this.options.persistRuns&&!this.SaveCurrentCheckpoint()){this.showTankMenu();return;}this.showSelector();}
     });
     this.mWidgetManager.AddWidget(this.modal);
   }

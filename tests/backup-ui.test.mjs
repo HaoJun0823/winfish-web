@@ -2,21 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog} from '../dist/index.js';
+import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager} from '../dist/index.js';
 const script=readFileSync(new URL('../examples/classic/main.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 function fixture(){
  const map=new Map(),elements=new Map(),download={};
- const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ const storage={get length(){return map.size;},key:i=>[...map.keys()][i]??null,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
  const element=id=>{
   if(!elements.has(id))elements.set(id,{id,handlers:{},value:id==='name'?'Player':'',files:[],disabled:true,textContent:'',
-   addEventListener(event,fn){this.handlers[event]=fn;},replaceChildren(){},open:false,showModal(){this.open=true;},close(){this.open=false;},focus(){},select(){},
+   addEventListener(event,fn){this.handlers[event]=fn;},replaceChildren(){this.children=[];},appendChild(v){(this.children??=[]).push(v);},open:false,showModal(){this.open=true;},close(){this.open=false;},focus(){},select(){},
    async dispatch(event){return this.handlers[event]?.({target:this,preventDefault(){}});}});
   return elements.get(id);
  };
  const document={handlers:{},fullscreenElement:null,getElementById:element,addEventListener(event,fn){this.handlers[event]=fn;},createElement:()=>({click(){download.name=this.download;download.url=this.href;}}),async exitFullscreen(){this.fullscreenElement=null;this.handlers.fullscreenchange?.();}};
  const context=vm.createContext({document,
-   window:{localStorage:storage,addEventListener(){}},localStorage:storage,
-   exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,Blob,
+   window:{localStorage:storage,addEventListener(){},confirm:()=>true},localStorage:storage,
+   exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Blob,
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
    setTimeout(fn){fn();},console});
  vm.runInContext(script,context);
@@ -81,4 +81,26 @@ test('Observation browser controls enter, request fullscreen and exit without a 
  assert.equal(element('observe-start').disabled,true);assert.equal(element('observe-stop').disabled,false);
  document.fullscreenElement=null;document.handlers.fullscreenchange();assert.equal(calls.at(-1)[0],'end');
  assert.equal(element('observe-start').disabled,false);
+});
+
+test('Player UI creates, selects, renames, deletes with confirmation and preserves another player',async()=>{
+ const {element,storage,context}=fixture();
+ const input=element('profile-new-name'),list=element('profile-list');
+ input.value='Alice';await element('profile-create').dispatch('click');assert.equal(element('name').value,'Alice');
+ assert.equal(loadProfile('Alice',storage).shells,200);
+ saveProfile({...newProfile('Alice'),shells:500},storage);
+ input.value='Bob';await element('profile-create').dispatch('click');assert.equal(element('name').value,'Bob');
+ list.value='Alice';await list.dispatch('change');assert.equal(element('name').value,'Alice');
+ input.value='Carol';await element('profile-rename').dispatch('click');assert.equal(element('name').value,'Carol');
+ assert.equal(loadProfile('Carol',storage).shells,500);assert.deepEqual(new ProfileManager(storage).names(),['Bob','Carol']);
+ vm.runInContext('window.confirm=()=>false',context);await element('profile-delete').dispatch('click');assert.ok(new ProfileManager(storage).names().includes('Carol'));
+ vm.runInContext('window.confirm=()=>true',context);await element('profile-delete').dispatch('click');assert.deepEqual(new ProfileManager(storage).names(),['Bob']);assert.equal(element('name').value,'Bob');
+});
+test('Switching players flushes active game first; failed flush blocks all destructive actions',async()=>{
+ const {element,storage,context}=fixture();const pm=new ProfileManager(storage);pm.create('Alice');pm.create('Bob');pm.select('Alice');
+ context.stub={profile:loadProfile('Alice',storage),SaveCurrentCheckpoint(){return false;}};
+ vm.runInContext("game=stub;name.value='Alice';refreshProfiles('Alice')",context);
+ element('profile-list').value='Bob';await element('profile-list').dispatch('change');
+ assert.equal(pm.selected,'Alice');assert.match(element('profile-status').textContent,/Could not save/);
+ element('profile-new-name').value='New';await element('profile-create').dispatch('click');assert.deepEqual(pm.names(),['Alice','Bob']);
 });

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {validateVirtualTank,type VirtualTankData} from './VirtualTank.js';
+import {validateLiveRuns,type LiveRuns} from './RunSnapshot.js';
 import {validateClassicSettings,type ClassicSettings} from './ClassicSettings.js';
 import type {SelectorProfile} from '../screens/GameSelector.js';
 export interface ClassicProfile extends SelectorProfile{
-  virtualTank?:VirtualTankData;settings?:ClassicSettings;
+  virtualTank?:VirtualTankData;settings?:ClassicSettings;liveRuns?:LiveRuns;
   unlockedPets:number[];bossLosses?:number;bossCasualties?:number[];
   cyraxWins?:number;bonusItemId?:number;pendingBonus?:boolean;timeTrialScores?:number[];challengeScores?:number[];challengeCleared?:boolean[];stories?:number[];pendingChallengeStory?:number;
 }
@@ -35,7 +36,7 @@ export function purchaseBonus(p:ClassicProfile,expected=p.bonusItemId??0):boolea
 }
 export function loadProfile(name:string,storage?:ProfileStorage):ClassicProfile{
   if(!storage)return newProfile(name);
-  const raw=storage.getItem(profileKey(name));if(!raw)return newProfile(name);
+  const raw=storage.getItem(profileKey(name));if(raw===null)return newProfile(name);
   const value=JSON.parse(raw);if(!value||typeof value!=='object')throw Error('Invalid profile');const finish=value?.finishedGame===true,shop=value?.bonusItemId??0;
   const validLevel=finish?([1,2,3,4].includes(value.tank)&&[1,2,3,4,5].includes(value.level)||value.tank===5&&[1,2].includes(value.level)):
     ([1,2,3].includes(value.tank)&&[1,2,3,4,5,6].includes(value.level)||value.tank===4&&[1,2,3,4,5].includes(value.level)||value.tank===5&&value.level===1);
@@ -58,6 +59,7 @@ export function loadProfile(name:string,storage?:ProfileStorage):ClassicProfile{
   for(const k of ['bossLosses','bossCasualties','cyraxWins','bonusItemId','pendingBonus','timeTrialScores','challengeScores','challengeCleared','stories','pendingChallengeStory'] as const)if(value[k]!==undefined)Object.assign(result,{[k]:value[k]});
   if(value.settings!==undefined)result.settings=validateClassicSettings(value.settings);
   if(value.virtualTank!==undefined)result.virtualTank=validateVirtualTank(value.virtualTank,result);
+  if(value.liveRuns!==undefined)result.liveRuns=validateLiveRuns(value.liveRuns,result);
   return result;
 }
 export function saveProfile(profile:ClassicProfile,storage?:ProfileStorage):boolean{

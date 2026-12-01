@@ -14,6 +14,7 @@ class ShopButton extends ButtonWidget{
     this.mOverImage=resources.GetImageThrow('IMAGE_MENUBTNO');
     this.mDownImage=resources.GetImageThrow('IMAGE_MENUBTND2');
   }
+  finishReveal(){this.unlockTicks=0;}
   override Update(){if(!this.board.paused){super.Update();if(this.unlockTicks>0)this.unlockTicks--;}}
   override Draw(g:Graphics){
     const im=(name:string)=>this.resources.GetImageThrow('IMAGE_'+name);
@@ -50,20 +51,21 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure'){
-    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit,mode);
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure',restored?:Tank1Model){
+    super();this.Resize(0,0,640,480);this.model=restored??new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit,mode);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
-    b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
+    b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);if(restored)this.syncSlots(true);
   }
   private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
   private flush(){for(const event of this.model.drainEvents())this.event(event);}
   override Update(){
     if(!this.mIsDown)this.model.pointerUp();
-    this.model.tick();
+    this.model.tick();this.syncSlots();this.flush();this.MarkDirty();
+  }
+  private syncSlots(restored=false){
     for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[1,this.model.breederUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[4,this.model.oscarUnlocked],[5,this.model.potionUnlocked],[6,this.model.pentaUnlocked],[7,this.model.grubberUnlocked],[8,this.model.gekkoUnlocked],[9,this.model.ultraUnlocked],[10,this.model.weaponUnlocked],[11,this.model.eggUnlocked]] as const){
-      if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);}
+      if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);if(restored)b.finishReveal();}
     }
-    this.flush();this.MarkDirty();
   }
   override MouseDown(x:number,y:number,count=1){if(count<0){if(this.model.rightClick(x,y))this.openPresto?.();}else this.model.pointerDown(x,y);this.flush();}
   override MouseDrag(x:number,y:number){this.model.pointerMove(x,y);}

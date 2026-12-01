@@ -238,3 +238,6 @@ A category fixture also used the wrong deterministic selection seed;
 the fixture was corrected against the source category rule.
 Final evidence is in `verification/v0.19.0-resource-audit.json`
 and `verification/v0.19.0-music-decode.json`.
+
+## v0.20.0 follow-up
+The local player directory and unfinished nonvirtual run snapshots are implemented. See [live runs and profiles](live-runs-profiles.md) for current scope and remaining native save compatibility limits.

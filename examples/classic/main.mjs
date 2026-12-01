@@ -1,26 +1,69 @@
 import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,ButtonWidget} from 'poplib-web';
-import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,defaultClassicSettings} from '/dist/index.js';
+import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,defaultClassicSettings,ProfileManager} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
 let renderer,game,resources,sounds,music,settings,fishSongs,busy=false,pendingSave=null,storyText,fishBios,saveReadVersion=0,bioReadVersion=0;
+const profiles=new ProfileManager(localStorage),profileList=$('profile-list'),profileInput=$('profile-new-name'),profileStatus=$('profile-status');
 const audioStatus=$('audio-status');
 const dataStatus=$('data-status'),preview=$('save-preview'),apply=$('apply-save'),cancel=$('cancel-save');
 const playerName=()=>game?.profile.name??(name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player');
+const profileMessage=s=>{profileStatus.textContent=s;};
 const dataMessage=s=>{dataStatus.textContent=s;};
+
+function refreshProfiles(preferred=profiles.selected??playerName()){
+ const entries=profiles.entries();profileList.replaceChildren();
+ const blank=document.createElement('option');blank.value='';blank.textContent=entries.length?'Choose saved player':'No saved players';profileList.appendChild(blank);
+ for(const entry of entries){
+  const o=document.createElement('option');o.value=entry.name;o.textContent=entry.profile?`${entry.name} — Tank ${entry.profile.tank}-${entry.profile.level} (${entry.profile.shells} shells)${entry.profile.liveRuns?' • saved run':''}`:`${entry.name} — unreadable save`;
+  profileList.appendChild(o);
+ }
+ profileList.value=entries.some(e=>e.name===preferred)?preferred:'';
+ $('profile-rename').disabled=$('profile-delete').disabled=!profileList.value||busy;
+ $('profile-create').disabled=profileList.disabled=busy;
+}
+function flushSession(){
+ if(!game)return;
+ if(!game.SaveCurrentCheckpoint())throw Error('Could not save the running game. Export a backup or free storage before switching players.');
+}
+function switchPlayer(profile){
+ dispose(false);name.value=profile.name;clearPending();refreshProfiles(profile.name);
+ message('Player selected. Load the classic game to continue.');
+}
+profileList.addEventListener('change',()=>{
+ if(busy||!profileList.value)return;try{flushSession();switchPlayer(profiles.select(profileList.value));profileMessage('Selected '+name.value+'.');}catch(e){profileMessage(String(e));refreshProfiles(playerName());}
+});
+$('profile-create').addEventListener('click',()=>{
+ if(busy)return;try{flushSession();const p=profiles.create(profileInput.value);switchPlayer(p);profileInput.value='';profileMessage('Created '+p.name+'.');}catch(e){profileMessage(String(e));}
+});
+$('profile-rename').addEventListener('click',()=>{
+ if(busy||!profileList.value)return;try{flushSession();const p=profiles.rename(profileList.value,profileInput.value);switchPlayer(p);profileInput.value='';profileMessage('Renamed player to '+p.name+'. Shared historical leaderboard names are unchanged.');}catch(e){profileMessage(String(e));}
+});
+$('profile-delete').addEventListener('click',()=>{
+ if(busy||!profileList.value)return;
+ const target=profileList.value;if(!window.confirm(`Delete ${target} and all their saved progress? Shared leaderboard entries will remain. Export first if you want a backup.`))return;
+ try{
+  if(game&&game.profile.name!==target)flushSession();
+  const next=profiles.delete(target);
+  if(game?.profile.name===target)dispose(false);
+  name.value=game?.profile.name??next??'Player';clearPending();refreshProfiles(game?.profile.name??next??'');profileMessage('Deleted '+target+'.');
+ }catch(e){profileMessage(String(e));}
+});
+$('save-now').addEventListener('click',()=>{if(busy)return;try{if(!game)throw Error('Load a player first.');flushSession();refreshProfiles(playerName());dataMessage('Checkpoint saved locally.');}catch(e){dataMessage('Save failed: '+e.message);}});
+try{if(profiles.selected)name.value=profiles.selected;refreshProfiles();}catch(e){profileMessage('Player list unavailable: '+e.message);}
 function clearPending(){saveReadVersion++;pendingSave=null;preview.textContent='';apply.disabled=cancel.disabled=true;$('import-save').value='';}
-$('export-save').addEventListener('click',()=>{try{
- game?.SaveVirtualCheckpoint();const b=exportBackup(playerName(),localStorage),url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));
+$('export-save').addEventListener('click',()=>{if(busy)return;try{
+ flushSession();const b=exportBackup(playerName(),localStorage),url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='winfish-'+b.profile.name.replace(/[^a-z0-9_-]/gi,'_')+'-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
- dataMessage('Saved checkpoint exported (not the current unfinished tank).');
+ dataMessage('Saved checkpoint exported, including unfinished runs.');
 }catch(e){dataMessage('Export failed: '+e.message);}});
 $('import-save').addEventListener('change',async e=>{const file=e.target.files[0];clearPending();const request=saveReadVersion;if(!file)return;try{
  if(file.size>1024*1024)throw Error('Backup exceeds 1 MiB');const b=parseBackup(await file.text());if(request!==saveReadVersion)return;pendingSave=JSON.stringify(b);
- preview.textContent=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nHidden fish: ${b.profile.virtualTank?.fish.filter(f=>f.hidden).length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nAudio settings: ${b.profile.settings?Math.round(b.profile.settings.musicVolume*100)+'% music / '+Math.round(b.profile.settings.sfxVolume*100)+'% SFX':'defaults'}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
+ preview.textContent=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nHidden fish: ${b.profile.virtualTank?.fish.filter(f=>f.hidden).length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nSaved runs: ${Object.keys(b.profile.liveRuns??{}).join(', ')||'None'}\nAudio settings: ${b.profile.settings?Math.round(b.profile.settings.musicVolume*100)+'% music / '+Math.round(b.profile.settings.sfxVolume*100)+'% SFX':'defaults'}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
  apply.disabled=cancel.disabled=false;dataMessage('Backup validated. Confirm to import.');
 }catch(e){if(request===saveReadVersion)dataMessage('Import rejected: '+e.message);}});
 cancel.addEventListener('click',()=>{clearPending();dataMessage('Import cancelled. No saved data changed.');});
 apply.addEventListener('click',()=>{if(!pendingSave||busy)return;try{
- const b=importBackup(pendingSave,localStorage);dispose(false);name.value=b.profile.name;clearPending();dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
+ if(game&&game.profile.name!==parseBackup(pendingSave).profile.name)flushSession();const b=importBackup(pendingSave,localStorage);dispose(false);name.value=b.profile.name;try{profiles.select(b.profile.name);}catch(e){profileMessage('Imported player; selection preference could not be stored: '+e.message);}clearPending();refreshProfiles(b.profile.name);dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
 }catch(e){dataMessage('Import failed: '+e.message);}});
 $('story-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{
  if(file.size>128*1024)throw Error('Story file exceeds 128 KiB');storyText=parseStoryText(await file.text());dataMessage('33 original stories loaded for the next game session.');
@@ -90,7 +133,7 @@ function toggleFullscreen(){
 
 function dispose(flush=true){
  finishFishName(null);if(game?.IsObserving())game.EndObservation();screenChanged('disposed');
- if(flush)game?.SaveVirtualCheckpoint();
+ if(flush)game?.SaveCurrentCheckpoint();
  if(game)game.Stop();
  if(renderer)renderer.render([]);
  resources?.Dispose();sounds?.Dispose();music?.Dispose();
@@ -102,9 +145,10 @@ function dispose(flush=true){
 folder.addEventListener('change',()=>{boot.disabled=busy||!folder.files.length;});
 boot.addEventListener('click',async()=>{
  if(busy||!folder.files.length)return;
- busy=true;boot.disabled=folder.disabled=name.disabled=true;
+ busy=true;boot.disabled=folder.disabled=name.disabled=true;refreshProfiles(playerName());
  try{
-  dispose();message('Initializing renderer…');
+  try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
+  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;refreshProfiles(selected.name);message('Initializing renderer…');
   const source=new DirectoryAssetSource(folder.files);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
   // Construct/resume audio inside the initial trusted click, before renderer awaits.
@@ -119,7 +163,7 @@ boot.addEventListener('click',async()=>{
   $('game').appendChild(renderer.canvas);
   resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
   game=new ClassicGame(renderer,resources,{storage:window.localStorage,
-    playerName:name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player',storyText,fishBios,fishSongs,
+    playerName:selected.name,persistRuns:true,storyText,fishBios,fishSongs,
     requestFishName:requestFishName,
     playSample:(id,opts)=>sounds.PlaySample(id,opts),stopSampleGroup:group=>sounds.StopGroup(group),stopSamples:()=>sounds.StopAll(),
     onMusic:cue=>music.Play(cue?classicMusicCue(cue):null),onMusicPause:paused=>music.SetPaused(paused),onAudioPause:paused=>sounds.SetPaused(paused),onSettings:applySettings,toggleFullscreen,onStatus:message,
@@ -138,6 +182,6 @@ boot.addEventListener('click',async()=>{
   });
   await game.Boot(()=>game.Start());
  }catch(e){message('Startup failed: '+(e?.message??String(e)));try{dispose();}catch(err){console.error(err);}}
- finally{busy=false;folder.disabled=name.disabled=false;boot.disabled=!folder.files.length;}
+ finally{busy=false;folder.disabled=name.disabled=false;boot.disabled=!folder.files.length;try{refreshProfiles(playerName());}catch(e){profileMessage(String(e));}}
 });
 window.addEventListener('pagehide',()=>{if(!busy)dispose();},{once:true});

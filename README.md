@@ -56,7 +56,7 @@ python3 tools/audit_winfish.py ../WinFish-master.zip
 - TitleScreen, GameSelector and a simple notice dialog are implemented.
 - Tank 1-1 economy, feeding, growth, coin collection and victory are connected.
 - Tank 1-2 economy, Stinky, weak Sylv, laser combat, food upgrades, both hatching screens and versioned local progression checkpoints are connected.
-- The browser stores completed-level progress by player name in localStorage. A new name starts fresh. Reloading or leaving an unfinished tank restarts that tank; this is not a native binary save or a mid-tank snapshot.
+- The browser stores completed progress and unfinished Adventure, Time Trial, Challenge and bonus runs per local player. New players start fresh. Resume from the selector; saves use the validated Web JSON format, not the native binary save.
 - Tank 1-3 economy, Niko, Oscar, strong Sylv, weapon upgrades and Itchy hatching are connected.
 - Tank 1-4 and 1-5 gameplay, five pet hatches, original-art pet selection, multiple invaders, and Tank 1-6 bonus scoring and progression are connected.
 - Bonus results use original artwork and the sequential purchase flow. The native animation and precise UI parity remain pending.
@@ -107,7 +107,7 @@ confirm replaces only that profile plus the two shared local leaderboards,
 and stops the current session. Load the game again with your own resources.
 Keep an exported backup before replacing data.
 
-Virtual Tank ownership, active food/shell objects, position and care data are included. Unfinished Adventure, Time Trial and Challenge boards and original game binaries are not yet serialized. The JSON format is validated but is not a
+Virtual Tank ownership, active food/shell objects, position and care data are included. The optional liveRuns field also serializes unfinished Adventure, Time Trial, Challenge and shell bonus boards. Original game binaries are not included. The JSON format is validated but is not a
 signed or cheat-proof online account format.
 
 To use the original story prose rather than the included short synopses,
@@ -204,3 +204,23 @@ the game still loads and uses SFX and local fish songs. Press
 Enable audio if browser autoplay is blocked. See
 [Audio and settings](docs/audio-settings.md) for the 12 cue
 mappings, source references and remaining fidelity limitations.
+
+
+## Player profiles and live runs (v0.20.0)
+
+The setup page lists existing local players, and provides create,
+rename and delete controls. Player progress, settings, Virtual
+Tank and unfinished modes are separate per player; the local
+leaderboards remain shared. Selecting another player first saves
+the current game. The browser's Save now and Export save controls
+include the current unfinished board, and the game also saves every
+180 updates and when returning to the main menu.
+
+Choose Adventure, Time Trial or Challenge to resume its saved run
+or explicitly start over. Adventure includes Bonus Adventure and
+shell bonus rounds. JSON backup includes stable entity references
+and the serializable Web RNG for exact continuation of the modeled
+simulation. This is not a native WinFish binary save importer.
+
+See [Player profiles and live runs](docs/live-runs-profiles.md)
+for format, lifecycle, validation, compatibility and limits.

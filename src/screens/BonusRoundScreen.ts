@@ -3,8 +3,8 @@ import {Widget,Graphics,ResourceManager,Color} from 'poplib-web';
 import {BonusRound} from '../gameplay/BonusRound.js';
 export class BonusRoundScreen extends Widget{
   readonly model:BonusRound;private completed=false;
-  constructor(private readonly res:ResourceManager,private readonly done:(reward:number)=>void,sound:(name:string)=>void,random?:()=>number,tank:1|2|3|4=1,level=6){
-    super();this.Resize(0,0,640,480);this.model=new BonusRound(random,sound,tank,level);
+  constructor(private readonly res:ResourceManager,private readonly done:(reward:number)=>void,sound:(name:string)=>void,random?:()=>number,tank:1|2|3|4=1,level=6,restored?:BonusRound){
+    super();this.Resize(0,0,640,480);this.model=restored??new BonusRound(random,sound,tank,level);
   }
   override MouseDown(x:number,y:number){this.model.click(x,y);}
   override Update(){this.model.tick();this.MarkDirty();if(this.model.finished&&!this.completed){this.completed=true;this.done(this.model.reward);}}

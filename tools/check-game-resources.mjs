@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
@@ -50,7 +50,25 @@ else{
  const storyText=process.argv[3]?parseStoryText(await readFile(process.argv[3],'utf8')):undefined;
  let virtualNow=new Date(2026,0,15,12).getTime(),nextFishName=null;
  const game=new ClassicGame(renderer,manager,{random,storage,storyText,now:()=>virtualNow,requestFishName:(initial,done)=>{done(nextFishName??initial);nextFishName=null;}});
+
  await game.Boot();
+ const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
+ const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;
+ game.Step=delta=>{
+   const count=baseStep(delta),screen=game.mWidgetManager.mWidgets[0],m=screen instanceof Board||screen instanceof BonusRoundScreen?screen.model:null;
+   if(m&&!(m instanceof Tank1Model&&(m.won||m.waiting==='gameover'))&&!(m instanceof BonusRound&&m.finished)&&
+     (m!==previousModel||m.tickCount%600===0&&m.tickCount!==previousTick)){
+     try{
+      const snap=captureRun(m),back=captureRun(restoreRun(snap,()=>0));
+      assert.deepEqual(back,snap);
+      runProbes.count++;const k=snap.kind==='bonus'?'bonus':m.mode;runProbes.kinds[k]=(runProbes.kinds[k]??0)+1;
+      runProbes.maxBytes=Math.max(runProbes.maxBytes,JSON.stringify(snap).length);
+      for(const e of snap.entities)probeTags.add(e.tag);
+     }catch(e){throw Error(`Live snapshot probe ${m.mode??'bonus'} ${m.tank}-${m.level} tick ${m.tickCount}: ${e.message}`);}
+     previousModel=m;previousTick=m.tickCount;
+   }
+   return count;
+ };
  const wm=game.mWidgetManager,title=wm.mWidgets[0];
  assert.ok(title instanceof TitleScreen);
  for(let i=0;i<110;i++)game.Step(28);
@@ -1195,6 +1213,110 @@ else{
    audioSettingsResult={originalSongs:library.size,noteRecords:notes,scheduledNotes:scheduled,longestMs:duration,realSongStarted:started,scheduledSampleEvents:samples.length,settings:ag.GetSettings(),cueTransitions:cues,backgroundPause:'passed',optionsUI:'passed',songPauseBackup:'passed'};
    audioManager.Dispose();
  }
+
+ let liveRunResult;
+ {
+   // Separate profile storage. The already-loaded original ResourceManager is
+   // shared across fresh ClassicGame controllers, as if the host had reloaded
+   // local textures. No assets or funded balance enter the cumulative Player.
+   const localMap=new Map(),local={get length(){return localMap.size;},key:i=>[...localMap.keys()][i]??null,getItem:k=>localMap.get(k)??null,setItem:(k,v)=>localMap.set(k,v),removeItem:k=>localMap.delete(k)};
+   const profiles=new ProfileManager(local),fresh=profiles.create('FreshSaver');
+   const funded={...profiles.create('LiveSaver'),tank:1,level:1,finishedGame:true,cyraxWins:1,bonusItemId:6,unlockedPets:Array.from({length:24},(_,i)=>i),challengeCleared:[true,true,true,true]};
+   saveProfile(funded,local);profiles.select('FreshSaver');
+   const logs=[],rr=new RecordingRenderer(640,480);
+   let g,wm;
+   const open=name=>{
+     g=new ClassicGame(rr,manager,{playerName:name,storage:local,persistRuns:true,random:makeRunRandom(2026),onStatus:s=>logs.push(s)});
+     g.booted=true;g.showSelector();wm=g.mWidgetManager;
+     assert.ok(wm.mWidgets[0] instanceof GameSelector);return g;
+   };
+   const click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);};
+   const step=(n=1)=>{for(let i=0;i<n;i++)g.Step(28);};
+   const pick=()=>{assert.ok(wm.mWidgets[0] instanceof PetsScreen);for(const p of [[70,163],[70,329],[470,329],[164,163]])click(...p);click(318,264);assert.ok(wm.mWidgets[0] instanceof Board);};
+   const ordinaryFeed=m=>{
+     for(const c of [...m.coins])if(!c.collected&&!c.removed)click(c.x+36,c.y+36);
+     const f=m.livestock.find(f=>f.hunger<500&&!f.dead);
+     if(f&&m.food.length<m.foodLimit)click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));
+   };
+   const menuExit=()=>{click(575,16);assert.ok(wm.mWidgets.at(-1) instanceof TankMenu);click(320,321);assert.ok(wm.mWidgets[0] instanceof GameSelector);};
+   const resume=(x,y,saved)=>{
+     click(x,y);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);
+     click(245,330);assert.deepEqual(captureRun(wm.mWidgets[0].model),saved);
+   };
+   open('FreshSaver');click(465,80);assert.ok(wm.mWidgets[0] instanceof Board);
+   for(let i=0;i<250;i++){ordinaryFeed(wm.mWidgets[0].model);step();}
+   const first=wm.mWidgets[0].model;
+   assert.equal(loadProfile('FreshSaver',local).liveRuns.adventure.state.tickCount,180);
+   assert.ok(g.SaveCurrentCheckpoint());const firstSave=loadProfile('FreshSaver',local).liveRuns.adventure;
+   assert.equal(firstSave.state.tickCount,250);assert.deepEqual(firstSave,captureRun(first));
+   // A fresh controller reloads the precise model before the next tick.
+   open('FreshSaver');resume(465,80,firstSave);
+   const restored=wm.mWidgets[0].model;step();first.tick();first.drainEvents();assert.deepEqual(captureRun(restored),captureRun(first));
+   // Exit via pause menu and confirm saved progress.
+   menuExit();const savedFresh=loadProfile('FreshSaver',local);assert.equal(savedFresh.liveRuns.adventure.state.tickCount,251);
+   // Other player starts separate mode slots; no shell or progress leakage.
+   profiles.select('LiveSaver');open('LiveSaver');click(465,80);pick();
+   for(let i=0;i<400;i++){ordinaryFeed(wm.mWidgets[0].model);step();}
+   menuExit();const adventure=loadProfile('LiveSaver',local).liveRuns.adventure;
+   assert.equal(adventure.state.mode,'adventure');assert.equal(adventure.state.bonusAdventure,true);
+   click(465,165);assert.ok(wm.mWidgets[0] instanceof TankScreen);click(180,218);pick();
+   for(let i=0;i<260;i++){ordinaryFeed(wm.mWidgets[0].model);step();}
+   menuExit();const trial=loadProfile('LiveSaver',local).liveRuns['time-trial'];
+   click(465,237);assert.ok(wm.mWidgets[0] instanceof TankScreen);click(180,218);pick();
+   for(let i=0;i<260;i++){ordinaryFeed(wm.mWidgets[0].model);step();}
+   menuExit();const challenge=loadProfile('LiveSaver',local).liveRuns.challenge;
+   const all=exportBackup('LiveSaver',local);
+   assert.deepEqual(Object.keys(all.profile.liveRuns).sort(),['adventure','challenge','time-trial']);
+   const copyMap=new Map(),copy={getItem:k=>copyMap.get(k)??null,setItem:(k,v)=>copyMap.set(k,v),removeItem:k=>copyMap.delete(k)};
+   importBackup(JSON.stringify(all),copy);assert.deepEqual(exportBackup('LiveSaver',copy),all);
+   // Restore all three via real selector dialogs and then continue at least
+   // one tick. No unselected mode is overwritten by another.
+   open('LiveSaver');resume(465,237,challenge);step();menuExit();
+   resume(465,165,trial);step();menuExit();
+   resume(465,80,adventure);step();menuExit();
+   assert.deepEqual(loadProfile('FreshSaver',local),savedFresh);
+   // Target the terminal boundary to prove result credit and slot invalidation.
+   const before=loadProfile('LiveSaver',local),trialBefore=before.liveRuns['time-trial'];
+   resume(465,165,trialBefore);
+   const t=wm.mWidgets[0].model;t.tickCount=Math.ceil((t.trialDuration+1)*1000/28)-1;
+   step();assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);
+   assert.equal(loadProfile('LiveSaver',local).liveRuns['time-trial'],undefined);
+   const rewarded=loadProfile('LiveSaver',local).shells;
+   assert.ok(g.SaveCurrentCheckpoint());assert.equal(loadProfile('LiveSaver',local).shells,rewarded);
+   click(320,330);step(35);assert.ok(wm.mWidgets[0] instanceof BonusResultsScreen);
+   click(320,458);assert.ok(wm.mWidgets[0] instanceof GameSelector);
+   // Resume Adventure and decline the stored run, then play a new run.
+   click(465,80);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(390,330);pick();
+   assert.equal(wm.mWidgets[0].model.tickCount,0);
+   assert.equal(loadProfile('LiveSaver',local).liveRuns.adventure.state.tickCount,0);
+   // Target the completed nonterminal board boundary to enter a real Bonus
+   // Adventure shell round, then save & restore while a shell is in flight.
+   const a=wm.mWidgets[0].model;
+   a.eggUnlocked=true;a.eggPieces=2;a.money=a.eggPrice+100;
+   a.buyEgg();step();assert.ok(wm.mWidgets[0] instanceof BonusRoundScreen);
+   click(320,240);step(70);
+   const b=wm.mWidgets[0].model;assert.ok(b.shells.length);
+   const shell=b.shells.find(s=>!s.collected&&!s.removed);
+   click(shell.x+30,shell.y+30);step(2);
+   assert.ok(g.SaveCurrentCheckpoint());const bonus=loadProfile('LiveSaver',local).liveRuns.adventure;
+   assert.equal(bonus.kind,'bonus');assert.ok(bonus.entities.some(n=>n.tag==='BonusShell'&&n.state.collected));
+   open('LiveSaver');resume(465,80,bonus);step(30);
+   // Save state of current bonus then rename the profile; the graph remains intact.
+   assert.ok(g.SaveCurrentCheckpoint());const preRename=loadProfile('LiveSaver',local);
+   const renamed=profiles.rename('LiveSaver','RenamedSaver');
+   assert.deepEqual(renamed.liveRuns,preRename.liveRuns);assert.equal(local.getItem(profileKey('LiveSaver')),null);
+   open('RenamedSaver');resume(465,80,renamed.liveRuns.adventure);
+   assert.deepEqual(loadProfile('FreshSaver',local),savedFresh);
+   // A complete bonus run is resolved once, clearing its slot.
+   const br=wm.mWidgets[0].model;br.tickCount=br.startedAt+Math.ceil((br.seconds+1)*1000/28);br.shells=[];br.emptyTicks=100;
+   const shellsBefore=g.profile.shells,bonusReward=br.reward;step();
+   assert.ok(wm.mWidgets[0] instanceof BonusResultsScreen);
+   assert.equal(loadProfile('RenamedSaver',local).liveRuns?.adventure,undefined);
+   assert.equal(loadProfile('RenamedSaver',local).shells,shellsBefore+bonusReward);
+   assert.ok(g.SaveCurrentCheckpoint());assert.equal(loadProfile('RenamedSaver',local).shells,shellsBefore+bonusReward);
+   assert.ok(!logs.some(s=>s.includes('checkpoint failed')),logs.join('\n'));
+   liveRunResult={fixture:'separate completed-profile fixture plus fresh player; terminal boundaries accelerated',freshTick:firstSave.state.tickCount,autosaveTick:180,modeSlots:Object.keys(all.profile.liveRuns).sort(),modeTicks:{adventure:adventure.state.tickCount,trial:trial.state.tickCount,challenge:challenge.state.tickCount},backupBytes:JSON.stringify(all).length,profileIsolation:'passed',rename:'passed',resume:'passed',discard:'passed',terminalClearing:'passed',bonusResume:'passed',bonusReward};
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -1203,7 +1325,8 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ runProbes.entityTags=[...probeTags].sort();
+ console.log(JSON.stringify({classicBoot:'passed',runProbes,titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,liveRunResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

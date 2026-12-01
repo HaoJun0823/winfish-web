@@ -39,3 +39,5 @@ export * from './gameplay/FishSongs.js';
 export * from './gameplay/ClassicMusic.js';
 export * from './gameplay/ClassicSettings.js';
 export * from './screens/OptionsDialog.js';
+export * from './gameplay/RunSnapshot.js';
+export * from './gameplay/ProfileManager.js';

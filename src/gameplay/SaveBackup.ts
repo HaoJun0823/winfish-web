@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {loadProfile,profileKey,type ClassicProfile,type ProfileStorage} from './Profile.js';
+import {storedProfileNames,MAX_PROFILES,type ProfileDirectoryStorage} from './ProfileManager.js';
 import {loadTrialRecords,type TrialRecords} from './TimeTrial.js';
 import {loadChallengeRecords} from './Challenge.js';
 const TRIAL='winfish-web:time-trial-scores:v1',CHALLENGE='winfish-web:challenge-scores:v1';
@@ -9,8 +10,9 @@ export interface SaveBackup{
   profile:ClassicProfile;timeTrialRecords:TrialRecords;challengeRecords:TrialRecords;
 }
 export function exportBackup(name:string,storage:ProfileStorage):SaveBackup{
-  return {format:'winfish-web-checkpoint',version:1,profile:loadProfile(name,storage),
+  const b:SaveBackup={format:'winfish-web-checkpoint',version:1,profile:loadProfile(name,storage),
     timeTrialRecords:loadTrialRecords(storage),challengeRecords:loadChallengeRecords(storage)};
+  if(JSON.stringify(b).length>1024*1024)throw Error('Backup exceeds 1 MiB');return b;
 }
 function parseRecords(raw:unknown,descending:boolean):TrialRecords{
  if(!Array.isArray(raw)||raw.length!==4||!raw.every(a=>Array.isArray(a)&&a.length<=5&&a.every(e=>e&&typeof e.name==='string'&&e.name.length>0&&e.name.length<=64&&Number.isSafeInteger(e.score)&&e.score>=0&&e.score<=9999999)))throw Error('Invalid backup leaderboard');
@@ -27,7 +29,14 @@ export function parseBackup(text:string):SaveBackup{
  return {format:'winfish-web-checkpoint',version:1,profile:p,timeTrialRecords,challengeRecords};
 }
 export function importBackup(text:string,storage:BackupStorage):SaveBackup{
+
  const b=parseBackup(text);
+ const directory=storage as Partial<ProfileDirectoryStorage>;
+ if(typeof directory.length==='number'&&typeof directory.key==='function'){
+  const names=storedProfileNames(directory as ProfileDirectoryStorage);
+  if(!names.includes(b.profile.name)&&names.some(n=>n.toLowerCase()===b.profile.name.toLowerCase()))throw Error('Backup name conflicts with an existing player; rename that player first.');
+  if(!names.includes(b.profile.name)&&names.length>=MAX_PROFILES)throw Error('Player limit reached. Export and delete an unwanted player first.');
+ }
  const changes:[string,string][]=[
    [profileKey(b.profile.name),JSON.stringify({version:1,...b.profile})],
    [TRIAL,JSON.stringify(b.timeTrialRecords)],

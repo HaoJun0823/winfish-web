@@ -847,5 +847,8 @@
   "Fullscreen unavailable. Using expanded view.": "无法进入系统全屏，已切换为最大化游戏画面。",
   "Persistent storage is unavailable. Export your save before closing this page.": "当前浏览器无法使用持久存储。关闭页面前请导出存档。",
   "The original game is required.": "运行需要原版游戏。",
-  "Get Insaniquarium Deluxe on Steam": "在 Steam 获取正版《怪怪水族馆》"
+  "Get Insaniquarium Deluxe on Steam": "在 Steam 获取正版《怪怪水族馆》",
+  "SELECT": "选择",
+  "FOOD": "食物",
+  "CLOSE": "关闭"
 }

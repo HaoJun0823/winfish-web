@@ -1022,10 +1022,22 @@ else{
    }
    assert.ok(warning);assert.ok(m.data.combat.alien);const kind=m.data.combat.alien.kind;assert.equal(kind,'destructor');
    art=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+VT_ALIEN_ART[kind]));
+   let selectorUsed=false;
    for(let i=0;i<250;i++){
-     if(!m.data.food.some(f=>f.diet==='guppy'))vc(318,32);
+     if(!m.data.food.some(f=>f.diet==='guppy')){
+       vc(318,32);
+       const selector=vw.mWidgets[0].mWidgets.find(w=>Array.isArray(w.diets));
+       assert.ok(selector,'Native multi-food selector must open for an active non-Gus alien');
+       const index=selector.diets.indexOf('guppy');
+       assert.ok(index>=0);
+       const x=300-selector.diets.length*28+index*56+25;
+       const before=m.data.food.length;
+       vc(x,65+27);assert.equal(m.data.food.length,before+1);assert.ok(m.data.food.some(f=>f.diet==='guppy'));
+       vc(580,90);assert.ok(!vw.mWidgets[0].mWidgets.includes(selector));selectorUsed=true;
+     }
      step();projectiles||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_MISSILE'));
    }
+   assert.ok(selectorUsed);
    assert.ok(art&&projectiles);
    // Persist a genuinely active encounter, including its missiles and morph.
    vg.SaveVirtualCheckpoint();const backed=exportBackup('CombatFixture',local),copy=new Map(),dest={getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)};
@@ -1043,7 +1055,7 @@ else{
    assert.ok(earned>=5);assert.equal(vg.profile.shells,before+earned);
    vg.SaveVirtualCheckpoint();const saved=loadProfile('CombatFixture',local);
    assert.equal(saved.virtualTank.combat.wins,1);assert.equal(saved.virtualTank.fish.length,2);assert.equal(saved.virtualTank.prestoForm,6);
-   virtualCombatResult={fixture:'separate funded 100000-shell profile',kind,shots,warning,projectiles,earned,fish:saved.virtualTank.fish.length,prestoForm:saved.virtualTank.prestoForm,activeBackup:'passed',wins:1};
+   virtualCombatResult={fixture:'separate funded 100000-shell profile',kind,shots,warning,projectiles,selectorUsed,earned,fish:saved.virtualTank.fish.length,prestoForm:saved.virtualTank.prestoForm,activeBackup:'passed',wins:1};
  }
 
  let virtualRareResult;

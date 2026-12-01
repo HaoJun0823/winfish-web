@@ -1,0 +1,125 @@
+{
+  "baseline": {
+    "game": "ce188d0467ea6e026055ebf6b9d452558277b20e",
+    "framework": "7caea613bad54483b212e101df6923251771d078"
+  },
+  "versions": {
+    "game": "0.25.2",
+    "framework": "0.6.2"
+  },
+  "unitTests": {
+    "game": {
+      "passed": 295,
+      "total": 295
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "loaded": 326,
+    "definitions": 326,
+    "restoreProbes": 1277,
+    "changedPreviousFields": [
+      "virtualCombatResult",
+      "virtualResult"
+    ],
+    "selectorUsed": true,
+    "visualFeedback": {
+      "maskResults": [
+        {
+          "id": "TITLEPAGEMASK",
+          "width": 202,
+          "height": 67,
+          "pixels": 13534
+        },
+        {
+          "id": "TANKMASK1",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK2",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK3",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK4",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK5",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK6",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        }
+      ],
+      "maskPixels": 320734,
+      "helpFrames": 192
+    }
+  },
+  "previousComparison": {
+    "virtualResult": {
+      "before": {
+        "fish": 1,
+        "name": "Goldie",
+        "capacity": 20,
+        "pets": [
+          1,
+          4,
+          6
+        ],
+        "drops": 16,
+        "special": 8,
+        "earned": 60,
+        "initialShells": 28197,
+        "finalShells": 8232,
+        "careTicks": 6504,
+        "backupBytes": 4223,
+        "nextDay": "passed",
+        "roundTrip": "passed",
+        "invalidRejected": "passed"
+      },
+      "after": {
+        "fish": 1,
+        "name": "Goldie",
+        "capacity": 20,
+        "pets": [
+          1,
+          4,
+          6
+        ],
+        "drops": 14,
+        "special": 8,
+        "earned": 60,
+        "initialShells": 28197,
+        "finalShells": 8232,
+        "careTicks": 6504,
+        "backupBytes": 4253,
+        "nextDay": "passed",
+        "roundTrip": "passed",
+        "invalidRejected": "passed"
+      }
+    }
+  },
+  "nativeBinaryComparison": "not performed",
+  "realBrowserGPU": "not verified",
+  "remoteCI": "not run"
+}

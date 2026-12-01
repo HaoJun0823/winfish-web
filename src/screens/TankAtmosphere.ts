@@ -4,6 +4,7 @@
 // Pure visual timeline: no simulation RNG, no save-schema changes.
 import {Graphics,Color,Rect,type ResourceManager} from 'poplib-web';
 import {activeEffects,deathPose,cosmeticRand} from '../gameplay/ClassicEffects.js';
+import {VT_ATTRACTOR_COORDS,type VirtualCombatData} from '../gameplay/VirtualCombat.js';
 const colors=[0x423029,0x9a4d6f,0x2f277c,0x0f493a,0x6e5348,0x32003b];
 export const BUBBULATOR_POS=[[470,300],[550,315],[550,315],[10,325],[540,315],[360,315]] as const;
 export function drawFloorLighting(g:Graphics,res:ResourceManager,background:number,tick:number){
@@ -95,4 +96,33 @@ export function drawDeathBursts(g:Graphics,res:ResourceManager,owner:object,tick
    }
   }
  }
+}
+
+
+/** Board::DrawOverlay0 / DrawAlienAttractorMisc. Visual state only. */
+export function drawAlienAttractor(g:Graphics,res:ResourceManager,background:number,shown:boolean,combat:VirtualCombatData){
+ if(!shown)return;
+ const [x,y]=VT_ATTRACTOR_COORDS[background-1],im=(id:string)=>res.GetImageThrow('IMAGE_'+id);
+ // The native post-spawn glow/beam counter starts at 35. The reduced
+ // virtual combat model already persists the alien's age, so derive it
+ // from that age instead of adding a separate save field.
+ const remaining=combat.alien?Math.max(0,35-combat.alien.age):0;
+ const time=remaining>0?0:combat.alien?3000:combat.timer;
+ g.PushState();g.SetDrawMode(Graphics.DRAWMODE_NORMAL);g.SetColorizeImages(false);
+ if(remaining>0||!combat.alien&&time<30){
+  const beam=im('AA_BEAM'),rows=remaining>0?Math.min(5,remaining):5;
+  g.DrawImageBox(new Rect(x-Math.floor(beam.mWidth/2)+40,y-beam.mHeight+40,beam.mWidth,rows*90),beam);
+ }
+ g.DrawImage(im('AA_BOTTOM'),x,y);
+ if(time<30){g.DrawImage(im('AA_GLOW'),x-11,y-50);}
+ else if(time<40){
+  g.DrawImage(im('AA_TOP2'),x+25,y-26);
+  g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc((30-time)*255/20+255)));
+  g.DrawImage(im('AA_GLOW'),x-11,y-50);
+ }else if(time<300){
+  g.DrawImage(im('AA_TOP2'),x+25,y-26);
+  const a=(300-time)%40,alpha=Math.trunc(Math.min(a,40-a)*255/20);
+  g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,alpha));g.DrawImage(im('AA_TOP2'),x+25,y-26);
+ }else g.DrawImage(im('AA_TOP1'),x+25,y-26);
+ g.PopState();
 }

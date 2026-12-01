@@ -31,7 +31,7 @@
 | VIS-01 | Board.cpp::MakeShadowForGameObject、SortGameObjects；Shadow.cpp::Draw | 已恢复投影、原版背景色调和高度相关尺寸/透明度；少数叠加细节待验证。 |
 | VIS-02 | Board.cpp 的 mBubbleMgr 更新、DrawOverlay；BubbleMgr.cpp | 已恢复环境气泡、Bubbulator 及三层底部光照，随机时间线与原版不保证逐 tick 一致。 |
 | VIS-03 | Board.cpp::SpawnDeadAlien；DeadAlien.cpp；Alien.cpp::Remove | 已增加死亡对象、闪光、下沉、淡出及爆炸/烟雾；特殊怪物分支仍有近似。 |
-| VIS-04 | Board.cpp::HandleFeedButton、FoodDialog.cpp、GetExoticFoodsRequiredInTank；Alien.cpp::CountRequiredFood | 原版仅一种食物时每次投一份，多种食物时弹出食物选择框，怪物也影响所需饵料。Web 仍保留按永久鱼需求一次补足的便捷按钮；未擅自重做该 UI。 |
+| VIS-04 | Board.cpp::HandleFeedButton、FoodDialog.cpp、GetExoticFoodsRequiredInTank；Alien.cpp::CountRequiredFood | 原版仅一种食物时每次投一份，多种食物时弹出食物选择框，怪物也影响所需饵料。v0.25.2 已加入原版顺序的单次喂食/多种食物选择栏，并扩大需求统计；详见本轮复查报告。 |
 | VIS-05 | FishTypePet.cpp / OtherTypePet.cpp、Board.cpp::SortGameObjects | Niko 已补齐位置、开合和固定珍珠；其他宠物仍有简化状态和统一帧计数。 |
 | VIS-06 | Alien.cpp::OnFoodAte / Board.cpp::SpawnShot、Shot.cpp | 已接入普通活鱼吞食、死亡爆炸和烟雾；其余特殊 Shot 分支仍有遗漏。 |
 
@@ -39,3 +39,5 @@
 两次旧分支上的补丁均重新迁入 v0.24.0 CI 基线；见 [v0.25.0 迁移说明](v0.25.0-migration.md)。
 没有将旧分支的 README、主页、ZIP 解析器、旧框架生命周期或版本号覆盖到新基线上。
 真实浏览器/桌面客户端验收仍需独立进行。
+
+后续复查：[v0.25.2 原版一致性报告](native-consistency-review-v0.25.2.zh-CN.md)。

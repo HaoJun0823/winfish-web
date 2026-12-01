@@ -287,7 +287,7 @@ export class ClassicGame extends WinFishApp{
   private virtualAction(action:VirtualAction){
     const m=this.virtual;if(!m)return;this.saveCheckpoint();
     if(action==='back'){this.showSelector();return;}
-    if(action==='feed'){m.feedSpecial();return;}
+    if(action==='feed'){if(this.current instanceof VirtualTankScreen)this.current.requestFeed();return;}
     if(action==='store'){
       this.setScreen(new VirtualStoreScreen(this.resources,m,this.click,slot=>this.virtualBuy(slot),()=>this.showVirtualTank()));
       this.options.onScreen?.('virtual-store');return;

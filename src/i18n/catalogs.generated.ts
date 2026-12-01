@@ -849,7 +849,10 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Fullscreen unavailable. Using expanded view.": "Fullscreen unavailable. Using expanded view.",
     "Persistent storage is unavailable. Export your save before closing this page.": "Persistent storage is unavailable. Export your save before closing this page.",
     "The original game is required.": "The original game is required.",
-    "Get Insaniquarium Deluxe on Steam": "Get Insaniquarium Deluxe on Steam"
+    "Get Insaniquarium Deluxe on Steam": "Get Insaniquarium Deluxe on Steam",
+    "SELECT": "SELECT",
+    "FOOD": "FOOD",
+    "CLOSE": "CLOSE"
   },
   "zh-CN": {
     "Start Adventure": "开始冒险",
@@ -1700,7 +1703,10 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Fullscreen unavailable. Using expanded view.": "无法进入系统全屏，已切换为最大化游戏画面。",
     "Persistent storage is unavailable. Export your save before closing this page.": "当前浏览器无法使用持久存储。关闭页面前请导出存档。",
     "The original game is required.": "运行需要原版游戏。",
-    "Get Insaniquarium Deluxe on Steam": "在 Steam 获取正版《怪怪水族馆》"
+    "Get Insaniquarium Deluxe on Steam": "在 Steam 获取正版《怪怪水族馆》",
+    "SELECT": "选择",
+    "FOOD": "食物",
+    "CLOSE": "关闭"
   },
   "zh-TW": {
     "Start Adventure": "開始冒險",
@@ -2551,6 +2557,9 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Fullscreen unavailable. Using expanded view.": "無法進入系統全螢幕，已切換為最大化遊戲畫面。",
     "Persistent storage is unavailable. Export your save before closing this page.": "目前的瀏覽器無法使用持久儲存。關閉頁面前請匯出存檔。",
     "The original game is required.": "執行需要原版遊戲。",
-    "Get Insaniquarium Deluxe on Steam": "在 Steam 取得正版《怪怪水族館》"
+    "Get Insaniquarium Deluxe on Steam": "在 Steam 取得正版《怪怪水族館》",
+    "SELECT": "選擇",
+    "FOOD": "食物",
+    "CLOSE": "關閉"
   }
 };

@@ -261,3 +261,15 @@ The setup page can transfer shells between existing local
 players after the first tank is cleared. Transfers require
 confirmation, validate both wallets, conserve shells and save the
 current game first. See [implementation notes](docs/records-trophies-help.md).
+
+
+## Verification-only checkpoint (v0.22.1)
+
+Run `node tools/check-bonus-adventure.mjs` for the complete repeat cycle
+(20 ordinary levels, 20 shell rounds and the second boss). See
+`docs/verification/v0.22.1-repeat-cycle.json` for the verified result.
+Run `node tools/create-qa-fixtures.mjs qa-fixtures` to generate disposable
+test saves that can jump directly to advanced modes, the final boss, and
+a live saved run. Import these only into a separate browser profile;
+backup import can replace shared leaderboards.
+See [local browser smoke test (Chinese)](docs/browser-smoke-test.zh-CN.md).

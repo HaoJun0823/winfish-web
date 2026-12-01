@@ -1,0 +1,347 @@
+{
+  "fixture": "completed Adventure with 20 pets and 200 shells; model actions only",
+  "results": [
+    {
+      "tank": 1,
+      "level": 1,
+      "ticks": 2670,
+      "seconds": 74,
+      "bonusTicks": 505,
+      "bonusSeconds": 10,
+      "reward": 430,
+      "shells": 630,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 1,
+      "level": 2,
+      "ticks": 5501,
+      "seconds": 154,
+      "bonusTicks": 536,
+      "bonusSeconds": 11,
+      "reward": 537,
+      "shells": 1167,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 1,
+      "level": 3,
+      "ticks": 7299,
+      "seconds": 204,
+      "bonusTicks": 575,
+      "bonusSeconds": 12,
+      "reward": 528,
+      "shells": 1695,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 1,
+      "level": 4,
+      "ticks": 17154,
+      "seconds": 480,
+      "bonusTicks": 606,
+      "bonusSeconds": 13,
+      "reward": 470,
+      "shells": 2165,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 1,
+      "level": 5,
+      "ticks": 17218,
+      "seconds": 482,
+      "bonusTicks": 646,
+      "bonusSeconds": 14,
+      "reward": 578,
+      "shells": 2743,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 2,
+      "level": 1,
+      "ticks": 7765,
+      "seconds": 217,
+      "bonusTicks": 685,
+      "bonusSeconds": 15,
+      "reward": 613,
+      "shells": 3356,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 2,
+      "level": 2,
+      "ticks": 18591,
+      "seconds": 520,
+      "bonusTicks": 715,
+      "bonusSeconds": 16,
+      "reward": 679,
+      "shells": 4035,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 2,
+      "level": 3,
+      "ticks": 19362,
+      "seconds": 542,
+      "bonusTicks": 756,
+      "bonusSeconds": 17,
+      "reward": 739,
+      "shells": 4774,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 2,
+      "level": 4,
+      "ticks": 20173,
+      "seconds": 564,
+      "bonusTicks": 785,
+      "bonusSeconds": 18,
+      "reward": 699,
+      "shells": 5473,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 2,
+      "level": 5,
+      "ticks": 26151,
+      "seconds": 732,
+      "bonusTicks": 825,
+      "bonusSeconds": 19,
+      "reward": 827,
+      "shells": 6300,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 3,
+      "level": 1,
+      "ticks": 7763,
+      "seconds": 217,
+      "bonusTicks": 855,
+      "bonusSeconds": 20,
+      "reward": 880,
+      "shells": 7180,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 3,
+      "level": 2,
+      "ticks": 16865,
+      "seconds": 472,
+      "bonusTicks": 895,
+      "bonusSeconds": 21,
+      "reward": 798,
+      "shells": 7978,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 3,
+      "level": 3,
+      "ticks": 22644,
+      "seconds": 634,
+      "bonusTicks": 936,
+      "bonusSeconds": 22,
+      "reward": 857,
+      "shells": 8835,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 3,
+      "level": 4,
+      "ticks": 27187,
+      "seconds": 761,
+      "bonusTicks": 966,
+      "bonusSeconds": 23,
+      "reward": 991,
+      "shells": 9826,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 3,
+      "level": 5,
+      "ticks": 32933,
+      "seconds": 922,
+      "bonusTicks": 1006,
+      "bonusSeconds": 24,
+      "reward": 858,
+      "shells": 10684,
+      "bought": null,
+      "selectedPets": [
+        1,
+        3,
+        6
+      ]
+    },
+    {
+      "tank": 4,
+      "level": 1,
+      "ticks": 11571,
+      "seconds": 323,
+      "bonusTicks": 1036,
+      "bonusSeconds": 25,
+      "reward": 1229,
+      "shells": 11913,
+      "bought": null,
+      "selectedPets": [
+        1,
+        6,
+        13
+      ]
+    },
+    {
+      "tank": 4,
+      "level": 2,
+      "ticks": 22448,
+      "seconds": 628,
+      "bonusTicks": 1076,
+      "bonusSeconds": 26,
+      "reward": 1379,
+      "shells": 13292,
+      "bought": null,
+      "selectedPets": [
+        1,
+        6,
+        13
+      ]
+    },
+    {
+      "tank": 4,
+      "level": 3,
+      "ticks": 24766,
+      "seconds": 693,
+      "bonusTicks": 1105,
+      "bonusSeconds": 27,
+      "reward": 1143,
+      "shells": 14435,
+      "bought": null,
+      "selectedPets": [
+        1,
+        6,
+        13
+      ]
+    },
+    {
+      "tank": 4,
+      "level": 4,
+      "ticks": 20633,
+      "seconds": 577,
+      "bonusTicks": 1146,
+      "bonusSeconds": 28,
+      "reward": 1306,
+      "shells": 15741,
+      "bought": null,
+      "selectedPets": [
+        1,
+        6,
+        13
+      ]
+    },
+    {
+      "tank": 4,
+      "level": 5,
+      "ticks": 29822,
+      "seconds": 835,
+      "bonusTicks": 1186,
+      "bonusSeconds": 29,
+      "reward": 1101,
+      "shells": 16842,
+      "bought": null,
+      "selectedPets": [
+        1,
+        6,
+        13
+      ]
+    }
+  ],
+  "retries": [],
+  "probes": 127,
+  "bonusRewards": 16642,
+  "finalBoss": {
+    "ticks": 1961,
+    "survivors": 16,
+    "casualties": [
+      2,
+      7
+    ],
+    "reward": 5000
+  },
+  "checkpoint": {
+    "tank": 5,
+    "level": 2,
+    "cyraxWins": 2,
+    "shells": 21842,
+    "bonusItemId": 0,
+    "unlockedPets": 20
+  },
+  "totalRegularLevels": 20,
+  "totalBonusRounds": 20
+}

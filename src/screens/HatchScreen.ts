@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// WinFish/HatchScreen.cpp: classic first five pets animation and text.
+// WinFish/HatchScreen.cpp: classic first eight pets animation and text.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 const PETS=[
  {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
  {image:'NIKO',y:70,title:'NIKO the Oyster',description:['NIKO produces pearls that','you can click on for a','hefty sum of money.']},
  {image:'ITCHY',y:90,title:'ITCHY the Swordfish',description:['ITCHY helps you by attacking','aliens when they appear.']},
  {image:'PREGO',y:90,title:'PREGO the Momma Fish',description:['PREGO helps populate your','tank by giving birth to a new','baby guppy every so often.']},
- {image:'ZORF',y:90,title:'ZORF the Sea Horse',description:['ZORF gives you a hand in','keeping your fish fed.']}
+ {image:'ZORF',y:90,title:'ZORF the Sea Horse',description:['ZORF gives you a hand in','keeping your fish fed.']},
+ {image:'CLYDE',y:100,title:'CLYDE the Jellyfish',description:['CLYDE drifts slowly through','your tank, collecting any','coins it passes by.']},
+ {image:'VERT',y:90,title:'VERT the Skeleton',description:['VERT drops gold coins just like','a large guppy, but doesn\'t need','fish food to survive.']},
+ {image:'RUFUS',y:100,title:'RUFUS the Fiddler Crab',description:['RUFUS does heavy damage to','enemies you\'ve lured to the','bottom of the tank.']}
 ] as const;
 export class HatchScreen extends Widget implements ButtonListener{
   ticks=0;private shakeX=0;private shakeY=0;
   readonly continueButton:DialogButton;
-  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4,
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7,
     private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
     private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
     super();this.Resize(0,0,640,480);
@@ -46,7 +49,8 @@ export class HatchScreen extends Widget implements ButtonListener{
     else if(t<141)g.DrawImageCel(this.im('EGGCRACK2'),258+this.shakeX,60+dy+this.shakeY,t>119?Math.min(9,Math.floor((t-120)/2)):0);
     else{
       let frame=Math.floor(t%20/2);
-      if(this.petId===1){frame=t%20;if(frame>9)frame=19-frame;}
+      if(this.petId===5||this.petId===7)frame=Math.floor(t%40/4);
+      if(this.petId===1||this.petId===6){frame=t%20;if(frame>9)frame=19-frame;}
       g.DrawImage(this.im(p.image),278,p.y,new Rect(frame*80,0,80,80));
       g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE'));g.SetColor(new Color(0xffc800));
       g.DrawString(p.title,Math.trunc((650-g.GetFont()!.StringWidth(p.title))/2)-3,260);

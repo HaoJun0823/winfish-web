@@ -15,3 +15,4 @@ export * from './gameplay/Tank1Pets.js';
 export * from './screens/PetsScreen.js';
 export * from './gameplay/BonusRound.js';
 export * from './screens/BonusRoundScreen.js';
+export * from './gameplay/AdventureConfig.js';

@@ -67,3 +67,6 @@ Tank 1-3 and Itchy hatch are implemented as a partial classic port. See tank-1-3
 
 ## v0.4.0 follow-up
 The first aquarium now has a continuous five-level and shell-bonus gameplay path through the Tank 2-1 checkpoint. See tank-1-complete.md and classic-acceptance.md for test scope and remaining differences.
+
+## v0.5.0 follow-up
+Tank 2-1 through 2-3 are connected with cross-tank progression, first-eight hatches and new mechanics. See tank-2-core.md and classic-acceptance.md.

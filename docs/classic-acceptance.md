@@ -19,14 +19,14 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.4.0 |
+| Check | Status at v0.5.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
 | Framework automated tests | 31 passed |
-| Game automated tests | 33 passed |
-| Consecutive Tank 1-1 through 1-6 and Tank 2-1 checkpoint | Passed recording-renderer input audit |
-| First five pets hatch / progress reload / pet selection | Passed |
-| Tank 2-1 through final Adventure boss | Pending |
+| Game automated tests | 44 passed |
+| Consecutive Tank 1-1 through 2-3 and Tank 2-4 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
+| First eight pets hatch / progress reload / implemented pet selection | Passed |
+| Tank 2-4 through final Adventure boss | Pending |
 | Remaining pets, aliens, economy and progression | Pending |
 | Native BonusScreen and bonus-purchase flow | Pending |
 | Full pet selection parity, native profiles, settings and mid-level saves | Pending |

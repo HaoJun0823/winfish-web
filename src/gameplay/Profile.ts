@@ -10,10 +10,10 @@ export function loadProfile(name:string,storage?:ProfileStorage):ClassicProfile{
   if(!storage)return newProfile(name);
   const raw=storage.getItem(profileKey(name));if(!raw)return newProfile(name);
   const value=JSON.parse(raw);
-  if(value?.version!==1||value.name!==name||!((value.tank===1&&[1,2,3,4,5,6].includes(value.level))||(value.tank===2&&value.level===1))||
+  if(value?.version!==1||value.name!==name||!((value.tank===1&&[1,2,3,4,5,6].includes(value.level))||(value.tank===2&&[1,2,3,4].includes(value.level)))||
     !Number.isInteger(value.shells)||value.shells<0||value.shells>9999999||
     value.finishedGame!==false||!Array.isArray(value.unlockedPets)||
-    JSON.stringify(value.unlockedPets)!==JSON.stringify(Array.from({length:value.tank===2?5:value.level-1},(_,i)=>i)))
+    JSON.stringify(value.unlockedPets)!==JSON.stringify(Array.from({length:(value.tank-1)*5+value.level-1},(_,i)=>i)))
     throw new Error('Unsupported or invalid classic profile checkpoint');
   return {name,tank:value.tank,level:value.level,finishedGame:false,shells:value.shells,unlockedPets:[...value.unlockedPets]};
 }
@@ -22,8 +22,8 @@ export function saveProfile(profile:ClassicProfile,storage?:ProfileStorage):bool
   storage.setItem(profileKey(profile.name),JSON.stringify({version:1,...profile}));return true;
 }
 export function completeLevel(profile:ClassicProfile,level:number):number{
-  if(profile.tank!==1||profile.level!==level||![1,2,3,4,5].includes(level))throw new Error('Invalid level completion');
-  const pet=level-1;profile.level++;if(!profile.unlockedPets.includes(pet))profile.unlockedPets.push(pet);
+  if(profile.level!==level||!(profile.tank===1&&[1,2,3,4,5].includes(level)||profile.tank===2&&[1,2,3].includes(level)))throw new Error('Invalid level completion');
+  const pet=(profile.tank-1)*5+level-1;profile.level++;if(!profile.unlockedPets.includes(pet))profile.unlockedPets.push(pet);
   return pet;
 }
 

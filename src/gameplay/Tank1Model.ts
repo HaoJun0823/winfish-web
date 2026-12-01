@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
 // Fish.cpp 108,668,936,1109,1297,1355,1487,1658; Food.cpp; Coin.cpp.
-// Classic Tank 1-1 through 1-5. No rendering or native save format.
-import {Stinky,Sylv} from './Level2Entities.js';
+// Classic Tank 1-1 through 2-3. No rendering or native save format.
+import {Stinky,Sylv,Gus} from './Level2Entities.js';
 import {Niko} from './Niko.js';
-import {Itchy,Prego,defaultPets,validatePetSelection,type Tank1PetId} from './Tank1Pets.js';
-export type AdventureLevel=1|2|3|4|5;
+import {Itchy,Prego,Zorf,Clyde,Vert,defaultPets,validatePetSelection,type Tank1PetId} from './Tank1Pets.js';
+import {adventureConfig,type AdventureLevel,type AdventureConfig} from './AdventureConfig.js';
+export type {AdventureLevel} from './AdventureConfig.js';
 export const RULES=Object.freeze({
   startMoney:200,foodPrice:5,foodLimit:1,guppyPrice:100,eggPrice:150,
   eggPieces:3,silverValue:15,goldValue:35,diamondValue:200,
@@ -13,10 +14,10 @@ export const RULES=Object.freeze({
   coinBottomTicks:150,beginnerDeath:-500,
 });
 export type Random=()=>number;
-export type Size=0|1|2|4;
-export type CoinKind='silver'|'gold'|'diamond'|'pearl';
+export type Size=0|1|2|3|4;
+export type CoinKind='silver'|'gold'|'star'|'diamond'|'penta-diamond'|'pearl';
 export type TankEvent={kind:'sound';name:string}|{kind:'message';text:string}|
-  {kind:'loan'}|{kind:'rescue'}|{kind:'won'}|{kind:'gameover'}|{kind:'warning';tip:0|1};
+  {kind:'loan'}|{kind:'rescue'}|{kind:'won'}|{kind:'gameover'}|{kind:'warning';tip:0|1|2};
 const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x));
 const approach=(x:number,target:number,d:number)=>x<target?Math.min(target,x+d):Math.max(target,x-d);
 export class Fish {
@@ -32,7 +33,7 @@ export class Fish {
   }
   get hungryVisible(){return this.hunger<301&&this.hungerFade===0;}
   get mirror(){return this.turn>0||this.turn===0&&(this.vx>0||Math.trunc(this.vx)===0&&this.prevVX>0);}
-  get row():number{return this.size===4?3:this.size;}
+  get row():number{return this.size===4?3:this.size===3?2:this.size;}
   get sheet(){return this.turn?'TURN':this.eat>0||this.speedyTimer>50?'EAT':'SWIM';}
 }
 /** Oscar uses the native fifth row in the shared fish atlas, never eats pellets. */
@@ -42,23 +43,32 @@ export class Oscar extends Fish{
   }
   override get row(){return 4;}
 }
+
+// Penta.cpp:244-273,275-349,421-519. Ground starcatcher.
+export class Penta extends Fish{
+  constructor(x:number,r:(n:number)=>number){
+    super(x,65,r);this.hunger=r(200)+900;this.speedMod=[2.7,2.5,2.6][r(3)];
+    this.vx=0;this.vy=0;this.bought=45;
+  }
+}
 export class Food {
-  age=0;fade=0;removed=false;
+  age=0;fade=0;removed=false;vx=0;
   constructor(public x:number,public y:number,public delay:number,public frameDelay:number,public type=0){}
   get frame(){return Math.floor(this.age/this.frameDelay)%10;}
   tick():void{
     if(this.delay>0)this.delay--;
     this.age++;
     if(this.fade){if(--this.fade===0)this.removed=true;return;}
-    this.y+=RULES.foodFall;
-    if(this.y>RULES.foodBottom)this.fade=15;
+    this.y+=RULES.foodFall;this.x+=this.vx;this.vx*=.93;
+    if(this.type===3&&this.y>400)this.removed=true;
+    else if(this.y>RULES.foodBottom)this.fade=15;
   }
 }
 export class Coin {
-  age=0;bottomTicks=0;fade=0;collected=false;removed=false;
+  age=0;bottomTicks=0;fade=0;collected=false;removed=false;private rising=true;
   constructor(public x:number,public y:number,public readonly kind:CoinKind,public readonly bottomLimit=150){}
-  get value(){return this.kind==='silver'?15:this.kind==='gold'?35:this.kind==='pearl'?250:200;}
-  get row(){return this.kind==='silver'?0:this.kind==='gold'?1:3;}
+  get value(){return this.kind==='silver'?15:this.kind==='gold'?35:this.kind==='star'?40:this.kind==='pearl'?250:200;}
+  get row(){return this.kind==='silver'?0:this.kind==='gold'?1:this.kind==='star'?2:3;}
   get frame(){return Math.floor(this.age/2)%10;}
   hit(x:number,y:number){return !this.removed&&!this.collected&&x>=this.x&&x<this.x+72&&y>=this.y&&y<this.y+72;}
   tick():number{
@@ -68,6 +78,9 @@ export class Coin {
       const arrived=Math.trunc(this.y)<40;
       this.x+=(550-this.x)/7;this.y+=(30-this.y)/7;
       if(arrived){this.removed=true;return this.value;}
+    }else if(this.kind==='penta-diamond'&&this.rising){
+      if(this.y<120)this.rising=false;
+      else this.y-=this.y>=150?8:this.y>=135?2.5:this.y>=130?1.5:this.y>=125?1:.5;
     }else if(this.kind==='pearl'){
       // Stationary inside Niko, 217 ticks to collect.
       if(this.age>=217)this.removed=true;
@@ -90,30 +103,39 @@ export class Tank1Model{
   foodQualityUnlocked=false;foodQuantityUnlocked=false;foodType=0;foodLimit=1;
   niko:Niko|null=null;oscars:Oscar[]=[];oscarUnlocked=false;weaponUnlocked=false;weaponLevel=2;
   stinky:Stinky|null=null;itchy:Itchy|null=null;prego:Prego|null=null;
+  zorf:Zorf|null=null;clyde:Clyde|null=null;vert:Vert|null=null;
+  pentas:Penta[]=[];potionUnlocked=false;pentaUnlocked=false;potionArmed=false;
+  readonly config:AdventureConfig;
   readonly selectedPets:readonly Tank1PetId[];
+  get beginner(){return this.tank===1&&this.level===1;}
   aliens:Sylv[]=[];alienTimer=1750;alienSpawnX=200;alienSpawnY=120;
   private alienSpawnX2=300;private alienSpawnY2=180;nextDouble=false;
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
   shots:{x:number;y:number;age:number;hit:boolean}[]=[];private warnings=0;
   private feedDelay=0;
-  get eggPrice(){return [150,500,2000,3000,5000][this.level-1];}
+  get eggPrice(){return this.config.eggPrice;}
   fish:Fish[]=[];food:Food[]=[];coins:Coin[]=[];deadFish:DeadFish[]=[];
   message='Welcome to the Insaniquarium!';messageTicks=185;
   private events:TankEvent[]=[];private shown=new Set<string>();
   private waiting:'loan'|'rescue'|'gameover'|'warning'|null=null;
   private hold:{x:number;y:number;since:number}|null=null;
-  constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[]){
-    const unlocked=Array.from({length:level-1},(_,i)=>i);
+  constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:1|2=1){
+    this.config=adventureConfig(tank,level);
+    if(tank===2&&level>3)throw Error('Tank 2-4 onward not implemented');
+    const unlocked=Array.from({length:(tank-1)*5+level-1},(_,i)=>i);
     this.selectedPets=validatePetSelection(unlocked,pets??defaultPets(level));
     if(this.selectedPets.includes(0))this.stinky=new Stinky(this.rand(520)+20);
-    if(this.selectedPets.includes(1))this.niko=new Niko();
+    if(this.selectedPets.includes(1))this.niko=new Niko(tank);
     if(this.selectedPets.includes(2))this.itchy=new Itchy(this.rand(520)+20,this.rand(265)+105);
     if(this.selectedPets.includes(3))this.prego=new Prego(this.rand(520)+20,this.rand(265)+105);
-    if(level>=3)this.alienTimer=3000;
+    if(this.selectedPets.includes(4))this.zorf=new Zorf(this.rand(520)+20,this.rand(150)+105);
+    if(this.selectedPets.includes(5))this.clyde=new Clyde(this.rand(520)+20,this.rand(265)+105);
+    if(this.selectedPets.includes(6))this.vert=new Vert(this.rand(520)+20,this.rand(265)+105);
+    this.alienTimer=this.config.firstInvasion;
     for(let i=0;i<2;i++){const f=this.spawn(false);f.foodAte=2;}
-    if(level===2)this.message='Welcome to the next level!';
-    if(level>=3){this.message='';this.messageTicks=0;}
+    if(tank===1&&level===2)this.message='Welcome to the next level!';
+    if(tank===2||level>=3){this.message='';this.messageTicks=0;}
   }
   private rand(n:number):number{return clamp(Math.floor(this.random()*n),0,n-1);}
   private emit(e:TankEvent){this.events.push(e);}
@@ -134,7 +156,7 @@ export class Tank1Model{
   private buy(price:number):boolean{
     if(this.money+this.pendingMoney<price){
       this.sound('BUZZER');
-      if(this.level===1&&this.money===0&&!this.waiting){
+      if(this.beginner&&this.money===0&&!this.waiting){
         this.waiting='loan';this.paused=true;this.hold=null;this.emit({kind:'loan'});
       }
       return false;
@@ -155,7 +177,7 @@ export class Tank1Model{
   }
   buyFoodQuality():boolean{
     if(this.paused||this.won||!this.foodQualityUnlocked||this.foodType>=2||!this.buy(200))return false;
-    this.foodType++;if(this.level===2){this.foodQuantityUnlocked=true;this.eggUnlocked=true;}this.sound('BUY');return true;
+    this.foodType++;if(this.tank===1&&this.level===2){this.foodQuantityUnlocked=true;this.eggUnlocked=true;}this.sound('BUY');return true;
   }
   buyFoodQuantity():boolean{
     if(this.paused||this.won||!this.foodQuantityUnlocked||this.foodLimit>=9||!this.buy(300))return false;
@@ -167,24 +189,38 @@ export class Tank1Model{
     f.vy=this.rand(5)+23;f.y=40;f.bought=this.rand(10)+45;this.oscars.push(f);
     this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASH');return true;
   }
+
+  buyPotion():boolean{
+    if(this.paused||this.won||!this.potionUnlocked||this.potionArmed||!this.buy(250))return false;
+    this.potionArmed=true;this.sound('BUY');
+    this.say('Click on tank to drop star potion!','potion',true);return true;
+  }
+  buyPenta():boolean{
+    if(this.paused||this.won||!this.pentaUnlocked||!this.buy(750))return false;
+    this.pentas.push(new Penta(this.rand(520)+20,n=>this.rand(n)));
+    this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASH');return true;
+  }
   buyWeapon():boolean{
     if(this.paused||this.won||!this.weaponUnlocked||this.weaponLevel>=12||!this.buy(1000))return false;
     this.weaponLevel++;this.sound('BUY');return true;
   }
   acceptWarning():void{if(this.waiting==='warning'){this.waiting=null;this.paused=false;}}
   dropFood(x:number,y:number,auto=false):boolean{
-    if(this.paused||this.won||this.alien||this.feedDelay>0||!(x>30&&x<587&&y>60&&y<400))return false;
-    // Board::Buy precedes DropFood; blocked pellets are refunded.
-    if(!this.buy(RULES.foodPrice))return false;
+    const gus=this.alien instanceof Gus;
+    if(this.paused||this.won||(this.alien&&!gus)||(!gus&&this.feedDelay>0)||!(x>30&&x<587&&y>60&&y<(gus?380:400)))return false;
+    const potion=this.potionArmed&&!auto;
+    const free=gus||this.potionArmed;
+    if(!free&&!this.buy(RULES.foodPrice))return false;
     if(this.food.filter(f=>!f.removed).length>=this.foodLimit){
-      this.money+=RULES.foodPrice;this.say(this.level===1?'You can only drop 1 food pellet at a time for now':'Upgrade Food Quantity to drop more food at once!','food-limit');return false;
+      if(!free)this.money+=RULES.foodPrice;
+      this.say(this.beginner?'You can only drop 1 food pellet at a time for now':'Upgrade Food Quantity to drop more food at once!','food-limit');return false;
     }
-    // Fish::MouseDown has a distinct spawn offset and mouth-overlap delay.
-    const hit=auto?undefined:[...this.fish].reverse().find(f=>!f.dead&&x>=f.x&&x<f.x+80&&y>=f.y&&y<f.y+80);
+    const hit=auto||gus?undefined:[...this.fish].reverse().find(f=>!f.dead&&x>=f.x&&x<f.x+80&&y>=f.y&&y<f.y+80);
     const lx=hit?x-hit.x:0,ly=hit?y-hit.y:0;
-    const delay=auto?20:hit&&lx>=10&&lx<=70&&ly>=10&&ly<=70?Math.trunc((70-ly)/2):0;
-    this.food.push(new Food(hit?x:x-10,y-10,delay,this.rand(2)+3,this.foodType));
-    this.sound('DROPFOOD');return true;
+    const delay=gus&&x>this.alien!.x&&x<this.alien!.x+160&&y>this.alien!.y&&y<this.alien!.y+160?20:
+      auto?20:hit&&lx>=10&&lx<=70&&ly>=10&&ly<=70?Math.trunc((70-ly)/2):0;
+    this.food.push(new Food(hit?x:x-10,y-10,delay,this.rand(2)+3,potion?3:this.foodType));
+    if(potion)this.potionArmed=false;else this.sound('DROPFOOD');return true;
   }
   pointerDown(x:number,y:number):void{
     if(this.paused||this.won)return;
@@ -192,12 +228,12 @@ export class Tank1Model{
     if(coin){coin.collected=true;coin.fade=0;
       if(coin.kind==='pearl'&&this.niko)this.niko.pearlTaken=true;
       this.sound(coin.kind==='pearl'?'PEARL':coin.kind==='diamond'?'DIAMOND':'POINTS');return;}
-    if(this.alien){this.shoot(x,y);if(this.weaponLevel>=12&&this.alien)this.hold={x,y,since:this.tickCount};return;}
+    if(this.alien&&!(this.alien instanceof Gus)){this.shoot(x,y);if(this.weaponLevel>=12&&this.alien)this.hold={x,y,since:this.tickCount};return;}
     this.dropFood(x,y);
     if(!this.paused&&x>30&&x<587&&y>60&&y<400)this.hold={x,y,since:this.tickCount};
   }
   shoot(x:number,y:number):boolean{
-    if(this.paused||!this.alien||y<=40)return false;
+    if(this.paused||!this.alien||this.alien instanceof Gus||y<=40)return false;
     let hit=false;
     for(const a of [...this.aliens]){
       if(!a.shot(x,y,this.weaponLevel))continue;
@@ -218,17 +254,26 @@ export class Tank1Model{
   acceptLoan():void{if(this.waiting!=='loan')return;this.money+=100;this.waiting=null;this.paused=false;}
   acceptRescue():void{if(this.waiting!=='rescue')return;this.spawn(true);this.waiting=null;this.paused=false;}
   private ate(f:Fish,food:Food):void{
-    food.removed=true;this.sound('SLURP');f.hunger=Math.min([800,1000,1400][food.type],f.hunger+[this.level===1?700:500,700,1100][food.type]);
+    food.removed=true;this.sound('SLURP');
+    if(food.type===3){
+      if(f.size<2){f.dead=true;this.deadFish.push({x:f.x,y:f.y,row:f.row,mirror:f.mirror,age:0});this.sound('EXPLODE');return;}
+      f.hunger=Math.min(1400,f.hunger+1100);
+      if(f.size===2){f.size=3;this.sound('GROW');}
+      return;
+    }
+    f.hunger=Math.min([800,1000,1400][food.type],f.hunger+[this.beginner?700:500,700,1100][food.type]);
     f.foodAte+=food.type+1;f.eat=f.eat||8;f.speedyTimer=0;
     if(f.foodAte>=f.foodNeeded&&f.size<2){
       f.size=(f.size+1) as Size;f.foodAte=0;f.growth=10;this.sound('GROW');
       if(f.size===1&&!this.guppyUnlocked){this.guppyUnlocked=true;this.say('Your fish has grown! Good work!','first-grow',true);}
       if(f.size===2){
-        if(this.level===1&&!this.eggUnlocked){this.eggUnlocked=true;this.say('Buy 3 egg pieces to complete level!','egg-unlock',true);}
-        if(this.level>=3){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}
-        if(this.level===2&&!this.foodQualityUnlocked){this.foodQualityUnlocked=true;this.say('Upgrade Food Quality to make food more nourishing!','quality-unlock',true);}
+        if(this.beginner&&!this.eggUnlocked){this.eggUnlocked=true;this.say('Buy 3 egg pieces to complete level!','egg-unlock',true);}
+        if(this.tank===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.potionUnlocked=true;
+          if(this.level===1)this.eggUnlocked=true;else this.pentaUnlocked=true;
+        }else if(this.level>=3){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}
+        if(this.tank===1&&this.level===2&&!this.foodQualityUnlocked){this.foodQualityUnlocked=true;this.say('Upgrade Food Quality to make food more nourishing!','quality-unlock',true);}
       }
-    }else if(f.size===2&&f.foodAte>=f.foodNeeded*15){f.size=4;this.sound('CROWNED');}
+    }else if((f.size===2||f.size===3)&&f.foodAte>=f.foodNeeded*15){f.size=4;this.sound('CROWNED');}
   }
   private chase(f:Fish):boolean{
     if(f.hunger>=500)return false;
@@ -310,13 +355,13 @@ export class Tank1Model{
     if(f.hunger===-1)this.say('Fish are hungry! Click to drop food!','hungry',true);
     if(f.hunger===-200){this.say('Fish are REALLY hungry! Click to feed!','really-hungry',true);this.sound('AWOOGA');}
     if(f.hunger===-400)this.say('Fish are about to die of hunger! Click on aquarium!','near-death',true);
-    if(f.hunger<=(this.level===1?RULES.beginnerDeath:0)){
+    if(f.hunger<=(this.beginner?RULES.beginnerDeath:0)){
       f.dead=true;this.deadFish.push({x:f.x,y:f.y,row:f.row,mirror:f.mirror,age:0});this.sound('DIE');return;
     }
     if(!(f instanceof Oscar?this.chaseOscar(f):this.chase(f)))this.wander(f);
     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
     if(!this.alien&&(f instanceof Oscar||f.size>=1)&&++f.coinTicks>=f.coinInterval){
-      f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+5,Math.trunc(f.y)+10,f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':'diamond',this.level===1?150:20));
+      f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+5,Math.trunc(f.y)+10,f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
       this.say('Click on coins for extra money!','first-coin',true);
     }
     if(f.bought){f.bought--;f.vy*=.9;}
@@ -340,29 +385,60 @@ export class Tank1Model{
     if(f.hungerFade>0)f.hungerFade--;
     f.x+=f.vx/f.speedMod;f.y+=f.vy/f.speedMod;
   }
+
+  private updatePenta(f:Penta):void{
+    f.age++;if(!this.alien)f.hunger--;
+    if(f.hunger<=0){f.dead=true;this.sound('DIE');return;}
+    const stars=this.coins.filter(c=>c.kind==='star'&&!c.collected&&!c.removed);
+    if(f.hunger<900&&stars.length){
+      const d=(c:Coin)=>(f.x+40-c.x-36)**2+(f.y+40-c.y-36)**2;
+      const c=stars.reduce((a,b)=>d(a)<=d(b)?a:b);
+      if(++f.specialTimer>=5){
+        f.specialTimer=0;const dx=c.x+36-f.x-40,very=f.hunger<=300;
+        if(dx&&Math.sign(dx)*f.vx<(Math.abs(dx)>10?(very?6:4.5):(very?2.5:1.5)))f.vx+=Math.sign(dx)*(Math.abs(dx)>10?(very?2.5:1.8):(very?1.2:1));
+      }
+      for(const c of stars){
+        if(f.x+40>c.x+16&&f.x+40<c.x+56&&f.y+40>c.y+16&&f.y+40<c.y+66){
+          c.removed=true;f.hunger=Math.min(1300,f.hunger+900);
+          this.coins.push(new Coin(f.x+5,f.y-12,'penta-diamond',20));this.sound('BUY');break;
+        }
+      }
+    }else{
+      if(f.age%21===0&&this.rand(10)===0)f.state=this.rand(9);
+      f.vx=approach(f.vx,[0,-.5,.5,-1,1,0,0,-2.5,2.5][f.state%9],.1);
+    }
+    if(f.bought)f.bought--;
+    f.x=clamp(f.x+f.vx/f.speedMod,10,550);
+    if(f.y<359){f.vy+=.4;f.y=Math.min(359,f.y+f.vy/f.speedMod);}else f.vy=0;
+    f.frame=Math.floor(f.age/2)%10;
+  }
   tick():void{
     if(this.paused||this.won)return;
     this.tickCount++;if(this.messageTicks>0)this.messageTicks--;if(this.feedDelay>0)this.feedDelay--;
-    if(this.level>=2&&!this.alien){
-      if(this.level===2&&this.alienTimer===277&&this.warnings<2){
+    if(this.config.invader!=='none'&&!this.alien){
+      if(this.tank===1&&this.level===2&&this.alienTimer===277&&this.warnings<2){
         this.waiting='warning';this.paused=true;this.hold=null;this.emit({kind:'warning',tip:this.warnings++ as 0|1});return;
+      }
+      if(this.tank===2&&this.level===3&&this.alienTimer===277&&this.warnings===0){
+        this.warnings=1;this.waiting='warning';this.paused=true;this.hold=null;this.emit({kind:'warning',tip:2});return;
       }
       this.alienTimer--;
       if(this.alienTimer===275){
         this.alienSpawnX=this.rand(450)+20;this.alienSpawnY=this.rand(195)+105;
-        if(this.level===5){this.alienSpawnX2=this.rand(450)+20;this.alienSpawnY2=this.rand(195)+105;}
-        this.message=this.level===5&&this.nextDouble?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING';this.messageTicks=274;this.sound('AWOOGA');
+        if(this.tank===1&&this.level===5){this.alienSpawnX2=this.rand(450)+20;this.alienSpawnY2=this.rand(195)+105;}
+        this.message=this.config.invader==='gus'?'ALIEN SIGNATURE TYPE-G DETECTED':this.tank===1&&this.level===5&&this.nextDouble?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING';this.messageTicks=274;this.sound('AWOOGA');
       }
       if(this.alienTimer<=0){
         const dir=()=>this.rand(2)?1:-1;
-        if(this.level===5&&this.nextDouble)this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir()),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
-        else this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),this.level===3,this.level>=4)];
-        if(this.level===5)this.nextDouble=this.rand(2)===0;
-        this.hold=null;this.sound('ROAR');
+        if(this.tank===1&&this.level===5&&this.nextDouble)this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir()),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
+        else if(this.config.invader==='gus')this.aliens=[new Gus(this.alienSpawnX,this.alienSpawnY,dir())];
+        else this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),this.config.invader==='strong-sylv',this.config.invader==='balrog')];
+        if(this.tank===1&&this.level===5)this.nextDouble=this.rand(2)===0;
+        this.hold=null;this.sound(this.config.invader==='gus'?'GUFFAW':'ROAR');
       }
     }
-    if(this.level<=2&&this.tickCount===150)this.say(this.level===1?'Here are your first fish! Take good care of them!':'On this level you will meet your 1st alien opponent!','first-fish',true);
-    if(this.hold&&this.alien&&this.weaponLevel>=12&&this.tickCount-this.hold.since>=5&&this.tickCount%5===0)
+    if(this.tank===1&&this.level<=2&&this.tickCount===150)this.say(this.level===1?'Here are your first fish! Take good care of them!':'On this level you will meet your 1st alien opponent!','first-fish',true);
+    if(this.hold&&this.alien&&!(this.alien instanceof Gus)&&this.weaponLevel>=12&&this.tickCount-this.hold.since>=5&&this.tickCount%5===0)
       this.shoot(this.hold.x,this.hold.y);
     else if(this.hold&&this.tickCount-this.hold.since>=8&&this.tickCount%(16-this.foodLimit)===0){
       this.dropFood(this.hold.x,this.hold.y,true);if(this.paused)return;
@@ -371,31 +447,46 @@ export class Tank1Model{
     // remains a separate fidelity task.
     for(const f of this.fish)if(!f.dead)this.updateFish(f);
     for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+    for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
     for(const food of this.food)if(!food.removed)food.tick();
     for(const coin of this.coins)if(!coin.removed)this.money=Math.min(9999999,this.money+coin.tick());
     if(this.niko)this.niko.tick(n=>this.rand(n),()=>{
       const p=this.niko!;this.coins.push(new Coin(p.x+1,p.y-2,'pearl'));
     },name=>this.sound(name));
     if(this.stinky){
-      const coin=this.stinky.tick(this.coins,!!this.alien,n=>this.rand(n));
+      const coin=this.stinky.tick(this.coins.filter(c=>!this.pentas.length||c.kind!=='star'),!!this.alien,n=>this.rand(n));
       if(coin){coin.removed=true;this.money=Math.min(9999999,this.money+coin.value);this.sound(coin.kind==='diamond'?'DIAMOND':'POINTS');}
     }
     if(this.itchy)this.itchy.tick(this.aliens,n=>this.rand(n),a=>{
-      a.health-=1;if(this.tickCount%11===0)this.sound('PUNCH');if(a.health<=0)this.removeAlien(a);
+      a.health-=a instanceof Gus?.25:1;if(this.tickCount%11===0)this.sound('PUNCH');if(a.health<=0)this.removeAlien(a);
     });
     if(this.prego)this.prego.tick(n=>this.rand(n),()=>this.fish.filter(f=>!f.dead).length,(x,y)=>{
       this.fish.push(new Fish(x,y,n=>this.rand(n)));this.sound('BABY');
     },!!this.alien);
-    for(const a of this.aliens){
-      const victim=a.tick([...this.fish,...this.oscars]);
+    if(this.zorf)this.zorf.tick(n=>this.rand(n),this.fish.some(f=>!f.dead&&f.hunger<300),!!this.alien,(x,y,dir)=>{
+      const p=new Food(x,y,20,this.rand(2)+3,1);p.vx=dir*3;this.food.push(p);this.sound('DROPFOOD');
+    });
+    if(this.clyde){
+      const c=this.clyde.tick(this.coins.filter(c=>!this.pentas.length||c.kind!=='star'),n=>this.rand(n));
+      if(c){c.removed=true;this.money=Math.min(9999999,this.money+c.value);this.sound('POINTS');}
+    }
+    if(this.vert)this.vert.tick(n=>this.rand(n),!!this.alien,(x,y)=>this.coins.push(new Coin(x,y,'gold',20)));
+    for(const a of [...this.aliens]){
+      const fish=[...this.fish,...this.oscars,...this.pentas];
+      const victim=a instanceof Gus?a.tickWithFood(fish,this.food,name=>this.sound(name)):a.tick(fish);
+      if(victim&&a instanceof Gus)a.health-=15;
+      if(a.health<=0)this.removeAlien(a);
       if(victim){victim.dead=true;this.sound('CHOMP');}
     }
     this.shots=this.shots.filter(s=>++s.age<10);
     for(const d of this.deadFish){d.age++;d.y=Math.min(380,d.y+1);}
-    this.fish=this.fish.filter(f=>!f.dead);this.oscars=this.oscars.filter(f=>!f.dead);this.food=this.food.filter(p=>!p.removed);
+    this.fish=this.fish.filter(f=>!f.dead);this.oscars=this.oscars.filter(f=>!f.dead);this.pentas=this.pentas.filter(f=>!f.dead);this.food=this.food.filter(p=>!p.removed);
     this.coins=this.coins.filter(c=>!c.removed);this.deadFish=this.deadFish.filter(d=>d.age<125);
-    if(this.fish.length===0&&this.oscars.length===0&&!this.waiting){
-      this.waiting=this.level===1?'rescue':'gameover';this.paused=true;this.hold=null;this.emit({kind:this.waiting});
+    if(this.fish.length===0&&this.oscars.length===0&&this.pentas.length===0&&!this.waiting){
+      this.waiting=this.beginner?'rescue':'gameover';this.paused=true;this.hold=null;this.emit({kind:this.waiting});
     }
   }
 }
+
+// Public general name; retain Tank1Model for older callers and tests.
+export {Tank1Model as AdventureModel};

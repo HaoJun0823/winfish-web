@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus} from '../dist/index.js';
 import assert from 'node:assert/strict';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
@@ -248,8 +248,75 @@ else{
  assert.equal(saved.tank,2);assert.equal(saved.level,1);assert.equal(saved.shells,200+bonus.model.reward);
  assert.deepEqual(saved.unlockedPets,[0,1,2,3,4]);
  assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);click(320,330);
- click(465,80);assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // Tank 2-1 pending
+
+ click(465,80);game.Step(28);
  const bonusResult={ticks:bonus.model.tickCount,reward:bonus.model.reward,shells:saved.shells};
+ const tank2Results=[],retries=[];
+ for(let level=1;level<=3;level++){
+  let success=false;
+  for(let attempt=1;attempt<=4&&!success;attempt++){
+  const picker=wm.mWidgets[0];assert.ok(picker instanceof PetsScreen);
+  // choose Stinky, Niko, Itchy on 2-1/2-2; use Vert on 2-3.
+  click(70,80);click(70,163);if(level===3)click(164,163);else click(70,246);
+  click(318,264);game.Step(28);
+  const board=wm.mWidgets[0];assert.ok(board instanceof Board);
+  const m=board.model;assert.equal(m.tank,2);assert.equal(m.level,level);
+  assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM2')));
+  let star=false,penta=false,diamond=false,gusFood=0,gusDrawn=false,pentaDrawn=false,defeated=false;
+  for(let i=0;i<160000&&!m.won;i++){
+   if(m.paused){
+    if(m.fish.length===0&&m.pentas.length===0){defeated=true;break;}
+    if(wm.mWidgets.at(-1) instanceof NoticeDialog)click(320,330);else throw Error('Unexpected pause');
+   }
+   if(m.alien instanceof Gus){
+    gusDrawn||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_GUS'));
+    const a=m.alien;
+    if(m.food.length<m.foodLimit){const n=m.food.length;click(Math.max(31,Math.min(586,a.x+80)),Math.max(61,Math.min(379,a.y+55)));if(m.food.length>n)gusFood++;}
+   }else for(const a of [...m.aliens])if(!a.hitFlash){
+    const f=[...m.fish,...m.pentas].sort((f,g)=>((f.x+40-a.x-80)**2+(f.y+40-a.y-80)**2)-((g.x+40-a.x-80)**2+(g.y+40-a.y-80)**2))[0];
+    click(a.x+(a.x<120||a.x>410||!f?80:f.x+40<a.x+80?35:125),a.y+(f&&f.y+40<a.y+80?30:125));
+   }
+   for(const c of [...m.coins])if(!c.collected&&!c.removed){
+    if(c.kind==='star'&&m.pentas.length)continue;
+    if(c.kind==='penta-diamond')diamond=true;
+    click(c.x+36,c.y+36);
+   }
+   star||=m.fish.some(f=>f.size===3);
+   if(star&&(level===1||diamond)&&m.foodQualityUnlocked&&m.foodType<2&&m.money>=300)click(115,32);
+   if(star&&m.foodQuantityUnlocked&&m.foodLimit<4&&m.money>=400)click(170,32);
+   if(m.guppyUnlocked&&m.money>=250&&m.fish.length<(star?5:2))click(45,32);
+   if(level>1&&m.pentaUnlocked&&!m.pentas.length&&m.money>=900){click(318,32);penta||=m.pentas.length>0;}
+   if(m.weaponUnlocked&&m.weaponLevel<6&&m.money>=1400)click(390,32);
+   const large=m.fish.find(f=>f.size===2&&f.hunger<500&&f.y<340&&m.fish.every(g=>g===f||g.size>=2||Math.hypot(g.x-f.x,g.y-f.y)>100));
+   if((!star||level>1&&!diamond&&!m.fish.some(f=>f.size===3))&&large&&m.potionUnlocked&&(m.potionArmed||m.money>=400)&&!m.alien&&!m.food.length){
+    if(!m.potionArmed)click(245,32);
+    if(m.potionArmed)click(Math.max(31,Math.min(586,large.x+30)),Math.max(61,Math.min(399,large.y+45)));
+   }
+   if(m.eggUnlocked&&m.money>=m.eggPrice+300&&(level===1||penta&&diamond)&&star)click(465,32);
+   if(!m.alien&&!m.won&&!m.potionArmed&&m.food.length<m.foodLimit){
+    const f=[...m.fish].sort((a,b)=>a.hunger-b.hunger)[0];
+    if(f&&f.hunger<490)click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));
+   }
+   game.Step(28);
+   pentaDrawn||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_STARCATCHER'));
+  }
+  if(defeated){
+    retries.push({level,attempt,ticks:m.tickCount});click(320,330);click(465,80);game.Step(28);continue;
+  }
+  assert.ok(m.won,JSON.stringify({level,ticks:m.tickCount,money:m.money,star,penta,diamond,gusFood,fish:m.fish.length,eggs:m.eggPieces}));
+  assert.ok(star);if(level>1)assert.ok(penta&&diamond&&pentaDrawn);if(level===3)assert.ok(gusFood&&gusDrawn);
+  const hatch=wm.mWidgets[0];assert.ok(hatch instanceof HatchScreen);assert.equal(hatch.petId,level+4);
+  for(let i=0;i<175;i++)game.Step(28);
+  assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+['CLYDE','VERT','RUFUS'][level-1])));
+  const check=loadProfile('Player',storage);assert.equal(check.tank,2);assert.equal(check.level,level+1);
+  assert.equal(check.unlockedPets.length,5+level);
+  tank2Results.push({level,attempt,ticks:m.tickCount,star,penta,diamond,gusFood});
+  click(320,458);game.Step(28);success=true;
+  }
+  assert.ok(success,`Tank 2-${level} not completed after four normal-action attempts`);
+ }
+ assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog); // Tank 2-4 pending
+
 
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
@@ -259,7 +326,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

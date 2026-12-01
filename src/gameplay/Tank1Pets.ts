@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type {Coin} from './Tank1Model.js';
 import type {Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4;
+export type Tank1PetId=0|1|2|3|4|5|6;
 export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
   if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>4||!unlocked.includes(id)))
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>6||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
 export function defaultPets(level:number):Tank1PetId[]{
   return Array.from({length:Math.min(3,level-1)},(_,i)=>i as Tank1PetId);
 }
-class SwimmingPet{
+export class SwimmingPet{
   vx=.5;vy=-.5;prev=1;turn=0;frame=0;age=0;speedMod=1.8;protected steer=0;
   constructor(public x:number,public y:number){}
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
@@ -63,5 +64,43 @@ export class Prego extends SwimmingPet{
       this.birthTicks=0;birth(Math.trunc(this.x)+7,Math.trunc(this.y)+25);
       const n=fishCount();this.birthInterval=n>10?2000:n>5?1230:930;
     }
+  }
+}
+
+// FishTypePet.cpp:67-71,567-615,1629-1637.
+export class Zorf extends SwimmingPet{
+  foodTicks=0;
+  override speedMod=3;
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number,hungry:boolean,battle:boolean,drop:(x:number,y:number,dir:number)=>void){
+    this.age++;this.wander(rand);this.move();this.y=Math.min(this.y,270);
+    if(!battle&&++this.foodTicks>=65&&hungry){this.foodTicks=-10;drop(this.x+15,this.y+10,this.vx<0?-1:1);}
+  }
+}
+// OtherTypePet.cpp:66-67,480-489,639-650,715-741,1058-1079.
+export class Clyde extends SwimmingPet{
+  override speedMod=1.5;
+  tick(coins:Coin[],rand:(n:number)=>number):Coin|undefined{
+    this.age++;this.steer++;
+    const available=coins.filter(c=>!c.removed&&!c.collected&&c.kind!=='pearl');
+    if(available.length){
+      const d=(c:Coin)=>(this.x+40-c.x-36)**2+(this.y+40-c.y-36)**2;
+      const c=available.reduce((a,b)=>d(a)<=d(b)?a:b);
+      if(this.steer>4){
+        this.steer=0;const dx=c.x+36-this.x-40,dy=c.y+36-this.y-40;
+        if(dx&&Math.sign(dx)*this.vx<2)this.vx+=Math.sign(dx);
+        if(dy&&Math.sign(dy)*this.vy<2)this.vy+=Math.sign(dy);
+      }
+    }else this.wander(rand);
+    this.move();const t=this.age%40;this.frame=t<7?Math.floor(t/2):t<16?4:Math.floor(t/4);
+    return available.find(c=>Math.abs(this.x+40-c.x-36)<20&&Math.abs(this.y+40-c.y-36)<20);
+  }
+}
+// FishTypePet.cpp:82-88,538-546.
+export class Vert extends SwimmingPet{
+  coinTicks=0;
+  tick(rand:(n:number)=>number,battle:boolean,drop:(x:number,y:number)=>void){
+    this.age++;this.wander(rand);this.move();
+    if(!battle&&++this.coinTicks>=216){this.coinTicks=0;drop(this.x+15,this.y+10);}
   }
 }

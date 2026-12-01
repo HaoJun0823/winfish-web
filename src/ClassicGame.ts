@@ -19,7 +19,7 @@ export interface ClassicGameOptions{
   random?:()=>number;
   storage?:ProfileStorage;
 }
-/** Classic Adventure Tank 1, pet hatching, and browser-local progression checkpoints. */
+/** Classic Adventure Tank 1 through Tank 2-3, pet hatching, and browser-local progression checkpoints. */
 export class ClassicGame extends WinFishApp{
   readonly profile:ClassicProfile;
   private title:TitleScreen|null=null;
@@ -63,7 +63,7 @@ export class ClassicGame extends WinFishApp{
     if(!this.booted)return;
     this.board=null;
     this.setScreen(new GameSelector(this.resources,this.profile,a=>this.select(a),this.click,this.options.random));
-    this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.tank>1?' is pending.':' is available.'}`);
+    this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.tank===2&&this.profile.level>3?' is pending.':' is available.'}`);
   }
   private select(action:SelectorAction):void{
     if(action==='adventure'){this.startTank();return;}
@@ -78,14 +78,14 @@ export class ClassicGame extends WinFishApp{
   }
   private startTank(pets?:readonly number[]):void{
     this.closeModal();
-    if(this.profile.tank>1){this.showSelector();this.notice('Web port preview','Tank 2-1 is not implemented yet.');return;}
+    if(this.profile.tank===2&&this.profile.level>3){this.showSelector();this.notice('Web port preview','Tank 2-4 is not implemented yet.');return;}
     if(this.profile.level===6){
       this.board=null;
       this.setScreen(new BonusRoundScreen(this.resources,reward=>{
         completeBonus(this.profile,reward);
         try{saveProfile(this.profile,this.options.storage);}catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));}
         this.showSelector();
-        this.notice('BONUS RESULTS',`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells. Tank 2-1 is the next milestone.`);
+        this.notice('BONUS RESULTS',`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells. Tank 2-1 is available.`);
       },name=>this.playSound(name),this.options.random));
       this.options.onScreen?.('bonus');this.options.onStatus?.('Bonus Round — collect as many shells as you can!');return;
     }
@@ -100,10 +100,10 @@ export class ClassicGame extends WinFishApp{
         }));
       this.options.onScreen?.('pets');this.options.onStatus?.('Choose your pets.');return;
     }
-    const level=this.profile.level as AdventureLevel;
-    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,level,pets);
+    const level=this.profile.level as AdventureLevel,tank=this.profile.tank as 1|2;
+    this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.options.random,level,pets,tank);
     this.setScreen(this.board);
-    this.options.onScreen?.('board');this.options.onStatus?.(`Tank 1-${level} — feed your fish, collect coins, buy three egg pieces.`);
+    this.options.onScreen?.('board');this.options.onStatus?.(`Tank ${tank}-${level} — feed your fish, collect coins, buy three egg pieces.`);
     this.playSound('BUBBLES');
   }
   private playSound(name:string):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id);}
@@ -119,7 +119,7 @@ export class ClassicGame extends WinFishApp{
         ()=>this.board?.model.acceptRescue(),'Continue');return;
     }
     if(event.kind==='warning'){
-      this.notice(event.tip===0?'DANGER!':'BATTLE TIP',event.tip===0?
+      this.notice(event.tip===2?'WARNING!':event.tip===0?'DANGER!':'BATTLE TIP',event.tip===2?"A new breed of alien is fast approaching! Lasers can't hurt this baddie, so find another way to defeat it!":event.tip===0?
         'A vicious alien is about to enter your tank! Defeat it with your laser weapon by clicking on it!':
         "Shoot the alien's head to push it downwards! Shoot its tail to deflect it upwards!",
         ()=>this.board?.model.acceptWarning(),'Continue');return;
@@ -128,14 +128,14 @@ export class ClassicGame extends WinFishApp{
       this.notice('GAME OVER','Oops! All of your fish have died!',()=>this.showSelector(),'Continue');return;
     }
     if(event.kind==='won'&&this.board){
-      const pet=completeLevel(this.profile,this.board.model.level) as 0|1|2|3|4;
+      const pet=completeLevel(this.profile,this.board.model.level) as 0|1|2|3|4|5|6|7;
       let saved=false;
       try{saved=saveProfile(this.profile,this.options.storage);}
       catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));}
       this.board=null;
       this.setScreen(new HatchScreen(this.resources,pet,saved,()=>this.startTank(),()=>this.showSelector(),name=>this.playSound(name),this.options.random));
       this.options.onScreen?.('hatch');
-      this.options.onStatus?.(`Pet unlocked: ${['Stinky','Niko','Itchy','Prego','Zorf'][pet]}. ${saved?'Checkpoint saved locally.':'Session progress only.'}`);
+      this.options.onStatus?.(`Pet unlocked: ${['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus'][pet]}. ${saved?'Checkpoint saved locally.':'Session progress only.'}`);
     }
   }
   private closeModal():void{if(this.modal){this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;}}

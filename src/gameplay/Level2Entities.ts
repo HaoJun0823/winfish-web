@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type {Coin,Fish} from './Tank1Model.js';
+import type {Coin,Fish,Food} from './Tank1Model.js';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const approach=(v:number,t:number,d:number)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
 // OtherTypePet.cpp:47-78,180-284,438-475,604-617,669-711.
@@ -71,5 +71,30 @@ export class Sylv{
     if(this.vx!==0)this.prev=this.vx;
     this.frame=this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/2)%10;
     if(this.age>100&&!this.spawn)return alive.find(f=>Math.abs(this.x+80-f.x-40)<45&&Math.abs(this.y+80-f.y-40)<65);
+  }
+}
+
+// Alien.cpp:93-97,797-825,875-885,923-969; Board.cpp:1534-1544.
+export class Gus extends Sylv{
+  constructor(x:number,y:number,dir:number){super(x,y,dir,true);this.health=100;}
+  override shot(_x:number,_y:number,_weaponLevel=2){return false;}
+  tickWithFood(fish:Fish[],food:Food[],sound:(name:string)=>void):Fish|undefined{
+    const available=food.filter(f=>!f.removed&&!f.delay);
+    const d=(p:{x:number;y:number})=>(this.x+80-p.x-20)**2+(this.y+80-p.y-20)**2;
+    const target=available.length?available.reduce((a,b)=>d(a)<=d(b)?a:b):undefined;
+    if(!target)return this.tick(fish);
+    // Food pursuit accelerations; use the common spawn and movement integration,
+    // without allowing the base fish chase to override the food steering.
+    const dx=target.x+20-this.x-80,dy=target.y+20-this.y-80;
+    if(dx&&Math.sign(dx)*this.vx<1.8)this.vx+=Math.sign(dx)*.1;
+    if(dy>0&&this.vy<3)this.vy+=.3;else if(dy<0&&this.vy>-1.8)this.vy-=.1;
+    this.tick([]);
+    for(const p of available){
+      if(this.hitFlash<6&&this.x+80>p.x-25&&this.x+80<p.x+65&&this.y+80>p.y-25&&this.y+80<p.y+65){
+        p.removed=true;this.health-=p.type===3?20:p.type*2+4;this.hitFlash=10;
+        sound(p.type===3?'EXPLODE':'SLURP');break;
+      }
+    }
+    if(this.age>100&&!this.spawn)return fish.find(f=>!f.dead&&Math.abs(this.x+80-f.x-40)<45&&Math.abs(this.y+80-f.y-40)<65);
   }
 }

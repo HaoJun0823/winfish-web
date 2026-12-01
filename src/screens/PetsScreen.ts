@@ -7,7 +7,9 @@ const INFO=[
  ['NIKO','Niko','NIKO produces pearls that','you can click on for a','hefty sum of money.'],
  ['ITCHY','Itchy','ITCHY helps you by attacking','aliens when they appear.'],
  ['PREGO','Prego','PREGO helps populate your','tank by giving birth to a new','baby guppy every so often.'],
- ['ZORF','Zorf','ZORF gives you a hand in','keeping your fish fed.']
+ ['ZORF','Zorf','ZORF gives you a hand in','keeping your fish fed.'],
+ ['CLYDE','Clyde','CLYDE drifts slowly through','your tank, collecting any','coins it passes by.'],
+ ['VERT','Vert','VERT drops gold coins just like','a large guppy, but doesn\'t need','fish food to survive.']
 ] as const;
 export function petPosition(id:number):[number,number]{
   if(id<0||id>=24)throw Error('Invalid pet ID');

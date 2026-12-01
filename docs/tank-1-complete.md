@@ -107,3 +107,6 @@ assets are distributed; input ZIP is read into temporary fixtures.
 Next: refactor level config and aquarium backgrounds to support Tank 2;
 implement Zorf, star potion, Starcatcher and Gus; then complete the second
 aquarium and later content. See classic-acceptance.md.
+
+## v0.5.0 follow-up
+The Tank 2-1 checkpoint now enters the second aquarium. Zorf and new tank mechanics are connected through 2-3; see tank-2-core.md.

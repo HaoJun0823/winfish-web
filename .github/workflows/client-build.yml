@@ -112,9 +112,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # ubuntu-24.04 ships Android SDK + cmdline-tools preinstalled.
-      # android-actions/setup-android@v3 runs `sdkmanager tools`, which no
-      # longer exists in current cmdline-tools and fails the whole job.
+      # ubuntu-24.04 ships Android SDK + cmdline-tools preinstalled, but
+      # `sdkmanager` is not on PATH. android-actions/setup-android@v3 runs
+      # `sdkmanager tools` which no longer exists, so call the binary by
+      # absolute path instead of relying on that action.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -125,8 +126,12 @@ jobs:
           npm ci
           npm run build
           npm run stage:client -- packaging/android/app/src/main/assets/web
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          [[ -n "$SDKMANAGER" ]] || { echo "sdkmanager not found under ANDROID_HOME=$ANDROID_HOME" >&2; exit 1; }
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: Build APK (release if signing is configured)
         shell: bash
         env:

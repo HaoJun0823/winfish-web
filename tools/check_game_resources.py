@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix='winfish-assets-') as tmp:
     index={}
     with zipfile.ZipFile(args.game_zip) as z:
         for name in z.namelist():
-            if name.endswith('/') or not name.lower().startswith(('images/','data/','sounds/','properties/')):
+            if name.endswith('/') or not name.lower().startswith(('images/','data/','sounds/','properties/','fishsongs/')):
                 continue
             ext=Path(name).suffix.lower()
             key=name.lower()

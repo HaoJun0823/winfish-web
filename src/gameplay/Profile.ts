@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {validateVirtualTank,type VirtualTankData} from './VirtualTank.js';
+import {validateClassicSettings,type ClassicSettings} from './ClassicSettings.js';
 import type {SelectorProfile} from '../screens/GameSelector.js';
 export interface ClassicProfile extends SelectorProfile{
-  virtualTank?:VirtualTankData;
+  virtualTank?:VirtualTankData;settings?:ClassicSettings;
   unlockedPets:number[];bossLosses?:number;bossCasualties?:number[];
   cyraxWins?:number;bonusItemId?:number;pendingBonus?:boolean;timeTrialScores?:number[];challengeScores?:number[];challengeCleared?:boolean[];stories?:number[];pendingChallengeStory?:number;
 }
@@ -55,6 +56,7 @@ export function loadProfile(name:string,storage?:ProfileStorage):ClassicProfile{
   if(value.pendingChallengeStory!==undefined&&(!Number.isInteger(value.pendingChallengeStory)||value.pendingChallengeStory<1||value.pendingChallengeStory>4||value.challengeCleared?.[value.pendingChallengeStory-1]!==true))throw Error('Invalid pending Challenge story');
   const result:ClassicProfile={name,tank:value.tank,level:value.level,finishedGame:finish,shells:value.shells,unlockedPets:[...value.unlockedPets]};
   for(const k of ['bossLosses','bossCasualties','cyraxWins','bonusItemId','pendingBonus','timeTrialScores','challengeScores','challengeCleared','stories','pendingChallengeStory'] as const)if(value[k]!==undefined)Object.assign(result,{[k]:value[k]});
+  if(value.settings!==undefined)result.settings=validateClassicSettings(value.settings);
   if(value.virtualTank!==undefined)result.virtualTank=validateVirtualTank(value.virtualTank,result);
   return result;
 }

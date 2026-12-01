@@ -35,3 +35,7 @@ export * from './gameplay/VirtualSpecialFish.js';
 export * from './gameplay/VirtualColors.js';
 export * from './gameplay/VirtualBiography.js';
 export * from './gameplay/VirtualPetState.js';
+export * from './gameplay/FishSongs.js';
+export * from './gameplay/ClassicMusic.js';
+export * from './gameplay/ClassicSettings.js';
+export * from './screens/OptionsDialog.js';

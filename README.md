@@ -60,7 +60,7 @@ python3 tools/audit_winfish.py ../WinFish-master.zip
 - Tank 1-3 economy, Niko, Oscar, strong Sylv, weapon upgrades and Itchy hatching are connected.
 - Tank 1-4 and 1-5 gameplay, five pet hatches, original-art pet selection, multiple invaders, and Tank 1-6 bonus scoring and progression are connected.
 - Bonus results use original artwork and the sequential purchase flow. The native animation and precise UI parity remain pending.
-- Tank 2-1 through 2-3 gameplay and cross-tank progress are connected. Exact Presto and bonus-pet behavior, original profile management and save formats, actual browser/GPU/audio validation, full controls and MO3 music are pending.
+- Tank 2-1 through 2-3 gameplay and cross-tank progress are connected. Exact Presto and bonus-pet behavior, original profile management and save formats, actual browser/GPU/audio validation, full controls and direct browser-native MO3 decoding are pending.
 - See [Tank 2 core mechanics](docs/tank-2-core.md) and [Tank 2 completion](docs/tank-2-complete.md).
 - See [Tank 1 completion milestone](docs/tank-1-complete.md).
 - See [third-level source audit](docs/tank-1-3.md) and [consolidated acceptance checklist](docs/classic-acceptance.md).
@@ -179,3 +179,28 @@ original live aquarium. If fullscreen is denied, it works in-page.
 
 See [Fish management and observation](docs/virtual-tank-management.md)
 for the current behavior, migration and fidelity limits.
+
+
+## Original music, songs and settings (v0.19.0)
+
+The original `fishsongs` folder is automatically read from the
+selected local installation. The full three-line score parser,
+tone scheduler and portable singing state now use those local
+files. Music and SFX have separate controls in the original-style
+Options dialog, and settings are included in player JSON backups.
+
+To enable original background music, prepare your own MO3
+files locally with a shared libopenmpt library:
+
+```sh
+python3 tools/prepare_music.py "/path/to/Insaniquarium Deluxe"
+# Optional smaller WAV output:
+python3 tools/prepare_music.py "/path/to/Insaniquarium Deluxe" --rate 22050
+```
+
+Select the same original game root again. The `music/web` clips
+remain local and are not shipped in this repository. Without them
+the game still loads and uses SFX and local fish songs. Press
+Enable audio if browser autoplay is blocked. See
+[Audio and settings](docs/audio-settings.md) for the 12 cue
+mappings, source references and remaining fidelity limitations.

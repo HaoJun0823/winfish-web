@@ -165,6 +165,7 @@ export class VirtualTankScreen extends VirtualScreen{
    if(this.observation.periodicDim){const t=this.observationTicks%3000;if(t>=1320&&t<=1680){const alpha=Math.round(200*Math.min(1,(t-1320)/30,(1680-t)/30));g.SetColor(new Color(0,0,0,alpha));g.FillRect(0,60,640,385);}}
    return;
   }
+  const singer=this.model.activeFish.find(f=>f.songFile),song=singer&&this.model.songTitle(singer);if(song){const font=this.res.GetFontThrow('FONT_TINY');let title=song;while(title.length>1&&font.StringWidth(title)>590)title=title.slice(0,-1);this.label(g,title,320,440,'TINY',new Color(0xffe3a1));}
   g.DrawImage(im('MENUBAR'),0,0);
   g.DrawImage(im('STORESHELL'),505,20);this.label(g,String(this.model.profile.shells),630,39,'JUNGLEFEVER12OUTLINE',new Color(0xffff00),'right');
   this.label(g,'Virtual Tank',15,471,'JUNGLEFEVER10OUTLINE',Color.White,'left');

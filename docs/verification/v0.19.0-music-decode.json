@@ -1,0 +1,143 @@
+{
+  "decoder": "libopenmpt native shared library",
+  "rate": 22050,
+  "cueCount": 12,
+  "clipCount": 18,
+  "allNonSilent": true,
+  "sourceSha256": {
+    "Insaniq2": "4f78284dd170ee2ac97be94573287cc6473efad9479fa4b833fb224d47fbd9d2",
+    "Alien": "677773bfd665339d1dca8daa0b584e94e3fc434cec0fe43ddbed8cc74162f393",
+    "Lullaby": "7a13cddfc9ff37ab7b248e9ef41a91121983cdb8a19bdc3fdf4c4a435e64e314"
+  },
+  "clips": {
+    "insaniq2-0.wav": {
+      "frames": 2508957,
+      "seconds": 113.78489795918367,
+      "peak": 21602,
+      "order": 0,
+      "module": "Insaniq2"
+    },
+    "insaniq2-2.wav": {
+      "frames": 2091165,
+      "seconds": 94.8374149659864,
+      "peak": 21603,
+      "order": 2,
+      "module": "Insaniq2"
+    },
+    "insaniq2-12.wav": {
+      "frames": 2203677,
+      "seconds": 99.94,
+      "peak": 21945,
+      "order": 12,
+      "module": "Insaniq2"
+    },
+    "insaniq2-13.wav": {
+      "frames": 2034333,
+      "seconds": 92.26,
+      "peak": 21945,
+      "order": 13,
+      "module": "Insaniq2"
+    },
+    "insaniq2-25.wav": {
+      "frames": 2602005,
+      "seconds": 118.0047619047619,
+      "peak": 17553,
+      "order": 25,
+      "module": "Insaniq2"
+    },
+    "insaniq2-26.wav": {
+      "frames": 2489109,
+      "seconds": 112.8847619047619,
+      "peak": 17553,
+      "order": 26,
+      "module": "Insaniq2"
+    },
+    "insaniq2-37.wav": {
+      "frames": 1808541,
+      "seconds": 82.02,
+      "peak": 16496,
+      "order": 37,
+      "module": "Insaniq2"
+    },
+    "insaniq2-45.wav": {
+      "frames": 905373,
+      "seconds": 41.06,
+      "peak": 13670,
+      "order": 45,
+      "module": "Insaniq2"
+    },
+    "insaniq2-49.wav": {
+      "frames": 114219,
+      "seconds": 5.18,
+      "peak": 22639,
+      "order": 49,
+      "module": "Insaniq2"
+    },
+    "insaniq2-50.wav": {
+      "frames": 1808541,
+      "seconds": 82.02,
+      "peak": 21935,
+      "order": 50,
+      "module": "Insaniq2"
+    },
+    "insaniq2-58.wav": {
+      "frames": 1799325,
+      "seconds": 81.60204081632654,
+      "peak": 18568,
+      "order": 58,
+      "module": "Insaniq2"
+    },
+    "insaniq2-63.wav": {
+      "frames": 800925,
+      "seconds": 36.32312925170068,
+      "peak": 18568,
+      "order": 63,
+      "module": "Insaniq2"
+    },
+    "alien-0.wav": {
+      "frames": 227997,
+      "seconds": 10.34,
+      "peak": 17168,
+      "order": 0,
+      "module": "Alien"
+    },
+    "alien-1.wav": {
+      "frames": 1663893,
+      "seconds": 75.46,
+      "peak": 23662,
+      "order": 1,
+      "module": "Alien"
+    },
+    "alien-6.wav": {
+      "frames": 1251117,
+      "seconds": 56.74,
+      "peak": 23663,
+      "order": 6,
+      "module": "Alien"
+    },
+    "alien-3.wav": {
+      "frames": 1632141,
+      "seconds": 74.02,
+      "peak": 23663,
+      "order": 3,
+      "module": "Alien"
+    },
+    "lullaby-0.wav": {
+      "frames": 2554013,
+      "seconds": 115.82825396825397,
+      "peak": 18390,
+      "order": 0,
+      "module": "Lullaby"
+    },
+    "lullaby-1.wav": {
+      "frames": 2496669,
+      "seconds": 113.22761904761904,
+      "peak": 18390,
+      "order": 1,
+      "module": "Lullaby"
+    }
+  },
+  "totalBytes": 123968792,
+  "originalOggDecoded": 50,
+  "originalOggNonSilent": 50
+}

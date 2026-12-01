@@ -3,12 +3,13 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
 const root=process.argv[2], files=JSON.parse(await readFile(join(root,'index.json'),'utf8'));
 const source={
+ paths:Object.keys(files),
  async readText(path){
   const f=files[path.toLowerCase()];if(!f?.text)return null;
   const b=await readFile(join(root,f.text));
@@ -1138,6 +1139,62 @@ else{
    assert.throws(()=>importBackup(JSON.stringify(bad),dst));assert.deepEqual(exportBackup('ManageFixture',dst),original);
    virtualManagementResult={fixture:'separate funded 200000-shell profile with all pet unlocks',fish:m.data.fish.length,hidden:m.data.fish.filter(f=>f.hidden).length,bioCatalog:process.argv[4]?'original-local':'test-fixture',pets:m.data.pets,ampArt,snotArt,snotCount,ampRewards,observationTicks:10800,dim,rotation:'passed',isolation:'passed',backup:'passed'};
  }
+
+ let audioSettingsResult;
+ {
+   const songErrors=[],library=await loadFishSongs(source,e=>songErrors.push(String(e)));
+   assert.deepEqual(songErrors,[]);
+   let notes=0,duration=0,scheduled=0;
+   for(const song of library.songs.values()){
+     notes+=song.lines.flat().length;duration=Math.max(duration,song.duration);
+     const expected=song.lines.flat().filter(n=>n.pitch!==null).length;let count=0;
+     for(let time=0;time<=song.duration;time+=28)count+=toneEvents(song,time,time+28).length;
+     assert.equal(count,expected);scheduled+=count;
+   }
+   const audioManager=makeManager(),rr=new RecordingRenderer(640,480),map=new Map(),local={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+   const cues=[],musicPauses=[],audioPauses=[],settingsEvents=[],samples=[],groups=[];
+   const ag=new ClassicGame(rr,audioManager,{playerName:'AudioFixture',storage:local,fishSongs:library,random:()=>.5,now:()=>new Date(2026,0,15,12).getTime(),requestFishName:(_,done)=>done('1SingingFish'),onMusic:c=>cues.push(c),onMusicPause:p=>musicPauses.push(p),onAudioPause:p=>audioPauses.push(p),onSettings:s=>settingsEvents.push(s),playSample:(id,options)=>{if(options)samples.push({id,...options});},stopSampleGroup:g=>groups.push(g)});
+   await ag.Boot();
+   const aw=ag.mWidgetManager,ac=(x,y)=>{aw.MouseDown(x,y);aw.MouseUp(x,y);},step=()=>ag.Step(28);
+   for(let i=0;i<110;i++)step();assert.equal(cues[0],'tank4');
+   ac(200,430);step();assert.ok(aw.mWidgets[0] instanceof GameSelector);assert.equal(cues.at(-1),'menu');
+   ac(370,431);step();assert.ok(aw.mWidgets.at(-1) instanceof OptionsDialog);
+   assert.ok(rr.commands.some(c=>c.kind==='image'&&c.image===audioManager.GetImage('IMAGE_SLIDERTRACK')));
+   aw.MouseDown(464,189);aw.MouseMove(347,189);aw.MouseUp(347,189);ac(386,231);ac(200,264);step();
+   assert.equal(ag.GetSettings().musicVolume,.25);assert.equal(ag.GetSettings().sfxVolume,.5);assert.equal(ag.GetSettings().customCursors,false);
+   ac(320,369);step();assert.equal(aw.mWidgets.length,1);
+   ac(465,80);step();assert.ok(aw.mWidgets[0] instanceof Board);assert.equal(cues.at(-1),'tank1');
+   const board=aw.mWidgets[0];ac(575,16);step();assert.ok(aw.mWidgets.at(-1) instanceof TankMenu);assert.equal(musicPauses.at(-1),true);
+   ac(320,369);step();assert.ok(aw.mWidgets.at(-1) instanceof OptionsDialog);assert.equal(musicPauses.at(-1),false);
+   ac(320,369);step();assert.ok(aw.mWidgets.at(-1) instanceof TankMenu);assert.equal(musicPauses.at(-1),true);
+   ac(320,225);step();assert.equal(board.model.paused,false);assert.equal(musicPauses.at(-1),false);
+   const tick=board.model.tickCount;ag.SetBackgrounded(true);for(let i=0;i<20;i++)step();assert.equal(board.model.tickCount,tick);assert.equal(audioPauses.at(-1),true);
+   ag.SetBackgrounded(false);step();assert.equal(board.model.tickCount,tick+1);assert.equal(audioPauses.at(-1),false);
+   ac(575,16);ac(320,321);step();assert.ok(aw.mWidgets[0] instanceof GameSelector);assert.equal(cues.at(-1),'menu');
+   ac(465,320);step();assert.ok(aw.mWidgets[0] instanceof VirtualTankScreen);ac(320,330);step();assert.equal(cues.at(-1),null);
+   ac(99,32);step();assert.equal(cues.at(-1),'menu');assert.ok(aw.mWidgets[0] instanceof VirtualStoreScreen);
+   const [x,y,w,h]=STORE_RECTS[0];ac(x+w/2,y+h/2);step();ac(65,457);step();
+   const tank=aw.mWidgets[0],m=tank.model;assert.ok(tank instanceof VirtualTankScreen);assert.equal(m.data.fish[0].name,'1SingingFish');
+   let started=false;
+   if(library.size){
+    // Ordinary pellet drops trigger the purchased singer's real source score.
+    for(let i=0;i<1800&&!started;i++){
+     const f=m.data.fish[0];if(f.hunger<420&&!m.data.food.some(p=>p.diet==='pellet'))ac(Math.min(600,f.x+40),Math.min(405,f.y+40));
+     step();started=!!f.songFile;
+    }
+    assert.ok(started);const f=m.data.fish[0];
+    for(let i=0;i<20;i++)step();assert.ok(samples.length>0);assert.ok(samples.every(s=>Number.isFinite(s.semitones)&&s.delayMs>=0&&s.delayMs<28));
+    const pos=f.songElapsed,sampleCount=samples.length;assert.ok(ag.OpenSettings());for(let i=0;i<20;i++)step();assert.equal(f.songElapsed,pos);assert.equal(samples.length,sampleCount);
+    ac(320,369);step();assert.equal(f.songElapsed,pos+1);
+    ag.SaveVirtualCheckpoint();const b=exportBackup('AudioFixture',local);assert.equal(b.profile.virtualTank.fish[0].songFile,f.songFile);
+    const copy=new Map(),dest={getItem:k=>copy.get(k)??null,setItem:(k,v)=>copy.set(k,v),removeItem:k=>copy.delete(k)};
+    importBackup(JSON.stringify(b),dest);assert.deepEqual(exportBackup('AudioFixture',dest),b);
+    ac(173,32);step();assert.ok(aw.mWidgets[0] instanceof VirtualFishScreen);ac(421,451);step();assert.equal(f.songFile,undefined);assert.ok(groups.includes('fish-0'));
+   }
+   assert.equal(loadProfile('AudioFixture',local).settings.musicVolume,.25);
+   audioSettingsResult={originalSongs:library.size,noteRecords:notes,scheduledNotes:scheduled,longestMs:duration,realSongStarted:started,scheduledSampleEvents:samples.length,settings:ag.GetSettings(),cueTransitions:cues,backgroundPause:'passed',optionsUI:'passed',songPauseBackup:'passed'};
+   audioManager.Dispose();
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -1146,7 +1203,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

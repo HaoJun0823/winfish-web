@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {Widget,type Renderer,ResourceManager} from 'poplib-web';
+import {Widget,type Renderer,ResourceManager,type SampleOptions} from 'poplib-web';
 import {WinFishApp} from './WinFishApp.js';
+import {OptionsDialog} from './screens/OptionsDialog.js';
+import {defaultClassicSettings,validateClassicSettings,type ClassicSettings} from './gameplay/ClassicSettings.js';
+import {boardMusic,type ClassicMusicName} from './gameplay/ClassicMusic.js';
+import type {FishSongLibrary} from './gameplay/FishSongs.js';
 import type {FishBiographyCatalog} from './gameplay/VirtualBiography.js';
 import {VirtualTankModel,VIRTUAL_NAMES,type VirtualOffer} from './gameplay/VirtualTank.js';
 import {VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,defaultObservationOptions,type VirtualObservationOptions,type VirtualAction} from './screens/VirtualTankScreens.js';
@@ -24,7 +28,15 @@ import {HatchScreen} from './screens/HatchScreen.js';
 import {loadProfile,saveProfile,completeLevel,completeBonus,completeBoss,recordBossLoss,beginBonusAdventure,beginLevelBonus,completeRepeatBoss,bonusItem,purchaseBonus,petLimit,type ClassicProfile,type ProfileStorage} from './gameplay/Profile.js';
 export interface ClassicGameOptions{
   playerName?:string;
-  playSample?:(id:number)=>void;
+  playSample?:(id:number,options?:SampleOptions)=>void;
+  stopSampleGroup?:(group:string)=>void;
+  stopSamples?:()=>void;
+  onMusic?:(cue:ClassicMusicName|null)=>void;
+  onAudioPause?:(paused:boolean)=>void;
+  onMusicPause?:(paused:boolean)=>void;
+  onSettings?:(settings:ClassicSettings)=>void;
+  toggleFullscreen?:()=>void;
+  fishSongs?:FishSongLibrary;
   onStatus?:(message:string)=>void;
   onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options'|'virtual-observe')=>void;
   random?:()=>number;
@@ -47,17 +59,83 @@ export class ClassicGame extends WinFishApp{
   private board:Board|null=null;
   private virtual:VirtualTankModel|null=null;
   private observing=false;
+  private backgrounded=false;private observationSound=true;
+  private musicCue:ClassicMusicName|null|undefined;private audioPaused:boolean|undefined;private musicPaused:boolean|undefined;private gameAudioPaused=false;
   private booting=false;private booted=false;
   constructor(renderer:Renderer,readonly resources:ResourceManager,private readonly options:ClassicGameOptions={}){
     super(renderer,resources);
     if(renderer.width!==640||renderer.height!==480)throw new Error('Classic game requires logical 640x480');
     this.profile=loadProfile(options.playerName??'Player',options.storage);
     this.trialRecords=loadTrialRecords(options.storage);this.challengeRecords=loadChallengeRecords(options.storage);
+    this.options.onSettings?.(this.GetSettings());
+  }
+
+  GetSettings():ClassicSettings{return {...(this.profile.settings??defaultClassicSettings())};}
+  ApplySettings(patch:Partial<ClassicSettings>){
+    const settings=validateClassicSettings({...this.GetSettings(),...patch});this.profile.settings=settings;
+    this.options.onSettings?.({...settings});this.saveCheckpoint();this.syncAudio();
+  }
+  SetBackgrounded(hidden:boolean){
+    if(this.backgrounded===hidden)return;this.backgrounded=hidden;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();
+  }
+  private stopFishVoices(){
+    for(let i=0;i<20;i++)this.options.stopSampleGroup?.('fish-'+i);
+  }
+  private virtualSongAudio(enabled=true){
+    if(!this.options.fishSongs)return undefined;
+    return {library:this.options.fishSongs,note:(id:number,n:import('./gameplay/FishSongs.js').ToneEvent)=>{
+      const sample=this.resources.GetSound('SOUND_'+n.sample);
+      if(enabled&&sample>=0)this.options.playSample?.(sample,{volume:n.volume,semitones:n.semitones,delayMs:n.delayMs,group:'fish-'+id});
+    },stop:(id:number)=>this.options.stopSampleGroup?.('fish-'+id)};
+  }
+  private syncAudio(){
+    if(!this.options.onMusic&&!this.options.onAudioPause&&!this.options.onMusicPause)return;
+    const current=this.current;
+    const backgroundPause=this.backgrounded&&this.GetSettings().pauseOnBlur;
+    const boardPaused=!!(current instanceof Board&&current.model.paused);
+    const virtualPaused=current instanceof VirtualTankScreen&&current.paused;
+    // Options intentionally allow music and sample previews while gameplay is paused.
+    const paused=this.backgrounded||this.observing&&!this.observationSound;
+    const musicPaused=paused||boardPaused&&!(this.modal instanceof OptionsDialog);
+    if(paused!==this.audioPaused){this.audioPaused=paused;this.options.onAudioPause?.(paused);}
+    if(musicPaused!==this.musicPaused){this.musicPaused=musicPaused;this.options.onMusicPause?.(musicPaused);}
+    const gamePaused=backgroundPause||boardPaused||virtualPaused||this.modal instanceof OptionsDialog;
+    if(gamePaused&&!this.gameAudioPaused){this.options.stopSamples?.();this.stopFishVoices();}this.gameAudioPaused=gamePaused;
+    let cue:ClassicMusicName|null=null;
+    if(current instanceof TitleScreen)cue='tank4';
+    else if(current instanceof Board){
+      const m=current.model;cue=boardMusic(m.tank,m.alienTimer<=275&&m.alienTimer>0&&!m.bossDefeated,!!(m.alien||m.boss||m.missiles.length));
+    }else if(current instanceof VirtualTankScreen&&!this.observing){
+      const d=current.model.data;cue=boardMusic(0,d.attractorOn&&d.combat.timer<=275,!!d.combat.alien,true);
+    }else if(current instanceof BonusRoundScreen)cue='bonus';
+    else if(current instanceof HatchScreen||current instanceof BonusResultsScreen)cue='hatch';
+    else if(current instanceof StoryScreen)cue='story';
+    else if(current instanceof InterludeScreen)cue=current.mUpdateCnt>=3000?'lullaby':'story';
+    else if(current&&!(current instanceof VirtualTankScreen))cue='menu';
+    if(cue!==this.musicCue){this.musicCue=cue;this.options.onMusic?.(cue);}
+  }
+  override UpdateFrame(){
+    if(this.backgrounded&&this.GetSettings().pauseOnBlur)return;
+    super.UpdateFrame();this.syncAudio();
+  }
+  OpenSettings(fromPause=false){
+    if(this.modal||this.observing||!this.current)return false;
+    const board=this.current instanceof Board?this.current:null,virtual=this.current instanceof VirtualTankScreen?this.current:null;
+    const wasPaused=board?.model.paused??false,wasVirtualPaused=virtual?.paused??false;
+    if(board)board.model.setPaused(true);if(virtual)virtual.paused=true;this.stopFishVoices();
+    this.modal=new OptionsDialog(this.resources,()=>this.GetSettings(),patch=>this.ApplySettings(patch),this.click,()=>{
+      this.closeModal();
+      if(fromPause&&board){this.showTankMenu();}
+      else{if(board)board.model.setPaused(wasPaused);if(virtual)virtual.paused=wasVirtualPaused;}
+      this.syncAudio();
+    },this.options.toggleFullscreen);
+    this.mWidgetManager.AddWidget(this.modal);this.syncAudio();return true;
   }
   private click=()=>{const id=this.resources.GetSound('SOUND_BUTTONCLICK');if(id>=0)this.options.playSample?.(id);};
   private setScreen(screen:Widget):void{
+    this.stopFishVoices();
     if(this.current)this.mWidgetManager.RemoveWidget(this.current);
-    this.current=screen;this.mWidgetManager.AddWidget(screen);
+    this.current=screen;this.mWidgetManager.AddWidget(screen);this.syncAudio();
   }
   async Boot(onTitle?:()=>void):Promise<void>{
     if(this.booting||this.booted)throw new Error('ClassicGame already initialized');
@@ -89,6 +167,7 @@ export class ClassicGame extends WinFishApp{
     this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.finishedGame?' — completed.':' is available.'}`);
   }
   private select(action:SelectorAction):void{
+    if(action==='options'){this.OpenSettings();return;}
     if(action==='virtual-tank'){this.enterVirtual();return;}
     if(action==='adventure'){if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();return;}
     if(action==='time-trial'&&this.profile.tank<2&&!this.profile.finishedGame){
@@ -115,16 +194,16 @@ export class ClassicGame extends WinFishApp{
     const frozenTime=this.options.now?.()??Date.now();
     let seed=(clone.virtualTank?.tick??0)>>>0;
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-    const preview=new VirtualTankModel(clone,()=>{},random,()=>frozenTime,name=>{if(options.sound)this.playSound(name);});
+    const preview=new VirtualTankModel(clone,()=>{},random,()=>frozenTime,name=>{if(options.sound)this.playSound(name);},this.virtualSongAudio(options.sound));
     preview.data.attractorOn=false;preview.data.combat.alien=null;preview.data.combat.projectiles=[];preview.data.food=preview.data.food.filter(f=>f.diet!=='snot');
-    this.observing=true;this.setScreen(new VirtualTankScreen(this.resources,preview,()=>{},()=>{},options,()=>this.EndObservation()));
+    this.observationSound=options.sound;this.observing=true;this.setScreen(new VirtualTankScreen(this.resources,preview,()=>{},()=>{},options,()=>this.EndObservation()));
     this.options.onScreen?.('virtual-observe');this.options.onStatus?.('Observation preview - save and wallet unchanged. Click or press Escape to return.');return true;
   }
   EndObservation(){if(!this.observing)return false;this.observing=false;this.showVirtualTank();return true;}
   private enterVirtual(){
     this.closeModal();this.board=null;
     const first=!this.profile.virtualTank;
-    this.virtual=new VirtualTankModel(this.profile,()=>this.saveCheckpoint(),this.options.random,this.options.now,name=>this.playSound(name));
+    this.virtual=new VirtualTankModel(this.profile,()=>this.saveCheckpoint(),this.options.random,this.options.now,name=>this.playSound(name),this.virtualSongAudio());
     this.saveCheckpoint();this.showVirtualTank();
     if(first)this.notice('WELCOME TO VIRTUAL TANK!',"Customize your own aquarium! Buy fish in the Store. Your purchased fish never die. Earn shells in every game mode.");
   }
@@ -333,6 +412,7 @@ export class ClassicGame extends WinFishApp{
     this.modal=new TankMenu(this.resources,action=>{
       this.closeModal();this.click();
       if(action==='resume')this.board?.model.setPaused(false);
+      else if(action==='options'){this.OpenSettings(true);}
       else if(action==='restart'){if(this.trialTank)this.startTimeTrial(this.trialTank,this.board?.model.selectedPets);else this.startTank();}
       else this.showSelector();
     });

@@ -21,17 +21,17 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.18.0 |
+| Check | Status at v0.19.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
-| Framework automated tests | 31 passed |
-| Game automated tests | 206 passed |
+| Framework automated tests | 35 passed |
+| Game automated tests | 214 passed |
 | Consecutive Tank 1-1 through 5-1 and completed 5-2 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
 | Twenty pet hatches / mastermind reveal / progress reload / implemented pet selection | Passed |
 | Tank 5-1 final Adventure boss and ending | Passed model, real-resource input, Presto hatch, save/reload, full interlude and menu return |
 | Presto morphing, bonus pets, Bonus Adventure and extended progression | Passed 20-level profile transitions and 1-1 bonus repeat input path; full repeat-cycle gameplay and parity pending |
 | Native BonusScreen and bonus-purchase flow | Passed actual-resource input, insufficient funds, cancel/confirm and all six purchase reloads in funded fixture |
-| Full pet selection parity, native profiles, settings and mid-level saves | Pending |
+| Full pet selection parity, native profiles and mid-level saves | Pending |
 | Time Trial four tanks, pause/timeout, random eggs, results and records | Passed full normal-action model and cumulative input audit in all four tanks; personal/local scores persist |
 | Challenge four tanks, inflation, group scaling, rewards, records and stories | Passed all four normal-action model and cumulative resource-input scenarios, including story progression and records |
 | Portable JSON checkpoint UI and backup validation | Codec and DOM-handler tests passed; real browser pending |
@@ -39,10 +39,11 @@ and input tests do not force balances or growth.
 | Virtual Tank attractor encounters, offspring, Presto and active combat snapshot | Seven encounter model scenarios, breeder tests and full cumulative funded resource-widget fixture passed |
 | Virtual Tank special fish, named IDs, traits, source mask layers and backup migration | Fourteen new tests and full cumulative daily-shop, mask draw, care, rename and backup fixture passed |
 | Virtual Tank visibility, biographies, expanded pet interactions and isolated fullscreen observation | 16 added tests; full cumulative resource-widget and 10800-update isolated observation scenario passed |
-| Virtual Tank exact native combat/pet movement, effects and song playback | Pending |
+| Virtual Tank exact native combat/pet movement, effects and song parity | Pending |
 | Native seeded trace comparison and update order | Pending |
 | PixiJS browser GPU output, texture filtering and blend correctness | Pending |
-| Actual SFX/music, audio unlock, pause, focus and input | Pending |
+| Original MO3 local conversion, cue mapping, full local FishSong parser, options, pause and backup | 18 decoded clips, 72 parsed scores / 45900 scheduled notes, 12 added tests and full cumulative audio/options widget scenario passed |
+| Actual browser audible output, autoplay and direct MO3/WASM, crossfade fidelity | Pending |
 | Full classic end-to-end manual playtest | Deferred until implemented |
 | InsaniquariumOverhaul | Separate future project |
 

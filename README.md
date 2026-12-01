@@ -2,7 +2,7 @@
 
 An unofficial browser preservation project based on the WinFish interface
 and timing audit. It depends on the separate `poplib-web` repository.
-This release includes classic Adventure Tank 1-1 through 1-3, Stinky/Niko/Itchy hatching, and local progress checkpoints (work in progress). Modernization is reserved for a later InsaniquariumOverhaul project.
+This release includes classic Adventure Tank 1-1 through 1-5 plus the Tank 1-6 shell bonus round, five pet hatches, pet selection, and local progress checkpoints (work in progress). Modernization is reserved for a later InsaniquariumOverhaul project.
 
 ## Layout
 
@@ -28,7 +28,7 @@ npm run dev
 
 Open http://127.0.0.1:5174/ and select your own extracted game installation directory
 containing `properties/resources.xml`. Load the classic title screen, wait for Play,
-and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 onward and other modes are pending.
+and enter the original-style mode selector. Choose Start Adventure to enter Tank 1-1. Feed fish, collect money, buy guppies, and buy three egg pieces. Hatch Stinky to continue into Tank 1-2. Upgrade food, defeat Sylv, and complete the next egg to hatch Niko. Tank 1-3 adds Niko pearls, Oscar carnivores, weapon upgrades and strong Sylv. Complete it to hatch Itchy. Tank 1-4 adds Itchy and Balrog; Tank 1-5 adds pet selection, Prego and possible dual invaders. After hatching Zorf, finish the shell bonus round to checkpoint Tank 2-1. Tank 2-1 onward and other modes are pending.
 The Resource Lab link previews individual images, sprite cels and supported fonts. Game files are read only by your browser;
 they are not served from the local development server or uploaded.
 
@@ -58,7 +58,10 @@ python3 tools/audit_winfish.py ../WinFish-master.zip
 - Tank 1-2 economy, Stinky, weak Sylv, laser combat, food upgrades, both hatching screens and versioned local progression checkpoints are connected.
 - The browser stores completed-level progress by player name in localStorage. A new name starts fresh. Reloading or leaving an unfinished tank restarts that tank; this is not a native binary save or a mid-tank snapshot.
 - Tank 1-3 economy, Niko, Oscar, strong Sylv, weapon upgrades and Itchy hatching are connected.
-- Tank 1-4 onward, original profile management and save formats, actual browser/GPU/audio validation, full controls and MO3 music are pending.
+- Tank 1-4 and 1-5 gameplay, five pet hatches, original-art pet selection, multiple invaders, and Tank 1-6 bonus scoring and progression are connected.
+- The bonus result is an interim notice; the native BonusScreen purchase flow and bonus pets are pending.
+- Tank 2-1 onward, Zorf gameplay AI, original profile management and save formats, actual browser/GPU/audio validation, full controls and MO3 music are pending.
+- See [Tank 1 completion milestone](docs/tank-1-complete.md).
 - See [third-level source audit](docs/tank-1-3.md) and [consolidated acceptance checklist](docs/classic-acceptance.md).
 - See [second-tank audit and results](docs/tank-1-2.md).
 - See [first-tank source audit and test results](docs/tank-1-1.md).

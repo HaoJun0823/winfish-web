@@ -40,8 +40,8 @@ export class Stinky{
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
   health:number;readonly speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
-  constructor(public x:number,public y:number,dir:number,readonly strong=false){
-    this.vx=dir*3;this.prev=dir;this.health=strong?60:50;this.speedMod=strong?1.6:2;
+  constructor(public x:number,public y:number,dir:number,readonly strong=false,readonly balrog=false){
+    this.vx=dir*3;this.prev=dir;this.health=balrog?130:strong?60:50;this.speedMod=balrog?1.2:strong?1.6:2;
   }
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
   shot(x:number,y:number,weaponLevel=2):boolean{

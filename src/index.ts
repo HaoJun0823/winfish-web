@@ -11,3 +11,7 @@ export * from './gameplay/Profile.js';
 export * from './gameplay/Level2Entities.js';
 export * from './screens/HatchScreen.js';
 export * from './gameplay/Niko.js';
+export * from './gameplay/Tank1Pets.js';
+export * from './screens/PetsScreen.js';
+export * from './gameplay/BonusRound.js';
+export * from './screens/BonusRoundScreen.js';

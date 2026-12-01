@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Tank 1-1 through Tank 1-3 classic board: original resource IDs, sprite rectangles and HUD coordinates.
+// Tank 1-1 through Tank 1-5 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 import {Tank1Model,RULES,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
@@ -38,8 +38,8 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1){
-    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level);
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[]){
+    super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
   }
@@ -104,11 +104,13 @@ export class Board extends Widget implements ButtonListener{
     }
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);}
     if(m.stinky){const s=m.stinky;g.DrawImageMirror(im('STINKY'),Math.trunc(s.x),s.y,new Rect(s.frame*80,s.row*80,80,80),s.mirror);}
-    if(m.alien){
-      const a=m.alien;g.PushState();
+    if(m.itchy){const p=m.itchy;g.DrawImageMirror(im('ITCHY'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    if(m.prego){const p=m.prego;g.DrawImageMirror(im('PREGO'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.birthFrame*80,p.row*80,80,80),p.mirror);}
+    for(const a of m.aliens){
+      g.PushState();
       if(a.spawn){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round((15-a.spawn)*255/15)));}
       else if(a.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
-      g.DrawImageMirror(im('SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*160,(a.turn?1:0)*160,160,160),a.mirror);g.PopState();
+      g.DrawImageMirror(im(a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*160,(a.turn?1:0)*160,160,160),a.mirror);g.PopState();
     }
     for(const shot of m.shots){
       g.PushState();g.SetColorizeImages(true);
@@ -127,8 +129,8 @@ export class Board extends Widget implements ButtonListener{
     if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
       const x=92+Math.trunc((460-outline.StringWidth(m.message))/2),y=448+outline.GetAscent();
-      g.SetFont(outline);g.SetColor(new Color(m.message==='ENEMY APPROACHING'?0x641414:0x004b00));g.DrawString(m.message,x,y);
-      g.SetFont(body);g.SetColor(new Color(m.message==='ENEMY APPROACHING'?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
+      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED')?0x641414:0x004b00));g.DrawString(m.message,x,y);
+      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED')?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
     }
     if(m.level===1&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));

@@ -68,3 +68,6 @@ LocalStorage is level-completion progress only, not native .dat or an
 in-progress aquarium save. The previous offline npm and blocked-browser
 limitations remain: there was no live PixiJS/Canvas2D rendering or audio
 playback test this release. See classic-acceptance.md for final QA tasks.
+
+## v0.4.0 follow-up
+Tank 1-4, 1-5 and the bonus round now follow the Itchy hatch. Earlier status statements describe v0.3.0. See tank-1-complete.md.

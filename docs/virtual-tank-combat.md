@@ -138,3 +138,6 @@ art, collected 5 shells and retained both permanent fish.
 The mid-encounter backup round-trip and Presto form persistence passed.
 The full audit exited zero; machine-readable evidence is retained in
 `verification/v0.16.0-resource-audit.json`.
+
+## v0.17.0 follow-up
+Special and named fish, source color mask layers, and portable special-fish state are implemented. See [Special fish](virtual-tank-special-fish.md) for exact scope and the Cookie diet migration.

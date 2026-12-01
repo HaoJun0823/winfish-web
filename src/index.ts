@@ -31,3 +31,5 @@ export * from './screens/StoryScreen.js';
 export * from './gameplay/VirtualTank.js';
 export * from './screens/VirtualTankScreens.js';
 export * from './gameplay/VirtualCombat.js';
+export * from './gameplay/VirtualSpecialFish.js';
+export * from './gameplay/VirtualColors.js';

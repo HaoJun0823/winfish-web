@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
@@ -1002,6 +1002,78 @@ else{
    assert.equal(saved.virtualTank.combat.wins,1);assert.equal(saved.virtualTank.fish.length,2);assert.equal(saved.virtualTank.prestoForm,6);
    virtualCombatResult={fixture:'separate funded 100000-shell profile',kind,shots,warning,projectiles,earned,fish:saved.virtualTank.fish.length,prestoForm:saved.virtualTank.prestoForm,activeBackup:'passed',wins:1};
  }
+
+ let virtualRareResult;
+ {
+   // Separate funded fixture: special items cost more than the cumulative
+   // player's real wallet. No shells are injected into the cumulative run.
+   const funded={...loadProfile('Player',storage),name:'RareFixture',shells:400000};
+   delete funded.virtualTank;
+   const map=new Map(),local={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+   local.setItem('winfish-web:classic:v1:RareFixture',JSON.stringify({version:1,...funded}));
+   let day=new Date(2026,0,15,12).getTime(),name='Santa',seed=2026;
+   const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+   const rr=new RecordingRenderer(640,480),vg=new ClassicGame(rr,manager,{playerName:'RareFixture',storage:local,random:rnd,now:()=>day,requestFishName:(initial,done)=>done(name??initial)});
+   const vw=vg.mWidgetManager,vc=(x,y)=>{vw.MouseDown(x,y);vw.MouseUp(x,y);},step=()=>vg.Step(28);
+   vg.enterVirtual();vc(320,330);step();assert.ok(vw.mWidgets[0] instanceof VirtualTankScreen);
+   let m=vw.mWidgets[0].model;
+   vc(99,32);step();assert.ok(vw.mWidgets[0] instanceof VirtualStoreScreen);
+   const shop=id=>{const [x,y,w,h]=STORE_RECTS[id];vc(x+w/2,y+h/2);step();};
+   const advance=()=>{day+=86400000;for(let i=0;i<150;i++)step();};
+   const masks=()=>{
+     const commands=rr.commands.filter(c=>c.kind==='image');
+     const guppy=['SIMSWIM1','SIMSWIM2','SIMSWIM3'].map(id=>commands.filter(c=>c.image===manager.GetImage('IMAGE_'+id)));
+     const oscar=commands.filter(c=>c.image===manager.GetImage('IMAGE_SIMCARNIVORE'));
+     assert.ok(guppy.every(a=>a.length>0));assert.ok(guppy[0].some(c=>c.mode===0)&&guppy[1].some(c=>c.mode===1)&&guppy[2].some(c=>c.mode===1));
+     assert.ok(oscar.some(c=>c.src.mY===240&&c.mode===0));
+     for(const y of [0,80,160])assert.ok(oscar.some(c=>c.src.mY===y&&c.mode===1));
+     for(const c of [...guppy.flat(),...oscar])assert.ok(c.src.mX>=0&&c.src.mY>=0&&c.src.mX+c.src.mWidth<=c.image.mWidth&&c.src.mY+c.src.mHeight<=c.image.mHeight);
+     return true;
+   };
+   assert.ok(masks());
+   shop(0);assert.equal(m.data.fish[0].specialId,'santa');assert.equal(m.data.fish[0].price,25);
+   name='Chromatic';const coloredPrice=m.data.offers[4].price;shop(4);
+   assert.equal(m.data.fish[1].name,'Chromatic');assert.equal(m.data.fish[1].palette.length,3);
+   shop(2);vc(245,330);step();advance();shop(2);vc(245,330);step();advance();shop(2);vc(245,330);step();advance();
+   assert.equal(m.data.offers[2].specialId,'cookie');name='Chef';shop(2);assert.equal(m.data.fish[2].diet,'pellet');
+   const rareDays=[];
+   for(const id of ['rocky','ludwig']){
+     let days=0;
+     while(m.data.offers[6].specialId!==id&&days<500){advance();days++;}
+     assert.equal(m.data.offers[6].specialId,id);
+     name=id==='rocky'?'Blue Rock':'Musician';shop(6);
+     assert.equal(m.data.fish.at(-1).specialId,id);assert.equal(m.data.fish.at(-1).price,50000);
+     rareDays.push({id,day:virtualDay(day),days});
+   }
+   const paid=25+coloredPrice+20000+50000+20000+3*50000;
+   assert.equal(vg.profile.shells,400000-paid);
+   vc(65,457);step();assert.ok(vw.mWidgets[0] instanceof VirtualTankScreen);
+   vc(393,32);step();assert.ok(vw.mWidgets[0] instanceof VirtualOptionsScreen);
+   vc(320,425);step();assert.equal(m.data.attractorOn,false);vc(565,20);step();assert.ok(vw.mWidgets[0] instanceof VirtualTankScreen);
+   let food=false,fullMasks=false,drops=0;
+   for(let i=0;i<2300;i++){
+     const santa=m.data.fish[0];
+     if(santa.hunger<420&&!m.data.food.some(p=>p.diet==='pellet')){
+       const count=m.data.food.length;vc(Math.min(600,santa.x+40),Math.min(405,santa.y+40));if(m.data.food.length>count)drops++;
+     }
+     step();food||=m.data.food.some(p=>p.diet==='ultra'||p.diet==='guppy');
+     const cmds=rr.commands.filter(c=>c.kind==='image');
+     fullMasks||=cmds.some(c=>c.image===manager.GetImage('IMAGE_SIMSWIM2')&&c.mode===1)&&cmds.some(c=>c.image===manager.GetImage('IMAGE_SIMCARNIVORE')&&c.mode===1);
+     if(santa.size>=2&&food&&fullMasks)break;
+   }
+   assert.ok(food&&fullMasks&&drops>0);assert.equal(m.data.fish[0].size,2);
+   assert.equal(m.data.fish.length,5);
+   // Rename the rare fish via the management UI without changing its ID.
+   vc(173,32);step();assert.ok(vw.mWidgets[0] instanceof VirtualFishScreen);
+   vc(18+3*78+30,80);step();assert.equal(vw.mWidgets[0].selected,3);
+   name='Rocky Renamed';vc(421,412);step();assert.equal(m.data.fish[3].name,'Rocky Renamed');assert.equal(m.data.fish[3].specialId,'rocky');
+   vg.SaveVirtualCheckpoint();
+   const backup=exportBackup('RareFixture',local),dstMap=new Map(),dst={getItem:k=>dstMap.get(k)??null,setItem:(k,v)=>dstMap.set(k,v),removeItem:k=>dstMap.delete(k)};
+   importBackup(JSON.stringify(backup),dst);assert.deepEqual(exportBackup('RareFixture',dst),backup);
+   const bad=structuredClone(backup);bad.profile.virtualTank.fish[3].palette=[-1,0];
+   assert.throws(()=>importBackup(JSON.stringify(bad),dst));assert.deepEqual(exportBackup('RareFixture',dst),backup);
+   virtualRareResult={fixture:'separate funded 400000-shell profile',paid,shells:vg.profile.shells,fish:backup.profile.virtualTank.fish.map(f=>({name:f.name,specialId:f.specialId??null,species:f.species,diet:f.diet})),rareDays,maskLayers:'passed',santaSize:m.data.fish[0].size,cookieFood:food,normalDrops:drops,backup:'passed'};
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -1010,7 +1082,7 @@ else{
    assert.equal(wav.getUint32(0),0x52494646);auFiles++;
   }
  }
- console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

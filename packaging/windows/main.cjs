@@ -2,10 +2,15 @@
 const {app,BrowserWindow,protocol,session,shell}=require('electron');
 const {readFile,realpath}=require('node:fs/promises');
 const path=require('node:path');
-const PROJECT='https://github.com/HaoJun0823/winfish-web',ORIGIN='winfish://app';
+const PROJECT='https://github.com/HaoJun0823/winfish-web',ORIGIN='winfish://app',GAME_STORE='https://store.steampowered.com/app/3320/Insaniquarium_Deluxe/';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.svg':'image/svg+xml','.json':'application/json','.map':'application/json','.css':'text/css; charset=utf-8','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
 protocol.registerSchemesAsPrivileged([{scheme:'winfish',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
-function isProject(url){return url===PROJECT||url===PROJECT+'/';}
+function externalLink(url){
+ if(url===PROJECT||url===PROJECT+'/')return PROJECT;
+ if(url===GAME_STORE||url===GAME_STORE.slice(0,-1))return GAME_STORE;
+ return null;
+}
+function openAllowedLink(url){const allowed=externalLink(url);if(allowed)void shell.openExternal(allowed);}
 async function handle(request){
  try{
   const u=new URL(request.url);if(u.protocol!=='winfish:'||u.host!=='app'||request.method!=='GET')return new Response('Forbidden',{status:403});
@@ -22,10 +27,10 @@ let win;
 function createWindow(){
  win=new BrowserWindow({width:1120,height:850,minWidth:480,minHeight:500,backgroundColor:'#081f31',autoHideMenuBar:true,show:false,
   webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false}});
- win.webContents.setWindowOpenHandler(({url})=>{if(isProject(url))void shell.openExternal(PROJECT);return {action:'deny'};});
+ win.webContents.setWindowOpenHandler(({url})=>{openAllowedLink(url);return {action:'deny'};});
  win.webContents.on('will-navigate',(event,url)=>{
   if(url.startsWith(ORIGIN+'/'))return;
-  event.preventDefault();if(isProject(url))void shell.openExternal(PROJECT);
+  event.preventDefault();openAllowedLink(url);
  });
  win.webContents.on('will-attach-webview',e=>e.preventDefault());
  win.webContents.on('before-input-event',(e,input)=>{

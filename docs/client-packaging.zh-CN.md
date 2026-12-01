@@ -81,7 +81,7 @@ Electron 45.5.0 + electron-builder 26.18.1（顶层固定版本）。框架和
 
 Electron 自定义安全本地 origin `winfish://app/`，无 localhost 服务端口，
 Node integration 关闭、context isolation 和 renderer sandbox 开启。
-仅提供本地白名单资源；外部项目链接交由系统浏览器打开。页面 CSP
+仅提供本地白名单资源；固定 GitHub 项目及正版 Steam 链接交由系统浏览器打开。页面 CSP
 允许本地 PixiJS 运行时代码生成及 importmap（unsafe-eval/unsafe-inline），
 不允许远程脚本、远程请求、嵌入 frame/object。并非完整安全审计。
 
@@ -92,7 +92,7 @@ Android Gradle Plugin 8.9.2，minSdk 26、targetSdk 35。CI 自动安装 SDK 和
 Gradle。应用使用系统 WebView 和 WebViewAssetLoader HTTPS 本地 origin；
 没有 INTERNET 或全盘存储权限，不调用任意本地路径。文件选择使用
 ACTION_OPEN_DOCUMENT，JSON 导出使用 ACTION_CREATE_DOCUMENT。
-仅暴露固定 GitHub 链接和用户确认导出存档两项桥接操作。
+仅暴露固定 GitHub / Steam 链接和用户确认导出存档的桥接操作。
 Activity 处理旋转、应用前后台、返回和系统全屏回调，保存仍依赖
 浏览器本地存储及 JSON 导入导出。未验证全部厂商 WebView。
 

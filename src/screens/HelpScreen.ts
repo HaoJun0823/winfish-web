@@ -1,3 +1,4 @@
+import {drawHelpArt} from './HelpArt.js';
 import {drawAquariumAmbience} from './AquariumAmbience.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/HelpScreen.cpp, pages 0–8.
@@ -44,10 +45,10 @@ export const HELP_TOPICS:readonly Topic[]=[
   ['Rare fish','Visit the store regularly to discover special fish and unusual traits.','BALLS',0,1]
  ]},
  {title:'Virtual Tank Fish',rows:[
-  ['Daily feeding','Fish want to eat three times a day. Regular feeding keeps them happy.','SIMSWIM1',0,1],
+  ['Daily feeding','Fish want to eat three times a day. Regular feeding keeps them happy.','SIMEAT1',0,0],
   ['Growth','Virtual fish grow over real-world days when cared for.','SIMSWIM1',1,1],
   ['Special diets','Use the Feed button for fish that do not eat ordinary pellets.','TROPHYBUTTONS',0,1],
-  ['Safe fish','Owned virtual fish cannot die or be killed, but still need care.','SMALLDIE',0,1]
+  ['Safe fish','Owned virtual fish cannot die or be killed, but still need care.','SMALLDIE',0,9]
  ]},
  {title:'Configuring Virtual Tank',rows:[
   ['Fish','View details, rename, hide, show or sell your fish.','TROPHYBUTTONS',0,3],
@@ -111,14 +112,10 @@ export class HelpScreen extends Widget implements ButtonListener{
    line('Flying Bear Entertainment / PopCap Games',320,418,'TINY',Color.White,true);return;
   }
   const body=this.res.GetFontThrow('FONT_CONTINUUMBOLD12');
-  topic.rows.forEach(([title,description,art,row=0,frame=0],i)=>{
+  topic.rows.forEach(([title,description,art],i)=>{
    const y=94+i*78;
    g.SetColor(new Color(0,0,0,48));g.FillRect(30,y,580,72);g.SetColor(new Color(100,172,180));g.DrawRect(30,y,580,72);
-   if(art){
-    const img=im(art),c=img.GetCelRect(Math.min(img.mNumCols-1,frame===1&&img.mNumCols>3?Math.floor(this.mUpdateCnt/4)%img.mNumCols:frame),Math.min(row,img.mNumRows-1));
-    const scale=Math.min(1,100/c.mWidth,62/c.mHeight),w=Math.max(1,Math.round(c.mWidth*scale)),h=Math.max(1,Math.round(c.mHeight*scale));
-    g.DrawImage(img,new Rect(88-Math.floor(w/2),y+36-Math.floor(h/2),w,h),c);
-   }
+   if(art)drawHelpArt(g,this.res,this.page,i,this.mUpdateCnt,88,y+36);
    const x=art?155:60;
    line(lt(this.res,title),x,y+21,'JUNGLEFEVER12OUTLINE',new Color(0xffff88));
    for(const [j,s] of wrapLines(body,lt(this.res,description),600-x).entries())

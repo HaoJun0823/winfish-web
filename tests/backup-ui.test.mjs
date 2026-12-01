@@ -192,3 +192,13 @@ test('Touch secondary mode and Android native export use explicit user actions',
  assert.equal(parseBackup(exports[0].json).profile.name,'Player');
  assert.match(element('data-status').textContent,/Choose where to save/);
 });
+
+test('profile purchase link opens only the fixed Steam page or the Android fixed bridge',async()=>{
+ const {element,context}=fixture(),opened=[];
+ context.window.open=(...args)=>opened.push(args);
+ await element('purchase-game').dispatch('click');
+ assert.deepEqual(opened[0],['https://store.steampowered.com/app/3320/Insaniquarium_Deluxe/','_blank','noopener,noreferrer']);
+ let native=0;context.window.WinFishNative={openGameStore:()=>native++};
+ await element('purchase-game').dispatch('click');
+ assert.equal(native,1);assert.equal(opened.length,1);
+});

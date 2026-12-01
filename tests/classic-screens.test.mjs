@@ -19,9 +19,12 @@ function make(){
    if(path==='atlas.png')return {width:5,height:8,data:new Uint8ClampedArray(160).fill(255)};
    if(!path.endsWith('.png'))return null;
    const size=images[path.slice(0,-4)];if(!size)return null;
-   return {width:size[0],height:size[1],data:new Uint8ClampedArray(size[0]*size[1]*4)};
+   const data=new Uint8ClampedArray(size[0]*size[1]*4);
+   if(path==='TITLEPAGE.png')for(let i=0;i<data.length;i+=4)data.set([24,56,80,255],i);
+   if(path==='TITLEPAGEMASK.png')for(let i=0;i<data.length;i+=4)data.set([255,255,255,192],i);
+   return {width:size[0],height:size[1],data};
  }};
- const rm=new ResourceManager(new ImageLoader(source,p=>new Image(p.width,p.height)),async()=>0);
+ const rm=new ResourceManager(new ImageLoader(source,p=>new Image(p.width,p.height,p)),async()=>0);
  const renderer=new RecordingRenderer(640,480);
  const screens=[],clicks=[];let projects=0;
  const game=new ClassicGame(renderer,rm,{random:()=>0.5,onScreen:s=>screens.push(s),openProject:()=>projects++,playSample:id=>clicks.push(id)});
@@ -29,7 +32,7 @@ function make(){
 }
 test('classic boot loads title then releases play and transitions to selector',async()=>{
  const {game,rm,renderer,screens,clicks,projects}=make();
- await game.Boot();
+ await game.Boot(()=>assert.deepEqual([...rm.GetImageThrow('IMAGE_TITLEPAGEMASK').source.data.slice(0,4)],[24,56,80,192]));
  const wm=game.mWidgetManager,title=wm.mWidgets[0];
  assert.ok(title instanceof TitleScreen);assert.equal(title.ready,false);
  wm.MouseDown(200,430);wm.MouseUp(200,430);assert.deepEqual(screens,['title']);

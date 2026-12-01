@@ -31,6 +31,7 @@ public final class MainActivity extends Activity {
     private static final String HOST="appassets.androidplatform.net";
     private static final String HOME="https://"+HOST+"/";
     private static final String PROJECT="https://github.com/HaoJun0823/winfish-web";
+    private static final String GAME_STORE="https://store.steampowered.com/app/3320/Insaniquarium_Deluxe/";
     private static final int PICK=10, SAVE=11, MAX_BACKUP=1024*1024;
     private FrameLayout root;
     private WebView web;
@@ -96,7 +97,11 @@ public final class MainActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest req){
                 Uri uri=req.getUrl();if(local(uri)&&req.isForMainFrame())return false;
-                if(req.isForMainFrame()&&(PROJECT.equals(uri.toString())||(PROJECT+"/").equals(uri.toString())))openProject();
+                if(req.isForMainFrame()){
+                    String target=uri.toString();
+                    if(PROJECT.equals(target)||(PROJECT+"/").equals(target))openProject();
+                    else if(GAME_STORE.equals(target)||GAME_STORE.substring(0,GAME_STORE.length()-1).equals(target))openGameStore();
+                }
                 return true;
             }
         });
@@ -119,8 +124,8 @@ public final class MainActivity extends Activity {
             }
             @Override public void onHideCustomView(){hideFullscreen();}
         });
-        // Only this fixed save/export action and the fixed project link
-        // are exposed. No arbitrary path access, shell, or remote URLs.
+        // Only the save/export action and two fixed external links are exposed.
+        // No arbitrary path access, shell, or remote URL bridge.
         web.addJavascriptInterface(new Bridge(),"WinFishNative");
         web.loadUrl(HOME);
     }
@@ -140,11 +145,16 @@ public final class MainActivity extends Activity {
         try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(PROJECT)));}
         catch(Exception e){Toast.makeText(this,PROJECT,Toast.LENGTH_LONG).show();}
     }
+    private void openGameStore(){
+        try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(GAME_STORE)));}
+        catch(Exception e){Toast.makeText(this,GAME_STORE,Toast.LENGTH_LONG).show();}
+    }
     private void event(String type){
         if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('"+type+"'));",null);
     }
     public final class Bridge {
         @JavascriptInterface public void openProject(){runOnUiThread(()->MainActivity.this.openProject());}
+        @JavascriptInterface public void openGameStore(){runOnUiThread(()->MainActivity.this.openGameStore());}
         @JavascriptInterface public void saveBackup(String filename,String json){
             if(json==null||json.length()>MAX_BACKUP||filename==null||filename.length()>160||!filename.matches("winfish-[^\\\\/:*?\"<>|\\p{Cntrl}]+-save\\.json")){
                 runOnUiThread(()->event("winfish-backup-failed"));return;

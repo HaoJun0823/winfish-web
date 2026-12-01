@@ -311,6 +311,12 @@ function openProject(){
  else window.open(PROJECT_URL,'_blank','noopener,noreferrer');
 }
 for(const link of document.querySelectorAll?.('a[data-project-link]')??[])link.addEventListener('click',e=>{e.preventDefault();openProject();});
+const GAME_STORE_URL='https://store.steampowered.com/app/3320/Insaniquarium_Deluxe/';
+$('purchase-game').addEventListener('click',e=>{
+ e.preventDefault();
+ if(typeof window.WinFishNative?.openGameStore==='function')window.WinFishNative.openGameStore();
+ else window.open(GAME_STORE_URL,'_blank','noopener,noreferrer');
+});
 
 document.addEventListener('visibilitychange',updateFocus);
 window.addEventListener('blur',updateFocus);window.addEventListener('focus',updateFocus);

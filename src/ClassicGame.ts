@@ -20,6 +20,7 @@ import {TankScreen} from './screens/TankScreen.js';
 import {HighScoreScreen} from './screens/HighScoreScreen.js';
 import {loadTrialRecords,saveTrialRecords,recordTrialResult,trialTankUnlocked,type TrialTank,type TrialResult,type TrialRecords} from './gameplay/TimeTrial.js';
 import {TitleScreen} from './screens/TitleScreen.js';
+import {prepareTitleMask,prepareTankMasks} from './screens/BackgroundMasks.js';
 import {GameSelector,type SelectorAction} from './screens/GameSelector.js';
 import {NoticeDialog} from './screens/NoticeDialog.js';
 import {TankMenu} from './screens/TankMenu.js';
@@ -167,6 +168,7 @@ export class ClassicGame extends WinFishApp{
       if(!await this.LoadResourceManifest()||!await this.LoadInitResources())
         throw new Error(this.resources.GetErrorText());
       if(!await this.resources.LoadImage('IMAGE_STINKY'))throw new Error(this.resources.GetErrorText());
+      await prepareTitleMask(this.resources);
       this.title=new TitleScreen(this.resources,()=>this.showSelector(),this.click);
       this.setScreen(this.title);this.options.onScreen?.('title');onTitle?.();
       const groups=['Register','LoadingThread'];
@@ -178,6 +180,7 @@ export class ClassicGame extends WinFishApp{
         }}))throw new Error(this.resources.GetErrorText());
         done+=this.resources.GetNumResources(group);
       }
+      await prepareTankMasks(this.resources);
       this.booted=true;this.title.SetLoadingProgress(1,true);
       this.status('Classic resources loaded. Select Play.');
     }finally{this.booting=false;}

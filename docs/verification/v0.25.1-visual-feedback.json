@@ -1,0 +1,78 @@
+{
+  "baseline": {
+    "game": "0797913cf91fd08e6260217c959977df7a74c938",
+    "framework": "8b306848c74e2653c35c6cce484c583ffb2ec7da"
+  },
+  "versions": {
+    "game": "0.25.1",
+    "framework": "0.6.2"
+  },
+  "unitTests": {
+    "game": {
+      "passed": 288,
+      "total": 288
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "definitions": 326,
+    "loaded": 326,
+    "restoreProbes": 1277,
+    "changedPreviousFields": [
+      "localizationResult"
+    ],
+    "maskResults": [
+      {
+        "id": "TITLEPAGEMASK",
+        "width": 202,
+        "height": 67,
+        "pixels": 13534
+      },
+      {
+        "id": "TANKMASK1",
+        "width": 640,
+        "height": 80,
+        "pixels": 51200
+      },
+      {
+        "id": "TANKMASK2",
+        "width": 640,
+        "height": 80,
+        "pixels": 51200
+      },
+      {
+        "id": "TANKMASK3",
+        "width": 640,
+        "height": 80,
+        "pixels": 51200
+      },
+      {
+        "id": "TANKMASK4",
+        "width": 640,
+        "height": 80,
+        "pixels": 51200
+      },
+      {
+        "id": "TANKMASK5",
+        "width": 640,
+        "height": 80,
+        "pixels": 51200
+      },
+      {
+        "id": "TANKMASK6",
+        "width": 640,
+        "height": 80,
+        "pixels": 51200
+      }
+    ],
+    "maskPixels": 320734,
+    "helpFrames": 192
+  },
+  "portableHtml": "build and launcher VM test passed",
+  "nativeBinaries": "not built",
+  "realBrowserGPU": "not verified",
+  "remoteCI": "not run"
+}

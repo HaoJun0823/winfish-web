@@ -1,5 +1,6 @@
+import {VirtualFoodSelector} from './VirtualFoodSelector.js';
 import {storeDescription} from '../gameplay/StoreDescription.js';
-import {drawFloorLighting,drawShadow,petShadow,drawBubbulator,drawTankBubbles,drawDeadAliens,drawDeathBursts} from './TankAtmosphere.js';
+import {drawFloorLighting,drawShadow,petShadow,drawBubbulator,drawTankBubbles,drawDeadAliens,drawDeathBursts,drawAlienAttractor} from './TankAtmosphere.js';
 import {drawWarps,drawChomps} from './ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -39,6 +40,7 @@ function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:num
 }
 function shell(g:Graphics,res:ResourceManager,value:ShellValue,x:number,y:number,frame:number){
  if(value===20)g.DrawImage(res.GetImageThrow('IMAGE_MONEYBAG'),x-18,y-18);
+ else if(value===3)g.DrawImageCel(res.GetImageThrow('IMAGE_MONEY'),x-36,y-36,frame%10,2);
  else g.DrawImageCel(res.GetImageThrow('IMAGE_SHELLS'),x-16,y-16,frame%20,value===1?0:value===2?1:value===10?3:2);
 }
 function offerLabel(res:ResourceManager,model:VirtualTankModel,o:VirtualOffer){
@@ -77,6 +79,7 @@ export const defaultObservationOptions:VirtualObservationOptions={rotateBackdrop
 export class VirtualTankScreen extends VirtualScreen{
  private actionButtons:ButtonWidget[]=[];
  private hold:{x:number;y:number}|null=null;
+ private foodSelector:VirtualFoodSelector|null=null;
  paused=false;
  private observationTicks=0;private observationStartShells=0;
  constructor(res:ResourceManager,model:VirtualTankModel,click:()=>void,private readonly action:(a:VirtualAction)=>void,private readonly observation?:VirtualObservationOptions,private readonly stopObservation?:()=>void){
@@ -96,7 +99,16 @@ export class VirtualTankScreen extends VirtualScreen{
   return x>=px&&x<px+art.GetCelWidth()&&y>=py&&y<py+art.GetCelHeight();
  }
  private sync(){if(this.observation)return;this.actionButtons[1].mVisible=this.model.data.fish.length>0;this.actionButtons[2].mVisible=this.model.profile.unlockedPets.length>0;this.actionButtons[3].mVisible=this.model.requiredFoods.length>0;}
- ButtonDepress(id:number){this.hold=null;this.action(ACTIONS[id]);}
+ requestFeed(){
+  if(this.observation||this.paused||!this.model.missingFoods.length)return;
+  const required=this.model.requiredFoods;
+  if(required.length===1){this.model.feedOneSpecial(required[0]);return;}
+  this.closeFoodSelector();
+  this.foodSelector=new VirtualFoodSelector(this.res,this.model,()=>this.closeFoodSelector(),this.click);
+  this.AddWidget(this.foodSelector);
+ }
+ closeFoodSelector(){if(this.foodSelector){this.RemoveWidget(this.foodSelector);this.foodSelector=null;}}
+ ButtonDepress(id:number){this.hold=null;if(id!==3)this.closeFoodSelector();this.action(ACTIONS[id]);}
  override MouseDown(x:number,y:number){if(this.observation){this.stopObservation?.();return;}if(this.paused)return;if(this.model.collect(x,y)||this.model.clickPet(x,y)||this.model.shoot(x,y))return;if(this.model.dropFood(x,y))this.hold={x,y};}
  override MouseMove(x:number,y:number){if(this.hold)this.hold={x,y};}
  override MouseUp(){this.hold=null;}
@@ -120,7 +132,7 @@ export class VirtualTankScreen extends VirtualScreen{
   if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
   drawFloorLighting(g,this.res,d.background,d.tick);
   if(d.bubbulator)drawBubbulator(g,this.res,d.background,d.tick);
-  if(d.attractor){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImage(im('AA_BOTTOM'),x,y);g.DrawImage(im(d.attractorOn?'AA_TOP2':'AA_TOP1'),x,y);if(d.attractorOn&&(d.combat.timer<30||d.combat.alien?.age!==undefined&&d.combat.alien.age<35)){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImage(im('AA_GLOW'),x,y-20);g.PopState();}}
+  drawAlienAttractor(g,this.res,d.background,d.attractorOn,d.combat);
   if(d.pets.includes(1)){const [x,y]=this.petPosition(1),image=im(PET_ART[1]),t=d.petTimers[1];
    const row=t<1224?0:t<1234?1:d.shells.some(c=>c.nikoSlot===1)?1:2;
    const frame=t<1224?Math.abs(d.tick%19-9):t<1234?t-1224:t<1440?9:Math.max(0,1449-t);
@@ -142,8 +154,8 @@ export class VirtualTankScreen extends VirtualScreen{
    if(p.diet==='snot'){g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,200));g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,4);g.PopState();}
    else if(p.diet==='pellet')g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,d.foodUpgrade?2:0);
    else if(p.diet==='guppy'||p.diet==='oscar'||p.diet==='ultra'){const w=p.diet==='ultra'?160:80;drawFish(g,this.res,p.diet,0,'normal',0xffffff,Math.floor(p.age/3)%10,p.x-w/2,p.y-w/2,w,(p.prey?.vx??-1)>0,(p.prey?.hunger??550)<300);}
-   else if(p.diet==='star')shell(g,this.res,3,p.x,p.y,p.age);
-   else if(p.diet==='larva')g.DrawImageCel(im('MONEY'),p.x-36,p.y-36,Math.floor(p.age/4)%10,5);
+   else if(p.diet==='star')g.DrawImageCel(im('MONEY'),Math.trunc(p.x)-36,Math.trunc(p.y)-36,Math.floor(p.age/(this.model.petForms.includes(10)?4:2))%10,2);
+   else if(p.diet==='larva')g.DrawImageCel(im('MONEY'),Math.trunc(p.x)-36,Math.trunc(p.y)-36,p.age%10,5);
    else {const art=im(p.diet==='pizza'?'PIZZA':p.diet==='chicken'?'CHICKEN':'ICECREAM');g.DrawImage(art,Math.trunc(p.x-art.mWidth/2),Math.trunc(p.y-art.mHeight/2));}
    g.PopState();
   }
@@ -172,7 +184,7 @@ export class VirtualTankScreen extends VirtualScreen{
    if(a.kind==='bilaterus'&&a.heads===2){for(let i=0;i<5;i++)g.DrawImageCel(art,Math.trunc(a.x)-i*10,Math.trunc(a.y)+i*5,frame,6+i%2);g.DrawImageCel(art,Math.max(0,Math.trunc(a.x)-55),Math.trunc(a.y)+20,frame,a.head?5:2);}
    g.DrawImageMirror(art,Math.trunc(a.x),Math.trunc(a.y),new Rect(frame*w,row*w,w,w),a.vx>0);g.PopState();
    if(this.model.petForms.includes(13)){g.SetColor(new Color(0x184227));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,w,4);g.SetColor(new Color(0x9df65e));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,Math.round(w*Math.min(1,a.health/VT_ALIEN_HP[a.kind])),4);}
-  }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x-39,y-180,Math.floor(d.tick/4)%5);}
+  }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x+(d.combat.next==='bilaterus'?1:-39),y-180,Math.floor(d.tick/4)%5);}
   for(const slot of [...d.pets].filter(slot=>slot!==1).sort((a,b)=>Number(![0,1,5,7,14].includes(a===19?d.prestoForm:a))-Number(![0,1,5,7,14].includes(b===19?d.prestoForm:b)))){
    const id=slot===19?d.prestoForm:slot,[x,y,mirror]=this.petPosition(slot),image=im(PET_ART[id]);
    const t=d.petTimers[slot],frame=id===1?(t<1224?Math.abs(d.tick%19-9):t<1234?t-1224:t<1440?9:Math.max(0,1449-t)):Math.floor(d.tick/3)%10;
@@ -192,7 +204,7 @@ export class VirtualTankScreen extends VirtualScreen{
   drawDeathBursts(g,this.res,this.model,d.tick);
   drawChomps(g,this.res,this.model,d.tick);
   for(const p of d.food)if(p.diet==='star')drawFood(p);
-  for(const c of d.shells){if(c.nikoSlot!==undefined)continue;if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/2));}
+  for(const c of d.shells){if(c.nikoSlot!==undefined)continue;if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/(this.model.petForms.includes(10)?4:2)));}
 
   drawTankBubbles(g,this.res,this.model,d.tick,d.background,d.bubbulator);
   if(this.observation){

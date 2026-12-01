@@ -847,5 +847,8 @@
   "Fullscreen unavailable. Using expanded view.": "Fullscreen unavailable. Using expanded view.",
   "Persistent storage is unavailable. Export your save before closing this page.": "Persistent storage is unavailable. Export your save before closing this page.",
   "The original game is required.": "The original game is required.",
-  "Get Insaniquarium Deluxe on Steam": "Get Insaniquarium Deluxe on Steam"
+  "Get Insaniquarium Deluxe on Steam": "Get Insaniquarium Deluxe on Steam",
+  "SELECT": "SELECT",
+  "FOOD": "FOOD",
+  "CLOSE": "CLOSE"
 }

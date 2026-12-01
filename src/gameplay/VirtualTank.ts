@@ -14,6 +14,9 @@ import type {ClassicProfile} from './Profile.js';
 export const VIRTUAL_SPECIES=['guppy','oscar','penta','grubber','gekko','breeder','ultra','bi','ball','sylvester'] as const;
 export type VirtualSpecies=typeof VIRTUAL_SPECIES[number];
 export type VirtualDiet='pellet'|'guppy'|'star'|'larva'|'oscar'|'ultra'|'chicken'|'pizza'|'ice-cream';
+export const VT_SPECIAL_FOODS=['guppy','star','larva','oscar','ultra','chicken','pizza','ice-cream'] as const;
+export type VirtualSpecialFood=typeof VT_SPECIAL_FOODS[number];
+export interface VirtualFoodNeed{diet:VirtualSpecialFood;required:number;present:number;}
 export const VIRTUAL_NAMES:Record<VirtualSpecies,string>={guppy:'Guppy',oscar:'Carnivore',penta:'Starcatcher',grubber:'Guppycruncher',gekko:'Beetlemuncher',breeder:'Breeder',ultra:'Ultravore',bi:'Bilaterus Fish',ball:'Ball Fish',sylvester:'Sylvester Fish'};
 const DIETS:Record<VirtualSpecies,VirtualDiet>={guppy:'pellet',oscar:'guppy',penta:'star',grubber:'guppy',gekko:'larva',breeder:'pellet',ultra:'oscar',bi:'guppy',ball:'ice-cream',sylvester:'oscar'};
 const PRICES:Record<VirtualSpecies,number>={guppy:25,oscar:100,penta:2500,grubber:2500,gekko:3500,breeder:5000,ultra:10000,bi:10000,ball:20000,sylvester:15000};
@@ -334,7 +337,7 @@ export class VirtualTankModel{
  dropFood(x:number,y:number,diet:VirtualDiet='pellet',bought=false){
   if(x<20||x>620||y<65||y>405||!DIET_LIST.includes(diet)||this.data.food.length>=32)return false;
   if(diet==='pellet'&&this.data.food.filter(f=>f.diet==='pellet').length>=this.foodLimit)return false;
-  if(diet!=='pellet'&&!this.activeFish.some(f=>f.diet===diet))return false;
+  if(diet!=='pellet'&&!this.requiredFoods.includes(diet as VirtualSpecialFood))return false;
   const f:VirtualFood={x,y,diet,age:0};
   if(isLivePrey(f)){
    const half=diet==='ultra'?80:40;
@@ -345,12 +348,44 @@ export class VirtualTankModel{
   if(bought&&isLivePrey(f))this.sound(diet==='ultra'?'SPLASHBIG':'SPLASH');
   return true;
  }
- get requiredFoods(){return [...new Set(this.activeFish.filter(f=>f.diet!=='pellet').map(f=>f.diet))];}
+ /**
+  * Board::GetExoticFoodsRequiredInTank / GetExoticFoodsInTank.
+  * Only visible permanent fish, live temporary predators, relevant pets,
+  * and the currently active alien contribute to demand.
+  */
+ get foodNeeds():VirtualFoodNeed[]{
+  const needs=VT_SPECIAL_FOODS.map(diet=>({diet,required:0,present:0}));
+  const add=(diet:VirtualDiet,count=1)=>{const n=needs.find(n=>n.diet===diet);if(n)n.required+=count;};
+  for(const f of this.activeFish)add(f.diet);
+  for(const f of this.data.food){
+   const n=needs.find(n=>n.diet===f.diet);if(n)n.present++;
+   if(f.diet==='oscar')add('guppy');
+   if(f.diet==='ultra')add('oscar');
+  }
+  for(const id of this.petForms)if(id===16||id===17)add('guppy');
+  const alien=this.data.combat.alien;
+  if(alien?.kind==='gus'){add('chicken',3);add('pizza',3);add('ice-cream',3);}
+  else if(alien){add('guppy');add('oscar');add('ultra');}
+  return needs;
+ }
+ get requiredFoods(){return this.foodNeeds.filter(n=>n.required>0).map(n=>n.diet);}
+ get missingFoods(){return this.foodNeeds.filter(n=>n.present<n.required);}
+ /** A player click or Cookie produces exactly one needed item. */
+ feedOneSpecial(diet:VirtualSpecialFood):boolean{
+  if(!this.missingFoods.some(n=>n.diet===diet))return false;
+  // Original spawn coordinates refer to sprite top-left; this model uses
+  // centers. Retain the existing bounded live-prey motion approximation.
+  const x=diet==='chicken'||diet==='pizza'||diet==='ice-cream'?70+this.rand(450):
+   diet==='larva'?Math.min(566,56+this.rand(520)):diet==='star'?56+this.rand(520):80+this.rand(470);
+  const y=diet==='larva'?396-this.rand(50):diet==='star'?141+this.rand(50):diet==='chicken'||diet==='pizza'||diet==='ice-cream'?135:80+this.rand(80);
+  return this.dropFood(x,y,diet,true);
+ }
+ /** Batch helper retained only for automated observation and legacy test callers. */
  feedSpecial(){
-  let count=0;for(const diet of this.requiredFoods){
-   const needed=this.activeFish.filter(f=>f.diet===diet).length-this.data.food.filter(f=>f.diet===diet).length;
-   for(let i=0;i<needed;i++)if(this.dropFood(80+this.rand(470),80+this.rand(80),diet,true))count++;
-  }return count;
+  let count=0;
+  for(const need of this.missingFoods)for(let i=0;i<need.required-need.present;i++)
+   if(this.feedOneSpecial(need.diet))count++;
+  return count;
  }
 
  private stopSong(f:VirtualFish){this.songAudio?.stop(f.id);f.songTicks=0;delete f.songFile;delete f.songElapsed;}
@@ -441,8 +476,8 @@ export class VirtualTankModel{
    f.frame=Math.floor(d.tick/3)%10;
    this.breed(f);
    if(f.specialId==='cookie'){
-    if(++f.coinTicks>540){f.coinTicks=0;const pool=this.requiredFoods.filter(diet=>this.activeFish.filter(g=>g.diet===diet).length>this.data.food.filter(g=>g.diet===diet).length&&(diet!=='guppy'||!this.petForms.includes(3)));
-     if(pool.length)this.dropFood(clamp(f.x+40,20,620),clamp(f.y+40,65,405),pool[this.rand(pool.length)]);
+    if(++f.coinTicks>540){f.coinTicks=0;const pool=this.missingFoods.map(n=>n.diet).filter(diet=>diet!=='guppy'||!this.petForms.includes(3));
+     if(pool.length)this.feedOneSpecial(pool[this.rand(pool.length)]);
     }
     continue;
    }
@@ -493,14 +528,15 @@ export class VirtualTankModel{
     if(f.x<half+10||f.x>630-half){f.x=clamp(f.x,half+10,630-half);p.vx=-p.vx;}
     if(f.y<90+half||f.y>450-half){f.y=clamp(f.y,90+half,450-half);p.vy=-p.vy||.4;}
    }else if(f.diet==='larva'||f.diet==='star'){
-    f.y=Math.min(435,f.y+(f.diet==='larva'?-.3:.65));
+    if(f.diet==='larva'){f.y-=1;f.x=Math.min(566,f.x);}
+    else f.y=Math.min(435,f.y+.65);
    }else if(f.fade!==undefined){f.fade--;}
    else{
     f.y=Math.min(430,f.y+1.5);
     if(f.y>=430&&f.diet!=='snot')f.fade=15;
    }
   }
-  d.food=d.food.filter(f=>isLivePrey(f)||((f.fade===undefined||f.fade>0)&&f.age<600&&f.y>65&&(f.diet!=='snot'||f.y<430)));
+  d.food=d.food.filter(f=>isLivePrey(f)||((f.fade===undefined||f.fade>0)&&f.age<600&&(f.diet==='larva'?f.y>=100:f.y>65)&&(f.diet!=='snot'||f.y<430)));
   for(const c of d.shells){
    c.age++;
    if(c.nikoSlot!==undefined){const slot=c.nikoSlot;if(!d.pets.includes(slot)||(slot===19?d.prestoForm:slot)!==1)c.age=217;else{const [x,y]=this.petPosition(slot);c.x=x+40;c.y=y+40;}continue;}

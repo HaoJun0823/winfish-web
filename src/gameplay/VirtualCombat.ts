@@ -39,9 +39,14 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
 }
 export const vtAlienSize=(a:VirtualAlien)=>a.kind==='bilaterus'?80:160;
 export const isLivePrey=(f:VirtualFood)=>f.diet==='guppy'||f.diet==='oscar'||f.diet==='ultra';
-export const preyReady=(f:VirtualFood)=>!f.prey?.delay;
+export const preyReady=(f:VirtualFood)=>isLivePrey(f)?!f.prey?.delay:
+ f.diet==='star'||f.diet==='larva'||f.age>=20;
 export const isTemporaryPrey=(f:VirtualFood)=>!f.sheltered&&isLivePrey(f);
 const ediblePrey=(f:VirtualFood)=>isTemporaryPrey(f)&&preyReady(f);
+const gusSnack=(f:VirtualFood)=>preyReady(f)&&['pellet','chicken','pizza','ice-cream'].includes(f.diet);
+export function gusFoodDamage(f:VirtualFood,upgraded:boolean):number{
+ return f.diet==='pizza'?30:f.diet==='chicken'?25:f.diet==='ice-cream'?20:f.diet==='pellet'?(upgraded?8:4):15;
+}
 type Hooks={random:()=>number;sound:(s:string)=>void;reward:(x:number,y:number)=>void;changed:()=>void;warp?:(x:number,y:number,bilaterus:boolean)=>void;chomp?:(f:VirtualFood)=>void;death?:(a:VirtualAlien)=>void};
 export function spawnVirtualAlien(kind:VirtualAlienKind,background:number):VirtualAlien{
  const [x,y]=VT_ATTRACTOR_COORDS[background-1];
@@ -79,7 +84,8 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,petForms:readonly nu
   if(!d.attractorOn)return;
   if(c.timer>0)c.timer--;
   if(c.timer===275)h.sound('AWOOGA');
-  if(c.timer===0){c.alien=spawnVirtualAlien(c.next,d.background);h.warp?.(c.alien.x,c.alien.y,c.alien.kind==='bilaterus');c.next=VT_ALIENS[Math.floor(h.random()*VT_ALIENS.length)];h.sound('UNLEASH');h.changed();}
+  if(c.timer===33)h.sound('UNLEASH');
+  if(c.timer===0){c.alien=spawnVirtualAlien(c.next,d.background);h.warp?.(c.alien.x,c.alien.y,c.alien.kind==='bilaterus');c.next=VT_ALIENS[Math.floor(h.random()*VT_ALIENS.length)];h.changed();}
   return;
  }
  const a=c.alien,w=vtAlienSize(a);
@@ -87,15 +93,15 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,petForms:readonly nu
  if(a.age>4320){c.alien=null;c.projectiles=[];c.escaped=Math.min(9999999,c.escaped+1);c.timer=3000;h.changed();return;}
  if(a.kind==='psychosquid'&&++a.phase>=400){a.healing=!a.healing;a.healed||=a.healing;a.phase=Math.floor(h.random()*100);}
  const dist=(f:VirtualFood)=>Math.hypot(f.x-a.x-w/2,f.y-a.y-w/2);
- const target=(a.kind==='gus'?d.food.filter(f=>f.diet==='pellet'||ediblePrey(f)):d.food.filter(ediblePrey)).sort((a,b)=>dist(a)-dist(b))[0];
+ const target=(a.kind==='gus'?d.food.filter(f=>gusSnack(f)||ediblePrey(f)):d.food.filter(ediblePrey)).sort((a,b)=>dist(a)-dist(b))[0];
  const ground=a.kind==='destructor'||a.kind==='ulysees';
  if(a.age%20===0&&!target&&!ground){a.vx=clamp(a.vx+(h.random()-.5)*2,-2,2);a.vy=clamp(a.vy+(h.random()-.5)*2,-2,2);}
  if(target&&!a.healing&&!ground){const dx=target.x-a.x-w/2,dy=target.y-a.y-w/2,r=Math.hypot(dx,dy)||1;a.vx=clamp(a.vx+dx/r*.2,-2,2);a.vy=clamp(a.vy+dy/r*.2,-2,2);}
  if(ground){a.vy=a.y<280?Math.min(4,a.vy+.4):0;if(a.x<10)a.vx=1.5;if(a.x>470)a.vx=-1.5;if(Math.abs(a.vx)<.2)a.vx=1.5;}
  a.x=clamp(a.x+a.vx,0,640-w);a.y=clamp(a.y+a.vy,65,ground?280:450-w);
- if(a.age>100&&!a.healing&&target&&!ground&&dist(target)<(a.kind==='bilaterus'?30:55)){
+ if(a.age>100&&!a.healing&&target&&!ground&&(a.kind!=='gus'||isLivePrey(target)||a.hit<6)&&dist(target)<(a.kind==='bilaterus'?30:55)){
   h.chomp?.(target);h.sound(isLivePrey(target)?'CHOMP':'SLURP');d.food=d.food.filter(f=>f!==target);
-  if(a.kind==='gus')damage(d,target.diet==='pellet'?d.foodUpgrade?8:4:15,h);
+  if(a.kind==='gus')damage(d,gusFoodDamage(target,d.foodUpgrade),h);
  }
  if(c.alien!==a)return;
  if(ground&&++a.launch>=160){

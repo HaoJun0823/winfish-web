@@ -156,37 +156,73 @@ jobs:
           name: winfish-android
           path: release/*.apk
           if-no-files-found: error
-  draft-release:
-    if: github.ref_type == 'tag'
+  release:
+    # Publish only builds that actually succeeded. A failed platform is
+    # simply absent from the release; a fully failed run creates no release.
+    if: >-
+      ${{ !cancelled() && github.ref_type == 'tag' &&
+          (needs.verify.result == 'success' ||
+           needs.windows.result == 'success' ||
+           needs.android.result == 'success') }}
     needs: [verify, windows, android]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - name: Download source archive
+        if: needs.verify.result == 'success'
+        uses: actions/download-artifact@v4
         with:
-          pattern: winfish-*
-          merge-multiple: true
+          name: winfish-source
           path: release
-      - name: Create checksums
+      - name: Download Windows client
+        if: needs.windows.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-windows-x64
+          path: release
+      - name: Download Android client
+        if: needs.android.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-android
+          path: release
+      - name: Create checksums for published files
+        shell: bash
         working-directory: release
-        run: sha256sum *.exe *.apk *.zip > SHA256SUMS.txt
-      - name: Attach clients and source to a draft release
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(*.exe *.apk *.zip)
+          if ((${#files[@]} == 0)); then
+            echo "No successful build artifacts found" >&2
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+      - name: Publish release with successful builds only
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            if [[ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" != true ]]; then
-              echo "Existing published release left unchanged. Download CI artifacts." >&2
-              exit 1
-            fi
-            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          TAG="$GITHUB_REF_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Promote an older draft from a previous CI run and refresh
+            # assets/notes. Remove stale assets so a platform that failed
+            # this time is not left behind from an earlier successful run.
+            gh release view "$TAG" --json assets --jq '.assets[].name' |
+              while IFS= read -r asset; do
+                if [[ -n "$asset" ]]; then
+                  gh release delete-asset "$TAG" "$asset" --yes
+                fi
+              done
+            gh release edit "$TAG" --draft=false \
+              --title "WinFish Web $TAG" --notes-file docs/release-notes.md
+            gh release upload "$TAG" release/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
-              --title "WinFish Web $GITHUB_REF_NAME" \
-              --notes "User-supplied original game files required. Windows portable EXE is unsigned; debug APKs are test builds. Includes corresponding source and SHA-256 checksums. Review and test before publishing." \
+            gh release create "$TAG" --verify-tag \
+              --title "WinFish Web $TAG" --notes-file docs/release-notes.md \
               release/*
           fi

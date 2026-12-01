@@ -47,10 +47,12 @@
 
 文件：`.github/workflows/client-build.yml`。推送源码前确认两个仓库的
 gitlink 一致。框架没有新提交，本次无需先推一个新框架版本。GitHub
-Actions 手动运行可以测试构建；推送版本 tag（例如 v0.24.0）会在验证、
-Windows、Android 构建全部成功后创建/更新该 tag 的**草稿** Release，
-不会自动公开，也不会覆盖已公开的 Release。源码 ZIP 包含两个仓库对应
-Git 提交的工作树，SHA256SUMS.txt 随产物附上。
+Actions 手动运行可以测试构建。推送版本 tag（例如 v0.24.0）后会**自动公开**
+该 tag 的 Release：每个构建成功的平台产物各自上传，构建失败的平台直接跳过、
+不会发布；如果全部 job 都失败则不会创建 Release。已存在的 Release 会被更新
+产物和说明（旧草稿会转为公开），不会漏掉成功的平台。Release 说明位于
+`docs/release-notes.md`，其中明确要求玩家自备正版游戏并给出 Steam 购买链接。
+源码 ZIP 包含两个仓库对应 Git 提交的工作树，SHA256SUMS.txt 随产物附上。
 
 共同构建（Node.js 22）：
 

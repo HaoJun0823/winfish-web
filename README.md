@@ -308,7 +308,8 @@ background, four presentation modes (smooth, nearest, Scale2x and
 adaptive sharpening), grouped display settings, fullscreen shortcuts
 and touch secondary action. Game logic remains 640x480. The new native
 packaging project builds an unsigned Windows x64 portable EXE and an
-Android APK in GitHub Actions. A release tag creates a draft release
-with matching source; no original game assets are shipped. See
+Android APK in GitHub Actions. A release tag publishes a release with each
+successfully built platform and matching source; failed platforms are omitted
+and no original game assets are shipped. See
 [display/mobile and CI guide (Chinese)](docs/client-packaging.zh-CN.md)
 for local commands, signing configuration, limitations and acceptance.

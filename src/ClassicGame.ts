@@ -1,3 +1,4 @@
+import {bindLocale,localizer,resolveLocale,lt,tr,type Locale} from './i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,type Renderer,ResourceManager,type SampleOptions} from 'poplib-web';
 import {captureRun,restoreRun,makeRunRandom,validateLiveRuns,pendingRunEvent,type RunMode,type RunSnapshot} from './gameplay/RunSnapshot.js';
@@ -32,6 +33,7 @@ import {loadProfile,saveProfile,completeLevel,completeBonus,completeBoss,recordB
 export interface ClassicGameOptions{
   playerName?:string;
   persistRuns?:boolean;
+  language?:Locale;
   playSample?:(id:number,options?:SampleOptions)=>void;
   stopSampleGroup?:(group:string)=>void;
   stopSamples?:()=>void;
@@ -45,6 +47,7 @@ export interface ClassicGameOptions{
   onScreen?:(screen:'title'|'selector'|'board'|'hatch'|'pets'|'bonus'|'ending'|'bonus-results'|'tank-select'|'hall-of-fame'|'story'|'virtual-tank'|'virtual-store'|'virtual-fish'|'virtual-options'|'virtual-observe')=>void;
   random?:()=>number;
   storyText?:readonly string[];
+  storyTextLocale?:Locale;
   fishBios?:FishBiographyCatalog;
   now?:()=>number;
   requestFishName?:(initial:string,complete:(name:string|null)=>void)=>void;
@@ -71,10 +74,12 @@ export class ClassicGame extends WinFishApp{
     super(renderer,resources);
     if(renderer.width!==640||renderer.height!==480)throw new Error('Classic game requires logical 640x480');
     this.profile=loadProfile(options.playerName??'Player',options.storage);
+    bindLocale(resources,resolveLocale(this.profile.settings?.language,resolveLocale(options.language)));
     this.trialRecords=loadTrialRecords(options.storage);this.challengeRecords=loadChallengeRecords(options.storage);
     this.options.onSettings?.(this.GetSettings());
   }
 
+  GetLanguage():Locale{return localizer(this.resources).locale;}
   GetSettings():ClassicSettings{return {...(this.profile.settings??defaultClassicSettings())};}
   ApplySettings(patch:Partial<ClassicSettings>){
     const settings=validateClassicSettings({...this.GetSettings(),...patch});this.profile.settings=settings;
@@ -137,6 +142,7 @@ export class ClassicGame extends WinFishApp{
     },this.options.toggleFullscreen);
     this.mWidgetManager.AddWidget(this.modal);this.syncAudio();return true;
   }
+  private status(message:string){this.options.onStatus?.(lt(this.resources,message));}
   private click=()=>{const id=this.resources.GetSound('SOUND_BUTTONCLICK');if(id>=0)this.options.playSample?.(id);};
   private setScreen(screen:Widget):void{
     this.lastRunSave=-1;
@@ -163,7 +169,7 @@ export class ClassicGame extends WinFishApp{
         done+=this.resources.GetNumResources(group);
       }
       this.booted=true;this.title.SetLoadingProgress(1,true);
-      this.options.onStatus?.('Classic resources loaded. Select Play.');
+      this.status('Classic resources loaded. Select Play.');
     }finally{this.booting=false;}
   }
   private showSelector():void{
@@ -171,7 +177,7 @@ export class ClassicGame extends WinFishApp{
     if(this.virtual){this.saveCheckpoint();this.virtual=null;}
     this.board=null;this.trialTank=null;this.challengeMode=false;
     this.setScreen(new GameSelector(this.resources,this.profile,a=>this.select(a),this.click,this.options.random));
-    this.options.onScreen?.('selector');this.options.onStatus?.(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.finishedGame?' — completed.':' is available.'}`);
+    this.options.onScreen?.('selector');this.status(`Classic mode selector. Adventure Tank ${this.profile.tank}-${this.profile.level}${this.profile.finishedGame?' — completed.':' is available.'}`);
   }
   private select(action:SelectorAction):void{
     if(action==='options'){this.OpenSettings();return;}
@@ -187,7 +193,7 @@ export class ClassicGame extends WinFishApp{
     }
     if(action==='challenge'){if(this.profile.pendingChallengeStory!==undefined)this.showStory(this.profile.pendingChallengeStory as TrialTank);else if(!this.offerResume('challenge'))this.showTrialTanks(true);return;}
     this.notice('Web port preview',`${action.replaceAll('-',' ')} is not implemented yet.`);
-    this.options.onStatus?.(`Selected ${action}; original game logic is pending.`);
+    this.status(`Selected ${action}; original game logic is pending.`);
   }
 
 
@@ -209,13 +215,13 @@ export class ClassicGame extends WinFishApp{
       this.profile.liveRuns=validateLiveRuns(live,this.profile);
       if(!this.saveCheckpoint()){if(previous)this.profile.liveRuns=previous;else delete this.profile.liveRuns;return false;}
       this.lastRunSave=model.tickCount;return true;
-    }catch(e){if(previous)this.profile.liveRuns=previous;else delete this.profile.liveRuns;this.options.onStatus?.('Run checkpoint failed: '+String(e));return false;}
+    }catch(e){if(previous)this.profile.liveRuns=previous;else delete this.profile.liveRuns;this.status('Run checkpoint failed: '+String(e));return false;}
   }
   private offerResume(mode:RunMode):boolean{
     const snapshot=this.options.persistRuns&&this.profile.liveRuns?.[mode];
     if(!snapshot)return false;
     const state=snapshot.state,kind=snapshot.kind==='bonus'?'Bonus Round':`Tank ${state.tank}-${state.level}`;
-    this.modal=new NoticeDialog(this.resources,'Continue Saved Game?',`${kind} has a saved game. Continue it? Choose No to start over.`,()=>{
+    this.modal=new NoticeDialog(this.resources,'Continue Saved Game?',tr(this.resources,'{0} has a saved game. Continue it? Choose No to start over.',lt(this.resources,kind)),()=>{
       this.closeModal();this.resumeRun(snapshot);
     },'Continue',()=>{
       this.closeModal();
@@ -231,7 +237,7 @@ export class ClassicGame extends WinFishApp{
     if(model instanceof BonusRound){this.startShellBonus(model);return;}
     this.virtual=null;this.trialTank=model.mode==='adventure'?null:model.tank as TrialTank;this.challengeMode=model.mode==='challenge';
     this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),undefined,model.level,model.selectedPets,model.tank,model.bossLosses,model.bonusAdventure,model.unlockedPets,petLimit(this.profile),()=>this.openPresto(),model.mode,model);
-    this.setScreen(this.board);this.options.onScreen?.('board');this.options.onStatus?.(`Restored ${model.mode} Tank ${model.tank}-${model.level} at update ${model.tickCount}.`);
+    this.setScreen(this.board);this.options.onScreen?.('board');this.status(tr(this.resources,'Restored {0} Tank {1}-{2} at update {3}.',localizer(this.resources).locale==='en'?model.mode:lt(this.resources,model.mode),model.tank,model.level,model.tickCount));
     const pending=pendingRunEvent(model);if(pending)this.tankEvent(pending);
   }
 
@@ -249,7 +255,7 @@ export class ClassicGame extends WinFishApp{
     const preview=new VirtualTankModel(clone,()=>{},random,()=>frozenTime,name=>{if(options.sound)this.playSound(name);},this.virtualSongAudio(options.sound));
     preview.data.attractorOn=false;preview.data.combat.alien=null;preview.data.combat.projectiles=[];preview.data.food=preview.data.food.filter(f=>f.diet!=='snot');
     this.observationSound=options.sound;this.observing=true;this.setScreen(new VirtualTankScreen(this.resources,preview,()=>{},()=>{},options,()=>this.EndObservation()));
-    this.options.onScreen?.('virtual-observe');this.options.onStatus?.('Observation preview - save and wallet unchanged. Click or press Escape to return.');return true;
+    this.options.onScreen?.('virtual-observe');this.status('Observation preview - save and wallet unchanged. Click or press Escape to return.');return true;
   }
   EndObservation(){if(!this.observing)return false;this.observing=false;this.showVirtualTank();return true;}
   private enterVirtual(){
@@ -262,7 +268,7 @@ export class ClassicGame extends WinFishApp{
   private showVirtualTank(){
     this.closeModal();const m=this.virtual;if(!m)return;
     this.setScreen(new VirtualTankScreen(this.resources,m,this.click,a=>this.virtualAction(a)));
-    this.options.onScreen?.('virtual-tank');this.options.onStatus?.(`Virtual Tank — ${m.data.fish.length}/${m.capacity} fish. Shells: ${this.profile.shells}.`);
+    this.options.onScreen?.('virtual-tank');this.status(`Virtual Tank — ${m.data.fish.length}/${m.capacity} fish. Shells: ${this.profile.shells}.`);
   }
   private virtualAction(action:VirtualAction){
     const m=this.virtual;if(!m)return;this.saveCheckpoint();
@@ -277,7 +283,7 @@ export class ClassicGame extends WinFishApp{
         const fish=m.data.fish.find(f=>f.id===id);if(fish)this.askFishName(fish.name,name=>{if(name!==null)m.rename(id,name);});
       },id=>{
         const fish=m.data.fish.find(f=>f.id===id);if(fish)this.virtualConfirm('Sell Fish',`Sell ${fish.name} for ${m.sellPrice(id)} shells?`,()=>m.sell(id));
-      },()=>this.showVirtualTank(),this.options.fishBios));
+      },()=>this.showVirtualTank(),(this.options.fishBios?.language??'en')===this.GetLanguage()?this.options.fishBios:undefined));
       this.options.onScreen?.('virtual-fish');return;
     }
     if(action==='tank'){
@@ -308,12 +314,12 @@ export class ClassicGame extends WinFishApp{
     const offer:VirtualOffer={...m.data.offers[slot]},day=m.data.day;
     const buy=(name?:string)=>{m.refreshDay();if(day!==m.data.day){this.notice('Fish Emporium','The daily stock has changed. Please select the item again.');return;}if(!m.purchase(slot,name,offer))this.notice('Fish Emporium',m.purchaseProblem(slot,offer)??'Choose a valid fish name.');};
     if(offer.kind==='fish')this.askFishName(offer.name??VIRTUAL_NAMES[offer.species],name=>{if(name!==null)buy(name);});
-    else this.virtualConfirm('Confirm Purchase',`Buy ${m.offerName(offer)} for ${offer.price} shells?`,()=>buy());
+    else this.virtualConfirm('Confirm Purchase',tr(this.resources,'Buy {0} for {1} shells?',lt(this.resources,m.offerName(offer)),offer.price),()=>buy());
   }
   private showTrialTanks(challenge=false){
     this.closeModal();this.board=null;this.trialTank=null;this.challengeMode=challenge;
     this.setScreen(new TankScreen(this.resources,this.profile,t=>this.startTimeTrial(t),()=>this.showSelector(),this.click,challenge?'challenge':'time-trial',()=>this.showStory()));
-    this.options.onScreen?.('tank-select');this.options.onStatus?.(`${challenge?'Challenge':'Time Trial'} — choose an unlocked tank.`);
+    this.options.onScreen?.('tank-select');this.status(`${challenge?'Challenge':'Time Trial'} — choose an unlocked tank.`);
   }
   private startTimeTrial(tank:TrialTank,pets?:readonly number[]){
     if(!(this.challengeMode?challengeTankUnlocked(this.profile,tank):trialTankUnlocked(this.profile,tank)))return;
@@ -330,7 +336,7 @@ export class ClassicGame extends WinFishApp{
       this.options.onScreen?.('pets');return;
     }
     this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.runRandom(),5,pets??this.profile.unlockedPets,tank,0,false,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto(),this.challengeMode?'challenge':'time-trial');
-    this.setScreen(this.board);this.options.onScreen?.('board');this.options.onStatus?.(this.challengeMode?`Challenge Tank ${tank} — buy three egg pieces.`:`Time Trial Tank ${tank} — ${this.board.model.trialDuration/60} minutes.`);
+    this.setScreen(this.board);this.options.onScreen?.('board');this.status(this.challengeMode?`Challenge Tank ${tank} — buy three egg pieces.`:`Time Trial Tank ${tank} — ${this.board.model.trialDuration/60} minutes.`);
     this.playSound('BUBBLES');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private startTank(pets?:readonly number[]):void{
@@ -346,12 +352,12 @@ export class ClassicGame extends WinFishApp{
             ()=>{this.closeModal();resume();},'Yes',()=>this.closeModal());
           this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
         },petLimit(this.profile)));
-      this.options.onScreen?.('pets');this.options.onStatus?.('Choose your pets.');return;
+      this.options.onScreen?.('pets');this.status('Choose your pets.');return;
     }
     const level=this.profile.level as AdventureLevel,tank=this.profile.tank as 1|2|3|4|5;
     this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),this.runRandom(),level,pets,tank,this.profile.bossLosses??0,this.profile.finishedGame,this.profile.unlockedPets,petLimit(this.profile),()=>this.openPresto());
     this.setScreen(this.board);
-    this.options.onScreen?.('board');this.options.onStatus?.(tank===5?'Final Boss — defend your pets!':`Tank ${tank}-${level} — feed your fish, collect coins, buy three egg pieces.`);
+    this.options.onScreen?.('board');this.status(tank===5?'Final Boss — defend your pets!':`Tank ${tank}-${level} — feed your fish, collect coins, buy three egg pieces.`);
     this.playSound('BUBBLES');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private playSound(name:string):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id);}
@@ -362,7 +368,7 @@ export class ClassicGame extends WinFishApp{
     if(event.kind==='times-up'&&this.board?.model.timeTrial&&this.trialTank){
       const result=recordTrialResult(this.profile,this.trialTank,event.score,this.trialRecords);
       this.saveCheckpoint();
-      try{saveTrialRecords(this.trialRecords,this.options.storage);}catch(e){this.options.onStatus?.('High score storage failed: '+String(e));}
+      try{saveTrialRecords(this.trialRecords,this.options.storage);}catch(e){this.status('High score storage failed: '+String(e));}
       this.closeModal();this.notice("TIME'S UP!",`Your ${this.board.model.trialDuration/60} minutes are up!`,()=>{
         this.board=null;this.showBonusResults(result.reward,false,undefined,result);
       },'Click for Results');return;
@@ -389,7 +395,7 @@ export class ClassicGame extends WinFishApp{
     if(event.kind==='won'&&this.board){
       if(this.board.model.challenge&&this.trialTank){
         const result=recordChallengeResult(this.profile,this.trialTank,this.board.model.elapsedSeconds,this.challengeRecords);
-        this.saveCheckpoint();try{saveChallengeRecords(this.challengeRecords,this.options.storage);}catch(e){this.options.onStatus?.('Challenge records storage failed: '+String(e));}
+        this.saveCheckpoint();try{saveChallengeRecords(this.challengeRecords,this.options.storage);}catch(e){this.status('Challenge records storage failed: '+String(e));}
         this.board=null;this.closeModal();this.showBonusResults(result.reward,false,undefined,undefined,result);return;
       }
       if(this.profile.finishedGame){
@@ -402,16 +408,16 @@ export class ClassicGame extends WinFishApp{
       const pet=(this.profile.tank===5?completeBoss(this.profile,this.board.model.lostPets):completeLevel(this.profile,this.board.model.level)) as 0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|999;
       let saved=false;
       try{saved=saveProfile(this.profile,this.options.storage);}
-      catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));}
+      catch(e){this.status('Profile storage failed: '+String(e));}
       this.board=null;
       this.setScreen(new HatchScreen(this.resources,pet,saved,()=>pet===19?this.showEnding():this.startTank(),()=>this.showSelector(),name=>this.playSound(name),this.options.random));
       this.options.onScreen?.('hatch');
-      this.options.onStatus?.(`${pet===999?'Evil Alien Mastermind revealed':`Pet unlocked: ${['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto'][pet]}`}. ${saved?'Checkpoint saved locally.':'Session progress only.'}`);
+      this.status(`${pet===999?lt(this.resources,'Evil Alien Mastermind revealed'):tr(this.resources,'Pet unlocked: {0}',lt(this.resources,['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto'][pet]))}. ${lt(this.resources,saved?'Checkpoint saved locally.':'Session progress only.')}`);
     }
   }
   private saveCheckpoint():boolean{
     try{return saveProfile(this.profile,this.options.storage);}
-    catch(e){this.options.onStatus?.('Profile storage failed: '+String(e));return false;}
+    catch(e){this.status('Profile storage failed: '+String(e));return false;}
   }
   private startShellBonus(restored?:BonusRound){
     const tank=this.profile.tank as 1|2|3|4,level=this.profile.level;
@@ -419,7 +425,7 @@ export class ClassicGame extends WinFishApp{
     this.setScreen(new BonusRoundScreen(this.resources,reward=>{
       this.clearRun('adventure');completeBonus(this.profile,reward);this.saveCheckpoint();this.showBonusResults(reward);
     },name=>this.playSound(name),this.runRandom(),tank,level,restored));
-    this.options.onScreen?.('bonus');this.options.onStatus?.('Bonus Round — collect as many shells as you can!');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
+    this.options.onScreen?.('bonus');this.status('Bonus Round — collect as many shells as you can!');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private showBonusResults(reward:number,final=false,survivors?:number,trial?:TrialResult,challenge?:ChallengeResult){
     const screen=new BonusResultsScreen(this.resources,this.profile,reward,
@@ -433,13 +439,13 @@ export class ClassicGame extends WinFishApp{
         },'BUY',()=>this.closeModal());
         this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
       },name=>this.playSound(name),final,survivors,trial,challenge);
-    this.setScreen(screen);this.options.onScreen?.('bonus-results');this.options.onStatus?.(`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells.`);
+    this.setScreen(screen);this.options.onScreen?.('bonus-results');this.status(`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells.`);
   }
   private showStory(tank?:TrialTank){
     const id=tank===undefined?(this.profile.stories?.[0]??0):unlockChallengeStory(this.profile,tank,this.options.random);
     if(tank!==undefined)this.saveCheckpoint();
-    this.setScreen(new StoryScreen(this.resources,this.profile.stories??[],id,()=>this.showSelector(),this.click,this.options.storyText));
-    this.options.onScreen?.('story');this.options.onStatus?.(`Stories: ${this.profile.stories?.length??0} / 33`);
+    this.setScreen(new StoryScreen(this.resources,this.profile.stories??[],id,()=>this.showSelector(),this.click,(this.options.storyTextLocale??'en')===this.GetLanguage()?this.options.storyText:undefined));
+    this.options.onScreen?.('story');this.status(`Stories: ${this.profile.stories?.length??0} / 33`);
   }
   private openPresto(){
     if(!this.board||this.modal)return;
@@ -458,7 +464,7 @@ export class ClassicGame extends WinFishApp{
     }
     if(this.board&&!this.modal&&y>40){this.board.MouseDown(x,y,-1);return;}
   }
-  private showEnding(){this.setScreen(new InterludeScreen(this.resources,this.profile.bossCasualties??[],()=>this.showSelector(),name=>this.playSound(name)));this.options.onScreen?.('ending');this.options.onStatus?.('Adventure completed — Presto unlocked!');}
+  private showEnding(){this.setScreen(new InterludeScreen(this.resources,this.profile.bossCasualties??[],()=>this.showSelector(),name=>this.playSound(name)));this.options.onScreen?.('ending');this.status('Adventure completed — Presto unlocked!');}
   private closeModal():void{if(this.modal){this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;}}
   private showTankMenu():void{
     if(!this.board||this.modal)return;

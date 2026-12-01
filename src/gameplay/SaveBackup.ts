@@ -1,3 +1,4 @@
+import {validLocale} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {loadProfile,profileKey,type ClassicProfile,type ProfileStorage} from './Profile.js';
 import {storedProfileNames,MAX_PROFILES,type ProfileDirectoryStorage} from './ProfileManager.js';
@@ -55,6 +56,6 @@ export function importBackup(text:string,storage:BackupStorage):SaveBackup{
 export function parseStoryText(text:string):string[]{
  if(text.length>128*1024)throw Error('Story text exceeds 128 KiB');
  const v=JSON.parse(text);
- if(v?.format!=='winfish-story-text'||v.version!==1||!Array.isArray(v.stories)||v.stories.length!==33||v.stories.some((s:unknown)=>typeof s!=='string'||s.length===0||s.length>3000))throw Error('Invalid story text pack');
+ if(v?.format!=='winfish-story-text'||v.version!==1||v.language!==undefined&&!validLocale(v.language)||!Array.isArray(v.stories)||v.stories.length!==33||v.stories.some((s:unknown)=>typeof s!=='string'||s.length===0||s.length>3000))throw Error('Invalid story text pack');
  return [...v.stories];
 }

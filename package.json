@@ -1,6 +1,6 @@
 {
   "name": "winfish-web",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "description": "Faithful WinFish browser port, before InsaniquariumOverhaul",
@@ -16,7 +16,7 @@
     "typescript": "5.8.3"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/build-locales.mjs && tsc -p tsconfig.json",
     "test": "npm run build && node --test tests/*.test.mjs",
     "dev": "npm run build && node scripts/serve.mjs"
   }

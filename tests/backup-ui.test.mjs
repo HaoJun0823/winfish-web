@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager} from '../dist/index.js';
+import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings} from '../dist/index.js';
 const script=readFileSync(new URL('../examples/classic/main.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 function fixture(){
  const map=new Map(),elements=new Map(),download={};
@@ -16,7 +16,7 @@ function fixture(){
  const document={handlers:{},fullscreenElement:null,getElementById:element,addEventListener(event,fn){this.handlers[event]=fn;},createElement:()=>({click(){download.name=this.download;download.url=this.href;}}),async exitFullscreen(){this.fullscreenElement=null;this.handlers.fullscreenchange?.();}};
  const context=vm.createContext({document,
    window:{localStorage:storage,addEventListener(){},confirm:()=>true},localStorage:storage,
-   exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Blob,
+   exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings,loadProfile,saveProfile,Blob,
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
    setTimeout(fn){fn();},console});
  vm.runInContext(script,context);
@@ -103,4 +103,23 @@ test('Switching players flushes active game first; failed flush blocks all destr
  element('profile-list').value='Bob';await element('profile-list').dispatch('change');
  assert.equal(pm.selected,'Alice');assert.match(element('profile-status').textContent,/Could not save/);
  element('profile-new-name').value='New';await element('profile-create').dispatch('click');assert.deepEqual(pm.names(),['Alice','Bob']);
+});
+
+test('Language selector saves preference per player and exports it without changing profile identity',async()=>{
+ const {element,storage,context,download}=fixture();
+ element('profile-new-name').value='Alice';await element('profile-create').dispatch('click');
+ element('language').value='zh-CN';await element('language').dispatch('change');
+ assert.equal(loadProfile('Alice',storage).settings.language,'zh-CN');
+ assert.match(element('status').textContent,/语言已更改/);
+ await element('export-save').dispatch('click');
+ assert.equal(parseBackup(await download.blob.text()).profile.settings.language,'zh-CN');
+ element('profile-new-name').value='Bob';await element('profile-create').dispatch('click');
+ element('language').value='zh-TW';await element('language').dispatch('change');
+ assert.equal(loadProfile('Bob',storage).settings.language,'zh-TW');
+ element('profile-list').value='Alice';await element('profile-list').dispatch('change');
+ assert.equal(element('language').value,'zh-CN');
+ context.stub={profile:loadProfile('Alice',storage),SaveCurrentCheckpoint(){return false;}};
+ vm.runInContext('game=stub',context);
+ element('language').value='en';await element('language').dispatch('change');
+ assert.equal(element('language').value,'zh-CN');assert.equal(loadProfile('Alice',storage).settings.language,'zh-CN');
 });

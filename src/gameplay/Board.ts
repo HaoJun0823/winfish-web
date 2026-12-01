@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
@@ -36,10 +37,10 @@ class ShopButton extends ButtonWidget{
         g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+9);
       }
     }
-    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.board.challenge?this.challengeLabel():this.slot===11?(this.board.timeTrial&&!this.board.availableTrialPets.length?'MAX':'$'+this.board.eggPrice):this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
-    g.SetFont(f);g.SetColor(new Color(this.board.challenge&&!this.board.challengePriceGrace?0xfa9b6e:0x6efa6e));
+    const f=this.resources.GetFontThrow('FONT_TINY'),rawLabel=this.board.challenge?this.challengeLabel():this.slot===11?(this.board.timeTrial&&!this.board.availableTrialPets.length?'MAX':'$'+this.board.eggPrice):this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
+    const label=lt(this.resources,rawLabel);g.SetFont(f);g.SetColor(new Color(this.board.challenge&&!this.board.challengePriceGrace?0xfa9b6e:0x6efa6e));
     g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+45);
-    if(this.slot===11&&this.board.timeTrial){g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));g.SetColor(Color.White);g.DrawString('?',24,32);}
+    if(this.slot===11&&this.board.timeTrial){g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));g.SetColor(Color.White);g.DrawString(lt(this.resources,'?'),24,32);}
     if(this.unlockTicks>0&&this.unlockTicks<7)g.DrawImageCel(im('HATCHANIMATION'),0,0,Math.floor((6-this.unlockTicks)/2));
     g.DrawImage(im('MENUBUTTONREFLECTION'),0,0);
   }
@@ -53,7 +54,14 @@ export class Board extends Widget implements ButtonListener{
     private readonly event:(event:TankEvent)=>void,
     private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure',restored?:Tank1Model){
     super();this.Resize(0,0,640,480);this.model=restored??new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit,mode);
-    const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
+    const res=this.resources;
+    const b=new class extends ButtonWidget{
+      override Draw(g:Graphics){super.Draw(g);if(localizer(res).locale==='en')return;
+        const f=res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label=tr(res,'Menu');
+        g.SetColor(new Color(this.mIsOver||this.mIsDown?0x086f9d:0xa36a35));g.FillRect(14,6,72,17);
+        g.SetFont(f);g.SetColor(new Color(0xffeda1));g.DrawString(label,50-Math.floor(f.StringWidth(label)/2),19);
+      }
+    }(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);if(restored)this.syncSlots(true);
   }
   private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
@@ -195,9 +203,9 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const ball of m.stanleyBalls)g.DrawImageCel(im('BALLS'),Math.trunc(ball.x),Math.trunc(ball.y),Math.floor(ball.age/2)%10,ball.variant);
     if(m.prestoPet){
-      const p=m.prestoPet,f=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),w=f.StringWidth('Presto'),x=Math.trunc(p.x+(m.prestoId===16?80:40)-w/2),y=Math.trunc(p.y+(m.prestoId===16?58:78));
-      g.SetFont(f);g.SetColor(new Color(0xaaffaa));g.DrawString('Presto',x,y);
-      if(m.prestoCooldown){g.PushState();g.ClipRect(x+Math.floor(w*(360-m.prestoCooldown)/360),y-f.GetAscent(),w,f.GetHeight());g.SetColor(new Color(0xff3333));g.DrawString('Presto',x,y);g.PopState();}
+      const p=m.prestoPet,f=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),w=f.StringWidth(lt(this.resources,'Presto')),x=Math.trunc(p.x+(m.prestoId===16?80:40)-w/2),y=Math.trunc(p.y+(m.prestoId===16?58:78));
+      g.SetFont(f);g.SetColor(new Color(0xaaffaa));g.DrawString(lt(this.resources,'Presto'),x,y);
+      if(m.prestoCooldown){g.PushState();g.ClipRect(x+Math.floor(w*(360-m.prestoCooldown)/360),y-f.GetAscent(),w,f.GetHeight());g.SetColor(new Color(0xff3333));g.DrawString(lt(this.resources,'Presto'),x,y);g.PopState();}
     }
     for(const a of [...m.aliens,...m.miniAliens,...(m.boss?[m.boss]:[])]){
       if(a instanceof Bilaterus){
@@ -255,24 +263,24 @@ export class Board extends Widget implements ButtonListener{
     g.DrawImage(im('MENUBAR'),0,0);
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());
-    g.SetColor(new Color(0xa58c50));g.DrawString(m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level,15,470);
-    if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(`Time Remaining: ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,465,470);}
+    g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);
+    if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(tr(this.resources,'Time Remaining: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),465,470);}
     if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
-      const x=92+Math.trunc((460-outline.StringWidth(m.message))/2),y=448+outline.GetAscent();
-      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(m.message,x,y);
-      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
+      const message=lt(this.resources,m.message),x=92+Math.trunc((460-outline.StringWidth(message))/2),y=448+outline.GetAscent();
+      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(message,x,y);
+      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0xff3232:0xb4fa5a));g.DrawString(message,x,y);
     }
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
-      g.SetColor(new Color(0x6efa6e));g.DrawString('Click here to',65,95);g.DrawString('buy fish!',83,107);
+      g.SetColor(new Color(0x6efa6e));g.DrawString(lt(this.resources,'Click here to'),65,95);g.DrawString(lt(this.resources,'buy fish!'),83,107);
     }
     if(m.tank===5&&m.bossDefeated){
-      g.DrawImage(im('HELPARROW'),460,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));g.SetColor(new Color(0x6efa6e));g.DrawString('Click here to',485,95);g.DrawString('end the level!',480,107);
+      g.DrawImage(im('HELPARROW'),460,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));g.SetColor(new Color(0x6efa6e));g.DrawString(lt(this.resources,'Click here to'),485,95);g.DrawString(lt(this.resources,'end the level!'),480,107);
     }
     if(m.beginner&&m.eggUnlocked&&m.eggPieces===0){
       g.DrawImage(im('HELPARROW'),460,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
-      g.SetColor(new Color(0x6efa6e));g.DrawString('Click here to',485,95);g.DrawString('buy egg piece!',480,107);
+      g.SetColor(new Color(0x6efa6e));g.DrawString(lt(this.resources,'Click here to'),485,95);g.DrawString(lt(this.resources,'buy egg piece!'),480,107);
     }
   }
 }

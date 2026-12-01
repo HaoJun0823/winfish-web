@@ -41,3 +41,4 @@ export * from './gameplay/ClassicSettings.js';
 export * from './screens/OptionsDialog.js';
 export * from './gameplay/RunSnapshot.js';
 export * from './gameplay/ProfileManager.js';
+export * from './i18n/Localizer.js';

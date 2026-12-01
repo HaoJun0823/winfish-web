@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // The supplied original StoryScreen.cpp is the reference for the titles and synopsis.
 // Full original prose can be supplied locally via extract_story_text.py.
@@ -16,7 +17,7 @@ export class StoryScreen extends Widget implements ButtonListener{
     if(this.ids.length>1){this.link(1,'Back',155,8,65);this.link(2,'Next',420,8,65);}
   }
   private link(id:number,label:string,x:number,y:number,w:number){
-    const b=new HyperlinkWidget(id,this);b.mLabel=label;b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.mColor=Color.White;b.mOverColor=new Color(0xc8ffff);b.Resize(x,y,w,30);this.AddWidget(b);
+    const b=new HyperlinkWidget(id,this);b.mLabel=lt(this.res,label);b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.mColor=Color.White;b.mOverColor=new Color(0xc8ffff);b.Resize(x,y,w,30);this.AddWidget(b);
   }
   ButtonPress(){this.sound();}
   ButtonDepress(id:number){
@@ -26,11 +27,11 @@ export class StoryScreen extends Widget implements ButtonListener{
   override Draw(g:Graphics){
     g.SetColor(new Color(25,105,195));g.FillRect(0,0,640,480);
     for(let i=0;i<12;i++){const x=(i*97+31)%620,y=(480-(this.mUpdateCnt*(1+i%3)+i*83)%480);g.SetColor(new Color(135,210,245,80));g.DrawRect(x,y,3+i%6,3+i%6);}
-    const line=(s:string,y:number,font='LIDDIE15',c=new Color(150,250,150))=>{const f=this.res.GetFontThrow('FONT_'+font);g.SetFont(f);g.SetColor(c);g.DrawString(s,320-Math.floor(f.StringWidth(s)/2),y);};
+    const line=(s:string,y:number,font='LIDDIE15',c=new Color(150,250,150))=>{s=lt(this.res,s);const f=this.res.GetFontThrow('FONT_'+font);g.SetFont(f);g.SetColor(c);g.DrawString(s,320-Math.floor(f.StringWidth(s)/2),y);};
     line('The Story Of',80,'LIDDIE18',new Color(215,255,255));line(TITLES[this.storyId],110);
     const art=this.res.GetImageThrow('IMAGE_'+ART[this.storyId]);
     g.DrawImageCel(art,320-Math.floor(art.GetCelWidth()/2),190-Math.floor(art.GetCelHeight()/2),art.GetAnimCel(this.mUpdateCnt),this.storyId===7?1:this.storyId===30?2:0);
-    const f=this.res.GetFontThrow('FONT_CONTINUUMBOLD14'),lines=wrapLines(f,this.text?.[this.storyId]??SYNOPSES[this.storyId],540);
+    const f=this.res.GetFontThrow('FONT_CONTINUUMBOLD14'),lines=wrapLines(f,this.text?.[this.storyId]??lt(this.res,SYNOPSES[this.storyId]),540);
     g.SetFont(f);g.SetColor(Color.White);lines.forEach((s,i)=>g.DrawString(s,50,284+i*18));
     g.SetColor(Color.Black);g.FillRect(0,0,640,40);g.FillRect(0,440,640,40);
     line(`${this.storyId+1} of 33`,28,'CONTINUUMBOLD12',Color.White);

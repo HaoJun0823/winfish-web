@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // PetDialog.cpp: 10,120 then 50px down; 52px across; right column.
 import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
@@ -22,13 +23,13 @@ export class PrestoDialog extends Widget implements ButtonListener{
     }
     const im=res.GetImageThrow('IMAGE_MAINBUTTON'),cw=Math.floor(im.mWidth/3),b=new DialogButton(im,99,this);
     b.mNormalRect=new Rect(0,0,cw,im.mHeight);b.mOverRect=new Rect(cw,0,cw,im.mHeight);b.mDownRect=new Rect(cw*2,0,cw,im.mHeight);
-    b.mLabel='CANCEL';b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.Resize(270,30,100,im.mHeight);this.AddWidget(b);
+    b.mLabel=tr(res,'CANCEL');b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.Resize(270,30,100,im.mHeight);this.AddWidget(b);
   }
   ButtonPress(){this.sound();}
   ButtonDepress(id:number){this.choose(id===99?-1:id);}
   override Draw(g:Graphics){
     g.SetColor(new Color(0,0,0,176));g.FillRect(0,0,70,480);g.FillRect(570,0,70,480);g.FillRect(70,0,500,70);g.FillRect(70,410,500,70);
     g.SetColor(Color.White);g.DrawRect(70,70,500,340);
-    const f=this.res.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE');g.SetFont(f);g.SetColor(new Color(0xffff00));g.DrawString('PRESTO CHANGE-O',320-Math.floor(f.StringWidth('PRESTO CHANGE-O')/2),25);
+    const f=this.res.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE');g.SetFont(f);g.SetColor(new Color(0xffff00));g.DrawString(lt(this.res,'PRESTO CHANGE-O'),320-Math.floor(f.StringWidth(lt(this.res,'PRESTO CHANGE-O'))/2),25);
   }
 }

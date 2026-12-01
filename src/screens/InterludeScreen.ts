@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source-guided ending based on WinFish/InterludeScreen.cpp.
 import {Widget,HyperlinkWidget,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
@@ -8,7 +9,7 @@ export class InterludeScreen extends Widget implements ButtonListener{
   scroll=0;readonly end:number;
   constructor(private readonly res:ResourceManager,readonly casualties:readonly number[],private readonly back:()=>void,private readonly sound:(name:string)=>void){
     super();this.end=7590+Math.ceil(casualties.length/5)*145;this.Resize(0,0,640,480);
-    const b=new HyperlinkWidget(0,this);b.mLabel='Back To Main Menu';b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.mColor=new Color(0x808080);b.mOverColor=Color.White;b.mUnderlineSize=0;b.Resize(465,443,170,33);this.AddWidget(b);
+    const b=new HyperlinkWidget(0,this);b.mLabel=tr(res,'Back To Main Menu');b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.mColor=new Color(0x808080);b.mOverColor=Color.White;b.mUnderlineSize=0;b.Resize(465,443,170,33);this.AddWidget(b);
   }
   override Update(){this.scroll=Math.min(this.end,this.scroll+1);this.MarkDirty();}
   override MouseDown(){if(this.scroll===this.end)this.back();}
@@ -19,8 +20,8 @@ export class InterludeScreen extends Widget implements ButtonListener{
     g.SetColor(new Color(25,105,195));g.FillRect(0,0,640,480);
     g.PushState();g.ClipRect(0,40,640,400);g.Translate(0,-this.scroll);
     let y=540;
-    const text=(s:string,heading=false,cx=320,at=y)=>{if(at-this.scroll<0||at-this.scroll>520)return;const f=this.res.GetFontThrow(heading?'FONT_LIDDIE18':'FONT_LIDDIE15');g.SetFont(f);g.SetColor(heading?new Color(215,255,255):new Color(150,250,250));g.DrawString(s,cx-Math.floor(f.StringWidth(s)/2),at);};
-    const line=(s:string,heading=false,gap=35)=>{text(s,heading);y+=gap;};
+    const text=(s:string,heading=false,cx=320,at=y,raw=false)=>{if(!raw)s=lt(this.res,s);if(at-this.scroll<0||at-this.scroll>520)return;const f=this.res.GetFontThrow(heading?'FONT_LIDDIE18':'FONT_LIDDIE15');g.SetFont(f);g.SetColor(heading?new Color(215,255,255):new Color(150,250,250));g.DrawString(s,cx-Math.floor(f.StringWidth(s)/2),at);};
+    const line=(s:string,heading=false,gap=35)=>{s=lt(this.res,s);text(s,heading);y+=gap;};
     const cel=(name:string,x:number,at:number,row=0)=>{
       if(at-this.scroll< -170||at-this.scroll>480)return;
       const image=im(name);g.DrawImageCel(image,Math.trunc(x-image.GetCelWidth()/2),at,frame,row);
@@ -59,7 +60,7 @@ export class InterludeScreen extends Widget implements ButtonListener{
       y+=200;
     }
     line('Credits',true,80);
-    for(const [heading,...names] of CREDITS){line(heading,true,40);names.forEach(n=>line(n));y+=65;}
+    for(const [heading,...names] of CREDITS){line(heading,true,40);names.forEach(n=>{text(n,false,320,y,true);y+=35;});y+=65;}
     line('brought to you by:',false,50);line('Flying Bear Entertainment',true,45);line('and');line('PopCap Games',true);
     g.PopState();g.SetColor(Color.Black);g.FillRect(0,0,640,40);g.FillRect(0,440,640,40);
   }

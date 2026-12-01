@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
 import {formatChallengeTime,type ChallengeResult} from '../gameplay/Challenge.js';
@@ -18,7 +19,7 @@ export class BonusResultsScreen extends Widget implements ButtonListener{
   private button(id:number,label:string,x:number,y:number,w:number,art='MAINBUTTON'){
     const im=this.res.GetImageThrow('IMAGE_'+art),cw=Math.trunc(im.mWidth/3),b=new DialogButton(im,id,this);
     b.mNormalRect=new Rect(0,0,cw,im.mHeight);b.mOverRect=new Rect(cw,0,cw,im.mHeight);b.mDownRect=new Rect(cw*2,0,cw,im.mHeight);
-    b.mLabel=label;b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));b.SetColor(0,new Color(0xfff000));b.Resize(x,y,w,im.mHeight);
+    b.mLabel=lt(this.res,label);b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER12OUTLINE'));b.SetColor(0,new Color(0xfff000));b.Resize(x,y,w,im.mHeight);
     b.SetDisabled(true);this.AddWidget(b);return b;
   }
   confirmBought(){
@@ -43,7 +44,7 @@ export class BonusResultsScreen extends Widget implements ButtonListener{
     const im=(id:string)=>this.res.GetImageThrow('IMAGE_'+id);
     g.DrawImage(im('HATCHSCREEN'),0,0);g.DrawImageBox(new Rect(20,0,600,im('SCREENTITLE').mHeight),im('SCREENTITLE'));
     if(!this.final&&!this.challenge)g.DrawImageBox(new Rect(524,3,82,im('SCREENTITLEHOLE').mHeight),im('SCREENTITLEHOLE'));
-    const line=(s:string,y:number,font='JUNGLEFEVER10OUTLINE',c=Color.White)=>{const f=this.res.GetFontThrow('FONT_'+font);g.SetFont(f);g.SetColor(c);g.DrawString(s,320-Math.trunc(f.StringWidth(s)/2),y);};
+    const line=(s:string,y:number,font='JUNGLEFEVER10OUTLINE',c=Color.White)=>{s=lt(this.res,s);const f=this.res.GetFontThrow('FONT_'+font);g.SetFont(f);g.SetColor(c);g.DrawString(s,320-Math.trunc(f.StringWidth(s)/2),y);};
     const centered=(id:string,y:number)=>{const i=im(id);g.DrawImage(i,320-Math.trunc(i.mWidth/2),y);};
     line(this.challenge?'Challenge Results':this.trial?'Time Trial Results':'BONUS RESULTS',25,'JUNGLEFEVER17OUTLINE',new Color(0xffc800));
     const item=this.bought?this.previousItem():bonusItem(this.profile);
@@ -56,7 +57,7 @@ export class BonusResultsScreen extends Widget implements ButtonListener{
     if(item&&!this.bought){
       g.DrawImage(im('BONUSBUTTONOVERLAY'),200,178);
       // Child button paints over its background; label is rendered by the button.
-      this.buyButton.mLabel=this.itemIndex<4?`Buy Bonus Pet #${this.itemIndex+1}`:`Buy ${item.name}`;
+      this.buyButton.mLabel=this.itemIndex<4?tr(this.res,'Buy Bonus Pet #{0}',this.itemIndex+1):tr(this.res,'Buy {0}',lt(this.res,item.name));
       line(`for ${item.price.toLocaleString('en-US')} Shells`,257);
     }
     if(this.bought){line('You Have Bought',280);line(item?.name??'',308,'JUNGLEFEVER15OUTLINE',new Color(0xffc800));}

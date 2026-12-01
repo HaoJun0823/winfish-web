@@ -224,3 +224,24 @@ simulation. This is not a native WinFish binary save importer.
 
 See [Player profiles and live runs](docs/live-runs-profiles.md)
 for format, lifecycle, validation, compatibility and limits.
+
+
+## Language / 本地化 (v0.21.0)
+
+Choose English, 简体中文 or 繁體中文 in the setup page. Language
+is saved per player in the existing JSON backup. Changing it
+saves the current checkpoint and returns to setup; load again
+to rebuild the game widgets in the new language.
+
+Translations are flat UTF-8 `locales/en.json`, `zh-CN.json` and
+`zh-TW.json` dictionaries with numbered placeholders. Edit JSON
+and run `npm run build`; the build checks matching keys and
+placeholders. The original Latin bitmap fonts are retained.
+Chinese uses the local system font through PopLib's Unicode
+fallback; no font files are distributed. Full original story
+and biography packs are optional local imports and must declare
+the matching language if translated. See
+[localization guide](docs/localization.md).
+
+Native WinFish `.dat` compatibility is not a requirement for
+the Classic release; the validated Web JSON format is retained.

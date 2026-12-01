@@ -217,3 +217,6 @@ seconds exceed its configured duration, not at equality.
 The snapshot validator and terminal test now follow that
 condition, preserving the final subsecond interval. Actual
 browser storage/renderer/audio behavior remains unverified.
+
+## v0.21.0 scope update
+Native `.dat` import/export is accepted out of scope. The portable Web JSON format is the supported checkpoint format. See [localization](localization.md) for the optional per-player language field.

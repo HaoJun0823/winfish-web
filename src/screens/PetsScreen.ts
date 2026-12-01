@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Original 24-slot layout from PetsScreen.cpp and PetButtonWidget.cpp.
 import {Widget,ButtonWidget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
@@ -76,7 +77,7 @@ export class PetsScreen extends Widget implements ButtonListener{
   private button(id:number,label:string,x:number,y:number,w:number){
     const im=this.res.GetImageThrow('IMAGE_MAINBUTTON'),cw=Math.trunc(im.mWidth/3),b=new DialogButton(im,id,this);
     b.mNormalRect=new Rect(0,0,cw,im.mHeight);b.mOverRect=new Rect(cw,0,cw,im.mHeight);b.mDownRect=new Rect(cw*2,0,cw,im.mHeight);
-    b.mLabel=label;b.mTextOffsetX=-2;b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
+    b.mLabel=lt(this.res,label);b.mTextOffsetX=-2;b.SetFont(this.res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
     b.SetColor(0,new Color(0xfff000));b.SetColor(1,Color.White);b.Resize(x,y,w,im.mHeight);this.AddWidget(b);
   }
   override Draw(g:Graphics){
@@ -86,7 +87,7 @@ export class PetsScreen extends Widget implements ButtonListener{
     g.DrawImageBox(new Rect(524,3,82,im('SCREENTITLEHOLE').mHeight),im('SCREENTITLEHOLE'));
     g.DrawImage(im('FISHBOX'),216,48);g.DrawImage(im('FISHBOXBUTTON'),221,243);
     for(let i=0;i<24;i++){const [x,y]=petPosition(i);g.DrawImage(im('PETBUTTONHOLE'),x,y);}
-    const text=(s:string,y:number,font:string,color:Color)=>{
+    const text=(s:string,y:number,font:string,color:Color)=>{s=lt(this.res,s);
       const f=this.res.GetFontThrow(font);g.SetFont(f);g.SetColor(color);g.DrawString(s,320-Math.trunc(f.StringWidth(s)/2),y);
     };
     text('Choose Your Pets',25,'FONT_JUNGLEFEVER17OUTLINE',new Color(0xffc800));

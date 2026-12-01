@@ -21,60 +21,65 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <script type="importmap">{"imports":{"poplib-web":"/framework/index.js","pixi.js":"/vendor/pixi.mjs"}}</script>
 </head>
 <body>
-<header><h1>WinFish Web</h1><a href="/examples/resources/index.html">Resource Lab</a></header>
-<p>Classic browser port · Original 640 × 480 viewport · Local assets only</p>
+<header><h1>WinFish Web</h1><a href="/examples/resources/index.html" data-i18n="Resource Lab">Resource Lab</a></header>
+<p data-i18n="Classic browser port · Original 640 × 480 viewport · Local assets only">Classic browser port · Original 640 × 480 viewport · Local assets only</p>
 <section id="setup">
-<label for="folder">Select your extracted game installation folder</label>
+<label for="language" data-i18n="Language">Language</label>
+<select id="language" style="font:inherit;max-width:100%" aria-label="Language" data-i18n-aria-label="Language">
+<option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option>
+</select>
+<p data-i18n="Language change saves your current game and returns to setup.">Language change saves your current game and returns to setup.</p>
+<label for="folder" data-i18n="Select your extracted game installation folder">Select your extracted game installation folder</label>
 <input type="file" id="folder" webkitdirectory multiple>
-<label for="profile-list">Local players</label>
-<select id="profile-list" style="max-width:100%;font:inherit" aria-label="Saved player"><option value="">No saved players</option></select>
+<label for="profile-list" data-i18n="Local players">Local players</label>
+<select id="profile-list" style="max-width:100%;font:inherit" aria-label="Saved player" data-i18n-aria-label="Saved player"><option value="">No saved players</option></select>
 <div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<input id="profile-new-name" type="text" maxlength="15" placeholder="New player name" autocomplete="off" aria-label="New player name">
-<button id="profile-create" type="button">Create</button>
-<button id="profile-rename" type="button" disabled>Rename selected</button>
-<button id="profile-delete" type="button" disabled>Delete selected</button>
+<input id="profile-new-name" type="text" maxlength="15" placeholder="New player name" data-i18n-placeholder="New player name" autocomplete="off" aria-label="New player name" data-i18n-aria-label="New player name">
+<button id="profile-create" type="button" data-i18n="Create">Create</button>
+<button id="profile-rename" type="button" disabled data-i18n="Rename selected">Rename selected</button>
+<button id="profile-delete" type="button" disabled data-i18n="Delete selected">Delete selected</button>
 </div>
 <p id="profile-status" role="status"></p>
-<label for="name">Player to load (up to 15 original-font characters)</label>
+<label for="name" data-i18n="Player to load (up to 15 original-font characters)">Player to load (up to 15 original-font characters)</label>
 <input id="name" type="text" maxlength="15" value="Player" autocomplete="off">
-<button id="boot" disabled>Load classic game</button>
+<button id="boot" disabled data-i18n="Load classic game">Load classic game</button>
 <details id="data-tools" style="margin-top:16px">
-<summary>Save data &amp; local story text</summary>
-<p>Export the selected player's saved checkpoint and both local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.</p>
-<button id="save-now" type="button">Save now</button> <button id="export-save" type="button">Export save (JSON)</button>
-<label for="import-save">Import save backup (replaces that player and local leaderboards)</label>
+<summary data-i18n="Save data &amp; local story text">Save data &amp; local story text</summary>
+<p data-i18n="Export the selected player&#x27;s saved checkpoint and both local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.">Export the selected player's saved checkpoint and both local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.</p>
+<button id="save-now" type="button" data-i18n="Save now">Save now</button> <button id="export-save" type="button" data-i18n="Export save (JSON)">Export save (JSON)</button>
+<label for="import-save" data-i18n="Import save backup (replaces that player and local leaderboards)">Import save backup (replaces that player and local leaderboards)</label>
 <input type="file" id="import-save" accept=".json,application/json">
 <pre id="save-preview" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre>
-<button id="apply-save" type="button" disabled>Confirm import</button>
-<button id="cancel-save" type="button" disabled>Cancel import</button>
-<label for="story-file">Optional original story-text JSON (from tools/extract_story_text.py)</label>
+<button id="apply-save" type="button" disabled data-i18n="Confirm import">Confirm import</button>
+<button id="cancel-save" type="button" disabled data-i18n="Cancel import">Cancel import</button>
+<label for="story-file" data-i18n="Optional original story-text JSON (from tools/extract_story_text.py)">Optional original story-text JSON (from tools/extract_story_text.py)</label>
 <input type="file" id="story-file" accept=".json,application/json">
-<label for="fish-bios-file">Optional original fish biography JSON (from tools/extract_fish_bios.py)</label>
+<label for="fish-bios-file" data-i18n="Optional original fish biography JSON (from tools/extract_fish_bios.py)">Optional original fish biography JSON (from tools/extract_fish_bios.py)</label>
 <input type="file" id="fish-bios-file" accept=".json,application/json">
 <p id="data-status" role="status"></p>
 </details>
 </section>
 <dialog id="fish-name-dialog">
 <form id="fish-name-form" method="dialog">
-<label for="fish-name-input">Choose a name for your fish</label>
+<label for="fish-name-input" data-i18n="Choose a name for your fish">Choose a name for your fish</label>
 <input id="fish-name-input" type="text" maxlength="15" required autocomplete="off">
-<p>Use up to 15 characters supported by the original bitmap font.</p>
-<button id="fish-name-ok" type="submit">OK</button>
-<button id="fish-name-cancel" type="button">Cancel</button>
+<p data-i18n="Use up to 15 characters supported by the original bitmap font.">Use up to 15 characters supported by the original bitmap font.</p>
+<button id="fish-name-ok" type="submit" data-i18n="OK">OK</button>
+<button id="fish-name-cancel" type="button" data-i18n="Cancel">Cancel</button>
 </form></dialog>
 <section id="observation-tools" hidden>
-<strong>Aquarium observation preview</strong>
-<p>Full-screen display of a separate copy of your aquarium. No automatic earnings, growth or ownership changes are applied to your real save.</p>
-<label><input type="checkbox" id="observe-rotate" checked> Rotate owned backdrops</label>
-<label><input type="checkbox" id="observe-dim" checked> Periodic dimming</label>
-<label><input type="checkbox" id="observe-shells"> Show preview shell counter</label>
-<label><input type="checkbox" id="observe-sound" checked> Sound</label>
-<button type="button" id="observe-start" disabled>Observe fullscreen</button>
-<button type="button" id="observe-stop" disabled>Exit observation</button>
+<strong data-i18n="Aquarium observation preview">Aquarium observation preview</strong>
+<p data-i18n="Full-screen display of a separate copy of your aquarium. No automatic earnings, growth or ownership changes are applied to your real save.">Full-screen display of a separate copy of your aquarium. No automatic earnings, growth or ownership changes are applied to your real save.</p>
+<label><input type="checkbox" id="observe-rotate" checked> <span data-i18n="Rotate owned backdrops">Rotate owned backdrops</span></label>
+<label><input type="checkbox" id="observe-dim" checked> <span data-i18n="Periodic dimming">Periodic dimming</span></label>
+<label><input type="checkbox" id="observe-shells"> <span data-i18n="Show preview shell counter">Show preview shell counter</span></label>
+<label><input type="checkbox" id="observe-sound" checked> <span data-i18n="Sound">Sound</span></label>
+<button type="button" id="observe-start" disabled data-i18n="Observe fullscreen">Observe fullscreen</button>
+<button type="button" id="observe-stop" disabled data-i18n="Exit observation">Exit observation</button>
 </section>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="enable-audio">Enable audio</button><button type="button" id="game-settings" disabled>Game options</button></div><p id="audio-status" role="status">Original sound and songs are loaded locally. Background music requires prepared local clips.</p>
-<div id="game"></div><p id="status" role="status">Select the folder containing properties/resources.xml.</p>
-<footer>Unofficial AGPL-3.0 preservation project. Adventure, Time Trial and Challenge core port; progress checkpoints are browser-local and portable as JSON. Virtual Tank core management is available; full native pet/animation behavior, native binary saves, direct MO3 decoding and exact fidelity are in progress. Game files stay on this device.
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="enable-audio" data-i18n="Enable audio">Enable audio</button><button type="button" id="game-settings" disabled data-i18n="Game options">Game options</button></div><p id="audio-status" role="status" data-i18n="Original sound and songs are loaded locally. Background music requires prepared local clips.">Original sound and songs are loaded locally. Background music requires prepared local clips.</p>
+<div id="game"></div><p id="status" role="status" data-i18n="Select the folder containing properties/resources.xml.">Select the folder containing properties/resources.xml.</p>
+<footer>Unofficial AGPL-3.0 preservation project. Adventure, Time Trial and Challenge core port; progress checkpoints are browser-local and portable as JSON. Virtual Tank core management is available; full native pet/animation behavior, direct MO3 decoding and exact fidelity are in progress. Native .dat compatibility is not required. Game files stay on this device.
 <br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
 <script type="module" src="/examples/classic/main.mjs"></script>
 </body></html>

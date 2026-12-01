@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/GameSelector.cpp and WinFishCommon.cpp (button layouts).
 import {Widget,ButtonWidget,DialogButton,Graphics,ResourceManager,Color,Rect,Font,type ButtonListener} from 'poplib-web';
@@ -19,6 +20,12 @@ const minor:readonly [number,SelectorAction,string,number,number,number,string][
 const hoverIds=[1,8,9,2];
 export function wrapLines(font:Font,text:string,width:number):string[]{
   const result:string[]=[];
+  if(/[\u3000-\u9fff]/u.test(text)){
+    for(const paragraph of text.split('\n')){
+      let row='';for(const ch of paragraph){if(row&&font.StringWidth(row+ch)>width){result.push(row);row='';}row+=ch;}result.push(row);
+    }
+    return result;
+  }
   for(const line of text.split('\n')){
     let row='';
     for(const word of line.split(/\s+/)){
@@ -41,7 +48,7 @@ export class GameSelector extends Widget implements ButtonListener{
     super();this.Resize(0,0,640,480);
     this.blink=this.roll(150)+100;this.flop=this.roll(500)+200;
     for(const [id,action,label,x,y,w,h,over,down] of modes){
-      const b=new ButtonWidget(id,this);b.mLabel=label;b.mDoFinger=true;
+      const b=new ButtonWidget(id,this);b.mLabel=lt(this.res,label);b.mDoFinger=true;
       b.mButtonImage=this.im('BLANK');b.mOverImage=this.im(over);b.mDownImage=this.im(down);
       b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE'));
       b.SetColor(0,LARGE_LABEL);b.SetColor(1,LARGE_HOVER);b.Resize(x,y,w,h);
@@ -51,7 +58,7 @@ export class GameSelector extends Widget implements ButtonListener{
       const image=this.im(name),b=new DialogButton(image,id,this);
       const cw=Math.trunc(image.mWidth/3),ch=image.mHeight;
       b.mNormalRect=new Rect(0,0,cw,ch);b.mOverRect=new Rect(cw,0,cw,ch);b.mDownRect=new Rect(cw*2,0,cw,ch);
-      b.mTextOffsetX=-2;b.mDoFinger=true;b.mLabel=label;
+      b.mTextOffsetX=-2;b.mDoFinger=true;b.mLabel=lt(this.res,label);
       b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.SetColor(0,LARGE_LABEL);b.SetColor(1,Color.White);
       b.Resize(x,y,w,ch);this.register(b,action);
     }
@@ -63,8 +70,8 @@ export class GameSelector extends Widget implements ButtonListener{
   private im(name:string){return this.res.GetImageThrow('IMAGE_'+name);}
   private roll(max:number):number{return Math.max(0,Math.min(max-1,Math.floor(this.random()*max)));}
   private updateAdventureLabel():void{
-    this.buttons.get(1)!.mLabel=this.profile.finishedGame?'Bonus Adventure':
-      this.profile.tank===1&&this.profile.level===1?'Start Adventure':'Adventure';
+    this.buttons.get(1)!.mLabel=lt(this.res,this.profile.finishedGame?'Bonus Adventure':
+      this.profile.tank===1&&this.profile.level===1?'Start Adventure':'Adventure');
   }
   override Update():void{
     if(--this.blink<1)this.blink=this.roll(7)===0?this.roll(15)+15:this.roll(150)+100;
@@ -90,15 +97,15 @@ export class GameSelector extends Widget implements ButtonListener{
         'Can you fend off the increasingly difficult aliens?',
         'Buy and raise your own\ncustom fish, then use them\nas a screensaver!'
       ];
-      const f=this.res.GetFontThrow('FONT_BLAMBOTPRO8'),rows=wrapLines(f,messages[id-1]??'',214);
+      const f=this.res.GetFontThrow('FONT_BLAMBOTPRO8'),rows=wrapLines(f,lt(this.res,messages[id-1]??''),214);
       g.SetFont(f);g.SetColor(new Color(0,0,100,alpha));
       let y=40+Math.trunc((60-rows.length*20)/2)+f.GetAscent();
       for(const row of rows){g.DrawString(row,64+Math.trunc((214-f.StringWidth(row))/2),y);y+=20;}
     }else if(name){
       g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,alpha));
       const welcome=this.im('WELCOMETO');
-      g.DrawImage(welcome,45+Math.trunc((250-welcome.mWidth)/2),33);g.PopState();
-      const f=this.res.GetFontThrow('FONT_BLAMBOTPRO15'),label=name+'!';
+      if(localizer(this.res).locale==='en')g.DrawImage(welcome,45+Math.trunc((250-welcome.mWidth)/2),33);g.PopState();
+      const f=this.res.GetFontThrow('FONT_BLAMBOTPRO15'),label=localizer(this.res).locale==='en'?name+'!':tr(this.res,'Welcome, {0}!',name);
       g.SetFont(f);g.SetColor(new Color(0,0,100,alpha));g.DrawString(label,45+Math.trunc((250-f.StringWidth(label))/2),77);
     }
   }

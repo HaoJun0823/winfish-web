@@ -241,3 +241,6 @@ and `verification/v0.19.0-music-decode.json`.
 
 ## v0.20.0 follow-up
 The local player directory and unfinished nonvirtual run snapshots are implemented. See [live runs and profiles](live-runs-profiles.md) for current scope and remaining native save compatibility limits.
+
+## v0.21.0 scope update
+Native `.dat` import/export is accepted out of scope. The portable Web JSON format is the supported checkpoint format. See [localization](localization.md) for the optional per-player language field.

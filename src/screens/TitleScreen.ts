@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/TitleScreen.cpp. Only classic loading and play UI;
 // no original executable, trial, registration, or DRM code is used.
@@ -41,7 +42,9 @@ export class TitleScreen extends Widget implements ButtonListener{
     g.DrawImage(im('TITLEPAGE'),0,0);
     const clipped=g.Create();clipped.ClipRect(x,y,this.bar,bar.mHeight);
     clipped.DrawImage(bar,x,y);
-    if(!this.play.mVisible)clipped.DrawImage(im('LOADERBARLOADING'),230,415);
+    if(localizer(this.resources).locale!=='en'){
+      const f=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label=tr(this.resources,this.play.mVisible?'Play':'Loading...');g.SetFont(f);g.SetColor(Color.White);g.DrawString(label,320-Math.floor(f.StringWidth(label)/2),y+Math.floor(bar.mHeight/2)+Math.floor(f.GetAscent()/2));
+    }else if(!this.play.mVisible)clipped.DrawImage(im('LOADERBARLOADING'),230,415);
     else if(this.blend>0){
       const a=Math.trunc(this.blend*255/8);
       g.PushState();g.SetColorizeImages(true);
@@ -52,7 +55,7 @@ export class TitleScreen extends Widget implements ButtonListener{
       new Rect((Math.floor(this.mUpdateCnt/4)%10)*80,0,80,80),true);
     g.DrawImage(im('TITLEPAGEMASK'),384,388);
     // Port-specific version text is intentionally not presented as the original binary version.
-    const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label='Web port preview';
+    const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label=tr(this.resources,'Web port preview');
     g.SetFont(font);g.SetColor(Color.White);g.DrawString(label,Math.trunc((640-font.StringWidth(label))/2),211);
   }
   ButtonPress():void{this.playClick();}

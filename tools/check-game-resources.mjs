@@ -2,8 +2,8 @@
 // CPU smoke test over decoded files produced from the caller's own game ZIP.
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model} from '../dist/index.js';
+import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav,UnicodeFallbackFont} from 'poplib-web';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model,bindLocale,Localizer,lt,localizer} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
@@ -1317,6 +1317,50 @@ else{
    assert.ok(!logs.some(s=>s.includes('checkpoint failed')),logs.join('\n'));
    liveRunResult={fixture:'separate completed-profile fixture plus fresh player; terminal boundaries accelerated',freshTick:firstSave.state.tickCount,autosaveTick:180,modeSlots:Object.keys(all.profile.liveRuns).sort(),modeTicks:{adventure:adventure.state.tickCount,trial:trial.state.tickCount,challenge:challenge.state.tickCount},backupBytes:JSON.stringify(all).length,profileIsolation:'passed',rename:'passed',resume:'passed',discard:'passed',terminalClearing:'passed',bonusResume:'passed',bonusReward};
  }
+
+ let localizationResult=[];
+ for(const locale of ['zh-CN','zh-TW']){
+  const glyphs=new Map(),strings=[],fontMetrics=[];
+  const originalDraw=UnicodeFallbackFont.prototype.DrawString;
+  UnicodeFallbackFont.prototype.DrawString=function(g,x,y,text,color,clip){strings.push({text,x,y,width:this.StringWidth(text)});originalDraw.call(this,g,x,y,text,color,clip);};
+  manager.SetFontDecorator((id,font)=>{
+    const provider={glyph(ch,size,outline){
+      const k=`${ch}/${size}/${outline}`;let im=glyphs.get(k);
+      if(!im){im=new Image(size+4,size+6);im.mFilePath='glyph:'+ch;glyphs.set(k,im);}
+      return {image:im,advance:size,offsetX:-2,offsetY:-size-1};
+    }};
+    const f=new UnicodeFallbackFont(font,provider,id.includes('OUTLINE'));
+    fontMetrics.push({id,ascent:f.GetAscent(),height:f.GetHeight()});return f;
+  });
+  const localMap=new Map(),local={getItem:k=>localMap.get(k)??null,setItem:(k,v)=>localMap.set(k,v),removeItem:k=>localMap.delete(k)};
+  const rr=new RecordingRenderer(640,480),l=new Localizer(locale),profile={...newProfile('Menu'),shells:100000,tank:1,level:1,finishedGame:true,cyraxWins:1,bonusItemId:6,unlockedPets:Array.from({length:24},(_,i)=>i),challengeCleared:[true,true,true,true],stories:[0,1,2,3],settings:{musicVolume:1,sfxVolume:.85,customCursors:true,pauseOnBlur:true,language:locale}};
+  saveProfile(profile,local);
+  const g=new ClassicGame(rr,manager,{playerName:'Menu',storage:local,random:makeRunRandom(2026),language:locale});
+  g.booted=true;g.showSelector();
+  const wm=g.mWidgetManager,click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);},step=()=>g.Step(28);
+  const expect=text=>assert.ok(strings.some(s=>s.text===text||s.text.includes(text)),`${locale} missing ${text}`);
+  step();expect(l.t('Bonus Adventure'));expect(l.t('Time Trial'));expect(l.t('Welcome, {0}!','Menu'));
+  click(370,431);step();assert.ok(wm.mWidgets.at(-1) instanceof OptionsDialog);expect(l.t('Options'));expect(l.t('Sound FX'));
+  click(320,369);step();
+  click(465,80);step();assert.ok(wm.mWidgets[0] instanceof PetsScreen);expect(l.t('Choose Your Pets'));
+  wm.MouseMove(70,80);step();expect(l.t('Stinky'));
+  for(const p of [[70,163],[70,329],[470,329],[164,163]])click(...p);click(318,264);step();
+  assert.ok(wm.mWidgets[0] instanceof Board);expect(l.t('Tank {0}-{1}',1,1));expect(l.t('Welcome to the Bonus Adventure!'));
+  click(575,16);step();expect(l.t('Game Paused'));click(320,321);step();
+  click(465,165);step();expect(l.t('Time Trial'));expect(l.t('Tank {0}',1));
+  click(565,20);step();click(465,237);step();expect(l.t('Challenge'));
+  click(320,260);step();assert.ok(wm.mWidgets[0] instanceof StoryScreen);expect(l.t('The Story Of'));expect(l.t('STINKY the Snail'));
+  click(550,458);step();click(465,393);step();expect(l.t('Hall of Fame'));click(550,456);step();expect(l.t('Personal Records'));
+  click(565,20);step();click(465,320);step();expect(l.t('WELCOME TO VIRTUAL TANK!'));click(320,330);step();expect(l.t('Virtual Tank'));
+  click(99,32);step();assert.ok(wm.mWidgets[0] instanceof VirtualStoreScreen);expect(l.t('Fish Emporium'));const [sx,sy,sw,sh]=STORE_RECTS[0];click(sx+sw/2,sy+sh/2);step();click(65,457);step();
+  click(173,32);step();expect(l.t('Your Fish'));click(565,20);step();click(390,32);step();expect(l.t('Tank Options'));
+  // Language must survive portable JSON and not mutate the profile name.
+  g.SaveCurrentCheckpoint();const backup=exportBackup('Menu',local);
+  assert.equal(backup.profile.settings.language,locale);assert.equal(backup.profile.name,'Menu');
+  assert.ok(glyphs.size>50);
+  localizationResult.push({locale,strings:strings.length,uniqueGlyphs:glyphs.size,fontCount:fontMetrics.length,settingsBackup:'passed',screens:'selector, options, pets, board, pause, tank-select, story, hall-of-fame, virtual-tank, store, fish, virtual-options'});
+  UnicodeFallbackFont.prototype.DrawString=originalDraw;manager.SetFontDecorator(undefined);bindLocale(manager,'en');
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -1326,7 +1370,7 @@ else{
   }
  }
  runProbes.entityTags=[...probeTags].sort();
- console.log(JSON.stringify({classicBoot:'passed',runProbes,titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,liveRunResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',runProbes,titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,liveRunResult,localizationResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

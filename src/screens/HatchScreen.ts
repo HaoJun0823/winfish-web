@@ -1,3 +1,4 @@
+import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // WinFish/HatchScreen.cpp: classic first twenty pets and mastermind reveal.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
@@ -38,7 +39,7 @@ export class HatchScreen extends Widget implements ButtonListener{
   private button(id:number,label:string,x:number,y:number,w:number,font:string){
     const im=this.im('MAINBUTTON'),cw=Math.trunc(im.mWidth/3),b=new DialogButton(im,id,this);
     b.mNormalRect=new Rect(0,0,cw,im.mHeight);b.mOverRect=new Rect(cw,0,cw,im.mHeight);
-    b.mDownRect=new Rect(cw*2,0,cw,im.mHeight);b.mLabel=label;b.mTextOffsetX=-2;
+    b.mDownRect=new Rect(cw*2,0,cw,im.mHeight);b.mLabel=lt(this.resources,label);b.mTextOffsetX=-2;
     b.SetFont(this.resources.GetFontThrow(font));b.SetColor(0,new Color(0xfff000));b.SetColor(1,Color.White);
     b.Resize(x,y,w,im.mHeight);b.mDoFinger=true;this.AddWidget(b);return b;
   }
@@ -46,7 +47,7 @@ export class HatchScreen extends Widget implements ButtonListener{
     this.shakeX=Math.floor(this.random()*4);this.shakeY=Math.floor(this.random()*2);
     if(this.mIsDown&&this.ticks<=139)this.ticks=140;
     else if(this.ticks===141)this.sound('HATCH');
-    if(this.ticks===170){this.continueButton.mLabel='Click Here to Continue';this.continueButton.mMouseVisible=true;}
+    if(this.ticks===170){this.continueButton.mLabel=tr(this.resources,'Click Here to Continue');this.continueButton.mMouseVisible=true;}
     this.ticks++;this.MarkDirty();
   }
   override Draw(g:Graphics){
@@ -55,7 +56,7 @@ export class HatchScreen extends Widget implements ButtonListener{
     g.DrawImageBox(new Rect(20,0,600,this.im('SCREENTITLE').mHeight),this.im('SCREENTITLE'));
     g.DrawImageBox(new Rect(524,3,82,this.im('SCREENTITLEHOLE').mHeight),this.im('SCREENTITLEHOLE'));
     g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER17OUTLINE'));g.SetColor(new Color(0xffc800));
-    g.DrawString('You have found:',215,25);
+    g.DrawString(lt(this.resources,'You have found:'),215,25);
     const dy=[0,-1,-2,-1,0,1,2,1][Math.floor(t%32/4)];
     if(t<81)g.DrawImageCel(this.im('EGGCRACK1'),258,60+dy,t>55?Math.floor((t-56)/2):0);
     else if(t<141)g.DrawImageCel(this.im('EGGCRACK2'),258+this.shakeX,60+dy+this.shakeY,t>119?Math.min(9,Math.floor((t-120)/2)):0);
@@ -67,15 +68,15 @@ export class HatchScreen extends Widget implements ButtonListener{
       else if(this.petId===16)g.DrawImage(this.im(p.image),236,p.y,new Rect(frame*160,0,160,60));
       else g.DrawImage(this.im(p.image),278,p.y,new Rect(frame*80,0,80,80));
       g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE'));g.SetColor(new Color(0xffc800));
-      g.DrawString(p.title,Math.trunc((650-g.GetFont()!.StringWidth(p.title))/2)-3,260);
+      const title=lt(this.resources,p.title);g.DrawString(title,Math.trunc((650-g.GetFont()!.StringWidth(title))/2)-3,260);
     }
     if(t>170){
       const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE');g.SetFont(font);g.SetColor(Color.White);
-      p.description.forEach((line,i)=>g.DrawString(line,Math.trunc((650-font.StringWidth(line))/2)-3,300+i*20));
+      p.description.forEach((line,i)=>{line=lt(this.resources,line);g.DrawString(line,Math.trunc((650-font.StringWidth(line))/2)-3,300+i*20);});
       g.SetColor(new Color(0xffff64));
-      const msg=this.petId===19?'You have been awarded 5000 shells':this.saved?'Your game has been saved.':'Progress saved for this session.';
+      const msg=lt(this.resources,this.petId===19?'You have been awarded 5000 shells':this.saved?'Your game has been saved.':'Progress saved for this session.');
       g.DrawString(msg,320-Math.trunc(font.StringWidth(msg)/2),390);
-      if(this.petId===19){const line="for defeating the Final Boss!";g.DrawString(line,320-Math.trunc(font.StringWidth(line)/2),410);}
+      if(this.petId===19){const line=tr(this.resources,"for defeating the Final Boss!");g.DrawString(line,320-Math.trunc(font.StringWidth(line)/2),410);}
     }
     g.DrawImage(this.im('HATCHREFLECTION'),240,60);
     if(this.petId!==999&&t>139&&t<200){

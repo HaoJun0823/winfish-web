@@ -21,18 +21,20 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.20.0 |
+| Check | Status at v0.21.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
-| Framework automated tests | 35 passed |
-| Game automated tests | 230 passed |
+| Framework automated tests | 38 passed |
+| Game automated tests | 236 passed |
 | Consecutive Tank 1-1 through 5-1 and completed 5-2 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
 | Twenty pet hatches / mastermind reveal / progress reload / implemented pet selection | Passed |
 | Tank 5-1 final Adventure boss and ending | Passed model, real-resource input, Presto hatch, save/reload, full interlude and menu return |
 | Presto morphing, bonus pets, Bonus Adventure and extended progression | Passed 20-level profile transitions and 1-1 bonus repeat input path; full repeat-cycle gameplay and parity pending |
 | Native BonusScreen and bonus-purchase flow | Passed actual-resource input, insufficient funds, cancel/confirm and all six purchase reloads in funded fixture |
 | Local player directory, live Adventure/bonus/Time Trial/Challenge slots and backup | 16 added tests; separate live resource widget fixture and 1277 cumulative snapshot round trips passed |
-| Full pet selection parity, native binary profile/save import, shell transfer | Pending |
+| Full pet selection parity, shell transfer | Pending |
+| Native `.dat` profile/save import/export | Out of scope (accepted Web JSON format) |
+| English, Simplified Chinese, Traditional Chinese | 679 JSON keys per locale, 9 added tests across both repositories, two resource-widget locale fixtures passed; actual browser CJK appearance pending |
 | Time Trial four tanks, pause/timeout, random eggs, results and records | Passed full normal-action model and cumulative input audit in all four tanks; personal/local scores persist |
 | Challenge four tanks, inflation, group scaling, rewards, records and stories | Passed all four normal-action model and cumulative resource-input scenarios, including story progression and records |
 | Portable JSON checkpoint UI and backup validation | Codec and DOM-handler tests passed; real browser pending |

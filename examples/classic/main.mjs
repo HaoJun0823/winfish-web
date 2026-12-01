@@ -1,20 +1,46 @@
-import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,ButtonWidget} from 'poplib-web';
-import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,defaultClassicSettings,ProfileManager} from '/dist/index.js';
+import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont} from 'poplib-web';
+import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
-let renderer,game,resources,sounds,music,settings,fishSongs,busy=false,pendingSave=null,storyText,fishBios,saveReadVersion=0,bioReadVersion=0;
+let renderer,game,resources,sounds,music,settings,fishSongs,glyphCache,busy=false,pendingSave=null,storyText,storyTextLocale="en",fishBios,saveReadVersion=0,bioReadVersion=0;
 const profiles=new ProfileManager(localStorage),profileList=$('profile-list'),profileInput=$('profile-new-name'),profileStatus=$('profile-status');
 const audioStatus=$('audio-status');
+const language=$('language'),LANGUAGE_KEY='winfish-web:language:v1';
+let preferred=browserLocale(globalThis.navigator?.language??'en');
+try{preferred=resolveLocale(localStorage.getItem(LANGUAGE_KEY),preferred);}catch{}
+let ui=new Localizer(preferred);
+function translatePage(locale){
+ ui=new Localizer(locale);language.value=locale;
+ if(document.documentElement)document.documentElement.lang=locale;
+ for(const node of document.querySelectorAll?.('[data-i18n]')??[])node.textContent=ui.t(node.dataset.i18n);
+ for(const attr of ['placeholder','aria-label'])for(const node of document.querySelectorAll?.(`[data-i18n-${attr}]`)??[])node.setAttribute(attr,ui.t(node.getAttribute('data-i18n-'+attr)));
+}
+function setPlayerLanguage(profile){
+ translatePage(resolveLocale(profile?.settings?.language,preferred));
+}
+function rememberLanguage(locale){
+ if(!validLocale(locale))return;
+ const active=game?.profile.name??profiles.selected;
+ flushSession();
+ if(active){const p=loadProfile(active,localStorage);p.settings={...(p.settings??defaultClassicSettings()),language:locale};saveProfile(p,localStorage);}
+ localStorage.setItem(LANGUAGE_KEY,locale);preferred=locale;dispose(false);translatePage(locale);refreshProfiles(active??'');
+ message(ui.t('Language changed. Load the game again to continue in the selected language.'));
+}
+language.addEventListener('change',()=>{
+ if(busy){language.value=ui.locale;return;}
+ try{rememberLanguage(language.value);}catch(e){language.value=ui.locale;profileMessage(ui.t('Language preference could not be saved: {0}',String(e)));}
+});
+
 const dataStatus=$('data-status'),preview=$('save-preview'),apply=$('apply-save'),cancel=$('cancel-save');
 const playerName=()=>game?.profile.name??(name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player');
-const profileMessage=s=>{profileStatus.textContent=s;};
-const dataMessage=s=>{dataStatus.textContent=s;};
+const profileMessage=s=>{profileStatus.textContent=ui.text(s);};
+const dataMessage=s=>{dataStatus.textContent=ui.text(s);};
 
 function refreshProfiles(preferred=profiles.selected??playerName()){
  const entries=profiles.entries();profileList.replaceChildren();
- const blank=document.createElement('option');blank.value='';blank.textContent=entries.length?'Choose saved player':'No saved players';profileList.appendChild(blank);
+ const blank=document.createElement('option');blank.value='';blank.textContent=ui.t(entries.length?'Choose saved player':'No saved players');profileList.appendChild(blank);
  for(const entry of entries){
-  const o=document.createElement('option');o.value=entry.name;o.textContent=entry.profile?`${entry.name} — Tank ${entry.profile.tank}-${entry.profile.level} (${entry.profile.shells} shells)${entry.profile.liveRuns?' • saved run':''}`:`${entry.name} — unreadable save`;
+  const o=document.createElement('option');o.value=entry.name;o.textContent=entry.profile?ui.t('{0} — Tank {1}-{2} ({3} shells)',entry.name,entry.profile.tank,entry.profile.level,entry.profile.shells)+(entry.profile.liveRuns?ui.t(' • saved run'):''):ui.t('{0} — unreadable save',entry.name);
   profileList.appendChild(o);
  }
  profileList.value=entries.some(e=>e.name===preferred)?preferred:'';
@@ -26,7 +52,7 @@ function flushSession(){
  if(!game.SaveCurrentCheckpoint())throw Error('Could not save the running game. Export a backup or free storage before switching players.');
 }
 function switchPlayer(profile){
- dispose(false);name.value=profile.name;clearPending();refreshProfiles(profile.name);
+ dispose(false);name.value=profile.name;setPlayerLanguage(profile);clearPending();refreshProfiles(profile.name);
  message('Player selected. Load the classic game to continue.');
 }
 profileList.addEventListener('change',()=>{
@@ -40,7 +66,7 @@ $('profile-rename').addEventListener('click',()=>{
 });
 $('profile-delete').addEventListener('click',()=>{
  if(busy||!profileList.value)return;
- const target=profileList.value;if(!window.confirm(`Delete ${target} and all their saved progress? Shared leaderboard entries will remain. Export first if you want a backup.`))return;
+ const target=profileList.value;if(!window.confirm(ui.t('Delete {0} and all their saved progress? Shared leaderboard entries will remain. Export first if you want a backup.',target)))return;
  try{
   if(game&&game.profile.name!==target)flushSession();
   const next=profiles.delete(target);
@@ -49,7 +75,7 @@ $('profile-delete').addEventListener('click',()=>{
  }catch(e){profileMessage(String(e));}
 });
 $('save-now').addEventListener('click',()=>{if(busy)return;try{if(!game)throw Error('Load a player first.');flushSession();refreshProfiles(playerName());dataMessage('Checkpoint saved locally.');}catch(e){dataMessage('Save failed: '+e.message);}});
-try{if(profiles.selected)name.value=profiles.selected;refreshProfiles();}catch(e){profileMessage('Player list unavailable: '+e.message);}
+try{if(profiles.selected){name.value=profiles.selected;setPlayerLanguage(loadProfile(profiles.selected,localStorage));}else translatePage(preferred);refreshProfiles();}catch(e){profileMessage('Player list unavailable: '+e.message);}
 function clearPending(){saveReadVersion++;pendingSave=null;preview.textContent='';apply.disabled=cancel.disabled=true;$('import-save').value='';}
 $('export-save').addEventListener('click',()=>{if(busy)return;try{
  flushSession();const b=exportBackup(playerName(),localStorage),url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));
@@ -58,15 +84,16 @@ $('export-save').addEventListener('click',()=>{if(busy)return;try{
 }catch(e){dataMessage('Export failed: '+e.message);}});
 $('import-save').addEventListener('change',async e=>{const file=e.target.files[0];clearPending();const request=saveReadVersion;if(!file)return;try{
  if(file.size>1024*1024)throw Error('Backup exceeds 1 MiB');const b=parseBackup(await file.text());if(request!==saveReadVersion)return;pendingSave=JSON.stringify(b);
- preview.textContent=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nHidden fish: ${b.profile.virtualTank?.fish.filter(f=>f.hidden).length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nSaved runs: ${Object.keys(b.profile.liveRuns??{}).join(', ')||'None'}\nAudio settings: ${b.profile.settings?Math.round(b.profile.settings.musicVolume*100)+'% music / '+Math.round(b.profile.settings.sfxVolume*100)+'% SFX':'defaults'}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
+ const lines=`Player: ${b.profile.name}\nAdventure: ${b.profile.tank}-${b.profile.level}\nShells: ${b.profile.shells}\nUnlocked pets: ${b.profile.unlockedPets.length}\nChallenge tanks: ${b.profile.challengeCleared?.filter(Boolean).length??0}\nStories: ${b.profile.stories?.length??0}\nVirtual fish: ${b.profile.virtualTank?.fish.length??0}\nHidden fish: ${b.profile.virtualTank?.fish.filter(f=>f.hidden).length??0}\nVirtual encounters won: ${b.profile.virtualTank?.combat?.wins??0}\nSaved runs: ${Object.keys(b.profile.liveRuns??{}).map(k=>ui.t(k)).join(', ')||ui.t('None')}\nAudio settings: ${b.profile.settings?ui.t('{0}% music / {1}% SFX',Math.round(b.profile.settings.musicVolume*100),Math.round(b.profile.settings.sfxVolume*100)):ui.t('defaults')}\nImport replaces this profile and the two local leaderboards. Any running game will stop.`;
+ preview.textContent=lines.split('\n').map(line=>ui.text(line)).join('\n');
  apply.disabled=cancel.disabled=false;dataMessage('Backup validated. Confirm to import.');
 }catch(e){if(request===saveReadVersion)dataMessage('Import rejected: '+e.message);}});
 cancel.addEventListener('click',()=>{clearPending();dataMessage('Import cancelled. No saved data changed.');});
 apply.addEventListener('click',()=>{if(!pendingSave||busy)return;try{
- if(game&&game.profile.name!==parseBackup(pendingSave).profile.name)flushSession();const b=importBackup(pendingSave,localStorage);dispose(false);name.value=b.profile.name;try{profiles.select(b.profile.name);}catch(e){profileMessage('Imported player; selection preference could not be stored: '+e.message);}clearPending();refreshProfiles(b.profile.name);dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
+ if(game&&game.profile.name!==parseBackup(pendingSave).profile.name)flushSession();const b=importBackup(pendingSave,localStorage);dispose(false);name.value=b.profile.name;setPlayerLanguage(b.profile);try{profiles.select(b.profile.name);}catch(e){profileMessage('Imported player; selection preference could not be stored: '+e.message);}clearPending();refreshProfiles(b.profile.name);dataMessage('Imported. Load the classic game to continue from the saved checkpoint.');message('Checkpoint imported. Load classic game.');
 }catch(e){dataMessage('Import failed: '+e.message);}});
 $('story-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{
- if(file.size>128*1024)throw Error('Story file exceeds 128 KiB');storyText=parseStoryText(await file.text());dataMessage('33 original stories loaded for the next game session.');
+ if(file.size>128*1024)throw Error('Story file exceeds 128 KiB');const text=await file.text();storyText=parseStoryText(text);storyTextLocale=resolveLocale(JSON.parse(text).language);dataMessage('33 original stories loaded for the next game session.');
 }catch(e){dataMessage('Story text rejected: '+e.message);}});
 
 $('fish-bios-file').addEventListener('change',async e=>{
@@ -116,8 +143,8 @@ $('fish-name-form').addEventListener('submit',e=>{
 $('fish-name-cancel').addEventListener('click',()=>finishFishName(null));
 fishDialog.addEventListener('cancel',e=>{e.preventDefault();finishFishName(null);});
 
-function message(s){status.textContent=s;}
-function audioMessage(s){audioStatus.textContent=s;}
+function message(s){status.textContent=ui.text(s);}
+function audioMessage(s){audioStatus.textContent=ui.text(s);}
 function applySettings(value){
  settings=value;if(sounds)sounds.volume=value.sfxVolume;if(music)music.volume=value.musicVolume;
 }
@@ -136,19 +163,19 @@ function dispose(flush=true){
  if(flush)game?.SaveCurrentCheckpoint();
  if(game)game.Stop();
  if(renderer)renderer.render([]);
- resources?.Dispose();sounds?.Dispose();music?.Dispose();
+ resources?.Dispose();glyphCache?.Dispose();sounds?.Dispose();music?.Dispose();
  if(document.fullscreenElement===gameElement&&document.exitFullscreen)void document.exitFullscreen().catch(()=>{});
  if(game)game.Shutdown();else renderer?.destroy();
- game=resources=sounds=music=renderer=fishSongs=undefined;
+ game=resources=sounds=music=renderer=fishSongs=glyphCache=undefined;
  $('game').replaceChildren();
 }
 folder.addEventListener('change',()=>{boot.disabled=busy||!folder.files.length;});
 boot.addEventListener('click',async()=>{
  if(busy||!folder.files.length)return;
- busy=true;boot.disabled=folder.disabled=name.disabled=true;refreshProfiles(playerName());
+ busy=true;boot.disabled=folder.disabled=name.disabled=language.disabled=true;refreshProfiles(playerName());
  try{
   try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
-  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;refreshProfiles(selected.name);message('Initializing renderer…');
+  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);refreshProfiles(selected.name);message('Initializing renderer…');
   const source=new DirectoryAssetSource(folder.files);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
   // Construct/resume audio inside the initial trusted click, before renderer awaits.
@@ -162,8 +189,13 @@ boot.addEventListener('click',async()=>{
   else renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0});
   $('game').appendChild(renderer.canvas);
   resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
+  if(ui.locale!=='en'){
+   const family=ui.locale==='zh-TW'?'"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif':'"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif';
+   glyphCache=new BrowserGlyphCache(renderer,family);
+   resources.SetFontDecorator((id,font)=>new UnicodeFallbackFont(font,glyphCache,id.includes('OUTLINE')));
+  }
   game=new ClassicGame(renderer,resources,{storage:window.localStorage,
-    playerName:selected.name,persistRuns:true,storyText,fishBios,fishSongs,
+    playerName:selected.name,persistRuns:true,language:ui.locale,storyText,storyTextLocale,fishBios,fishSongs,
     requestFishName:requestFishName,
     playSample:(id,opts)=>sounds.PlaySample(id,opts),stopSampleGroup:group=>sounds.StopGroup(group),stopSamples:()=>sounds.StopAll(),
     onMusic:cue=>music.Play(cue?classicMusicCue(cue):null),onMusicPause:paused=>music.SetPaused(paused),onAudioPause:paused=>sounds.SetPaused(paused),onSettings:applySettings,toggleFullscreen,onStatus:message,
@@ -182,6 +214,6 @@ boot.addEventListener('click',async()=>{
   });
   await game.Boot(()=>game.Start());
  }catch(e){message('Startup failed: '+(e?.message??String(e)));try{dispose();}catch(err){console.error(err);}}
- finally{busy=false;folder.disabled=name.disabled=false;boot.disabled=!folder.files.length;try{refreshProfiles(playerName());}catch(e){profileMessage(String(e));}}
+ finally{busy=false;folder.disabled=name.disabled=language.disabled=false;boot.disabled=!folder.files.length;try{refreshProfiles(playerName());}catch(e){profileMessage(String(e));}}
 });
 window.addEventListener('pagehide',()=>{if(!busy)dispose();},{once:true});

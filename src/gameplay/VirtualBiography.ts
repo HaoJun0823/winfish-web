@@ -1,7 +1,8 @@
+import {validLocale,type Locale} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {VirtualFish} from './VirtualTank.js';
 export interface FishBiographySeed{town:number;likes:[number,number,number];happiest:number;}
-export interface FishBiographyCatalog{format:'winfish-fish-bios';version:1;hometowns:string[];likes:string[];}
+export interface FishBiographyCatalog{format:'winfish-fish-bios';version:1;language?:Locale;hometowns:string[];likes:string[];}
 const namedTowns={rocky:'Philadelphia, Pa.',ludwig:'Vienna, Austria',cookie:'Biloxi, Miss.','johnny-v':'Rensselaer, Ind.',kilgore:'Los Angeles, Calif.',santa:'North Pole'};
 const namedNotes={rocky:'Doctor-ordered low-carb, high-Ultravore diet.',ludwig:'Enjoys monster trucks, kickboxing and Beethoven.',cookie:'Helps feed other exotic fish.','johnny-v':'Trying to give up pizza and fast food.',kilgore:'Intimidates others with Wagner.',santa:'Enjoys delivering toys to children.'};
 const normalMood=['Horribly Depressed','Feeling Neglected','Quite Hungry','Contented','Happy','Chipper'];
@@ -23,9 +24,9 @@ export function validateFishBiographySeed(value:unknown):FishBiographySeed{
 }
 export function parseFishBiographyCatalog(text:string):FishBiographyCatalog{
  if(typeof text!=='string'||text.length>262144)throw Error('Fish biography catalog exceeds limit');
- const v=JSON.parse(text),valid=(a:unknown,n:number)=>Array.isArray(a)&&a.length===n&&a.every(s=>typeof s==='string'&&s.length>0&&s.length<=160&&/^[\x20-\x7e]+$/.test(s));
- if(v?.format!=='winfish-fish-bios'||v.version!==1||!valid(v.hometowns,375)||!valid(v.likes,331))throw Error('Invalid fish biography catalog');
- return {format:v.format,version:1,hometowns:[...v.hometowns],likes:[...v.likes]};
+ const v=JSON.parse(text),valid=(a:unknown,n:number)=>Array.isArray(a)&&a.length===n&&a.every(s=>typeof s==='string'&&s.length>0&&s.length<=160&&!/[\x00-\x1f\x7f]/.test(s));
+ if(v?.format!=='winfish-fish-bios'||v.version!==1||v.language!==undefined&&!validLocale(v.language)||!valid(v.hometowns,375)||!valid(v.likes,331))throw Error('Invalid fish biography catalog');
+ return {format:v.format,version:1,...(v.language!==undefined?{language:v.language}:{}),hometowns:[...v.hometowns],likes:[...v.likes]};
 }
 export function fishBiography(f:VirtualFish,catalog?:FishBiographyCatalog){
  const b=f.bio??makeFishBiographySeed(f),d=new Date(f.boughtAt);

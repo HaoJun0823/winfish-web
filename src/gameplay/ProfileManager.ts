@@ -1,3 +1,4 @@
+import {validDisplayName} from './Names.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // ProfileMgr.cpp: case-insensitive names, create/rename/delete, user-specific saves.
 // Local browser storage replaces users.dat; no automatic eviction on reaching cap.
@@ -7,7 +8,7 @@ const PREFIX='winfish-web:classic:v1:',SELECTED='winfish-web:selected-profile:v1
 export const MAX_PROFILES=200;
 const folded=(s:string)=>s.toLowerCase();
 export function validatePlayerName(name:unknown):string{
- if(typeof name!=='string'||!/^[\x20-\x7e]{1,15}$/.test(name)||!name.trim())throw Error('Player name must contain 1–15 supported Latin characters.');
+ if(!validDisplayName(name))throw Error('Name must contain 1–15 visible characters.');
  return name;
 }
 export interface ProfileEntry{name:string;profile:ClassicProfile|null;error?:string;}

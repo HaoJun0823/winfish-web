@@ -1,8 +1,9 @@
+import * as localAssets from '../examples/classic/local-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings} from '../dist/index.js';
+import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings,cleanDisplayName,PROJECT_VERSION,PROJECT_URL} from '../dist/index.js';
 const script=readFileSync(new URL('../examples/classic/main.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 function fixture(){
  const map=new Map(),elements=new Map(),download={};
@@ -14,7 +15,7 @@ function fixture(){
   return elements.get(id);
  };
  const document={handlers:{},fullscreenElement:null,getElementById:element,addEventListener(event,fn){this.handlers[event]=fn;},createElement:()=>({click(){download.name=this.download;download.url=this.href;}}),async exitFullscreen(){this.fullscreenElement=null;this.handlers.fullscreenchange?.();}};
- const context=vm.createContext({document,
+ const context=vm.createContext({...localAssets,cleanDisplayName,PROJECT_VERSION,PROJECT_URL,document,
    window:{localStorage:storage,addEventListener(){},confirm:()=>true},localStorage:storage,
    exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings,loadProfile,saveProfile,Blob,
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
@@ -136,4 +137,13 @@ test('Shell-transfer UI identifies source, confirms and conserves wallets; cance
  vm.runInContext('window.confirm=()=>true',context);
  await element('transfer-confirm').dispatch('click');assert.equal(loadProfile('Alice',storage).shells,1250);assert.equal(loadProfile('Bob',storage).shells,450);
  assert.match(element('transfer-status').textContent,/Transferred 250 shells to Bob/);
+});
+
+test('Fish name dialog accepts Chinese and rejects control characters without closing',async()=>{
+ const {element,context}=fixture(),results=[];context.recordName=v=>results.push(v);
+ vm.runInContext("requestFishName('Guppy',recordName)",context);
+ element('fish-name-input').value='坏\n名字';await element('fish-name-form').dispatch('submit');
+ assert.equal(element('fish-name-dialog').open,true);assert.equal(results.length,0);
+ element('fish-name-input').value='小金魚';await element('fish-name-form').dispatch('submit');
+ assert.deepEqual(results,['小金魚']);assert.equal(element('fish-name-dialog').open,false);
 });

@@ -5,7 +5,7 @@ import {ClassicGame,TitleScreen,GameSelector,NoticeDialog} from '../dist/index.j
 const init={TITLEPAGE:[640,480],TITLEPAGEMASK:[100,92],LOADERBAR:[250,31],LOADERBAROVER:[250,31],LOADERBARLOADING:[155,28],LOADERPLAY:[250,31],BLANK:[107,34]};
 const register={DIALOG:[240,240],DIALOGBUTTON:[90,29]};
 const loading={STINKY:[800,240],SELECTORSCREEN:[640,480],BATTLETANKBUTTON:[217,66],BATTLETANKBUTTOND:[217,66],MIDDLEBUTTON:[213,48],MIDDLEBUTTOND:[213,48],MAINBUTTON:[270,29],LEFTBUTTON:[189,29],RIGHTBUTTON:[189,29],CENTERBUTTON:[189,29],SELECTORSPEECHBUBBLE:[250,124],MERYLBLINK:[165,25],MERYLTAIL:[1904,165],WELCOMETO:[120,30]};
-const fonts=['JUNGLEFEVER10OUTLINE','JUNGLEFEVER17OUTLINE','JUNGLEFEVER12OUTLINE','JUNGLEFEVER15OUTLINE','BLAMBOTPRO8','BLAMBOTPRO15'];
+const fonts=['JUNGLEFEVER10OUTLINE','JUNGLEFEVER17OUTLINE','JUNGLEFEVER12OUTLINE','JUNGLEFEVER15OUTLINE','BLAMBOTPRO8','BLAMBOTPRO15','TINY'];
 const desc=`CreateLayer Main; LayerSetImage Main 'atlas'; LayerSetAscent Main 8;
  LayerSetCharWidths Main ('A',' ') (6,3); LayerSetImageMap Main ('A') ((0,0,5,8));
  LayerSetPointSize Main 8; SetDefaultPointSize 8;`;
@@ -23,12 +23,12 @@ function make(){
  }};
  const rm=new ResourceManager(new ImageLoader(source,p=>new Image(p.width,p.height)),async()=>0);
  const renderer=new RecordingRenderer(640,480);
- const screens=[],clicks=[];
- const game=new ClassicGame(renderer,rm,{random:()=>0.5,onScreen:s=>screens.push(s),playSample:id=>clicks.push(id)});
- return {game,rm,renderer,screens,clicks};
+ const screens=[],clicks=[];let projects=0;
+ const game=new ClassicGame(renderer,rm,{random:()=>0.5,onScreen:s=>screens.push(s),openProject:()=>projects++,playSample:id=>clicks.push(id)});
+ return {game,rm,renderer,screens,clicks,projects:()=>projects};
 }
 test('classic boot loads title then releases play and transitions to selector',async()=>{
- const {game,rm,renderer,screens,clicks}=make();
+ const {game,rm,renderer,screens,clicks,projects}=make();
  await game.Boot();
  const wm=game.mWidgetManager,title=wm.mWidgets[0];
  assert.ok(title instanceof TitleScreen);assert.equal(title.ready,false);
@@ -46,5 +46,6 @@ test('classic boot loads title then releases play and transitions to selector',a
  assert.ok(wm.mWidgets.at(-1) instanceof NoticeDialog);
  assert.notEqual(wm.GetWidgetAt(400,160),selector.buttons.get(8));
  wm.MouseDown(300,330);wm.MouseUp(300,330);assert.equal(wm.mWidgets.length,1);
+ assert.equal(selector.buttons.get(4).mLabel,'GitHub');wm.MouseDown(555,425);wm.MouseUp(555,425);assert.equal(projects(),1);assert.equal(wm.mWidgets[0],selector);
  rm.Dispose();
 });

@@ -21,11 +21,11 @@ The tests use a seeded substitute RNG, not a proven identical native stream.
 Targeted state setup in unit tests isolates rules; normal-action full-level
 and input tests do not force balances or growth.
 
-| Check | Status at v0.22.1 |
+| Check | Status at v0.23.0 |
 |---|---|
 | Resource manifest, actual images/fonts, AU decoding | 326 definitions / 15 AU passed |
-| Framework automated tests | 38 passed |
-| Game automated tests | 245 passed |
+| Framework automated tests | 41 passed |
+| Game automated tests | 251 passed |
 | Consecutive Tank 1-1 through 5-1 and completed 5-2 checkpoint | Passed recording-renderer input audit (2-3 required two retries) |
 | Twenty pet hatches / mastermind reveal / progress reload / implemented pet selection | Passed |
 | Tank 5-1 final Adventure boss and ending | Passed model, real-resource input, Presto hatch, save/reload, full interlude and menu return |
@@ -35,7 +35,7 @@ and input tests do not force balances or growth.
 | Full pet selection parity | Pending |
 | Adventure records / boss survivors, silver/gold trophies, local shell transfer and nine Help pages | 9 added tests; cumulative all 21 Adventure records, trophy transitions and both nine-page Chinese help fixtures passed |
 | Native `.dat` profile/save import/export | Out of scope (accepted Web JSON format) |
-| English, Simplified Chinese, Traditional Chinese | 760 JSON keys per locale, two resource-widget locale fixtures expanded to Help and Adventure records; actual browser CJK appearance pending |
+| English, Simplified Chinese, Traditional Chinese | 810 JSON keys per locale, two resource-widget locale fixtures expanded to Help and Adventure records; actual browser CJK appearance pending |
 | Time Trial four tanks, pause/timeout, random eggs, results and records | Passed full normal-action model and cumulative input audit in all four tanks; personal/local scores persist |
 | Challenge four tanks, inflation, group scaling, rewards, records and stories | Passed all four normal-action model and cumulative resource-input scenarios, including story progression and records |
 | Portable JSON checkpoint UI and backup validation | Codec and DOM-handler tests passed; real browser pending |
@@ -60,3 +60,7 @@ audio events, save/reload behavior and the progression through every mode.
 Source-based unit tests do not establish visual equivalence or confirm all
 native execution paths. Preserve a separate list of known differences and
 decide which can remain in a preservation port before tagging v1.0.0-classic.
+
+## First local browser feedback
+
+See [feedback changes](feedback-20261202.zh-CN.md) and [native bug audit](native-bug-audit.zh-CN.md). The uploaded baseline was tested by the user, including direct WASM music. This checkpoint passes the new full RecordingRenderer regression but requires focused real-browser retesting of UI, Unicode glyph pixels, directory permissions, cursor, focus and audible WASM resume. Native BUG findings are source-only; no gameplay fix is made in response to that audit.

@@ -35,6 +35,7 @@ import {loadProfile,saveProfile,completeLevel,completeBonus,completeBoss,recordB
 export interface ClassicGameOptions{
   playerName?:string;
   persistRuns?:boolean;
+  openProject?:()=>void;
   language?:Locale;
   playSample?:(id:number,options?:SampleOptions)=>void;
   stopSampleGroup?:(group:string)=>void;
@@ -110,7 +111,7 @@ export class ClassicGame extends WinFishApp{
     const virtualPaused=current instanceof VirtualTankScreen&&current.paused;
     // Options intentionally allow music and sample previews while gameplay is paused.
     const paused=this.backgrounded||this.observing&&!this.observationSound;
-    const musicPaused=paused||boardPaused&&!(this.modal instanceof OptionsDialog);
+    const musicPaused=paused;
     if(paused!==this.audioPaused){this.audioPaused=paused;this.options.onAudioPause?.(paused);}
     if(musicPaused!==this.musicPaused){this.musicPaused=musicPaused;this.options.onMusicPause?.(musicPaused);}
     const gamePaused=backgroundPause||boardPaused||virtualPaused||this.modal instanceof OptionsDialog;
@@ -196,8 +197,8 @@ export class ClassicGame extends WinFishApp{
       this.notice('Not Yet!',"You'll need to beat Adventure Mode before this option becomes available.");return;
     }
     if(action==='challenge'){if(this.profile.pendingChallengeStory!==undefined)this.showStory(this.profile.pendingChallengeStory as TrialTank);else if(!this.offerResume('challenge'))this.showTrialTanks(true);return;}
+    if(action==='quit'){this.options.openProject?.();return;}
     if(action==='help'){this.setScreen(new HelpScreen(this.resources,this.helpPage,()=>this.showSelector(),this.click,p=>{this.helpPage=p;}));this.options.onScreen?.('help');return;}
-    this.notice('Web port preview',`${action.replaceAll('-',' ')} is not implemented yet.`);
     this.status(`Selected ${action}; original game logic is pending.`);
   }
 

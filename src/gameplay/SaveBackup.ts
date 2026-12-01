@@ -1,3 +1,4 @@
+import {validDisplayName} from './Names.js';
 import {ADVENTURE_RECORDS_KEY,loadAdventureRecords,validateAdventureRecords,type AdventureRecords} from './AdventureRecords.js';
 import {validLocale} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -23,7 +24,7 @@ function parseRecords(raw:unknown,descending:boolean):TrialRecords{
 export function parseBackup(text:string):SaveBackup{
  if(text.length>1024*1024)throw Error('Backup exceeds 1 MiB');
  const raw=JSON.parse(text);
- if(!raw||raw.format!=='winfish-web-checkpoint'||raw.version!==1||!raw.profile||typeof raw.profile.name!=='string'||!/^[\x20-\x7e]{1,15}$/.test(raw.profile.name)||!raw.profile.name.trim())throw Error('Unsupported checkpoint backup');
+ if(!raw||raw.format!=='winfish-web-checkpoint'||raw.version!==1||!raw.profile||!validDisplayName(raw.profile.name))throw Error('Unsupported checkpoint backup');
  const name=raw.profile.name,serialized=JSON.stringify({...raw.profile,version:1});
  // Apply exactly the normal checkpoint validator, not arbitrary localStorage keys.
  const p=loadProfile(name,{getItem:key=>key===profileKey(name)?serialized:null,setItem:()=>{}});

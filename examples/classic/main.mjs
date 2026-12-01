@@ -1,10 +1,20 @@
-import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont} from 'poplib-web';
-import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,openmptMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile} from '/dist/index.js';
+import {FOLDER_LABEL_KEY,folderLabel,isBackgrounded,readAuthorizedDirectory,storedDirectory,rememberDirectory,cursorKind,originalCursors} from './local-assets.mjs';
+import {PixiRenderer,CanvasReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont,ImageLoader,Image} from 'poplib-web';
+import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,openmptMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile,cleanDisplayName,PROJECT_VERSION,PROJECT_URL} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
-let renderer,game,resources,sounds,music,settings,fishSongs,glyphCache,busy=false,pendingSave=null,storyText,storyTextLocale="en",fishBios,saveReadVersion=0,bioReadVersion=0;
+let renderer,game,resources,sounds,music,settings,fishSongs,glyphCache,cursors={},dragging=false,folderChoice=null,folderGeneration=0,busy=false,pendingSave=null,storyText,storyTextLocale="en",fishBios,saveReadVersion=0,bioReadVersion=0;
 const profiles=new ProfileManager(localStorage),profileList=$('profile-list'),profileInput=$('profile-new-name'),profileStatus=$('profile-status');
-const audioStatus=$('audio-status');
+const audioStatus=$('audio-status'),setup=$('setup'),folderStatus=$('folder-status'),reuseFolder=$('reuse-folder'),pickFolder=$('pick-folder');
+$('project-version').textContent='v'+PROJECT_VERSION;
+function folderAvailable(){return !!(folderChoice?.files.length||folder.files.length);}
+function showFolderStatus(){
+ const last=localStorage.getItem(FOLDER_LABEL_KEY);
+ folderStatus.textContent=folderChoice?ui.t('Game folder ready: {0}',folderChoice.label):folder.files.length?ui.t('Game folder ready: {0}',folderLabel(folder.files)):last?ui.t('Last loaded folder: {0}',last):ui.t('Select the folder containing properties/resources.xml.');
+}
+function showSetup(open=true){setup.hidden=!open;}
+$('settings-toggle').addEventListener('click',()=>showSetup(setup.hidden));
+
 const language=$('language'),LANGUAGE_KEY='winfish-web:language:v1';
 let preferred=browserLocale(globalThis.navigator?.language??'en');
 try{preferred=resolveLocale(localStorage.getItem(LANGUAGE_KEY),preferred);}catch{}
@@ -12,6 +22,7 @@ let ui=new Localizer(preferred);
 function translatePage(locale){
  ui=new Localizer(locale);language.value=locale;
  if(document.documentElement)document.documentElement.lang=locale;
+ showFolderStatus();
  for(const node of document.querySelectorAll?.('[data-i18n]')??[])node.textContent=ui.t(node.dataset.i18n);
  for(const attr of ['placeholder','aria-label'])for(const node of document.querySelectorAll?.(`[data-i18n-${attr}]`)??[])node.setAttribute(attr,ui.t(node.getAttribute('data-i18n-'+attr)));
 }
@@ -23,7 +34,7 @@ function rememberLanguage(locale){
  const active=game?.profile.name??profiles.selected;
  flushSession();
  if(active){const p=loadProfile(active,localStorage);p.settings={...(p.settings??defaultClassicSettings()),language:locale};saveProfile(p,localStorage);}
- localStorage.setItem(LANGUAGE_KEY,locale);preferred=locale;dispose(false);translatePage(locale);refreshProfiles(active??'');
+ try{localStorage.setItem(LANGUAGE_KEY,locale);}catch(e){console.warn('Language preference:',e);}preferred=locale;dispose(false);translatePage(locale);refreshProfiles(active??'');
  message(ui.t('Language changed. Load the game again to continue in the selected language.'));
 }
 language.addEventListener('change',()=>{
@@ -32,7 +43,7 @@ language.addEventListener('change',()=>{
 });
 
 const dataStatus=$('data-status'),preview=$('save-preview'),apply=$('apply-save'),cancel=$('cancel-save');
-const playerName=()=>game?.profile.name??(name.value.trim().replace(/[^\x20-\x7e]/g,'')||'Player');
+const playerName=()=>game?.profile.name??(name.value.trim()||'Player');
 const profileMessage=s=>{profileStatus.textContent=ui.text(s);};
 const dataMessage=s=>{dataStatus.textContent=ui.text(s);};
 
@@ -104,7 +115,7 @@ try{if(profiles.selected){name.value=profiles.selected;setPlayerLanguage(loadPro
 function clearPending(){saveReadVersion++;pendingSave=null;preview.textContent='';apply.disabled=cancel.disabled=true;$('import-save').value='';}
 $('export-save').addEventListener('click',()=>{if(busy)return;try{
  flushSession();const b=exportBackup(playerName(),localStorage),url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='winfish-'+b.profile.name.replace(/[^a-z0-9_-]/gi,'_')+'-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a');a.href=url;a.download='winfish-'+b.profile.name.replace(/[\\/:*?"<>|]/g,'_')+'-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  dataMessage('Saved checkpoint exported, including unfinished runs.');
 }catch(e){dataMessage('Export failed: '+e.message);}});
 $('import-save').addEventListener('change',async e=>{const file=e.target.files[0];clearPending();const request=saveReadVersion;if(!file)return;try{
@@ -153,7 +164,7 @@ let nameComplete=null;
 const fishDialog=$('fish-name-dialog'),fishInput=$('fish-name-input');
 function requestFishName(initial,complete){
  if(nameComplete)return;
- nameComplete=complete;fishInput.value=initial.slice(0,15);
+ nameComplete=complete;fishInput.value=initial;$('fish-name-error').textContent='';
  fishDialog.showModal();fishInput.focus();fishInput.select();
 }
 function finishFishName(value){
@@ -162,8 +173,8 @@ function finishFishName(value){
  done?.(value);
 }
 $('fish-name-form').addEventListener('submit',e=>{
- e.preventDefault();const value=fishInput.value.trim().replace(/[^\x20-\x7e]/g,'');
- if(value)finishFishName(value.slice(0,15));
+ e.preventDefault();const value=cleanDisplayName(fishInput.value);
+ if(value)finishFishName(value);else $('fish-name-error').textContent=ui.t('Name must contain 1–15 visible characters.');
 });
 $('fish-name-cancel').addEventListener('click',()=>finishFishName(null));
 fishDialog.addEventListener('cancel',e=>{e.preventDefault();finishFishName(null);});
@@ -171,12 +182,20 @@ fishDialog.addEventListener('cancel',e=>{e.preventDefault();finishFishName(null)
 function message(s){status.textContent=ui.text(s);}
 function audioMessage(s){audioStatus.textContent=ui.text(s);}
 function applySettings(value){
- settings=value;if(sounds)sounds.volume=value.sfxVolume;if(music)music.volume=value.musicVolume;
+ settings=value;updateCursor();if(sounds)sounds.volume=value.sfxVolume;if(music)music.volume=value.musicVolume;
 }
 function unlockAudio(){void sounds?.Unlock();music?.Unlock();}
 $('enable-audio').addEventListener('click',()=>{unlockAudio();audioMessage('Audio enabled when permitted by the browser.');});
 $('game-settings').addEventListener('click',()=>game?.OpenSettings());
-document.addEventListener('visibilitychange',()=>game?.SetBackgrounded(!!document.hidden));
+function updateFocus(){dragging=false;game?.SetBackgrounded(isBackgrounded(document));updateCursor();}
+document.addEventListener('visibilitychange',updateFocus);
+window.addEventListener('blur',updateFocus);window.addEventListener('focus',updateFocus);
+function updateCursor(){
+ if(!renderer?.canvas)return;const w=game?.mWidgetManager.mOverWidget,over=w instanceof ButtonWidget&&w.mDoFinger;
+ const custom=settings?.customCursors!==false,kind=cursorKind(custom,over,dragging);
+ renderer.canvas.style.cursor=custom?(cursors[kind]??(over?'pointer':'default')):kind;
+}
+
 function toggleFullscreen(){
  if(document.fullscreenElement===gameElement){void document.exitFullscreen?.().catch(e=>message('Fullscreen: '+e.message));}
  else if(gameElement.requestFullscreen){void gameElement.requestFullscreen().catch(e=>message('Fullscreen unavailable: '+e.message));}
@@ -184,7 +203,7 @@ function toggleFullscreen(){
 }
 
 function dispose(flush=true){
- finishFishName(null);if(game?.IsObserving())game.EndObservation();screenChanged('disposed');
+ showSetup(true);$('game').hidden=true;dragging=false;cursors={};finishFishName(null);if(game?.IsObserving())game.EndObservation();screenChanged('disposed');
  if(flush)game?.SaveCurrentCheckpoint();
  if(game)game.Stop();
  if(renderer)renderer.render([]);
@@ -194,14 +213,32 @@ function dispose(flush=true){
  game=resources=sounds=music=renderer=fishSongs=glyphCache=undefined;
  $('game').replaceChildren();
 }
-folder.addEventListener('change',()=>{boot.disabled=busy||!folder.files.length;});
+
+function syncFolderControls(){boot.disabled=busy||!folderAvailable();pickFolder.disabled=busy;reuseFolder.disabled=busy||!localStorage.getItem(FOLDER_LABEL_KEY);showFolderStatus();}
+pickFolder.hidden=typeof window.showDirectoryPicker!=='function';
+reuseFolder.hidden=typeof window.showDirectoryPicker!=='function';
+folder.addEventListener('change',()=>{folderGeneration++;folderChoice=null;syncFolderControls();});
+async function chooseDirectory(reuse){
+ if(busy)return;const generation=++folderGeneration;
+ try{
+  const handle=reuse?await storedDirectory():await window.showDirectoryPicker({mode:'read',id:'winfish-data'});
+  if(!handle){message('Choose the game directory again.');return;}
+  const choice=await readAuthorizedDirectory(handle);
+  if(generation!==folderGeneration||busy)return;
+  folderChoice=choice;folder.value='';syncFolderControls();
+ }catch(e){if(generation===folderGeneration&&e?.name!=='AbortError')message(ui.t('Folder selection failed: {0}',e.message??String(e)));}
+}
+pickFolder.addEventListener('click',()=>chooseDirectory(false));reuseFolder.addEventListener('click',()=>chooseDirectory(true));
+syncFolderControls();
+
 boot.addEventListener('click',async()=>{
- if(busy||!folder.files.length)return;
+ if(busy||!folderAvailable())return;
  busy=true;boot.disabled=folder.disabled=name.disabled=language.disabled=true;refreshProfiles(playerName());
  try{
   try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
-  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);refreshProfiles(selected.name);message('Initializing renderer…');
-  const source=new DirectoryAssetSource(folder.files);
+  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);if(selected.settings?.language!==ui.locale){selected.settings={...(selected.settings??defaultClassicSettings()),language:ui.locale};saveProfile(selected,localStorage);}refreshProfiles(selected.name);message('Initializing renderer…');
+  const choice=folderChoice??{files:folder.files,label:folderLabel(folder.files),handle:null};
+  const source=new DirectoryAssetSource(choice.files,choice.paths);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
   // Construct/resume audio inside the initial trusted click, before renderer awaits.
   const audioError=e=>{console.warn('Audio playback:',e);audioMessage('Audio blocked or unavailable. Press Enable audio to retry.');};
@@ -213,7 +250,7 @@ boot.addEventListener('click',async()=>{
   music=native?new OpenmptMusicPlayer(audioContext,source,audioError):new BrowserMusicPlayer(source,audioError);
   unlockAudio();
   if(music instanceof OpenmptMusicPlayer){
-   try{await music.Prepare();audioMessage('Local MO3-derived music cues found.');}
+   try{await music.Prepare();audioMessage('Original MO3 music ready.');}
    catch(e){console.warn('MO3 decoder:',e);music.Dispose();music=new BrowserMusicPlayer(source,audioError);audioMessage('Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');}
   }else{
    const available=CLASSIC_MUSIC_NAMES.filter(n=>music.has(classicMusicCue(n))).length;
@@ -222,33 +259,37 @@ boot.addEventListener('click',async()=>{
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
   if(new URLSearchParams(location.search).get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480);
   else renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0});
-  $('game').appendChild(renderer.canvas);
+  $('game').hidden=false;$('game').appendChild(renderer.canvas);
   resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
-  if(ui.locale!=='en'){
-   const family=ui.locale==='zh-TW'?'"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif':'"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif';
+  {
+   const family=ui.locale==='zh-TW'?'"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif':'"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
    glyphCache=new BrowserGlyphCache(renderer,family);
    resources.SetFontDecorator((id,font)=>new UnicodeFallbackFont(font,glyphCache,id.includes('OUTLINE')));
   }
+  try{cursors=await originalCursors(source,ImageLoader,Image);}catch(e){console.warn('Original cursors:',e);}
   game=new ClassicGame(renderer,resources,{storage:window.localStorage,
     playerName:selected.name,persistRuns:true,language:ui.locale,storyText,storyTextLocale,fishBios,fishSongs,
-    requestFishName:requestFishName,
+    requestFishName:requestFishName,openProject:()=>window.open(PROJECT_URL,'_blank','noopener,noreferrer'),
     playSample:(id,opts)=>sounds.PlaySample(id,opts),stopSampleGroup:group=>sounds.StopGroup(group),stopSamples:()=>sounds.StopAll(),
     onMusic:cue=>music.Play(cue?(music instanceof OpenmptMusicPlayer?openmptMusicCue(cue):classicMusicCue(cue)):null),onMusicPause:paused=>music.SetPaused(paused),onAudioPause:paused=>sounds.SetPaused(paused),onSettings:applySettings,toggleFullscreen,onStatus:message,
     onScreen:screenChanged
   });
   game.BindInput(renderer.canvas);
   renderer.canvas.addEventListener('pointerdown',unlockAudio,{capture:true});
-  game.SetBackgrounded(!!document.hidden);
+  game.SetBackgrounded(isBackgrounded(document));
   renderer.canvas.addEventListener('contextmenu',e=>{
     e.preventDefault();const r=renderer.canvas.getBoundingClientRect();
     game?.RightClick((e.clientX-r.left)*640/r.width,(e.clientY-r.top)*480/r.height);
   });
-  renderer.canvas.addEventListener('pointermove',()=>{
-    const w=game?.mWidgetManager.mOverWidget;
-    renderer.canvas.style.cursor=settings?.customCursors!==false&&w instanceof ButtonWidget&&w.mDoFinger?'pointer':'default';
-  });
-  await game.Boot(()=>game.Start());
+  renderer.canvas.addEventListener('pointermove',updateCursor);
+  renderer.canvas.addEventListener('pointerdown',()=>{dragging=true;updateCursor();});
+  for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])renderer.canvas.addEventListener(event,()=>{dragging=false;updateCursor();});
+  await game.Boot(()=>game.Start());updateCursor();
+  // A successful boot, not a selection or failed load, changes the memory.
+  try{localStorage.setItem(FOLDER_LABEL_KEY,choice.label||'Game data');}catch(e){console.warn('Folder name:',e);}
+  try{await rememberDirectory(choice.handle);}catch(e){console.warn('Folder permission memory:',e);}
+  showSetup(false);
  }catch(e){message('Startup failed: '+(e?.message??String(e)));try{dispose();}catch(err){console.error(err);}}
- finally{busy=false;folder.disabled=name.disabled=language.disabled=false;boot.disabled=!folder.files.length;try{refreshProfiles(playerName());}catch(e){profileMessage(String(e));}}
+ finally{busy=false;folder.disabled=name.disabled=language.disabled=false;syncFolderControls();try{refreshProfiles(playerName());}catch(e){profileMessage(String(e));}}
 });
 window.addEventListener('pagehide',()=>{if(!busy)dispose();},{once:true});

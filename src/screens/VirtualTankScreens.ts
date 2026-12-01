@@ -1,3 +1,4 @@
+import {storeDescription} from '../gameplay/StoreDescription.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
@@ -81,7 +82,7 @@ export class VirtualTankScreen extends VirtualScreen{
   if(observation){this.observationStartShells=model.profile.shells;return;}
   [70,144,216,290,364,438].forEach((x,id)=>{
    const b=new ButtonWidget(id,this);b.Resize(x,2,58,60);b.mButtonImage=this.im('MENUBTNU');b.mOverImage=this.im('MENUBTNO');b.mDownImage=this.im('MENUBTND2');b.mDoFinger=true;
-   const icon=[2,3,4,1,5,0][id],child=new class extends Widget{override Draw(g:Graphics){g.DrawImageCel(res.GetImageThrow('IMAGE_TROPHYBUTTONS'),6,2,icon);const font=res.GetFontThrow('FONT_TINY');g.SetFont(font);g.SetColor(new Color(0xaaffaa));const s=lt(res,ACTIONS[id].toUpperCase());g.DrawString(s,Math.floor((58-font.StringWidth(s))/2),55);}}();
+   const icon=[2,3,4,1,5,0][id],child=new class extends Widget{override Draw(g:Graphics){g.DrawImageCel(res.GetImageThrow('IMAGE_TROPHYBUTTONS'),5,1,icon);const font=res.GetFontThrow('FONT_TINY');g.SetFont(font);g.SetColor(new Color(0xaaffaa));const s=lt(res,ACTIONS[id].toUpperCase());g.DrawString(s,Math.floor((58-font.StringWidth(s))/2),font.GetAscent()+45);g.DrawImage(res.GetImageThrow('IMAGE_MENUBUTTONREFLECTION'),0,0);}}();
    child.Resize(0,0,58,60);child.mMouseVisible=false;b.AddWidget(child);this.AddWidget(b);this.actionButtons.push(b);
   });
   this.sync();
@@ -174,9 +175,8 @@ export class VirtualTankScreen extends VirtualScreen{
    return;
   }
   const singer=this.model.activeFish.find(f=>f.songFile),song=singer&&this.model.songTitle(singer);if(song){const font=this.res.GetFontThrow('FONT_TINY');let title=song;while(title.length>1&&font.StringWidth(title)>590)title=title.slice(0,-1);this.label(g,title,320,440,'TINY',new Color(0xffe3a1),'center',true);}
-  g.DrawImage(im('MENUBAR'),0,0);
-  if(localizer(this.res).locale!=='en'){g.SetColor(new Color(0xa36a35));g.FillRect(539,7,72,17);this.label(g,'Virtual Tank',575,20,'TINY',new Color(0xffeda1));}
-  g.DrawImage(im('STORESHELL'),505,20);this.label(g,String(this.model.profile.shells),630,39,'JUNGLEFEVER12OUTLINE',new Color(0xffff00),'right');
+  g.DrawImage(im('TROPHYBAR'),0,0);
+  this.label(g,String(this.model.profile.shells),615,40+this.res.GetFontThrow('FONT_CONTINUUMBOLD12').GetAscent(),'CONTINUUMBOLD12',new Color(250,155,150),'right');
   this.label(g,'Virtual Tank',15,471,'JUNGLEFEVER10OUTLINE',Color.White,'left');
   this.label(g,`${this.model.activeFish.length} shown / ${d.fish.length} owned`,625,471,'JUNGLEFEVER10OUTLINE',Color.White,'right');
   if(d.combat.alien)this.label(g,d.combat.alien.kind==='gus'?'Feed the invader!':'Defend the tank!',320,87,'JUNGLEFEVER12OUTLINE',new Color(0xff8080));
@@ -216,9 +216,14 @@ export class VirtualStoreScreen extends VirtualScreen{
    this.label(g,`${o.price}`,xx,y+h-6,'JUNGLEFEVER10OUTLINE',new Color(0xffff88));
   }
   this.label(g,String(this.model.profile.shells),315,457,'CONTINUUMBOLD12',new Color(250,155,150),'right');
-  if(this.hover>=0){const o=this.model.data.offers[this.hover],msg=this.model.data.bought[this.hover]?'Sold out. Check back tomorrow!':offerLabel(this.res,this.model,o);
-   g.DrawImage(this.im('SPEECHBUBBLE'),390,220);this.label(g,msg,490,247,'TINY',Color.Black);
-   if(o.kind==='fish'&&!this.model.data.bought[this.hover]){const label=localizeParts(this.res,specialLabel(o));if(label){const parts=label.split(' / ');parts.slice(0,3).forEach((line,i)=>this.label(g,line,490,260+i*11,'TINY',Color.Black));}}}
+  const offer=this.hover>=0?this.model.data.offers[this.hover]:null;
+  const msg=storeDescription(localizer(this.res),offer,!!(this.hover>=0&&this.model.data.bought[this.hover]));
+  // The native 207×114 speech bubble is transparent around its tail;
+  // wrap inside its central text-safe rectangle.
+  g.DrawImage(this.im('SPEECHBUBBLE'),390,220);
+  const f=this.res.GetFontThrow('FONT_TINY'),lines=wrapLines(f,msg,174).slice(0,6);
+  const first=248+Math.max(0,Math.floor((4-lines.length)*5));
+  lines.forEach((line,i)=>this.label(g,line,492,first+i*11,'TINY',Color.Black,'center',true));
  }
 }
 export class VirtualFishScreen extends VirtualScreen{

@@ -1,3 +1,4 @@
+import {drawAquariumAmbience} from './AquariumAmbience.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/HelpScreen.cpp, pages 0–8.
 // Original artwork, independently summarized instructions.
@@ -81,6 +82,7 @@ export class HelpScreen extends Widget implements ButtonListener{
  override Draw(g:Graphics){
   const im=(s:string)=>this.res.GetImageThrow('IMAGE_'+s);
   for(let y=0;y<480;y+=4){g.SetColor(new Color(19,Math.max(30,105-y/5),Math.max(70,165-y/6)));g.FillRect(0,y,640,4);}
+  drawAquariumAmbience(g,this.res,this.mUpdateCnt,new Rect(0,60,640,420),15,3);
   g.DrawImageBox(new Rect(20,0,600,im('SCREENTITLE').mHeight),im('SCREENTITLE'));g.DrawImageBox(new Rect(524,3,82,im('SCREENTITLEHOLE').mHeight),im('SCREENTITLEHOLE'));
   const line=(text:string,x:number,y:number,font:string,color:Color,center=false)=>{
    const f=this.res.GetFontThrow('FONT_'+font);g.SetFont(f);g.SetColor(color);g.DrawString(text,center?x-Math.floor(f.StringWidth(text)/2):x,y);

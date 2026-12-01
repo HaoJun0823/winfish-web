@@ -44,3 +44,7 @@ export * from './gameplay/ProfileManager.js';
 export * from './i18n/Localizer.js';
 export * from './gameplay/AdventureRecords.js';
 export * from './screens/HelpScreen.js';
+export * from './gameplay/Names.js';
+export * from './i18n/build-info.generated.js';
+export * from './gameplay/StoreDescription.js';
+export * from './screens/AquariumAmbience.js';

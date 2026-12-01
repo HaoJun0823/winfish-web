@@ -22,7 +22,7 @@ test('Directory discovers legacy players, creates with native 200 shells and rem
  const p=pm.create(' Alice ');assert.equal(p.name,'Alice');assert.equal(p.shells,200);
  assert.equal(pm.selected,'Alice');assert.equal(pm.ensure('alice').name,'Alice');assert.throws(()=>pm.create('ALICE'),/already exists/);
  assert.equal(pm.select('Old User').shells,1234);assert.equal(new ProfileManager(s).selected,'Old User');
- assert.deepEqual(pm.entries().map(e=>e.name),['Alice','Old User']);assert.throws(()=>pm.create('中文'));
+ assert.deepEqual(pm.entries().map(e=>e.name),['Alice','Old User']);assert.equal(pm.create('中文').name,'中文');
 });
 test('Rename preserves progress, settings and all live slots; delete does not affect other profiles',()=>{
  const s=storage(),pm=new ProfileManager(s),p=pm.create('Original');

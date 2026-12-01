@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,auToWav,UnicodeFallbackFont} from 'poplib-web';
-import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model,bindLocale,Localizer,lt,localizer,HelpScreen,HELP_TOPICS,earnedTrophy,trophyPreview,loadAdventureRecords,recordAdventureResult,defaultAdventureRecords,unlockChallengeStory} from '../dist/index.js';
+import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model,bindLocale,Localizer,lt,localizer,HelpScreen,HELP_TOPICS,earnedTrophy,trophyPreview,loadAdventureRecords,recordAdventureResult,defaultAdventureRecords,unlockChallengeStory,PROJECT_VERSION,storeDescription} from '../dist/index.js';
 import assert from 'node:assert/strict';
 import {trialPlayer} from '../tests/helpers/time-trial-player.mjs';
 import {challengePlayer} from '../tests/helpers/challenge-player.mjs';
@@ -1182,9 +1182,9 @@ else{
    assert.equal(ag.GetSettings().musicVolume,.25);assert.equal(ag.GetSettings().sfxVolume,.5);assert.equal(ag.GetSettings().customCursors,false);
    ac(320,369);step();assert.equal(aw.mWidgets.length,1);
    ac(465,80);step();assert.ok(aw.mWidgets[0] instanceof Board);assert.equal(cues.at(-1),'tank1');
-   const board=aw.mWidgets[0];ac(575,16);step();assert.ok(aw.mWidgets.at(-1) instanceof TankMenu);assert.equal(musicPauses.at(-1),true);
+   const board=aw.mWidgets[0];ac(575,16);step();assert.ok(aw.mWidgets.at(-1) instanceof TankMenu);assert.equal(musicPauses.at(-1),false);
    ac(320,369);step();assert.ok(aw.mWidgets.at(-1) instanceof OptionsDialog);assert.equal(musicPauses.at(-1),false);
-   ac(320,369);step();assert.ok(aw.mWidgets.at(-1) instanceof TankMenu);assert.equal(musicPauses.at(-1),true);
+   ac(320,369);step();assert.ok(aw.mWidgets.at(-1) instanceof TankMenu);assert.equal(musicPauses.at(-1),false);
    ac(320,225);step();assert.equal(board.model.paused,false);assert.equal(musicPauses.at(-1),false);
    const tick=board.model.tickCount;ag.SetBackgrounded(true);for(let i=0;i<20;i++)step();assert.equal(board.model.tickCount,tick);assert.equal(audioPauses.at(-1),true);
    ag.SetBackgrounded(false);step();assert.equal(board.model.tickCount,tick+1);assert.equal(audioPauses.at(-1),false);
@@ -1386,6 +1386,36 @@ else{
  assert.equal(earnedTrophy(loadProfile('Collector',goldStore)),'gold');
  assert.ok(trophyRenderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImageThrow('IMAGE_BONUSAWARD2')));
  const adventureRecordResult={personalRecords:allAdv,globalRecordCounts:advRecords.map(a=>a.length),silverTrophy:'passed',goldPreview:'passed',goldTrophy:'passed',finalStory:32,profileBackup:'passed'};
+
+ let feedbackResult;
+ {
+  const localMap=new Map(),local={getItem:k=>localMap.get(k)??null,setItem:(k,v)=>localMap.set(k,v)};
+  const player={...newProfile('QAFeedback'),tank:1,level:1,finishedGame:true,cyraxWins:1,bonusItemId:6,unlockedPets:Array.from({length:24},(_,i)=>i),shells:100000,challengeCleared:[true,true,true,true]};
+  saveProfile(player,local);
+  const rr=new RecordingRenderer(640,480),pauses=[],links=[];
+  const g=new ClassicGame(rr,manager,{playerName:player.name,storage:local,random:makeRunRandom(17),onMusicPause:v=>pauses.push(v),openProject:()=>links.push('project')});
+  g.booted=true;g.showSelector();const wm=g.mWidgetManager,click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);},step=(n=1)=>{for(let i=0;i<n;i++)g.Step(28);};
+  step();click(555,425);assert.deepEqual(links,['project']);
+  click(465,393);step();assert.ok(wm.mWidgets[0] instanceof HighScoreScreen);
+  const sprites=()=>rr.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImageThrow('IMAGE_SIMSWIM1')).map(c=>[c.dest.mX,c.dest.mY]);
+  const before=sprites();assert.ok(before.length);step(30);assert.notDeepEqual(sprites(),before);
+  click(565,20);step();click(465,320);step();click(320,330);step();
+  assert.ok(wm.mWidgets[0] instanceof VirtualTankScreen);
+  assert.ok(rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImageThrow('IMAGE_TROPHYBAR')&&c.dest.mX===0&&c.dest.mY===0));
+  assert.ok(!rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImageThrow('IMAGE_MENUBAR')));
+  assert.ok(rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImageThrow('IMAGE_TROPHYBUTTONS')&&c.dest.mX===75&&c.dest.mY===3));
+  click(99,32);step();assert.ok(wm.mWidgets[0] instanceof VirtualStoreScreen);
+  wm.MouseMove(55,55);step();assert.ok(rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImageThrow('IMAGE_SPEECHBUBBLE')));
+  click(65,457);step();click(465,32);step();click(465,80);step();
+  assert.ok(wm.mWidgets[0] instanceof PetsScreen);
+  for(const p of [[70,163],[70,329],[470,329],[164,163]])click(...p);click(318,264);step();
+  const b=wm.mWidgets[0];assert.ok(b instanceof Board);
+  click(575,16);step();assert.ok(b.model.paused);assert.equal(pauses.at(-1),false);
+  click(320,225);step();assert.ok(!b.model.paused);
+  const tick=b.model.tickCount;g.SetBackgrounded(true);step(30);assert.equal(b.model.tickCount,tick);assert.equal(pauses.at(-1),true);
+  g.SetBackgrounded(false);step();assert.equal(b.model.tickCount,tick+1);assert.equal(pauses.at(-1),false);
+  feedbackResult={virtualToolbar:'native resource and exact slot origin',animatedHall:'passed',projectLink:'passed',pauseMusic:'continues',focusPause:'passed',storeBubble:'passed'};
+ }
  let auFiles=0;
  for(const [path,spec] of Object.entries(files)){
   if(path.endsWith('.au')&&spec.audio){
@@ -1395,7 +1425,7 @@ else{
   }
  }
  runProbes.entityTags=[...probeTags].sort();
- console.log(JSON.stringify({classicBoot:'passed',runProbes,titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,liveRunResult,localizationResult,adventureRecordResult,checkpoint:'passed',auFilesDecoded:auFiles}));
+ console.log(JSON.stringify({classicBoot:'passed',runProbes,titleCommands,selectorCommands,lockedModeDialog:'passed',tank1:'passed',boardCommands,pauseResume:'passed',victory:'passed',victoryTicks,stinkyHatch:'passed',level2:'passed',level2Ticks,alienCount,shotCount,nikoHatch:'passed',level3:'passed',level3Ticks,thirdBattles,pearls,itchyHatch:'passed',level4:fourthResult,pregoHatch:'passed',petSelection:'passed',level5:fifthResult,zorfHatch:'passed',bonus:bonusResult,tank2Results,retries,bonus2:bonus2Result,tank3Results,tank3Retries,bonus3:bonus3Result,tank4Results,tank4Retries,tank4FinalResults,tank4FinalRetries,bossResult,bossRetries,postgameResult,purchases,trialResults,trialRetries,hallOfFame:'passed',challengeResults,challengeRetries,challengePurchase,backupResult,virtualResult,virtualCombatResult,virtualRareResult,virtualManagementResult,audioSettingsResult,liveRunResult,localizationResult,adventureRecordResult,feedbackResult,checkpoint:'passed',auFilesDecoded:auFiles}));
  manager.Dispose();
 }
 

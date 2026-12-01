@@ -1,3 +1,4 @@
+import {drawAquariumAmbience} from './AquariumAmbience.js';
 import {defaultAdventureRecords,adventureIndex,type AdventureRecords} from '../gameplay/AdventureRecords.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -20,7 +21,7 @@ export class HighScoreScreen extends Widget implements ButtonListener{
   ButtonPress(){this.sound();}
   ButtonDepress(id:number){if(id===99)this.back();else{this.page=id===0?'adventure':id===1?'time-trial':id===3?'challenge':'personal';this.MarkDirty();}}
   override Draw(g:Graphics){
-    for(let y=0;y<480;y+=4){g.SetColor(new Color(19,Math.max(30,105-y/5),Math.max(70,165-y/6)));g.FillRect(0,y,640,4);}
+    for(let y=0;y<480;y+=4){g.SetColor(new Color(19,Math.max(30,105-y/5),Math.max(70,165-y/6)));g.FillRect(0,y,640,4);}drawAquariumAmbience(g,this.res,this.mUpdateCnt);
     const line=(s:string,x:number,y:number,align:'left'|'right'|'center'='left',heading=false,raw=false)=>{
       if(!raw)s=lt(this.res,s);const f=this.res.GetFontThrow(heading?'FONT_JUNGLEFEVER12OUTLINE':'FONT_JUNGLEFEVER10OUTLINE');g.SetFont(f);g.SetColor(heading?new Color(0xffff88):Color.White);
       g.DrawString(s,x-(align==='center'?Math.trunc(f.StringWidth(s)/2):align==='right'?f.StringWidth(s):0),y);

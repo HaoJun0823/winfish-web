@@ -4,42 +4,72 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WinFish Web — Classic port</title>
 <style>
-:root{color-scheme:dark;font:14px system-ui;color:#d9e8e9;background:#14242c}
-*{box-sizing:border-box}body{max-width:800px;margin:0 auto;padding:24px 16px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:22px;margin:0}a{color:#90d7d7}p{line-height:1.5;color:#b9cbd0}
-#setup{border:1px solid #45606b;padding:14px;margin:18px 0;border-radius:8px;background:#20343e}
-label{display:block;margin:8px 0}input{font:inherit;max-width:100%}input[type=text]{padding:7px;border:1px solid #6b818b;background:#152731;color:#fff;border-radius:4px}
-button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;border-radius:5px;padding:9px 16px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
-#game{width:100%;max-width:640px;aspect-ratio:4/3;margin:24px auto 12px;background:#000;border:1px solid #55757c;overflow:hidden}
-#game:fullscreen{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;margin:0;border:0;display:grid;place-items:center;background:#000}
+:root{color-scheme:dark;font:15px/1.5 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:#edf8f9;background:#081f31}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{max-width:1040px;margin:0 auto;padding:24px clamp(14px,3vw,32px);background:radial-gradient(ellipse at 18% 8%,#145666 0,transparent 55%),#081f31;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 0 16px;border-bottom:1px solid #426578}
+.brand{display:flex;align-items:center;gap:14px}.brand-mark{height:44px;width:44px;display:grid;place-items:center;background:#f2c578;border-radius:15px;color:#16394c;font-size:25px;font-weight:800}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:750;letter-spacing:-.5px}.meta{color:#a1c8d0;font-size:12px;letter-spacing:.07em}
+h2{font-size:clamp(25px,4vw,38px);line-height:1.18;margin:8px 0;color:#fff2c9;letter-spacing:-.025em}
+h3{font-size:13px;color:#a9d7db;letter-spacing:.07em;text-transform:uppercase;margin:0 0 8px}p{line-height:1.5;color:#bcd7df;margin:8px 0}a{color:#aadfdd;text-underline-offset:3px}
+header nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#setup{padding:clamp(18px,3vw,30px);margin:22px 0;border:1px solid #3f7080;border-radius:20px;background:linear-gradient(145deg,#154354,#102d42);box-shadow:0 20px 70px #00121e55}
+.launch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:20px 0}
+.panel{background:#09283b99;border:1px solid #3c6877;border-radius:14px;padding:16px;min-width:0}
+label{display:block;margin:8px 0;color:#d0e9ee;font-size:14px;font-weight:550}
+input,select,button{font:inherit;max-width:100%}input[type=text],input[type=number],select{padding:10px;border:1px solid #587c8a;background:#092536;color:#fff;border-radius:8px;width:100%}
+input[type=file]{font-size:13px;color:#bbd8df;width:100%;margin:8px 0}input::file-selector-button{background:#234e61;color:#e9fcff;border:1px solid #7296a1;border-radius:7px;padding:6px 10px;margin-right:6px;cursor:pointer}
+button{background:#24596a;color:#efffff;border:1px solid #5c94a0;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:600}
+button:hover:not(:disabled){background:#337586}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f6cb7c;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}#boot{background:linear-gradient(#ffe4a0,#e2af58);color:#243845;border:1px solid #ffdc90;width:100%;font-size:18px;padding:13px;box-shadow:0 4px 0 #9c6c2d}
+#boot:hover:not(:disabled){background:#fff0bd}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}details{border-top:1px solid #41616e;margin:12px 0 0;padding:12px 0 0}summary{cursor:pointer;font-weight:650;color:#b6e3e7}
+#game{width:100%;max-width:960px;aspect-ratio:4/3;margin:20px auto 12px;background:#000;border:2px solid #7796a1;box-shadow:0 12px 40px #00101c99;border-radius:12px;overflow:hidden}
+#game:fullscreen{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;margin:0;border:0;border-radius:0;display:grid;place-items:center;background:#000}
 #game:fullscreen canvas{width:min(100vw,133.333vh);height:min(100vh,75vw);object-fit:contain}
-#observation-tools{border:1px solid #45606b;border-radius:6px;padding:10px 12px;margin:12px 0}#observation-tools label{display:inline-flex;align-items:center;gap:5px;margin:5px 14px 7px 0}
 #game canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
-#status{min-height:42px;overflow-wrap:anywhere}footer{font-size:12px;color:#9ab1b6;border-top:1px solid #405861;padding-top:12px}
+#observation-tools{border:1px solid #45606b;border-radius:10px;padding:12px;margin:12px 0}#observation-tools label{display:inline-flex;align-items:center;gap:5px;margin:5px 14px 7px 0}
+#status,#audio-status,#folder-status{font-size:13px;overflow-wrap:anywhere}#profile-status:empty,#data-status:empty,#fish-name-error:empty,#save-preview:empty{display:none}
+#fish-name-dialog{width:min(92vw,390px);color:#fff1bc;border:5px solid #d7aa59;border-radius:20px;padding:22px;background:linear-gradient(145deg,#3c3590,#1b2868);box-shadow:0 0 0 2px #704327,0 20px 80px #000a}
+#fish-name-dialog::backdrop{background:#001221aa;backdrop-filter:blur(2px)}
+#fish-name-dialog label{font-size:19px;font-weight:700;color:#ffdf85}
+#fish-name-dialog input{background:#fff9e7;color:#213e56;border:2px solid #f1ce83}
+#fish-name-dialog button{border:2px solid #e2b56f;background:#713ba2;color:#fff1a0;border-radius:18px;min-width:110px}
+#fish-name-error{color:#ffd2b9}
+footer{font-size:12px;color:#98b6c4;border-top:1px solid #365866;margin-top:22px;padding-top:14px}
+@media(max-width:620px){.launch{grid-template-columns:1fr}body{padding:16px 12px}header nav{font-size:13px}}
 </style>
 <script type="importmap">{"imports":{"poplib-web":"/framework/index.js","pixi.js":"/vendor/pixi.mjs"}}</script>
 </head>
 <body>
-<header><h1>WinFish Web</h1><a href="/examples/resources/index.html" data-i18n="Resource Lab">Resource Lab</a></header>
-<p data-i18n="Classic browser port · Original 640 × 480 viewport · Local assets only">Classic browser port · Original 640 × 480 viewport · Local assets only</p>
+<header><div class="brand"><div class="brand-mark" aria-hidden="true">W</div><div><h1>WinFish Web</h1><div class="meta"><span id="project-version">v0.23.0</span> · AGPL-3.0</div></div></div><nav><a href="https://github.com/HaoJun0823/winfish-web" target="_blank" rel="noopener noreferrer">GitHub</a><button id="settings-toggle" type="button" data-i18n="Options">Options</button></nav></header>
 <section id="setup">
+<h2 data-i18n="Your aquarium awaits">Your aquarium awaits</h2>
+<p data-i18n="Classic gameplay, lovingly preserved for the web.">Classic gameplay, lovingly preserved for the web.</p>
+<div class="launch"><div class="panel"><h3 data-i18n="Game data">Game data</h3>
 <label for="language" data-i18n="Language">Language</label>
 <select id="language" style="font:inherit;max-width:100%" aria-label="Language" data-i18n-aria-label="Language">
 <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option>
 </select>
 <p data-i18n="Language change saves your current game and returns to setup.">Language change saves your current game and returns to setup.</p>
 <label for="folder" data-i18n="Select your extracted game installation folder">Select your extracted game installation folder</label>
+<div class="actions"><button id="pick-folder" type="button" data-i18n="Choose game folder">Choose game folder</button><button id="reuse-folder" type="button" data-i18n="Use last game folder">Use last game folder</button></div>
 <input type="file" id="folder" webkitdirectory multiple>
+<p id="folder-status" role="status"></p><p data-i18n="Local game data stays on your device.">Local game data stays on your device.</p></div>
+<div class="panel"><h3 data-i18n="Players &amp; saves">Players &amp; saves</h3>
 <label for="profile-list" data-i18n="Local players">Local players</label>
 <select id="profile-list" style="max-width:100%;font:inherit" aria-label="Saved player" data-i18n-aria-label="Saved player"><option value="">No saved players</option></select>
-<div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<input id="profile-new-name" type="text" maxlength="15" placeholder="New player name" data-i18n-placeholder="New player name" autocomplete="off" aria-label="New player name" data-i18n-aria-label="New player name">
+<label for="name" data-i18n="Player name (up to 15 characters)">Player name (up to 15 characters)</label>
+<input id="name" type="text" value="Player" autocomplete="off">
+<details><summary data-i18n="Manage players">Manage players</summary>
+<div class="actions" style="margin:10px 0">
+<input id="profile-new-name" type="text" placeholder="New player name" data-i18n-placeholder="New player name" autocomplete="off" aria-label="New player name" data-i18n-aria-label="New player name">
 <button id="profile-create" type="button" data-i18n="Create">Create</button>
 <button id="profile-rename" type="button" disabled data-i18n="Rename selected">Rename selected</button>
 <button id="profile-delete" type="button" disabled data-i18n="Delete selected">Delete selected</button>
 </div>
-<p id="profile-status" role="status"></p>
+<p id="profile-status" role="status"></p></details></div></div>
+<button id="boot" disabled data-i18n="Load classic game">Load classic game</button>
 <details id="shell-transfer">
 <summary data-i18n="Transfer shells">Transfer shells</summary>
 <p data-i18n="Complete the first tank before transferring shells.">Complete the first tank before transferring shells.</p>
@@ -51,30 +81,29 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <button id="transfer-confirm" type="button" data-i18n="Transfer shells">Transfer shells</button>
 <p id="transfer-status" role="status"></p>
 </details>
-<label for="name" data-i18n="Player to load (up to 15 original-font characters)">Player to load (up to 15 original-font characters)</label>
-<input id="name" type="text" maxlength="15" value="Player" autocomplete="off">
-<button id="boot" disabled data-i18n="Load classic game">Load classic game</button>
 <details id="data-tools" style="margin-top:16px">
-<summary data-i18n="Save data &amp; local story text">Save data &amp; local story text</summary>
-<p data-i18n="Export the selected player&#x27;s saved checkpoint and all local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.">Export the selected player's saved checkpoint and all local leaderboards. Includes Virtual Tank and the active or previously saved Adventure, Bonus Adventure, Bonus Round, Time Trial and Challenge runs, plus settings. No original assets. The two local leaderboards are shared across players.</p>
+<summary data-i18n="Players &amp; saves">Players &amp; saves</summary>
+<p data-i18n="Export the selected player&#x27;s saved checkpoint and all local leaderboards. No original game files are included.">Export the selected player's saved checkpoint and all local leaderboards. No original game files are included.</p>
 <button id="save-now" type="button" data-i18n="Save now">Save now</button> <button id="export-save" type="button" data-i18n="Export save (JSON)">Export save (JSON)</button>
 <label for="import-save" data-i18n="Import save backup (replaces that player and local leaderboards)">Import save backup (replaces that player and local leaderboards)</label>
 <input type="file" id="import-save" accept=".json,application/json">
 <pre id="save-preview" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre>
 <button id="apply-save" type="button" disabled data-i18n="Confirm import">Confirm import</button>
 <button id="cancel-save" type="button" disabled data-i18n="Cancel import">Cancel import</button>
+<details><summary data-i18n="Advanced tools">Advanced tools</summary><a href="/examples/resources/index.html" data-i18n="Resource Lab">Resource Lab</a>
 <label for="story-file" data-i18n="Optional original story-text JSON (from tools/extract_story_text.py)">Optional original story-text JSON (from tools/extract_story_text.py)</label>
 <input type="file" id="story-file" accept=".json,application/json">
 <label for="fish-bios-file" data-i18n="Optional original fish biography JSON (from tools/extract_fish_bios.py)">Optional original fish biography JSON (from tools/extract_fish_bios.py)</label>
 <input type="file" id="fish-bios-file" accept=".json,application/json">
-<p id="data-status" role="status"></p>
+</details><p id="data-status" role="status"></p>
 </details>
 </section>
 <dialog id="fish-name-dialog">
 <form id="fish-name-form" method="dialog">
 <label for="fish-name-input" data-i18n="Choose a name for your fish">Choose a name for your fish</label>
-<input id="fish-name-input" type="text" maxlength="15" required autocomplete="off">
-<p data-i18n="Use up to 15 characters supported by the original bitmap font.">Use up to 15 characters supported by the original bitmap font.</p>
+<input id="fish-name-input" type="text" required autocomplete="off">
+<p data-i18n="Use up to 15 visible characters, including Chinese.">Use up to 15 visible characters, including Chinese.</p>
+<p id="fish-name-error" role="alert"></p>
 <button id="fish-name-ok" type="submit" data-i18n="OK">OK</button>
 <button id="fish-name-cancel" type="button" data-i18n="Cancel">Cancel</button>
 </form></dialog>
@@ -88,9 +117,8 @@ button{font:inherit;background:#2f6a69;color:white;border:1px solid #7aabab;bord
 <button type="button" id="observe-start" disabled data-i18n="Observe fullscreen">Observe fullscreen</button>
 <button type="button" id="observe-stop" disabled data-i18n="Exit observation">Exit observation</button>
 </section>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="enable-audio" data-i18n="Enable audio">Enable audio</button><button type="button" id="game-settings" disabled data-i18n="Game options">Game options</button></div><p id="audio-status" role="status" data-i18n="Original sound and songs are loaded locally. Background music requires prepared local clips.">Original sound and songs are loaded locally. Background music requires prepared local clips.</p>
-<div id="game"></div><p id="status" role="status" data-i18n="Select the folder containing properties/resources.xml.">Select the folder containing properties/resources.xml.</p>
-<footer>Unofficial AGPL-3.0 preservation project. Adventure, Time Trial and Challenge core port; progress checkpoints are browser-local and portable as JSON. Virtual Tank core management is available; full native pet/animation behavior, direct MO3 decoding and exact fidelity are in progress. Native .dat compatibility is not required. Game files stay on this device.
-<br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="enable-audio" data-i18n="Enable audio">Enable audio</button><button type="button" id="game-settings" disabled data-i18n="Game options">Game options</button></div><p id="audio-status" role="status" data-i18n="Original MO3 music is decoded locally via WASM.">Original MO3 music is decoded locally via WASM.</p>
+<div id="game" hidden></div><p id="status" role="status" data-i18n="Select the folder containing properties/resources.xml.">Select the folder containing properties/resources.xml.</p>
+<footer>WinFish Web · AGPL-3.0 · <a href="https://github.com/HaoJun0823/winfish-web" target="_blank" rel="noopener noreferrer" data-i18n="Source code">Source code</a><br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
 <script type="module" src="/examples/classic/main.mjs"></script>
 </body></html>

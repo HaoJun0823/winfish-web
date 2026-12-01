@@ -5,7 +5,7 @@ const root=process.cwd();
 const framework=resolve(root,'poplib-web/dist');
 const vendor=resolve(root,'node_modules/pixi.js/dist/pixi.mjs');
 try{await stat(resolve(framework,'index.js'));}
-catch{console.error('Build ../poplib-web first.');process.exit(1);}
+catch{console.error('Build poplib-web/ first (git submodule).');process.exit(1);}
 try{await stat(vendor);}catch{console.warn('PixiJS not installed. For local reference rendering only, open /?renderer=canvas.');}
 const roots=[['/examples/classic/',resolve(root,'examples/classic')],['/examples/resources/',resolve(root,'examples/resources')],['/dist/',resolve(root,'dist')],['/framework/',framework]];
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.map':'application/json','.wasm':'application/wasm'};

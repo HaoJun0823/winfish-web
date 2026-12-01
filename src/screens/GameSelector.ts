@@ -1,3 +1,4 @@
+import {PROJECT_NAME,PROJECT_VERSION,PROJECT_LICENSE} from '../i18n/build-info.generated.js';
 import {earnedTrophy} from '../gameplay/AdventureRecords.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -14,7 +15,7 @@ const modes:readonly [number,SelectorAction,string,number,number,number,number,s
 ];
 const minor:readonly [number,SelectorAction,string,number,number,number,string][]=[
   [3,'options','Options',325,412,92,'LEFTBUTTON'],
-  [4,'quit','Quit',514,412,89,'RIGHTBUTTON'],
+  [4,'quit','GitHub',514,412,89,'RIGHTBUTTON'],
   [6,'hall-of-fame','Hall of Fame',401,380,127,'MAINBUTTON'],
   [7,'help','Help',419,412,93,'CENTERBUTTON'],
 ];
@@ -123,7 +124,10 @@ export class GameSelector extends Widget implements ButtonListener{
     if(this.speechFade>0){
       const a=Math.trunc(this.speechFade*255/5);this.speech(g,this.hover,255-a,true);this.speech(g,this.previousHover,a,false);
     }else this.speech(g,this.hover,255,true);
-    // Post-button overlays will be restored with full profiles; first profile has neither.
+    const f=this.res.GetFontThrow('FONT_TINY');
+    g.SetColor(new Color(7,30,54,220));g.FillRect(12,443,286,31);
+    g.SetFont(f);g.SetColor(new Color(0xfbe3a7));g.DrawString(`${PROJECT_NAME} v${PROJECT_VERSION}`,20,455);
+    g.SetColor(new Color(0xb9e3ed));g.DrawString(`${tr(this.res,'Open source')} · ${PROJECT_LICENSE}`,20,468);
   }
   ButtonPress():void{this.sound();}
   ButtonDepress(id:number):void{const action=this.actions.get(id);if(action)this.select(action);}

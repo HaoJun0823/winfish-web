@@ -27,7 +27,7 @@ test('Locale detection, substitutions, English fallback, and distinct simplified
 });
 test('Independent resource contexts, CJK wrap and mixed Latin alignment',()=>{
  const a={},b={};bindLocale(a,'zh-CN');bindLocale(b,'zh-TW');
- assert.equal(tr(a,'Options'),'设置');assert.equal(tr(b,'Options'),'設置');assert.equal(localizer({}).locale,'en');
+ assert.equal(tr(a,'Options'),'设置');assert.equal(tr(b,'Options'),'設定');assert.equal(localizer({}).locale,'en');
  const base=new AtlasFont(new Image(10,10),new Map([['A',{rect:new Rect(0,0,6,10),advance:6}]]),{height:14,ascent:10});
  const f=new UnicodeFallbackFont(base,{glyph:()=>({image:new Image(12,12),advance:12,offsetX:0,offsetY:-12})});
  const text='欢迎来到怪怪水族馆！\nAAA简体中文';

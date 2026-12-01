@@ -11,3 +11,6 @@ for(const lang of langs){
 mkdirSync(new URL('../src/i18n/',import.meta.url),{recursive:true});
 writeFileSync(new URL('../src/i18n/catalogs.generated.ts',import.meta.url),'// Generated from locales/*.json; edit JSON, not this file.\nexport const catalogs: Record<string,Record<string,string>> = '+JSON.stringify(catalogs,null,2)+';\n');
 console.log(`Locale catalogs: ${keys.length} keys x ${langs.length} languages`);
+
+const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+writeFileSync(new URL('../src/i18n/build-info.generated.ts',import.meta.url),`// Generated from package.json.\nexport const PROJECT_NAME='WinFish Web';\nexport const PROJECT_VERSION=${JSON.stringify(pkg.version)};\nexport const PROJECT_LICENSE='AGPL-3.0';\nexport const PROJECT_URL='https://github.com/HaoJun0823/winfish-web';\n`);

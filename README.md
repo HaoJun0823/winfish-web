@@ -5,14 +5,14 @@ and timing audit. It depends on the separate `poplib-web` repository.
 
 ## Provenance and upstream
 
-- **This archive:** `winfish-web` v0.22.1 (commit `279c215`), published at
+- **This archive:** `winfish-web` v0.23.0, development continuation of the uploaded local checkout; project at
   https://github.com/HaoJun0823/winfish-web.
 - **Upstream reference:** [Vindirect/WinFish](https://github.com/Vindirect/WinFish) —
   the reverse-engineered WinFish source used as the interface and timing audit
   reference. Upstream marks its modifications MIT-licensed; this does not grant
   rights to redistribute the original game or its assets.
 - **Bundled dependency:** `poplib-web` is vendored as a git submodule at
-  `poplib-web/` → https://github.com/HaoJun0823/poplib-web (v0.5.0), whose own
+  `poplib-web/` → https://github.com/HaoJun0823/poplib-web (v0.6.0), whose own
   upstream is [teampopwork/PopLib](https://github.com/teampopwork/PopLib).
 - **License:** AGPL-3.0-only for newly authored port code (`LICENSE`). Full
   provenance and rights caveats are in `LICENSES/UPSTREAM.md`. No original game
@@ -38,7 +38,7 @@ git submodule update --init --recursive
 From a machine with Node 20+ and npm:
 
 ```sh
-npm install
+npm ci
 npm test
 npm run dev
 ```
@@ -295,3 +295,7 @@ test saves that can jump directly to advanced modes, the final boss, and
 a live saved run. Import these only into a separate browser profile;
 backup import can replace shared leaderboards.
 See [local browser smoke test (Chinese)](docs/browser-smoke-test.zh-CN.md).
+
+## v0.23.0 — First browser feedback
+
+See [feedback implementation (Chinese)](docs/feedback-20261202.zh-CN.md) and [native bug audit, no fixes](docs/native-bug-audit.zh-CN.md). The user-provided direct libopenmpt WASM path remains the default for local MO3 music. The launcher supports directory-handle memory where authorized by the browser. English bitmap text is retained; Unicode names are supported through the shared fallback font. This is an engineering release, not a claim of exact native parity.

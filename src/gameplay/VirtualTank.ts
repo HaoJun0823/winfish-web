@@ -1,3 +1,4 @@
+import {cleanDisplayName,validDisplayName} from './Names.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source-guided persistent virtual aquarium. This mode must not reuse Adventure
 // death, dollar economy, temporary fish ownership or three-egg victory rules.
@@ -48,7 +49,7 @@ export function virtualFishPrice(species:VirtualSpecies,color:VirtualColor){
 export const virtualCapacity=(d:VirtualTankData)=>d.bubbulator?20:10;
 export const virtualPetCap=(p:ClassicProfile)=>Math.min((p.bonusItemId??0)>=6?7:(p.bonusItemId??0)>=5?4:3,p.unlockedPets.length);
 export const virtualSellPrice=(f:VirtualFish,now:number)=>f.born?Math.floor(f.price/2)*[1,2,3,5][f.size]:now>=f.boughtAt&&now-f.boughtAt<DAY&&virtualDay(now)===f.boughtDay?f.price:Math.floor(f.price/2)*(f.species==='ball'?Math.min(3,f.size+1):f.species==='sylvester'&&f.size>=2?3:1);
-export const virtualName=(name:string)=>name.trim().replace(/[^\x20-\x7e]/g,'').slice(0,15);
+export const virtualName=cleanDisplayName;
 function dailyRandom(name:string,day:number){
  let x=(day^0x7a8f7b91)>>>0;for(const c of name)x=(Math.imul(x,31)+c.charCodeAt(0))>>>0;
  return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
@@ -76,7 +77,7 @@ export function newVirtualTank(p:ClassicProfile,now:number):VirtualTankData{
 const integer=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
 const number=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const uniqueInts=(v:unknown,min:number,max:number,cap:number):v is number[]=>Array.isArray(v)&&v.length<=cap&&new Set(v).size===v.length&&v.every(i=>integer(i,min,max));
-const validName=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=15&&virtualName(v)===v;
+const validName=(v:unknown):v is string=>validDisplayName(v)&&virtualName(v)===v;
 
 function validTraits(o:any,species:VirtualSpecies){
  return (o.palette===undefined||Array.isArray(o.palette)&&[2,3].includes(o.palette.length)&&o.palette.every((c:any)=>integer(c,0,0xffffff)&&c!==undefined)&&['guppy','oscar'].includes(species))&&

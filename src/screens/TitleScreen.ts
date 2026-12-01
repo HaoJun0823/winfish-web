@@ -1,3 +1,4 @@
+import {PROJECT_NAME,PROJECT_VERSION,PROJECT_LICENSE} from '../i18n/build-info.generated.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/TitleScreen.cpp. Only classic loading and play UI;
@@ -43,7 +44,7 @@ export class TitleScreen extends Widget implements ButtonListener{
     const clipped=g.Create();clipped.ClipRect(x,y,this.bar,bar.mHeight);
     clipped.DrawImage(bar,x,y);
     if(localizer(this.resources).locale!=='en'){
-      const f=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label=tr(this.resources,this.play.mVisible?'Play':'Loading...');g.SetFont(f);g.SetColor(Color.White);g.DrawString(label,320-Math.floor(f.StringWidth(label)/2),y+Math.floor(bar.mHeight/2)+Math.floor(f.GetAscent()/2));
+      const f=this.resources.GetFontThrow('FONT_JUNGLEFEVER17OUTLINE'),label=tr(this.resources,this.play.mVisible?'Play':'Loading...');g.SetFont(f);g.SetColor(Color.White);g.DrawString(label,320-Math.floor(f.StringWidth(label)/2),y+Math.floor(bar.mHeight/2)+Math.floor(f.GetAscent()/2));
     }else if(!this.play.mVisible)clipped.DrawImage(im('LOADERBARLOADING'),230,415);
     else if(this.blend>0){
       const a=Math.trunc(this.blend*255/8);
@@ -55,8 +56,12 @@ export class TitleScreen extends Widget implements ButtonListener{
       new Rect((Math.floor(this.mUpdateCnt/4)%10)*80,0,80,80),true);
     g.DrawImage(im('TITLEPAGEMASK'),384,388);
     // Port-specific version text is intentionally not presented as the original binary version.
-    const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label=tr(this.resources,'Web port preview');
-    g.SetFont(font);g.SetColor(Color.White);g.DrawString(label,Math.trunc((640-font.StringWidth(label))/2),211);
+    const font=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),label=`${PROJECT_NAME} · v${PROJECT_VERSION}`;
+    const sub=`${tr(this.resources,'Open source')} · ${PROJECT_LICENSE}`,small=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE');
+    g.SetColor(new Color(10,34,58,210));g.FillRect(160,187,320,43);
+    g.SetColor(new Color(255,219,130));g.DrawRect(160,187,320,43);
+    g.SetFont(font);g.SetColor(new Color(0xffedaa));g.DrawString(label,Math.trunc((640-font.StringWidth(label))/2),205);
+    g.SetFont(small);g.SetColor(new Color(0xc4e8f5));g.DrawString(sub,Math.trunc((640-small.StringWidth(sub))/2),221);
   }
   ButtonPress():void{this.playClick();}
   ButtonDepress():void{if(this.revealed)this.finish();}

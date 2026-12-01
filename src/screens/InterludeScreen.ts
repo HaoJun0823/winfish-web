@@ -1,3 +1,4 @@
+import {drawAquariumAmbience} from './AquariumAmbience.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source-guided ending based on WinFish/InterludeScreen.cpp.
@@ -17,7 +18,7 @@ export class InterludeScreen extends Widget implements ButtonListener{
   ButtonDepress(){this.back();}
   override Draw(g:Graphics){
     const im=(id:string)=>this.res.GetImageThrow('IMAGE_'+id),frame=Math.floor(this.scroll%20/2);
-    g.SetColor(new Color(25,105,195));g.FillRect(0,0,640,480);
+    g.SetColor(new Color(25,105,195));g.FillRect(0,0,640,480);drawAquariumAmbience(g,this.res,this.mUpdateCnt,new Rect(0,0,640,480),20,3);
     g.PushState();g.ClipRect(0,40,640,400);g.Translate(0,-this.scroll);
     let y=540;
     const text=(s:string,heading=false,cx=320,at=y,raw=false)=>{if(!raw)s=lt(this.res,s);if(at-this.scroll<0||at-this.scroll>520)return;const f=this.res.GetFontThrow(heading?'FONT_LIDDIE18':'FONT_LIDDIE15');g.SetFont(f);g.SetColor(heading?new Color(215,255,255):new Color(150,250,250));g.DrawString(s,cx-Math.floor(f.StringWidth(s)/2),at);};

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+assets/
+original/
+reference/
+*.zip
+*.log
+.DS_Store

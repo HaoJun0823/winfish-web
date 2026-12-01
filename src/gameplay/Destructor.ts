@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {Bilaterus} from './Bilaterus.js';
 import {Sylv,Psychosquid} from './Level2Entities.js';
 import type {Fish} from './Tank1Model.js';
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
@@ -25,8 +26,8 @@ export class HomingMissile{
       if(delta<0&&v> -cap)return v-inc;
       return v;
     };
-    this.vx=steer(this.vx,tx+40-cx);this.vy=steer(this.vy,ty+40-cy,true);
-    if(cx>tx+10&&cx<tx+70&&cy>ty+10&&cy<ty+70){
+    this.vx=steer(this.vx,tx+this.target.halfSize-cx);this.vy=steer(this.vy,ty+this.target.halfSize-cy,true);
+    if(cx>tx+10&&cx<tx+this.target.halfSize*2-10&&cy>ty+10&&cy<ty+this.target.halfSize*2-10){
       this.target.dead=true;this.removed=true;return;
     }
     this.x=clamp(this.x,10,550)+this.vx/.8;this.y=clamp(this.y,95,370)+this.vy/.8;
@@ -63,7 +64,7 @@ export class Destructor extends Sylv{
     if(this.spawn||!fish.some(f=>!f.dead))return;
     if(++this.launchTimer<=this.reload)return;
     const targeted=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
-    const d=(f:Fish)=>(this.x+80-f.x-40)**2+(this.y+80-f.y-40)**2;
+    const d=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
     const targets=fish.filter(f=>!f.dead&&!targeted.has(f)).sort((a,b)=>d(b)-d(a)).slice(0,3);
     targets.forEach((f,i)=>launch(new HomingMissile(this.x+(this.vx>=0?90+i*15:-10-i*15),this.y-35+i*5,f)));
     this.launchTimer=0;this.reload=150+rand(50);if(targets.length)this.launchFlash=10;
@@ -90,8 +91,8 @@ export class EnergyBall extends HomingMissile{
   collideAlien(aliens:readonly Sylv[]):Sylv|undefined{
     if(this.removed||!this.reflected)return;
     const a=aliens.find(a=>a.health>0&&!(a instanceof Psychosquid&&a.healing)&&
-      this.x+40>a.x+30&&this.x+40<a.x+140&&this.y+40>a.y+10&&this.y+40<a.y+150);
-    if(a){a.health-=30;a.hitFlash=10;this.removed=true;return a;}
+      this.x+40>a.x+(a instanceof Bilaterus?10:30)&&this.x+40<a.x+(a instanceof Bilaterus?70:140)&&this.y+40>a.y+10&&this.y+40<a.y+(a instanceof Bilaterus?70:150));
+    if(a){a.health-=30;a.hitFlash=10;if(a instanceof Bilaterus)a.settleDamage();this.removed=true;return a;}
   }
 }
 // Alien.cpp:108–117,270–294,353–400,539–567.
@@ -116,7 +117,7 @@ export class Ulysees extends Destructor{
     if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
     if(this.vx!==0)this.prev=this.vx;
     const targeted=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
-    const d=(f:Fish)=>(this.x+80-f.x-40)**2+(this.y+80-f.y-40)**2;
+    const d=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
     const targets=fish.filter(f=>!f.dead&&!targeted.has(f)).sort((a,b)=>d(b)-d(a)).slice(0,2);
     if(!this.spawn&&fish.some(f=>!f.dead)){
       this.launchTimer++;

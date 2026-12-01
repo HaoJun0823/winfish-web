@@ -58,19 +58,19 @@ export class Sylv{
     if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
     const alive=fish.filter(f=>!f.dead);
     if(alive.length){
-      const distance=(f:Fish)=>(this.x+80-f.x-40)**2+(this.y+80-f.y-40)**2;
+      const distance=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
       const f=alive.reduce((a,b)=>distance(a)<distance(b)?a:b);
-      if(this.x+80<f.x+40&&this.vx<1.8)this.vx+=.1;
-      else if(this.x+80>f.x+40&&this.vx>-1.8)this.vx-=.1;
-      if(this.y+80<f.y+40&&this.vy<1.8)this.vy+=.1;
-      else if(this.y+80>f.y+40&&this.vy>-1.8)this.vy-=.1;
+      if(this.x+80<f.x+f.halfSize&&this.vx<1.8)this.vx+=.1;
+      else if(this.x+80>f.x+f.halfSize&&this.vx>-1.8)this.vx-=.1;
+      if(this.y+80<f.y+f.halfSize&&this.vy<1.8)this.vy+=.1;
+      else if(this.y+80>f.y+f.halfSize&&this.vy>-1.8)this.vy-=.1;
     }
     this.x=clamp(this.x+this.vx/this.speedMod,-10,490);this.y=clamp(this.y+this.vy/this.speedMod,55,300);
     if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
     if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
     if(this.vx!==0)this.prev=this.vx;
     this.frame=this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/2)%10;
-    if(this.age>100&&!this.spawn)return alive.find(f=>Math.abs(this.x+80-f.x-40)<45&&Math.abs(this.y+80-f.y-40)<65);
+    if(this.age>100&&!this.spawn)return alive.find(f=>Math.abs(this.x+80-f.x-f.halfSize)<45+f.halfSize-40&&Math.abs(this.y+80-f.y-f.halfSize)<65+f.halfSize-40);
   }
 }
 
@@ -95,7 +95,7 @@ export class Gus extends Sylv{
         sound(p.type===3?'EXPLODE':'SLURP');break;
       }
     }
-    if(this.age>100&&!this.spawn)return fish.find(f=>!f.dead&&Math.abs(this.x+80-f.x-40)<45&&Math.abs(this.y+80-f.y-40)<65);
+    if(this.age>100&&!this.spawn)return fish.find(f=>!f.dead&&Math.abs(this.x+80-f.x-f.halfSize)<45+f.halfSize-40&&Math.abs(this.y+80-f.y-f.halfSize)<65+f.halfSize-40);
   }
 }
 

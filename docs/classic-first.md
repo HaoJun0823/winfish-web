@@ -79,3 +79,6 @@ Tank 3-1 through 3-3 are connected, including the Grubber/Gekko economy, new pet
 
 ## v0.8.0 follow-up
 The first three aquariums now have a connected core-gameplay path and three bonus rounds, advancing to Tank 4-1. See tank-3-complete.md.
+
+## v0.9.0 follow-up
+Tank 4-1 and 4-2 now implement the breeder/Ultra economy, Bilaterus, Rhubarb and Nimbus. See tank-4-core.md.

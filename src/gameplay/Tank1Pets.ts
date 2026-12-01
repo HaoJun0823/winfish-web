@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type {Coin} from './Tank1Model.js';
+import type {Coin,Fish,Food} from './Tank1Model.js';
 import {Psychosquid,type Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13;
+export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15;
 export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
   if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>13||!unlocked.includes(id)))
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>15||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
@@ -201,5 +201,48 @@ export class Blip extends SwimmingPet{
   tick(rand:(n:number)=>number,gameTick:number,reveal:()=>void){
     this.age++;this.wander(rand);this.move();
     if(!this.revealed&&gameTick>200){this.revealed=true;reveal();}
+  }
+}
+
+// OtherTypePet.cpp:49–50,757–770,1122–1164.
+export class Rhubarb extends SwimmingPet{
+  override speedMod=2;snap=0;
+  constructor(x:number){super(x,355);}
+  get row(){return this.snap?1:0;}
+  tick(fish:readonly Fish[],battle:boolean,rand:(n:number)=>number){
+    this.age++;if(this.snap)this.snap--;
+    const low=fish.filter(f=>!f.dead&&f.y>(battle?260:270));
+    if(low.length){
+      const f=low.reduce((a,b)=>Math.abs(a.x-this.x)<=Math.abs(b.x-this.x)?a:b);
+      if(f.x!==this.x&&Math.sign(f.x-this.x)*this.vx<5)this.vx+=Math.sign(f.x-this.x)*1.8;
+      for(const g of low){
+        if(Math.abs(g.x-this.x)<50&&!this.snap)this.snap=20;
+        if(Math.abs(g.x-this.x)<40&&this.snap===5){g.bought=50;g.vy=rand(2)?-30:-20;}
+      }
+    }else this.wander(rand);
+    this.x=clamp(this.x+this.vx/this.speedMod,10,550);this.y=355;this.frame=this.snap?Math.min(9,Math.floor((20-this.snap)/2)):Math.floor(this.age/4)%10;
+  }
+}
+// FishTypePet.cpp:105–109,1182–1217,1378–1416.
+export class Nimbus extends SwimmingPet{
+  override speedMod=.5;
+  get row(){return this.turn?1:0;}
+  tick(coins:readonly Coin[],food:readonly Food[],battle:boolean,hasPenta:boolean,rand:(n:number)=>number){
+    this.age++;
+    const cs=coins.filter(c=>!c.removed&&!c.collected&&!c.bounced&&c.kind!=='bomb'&&c.kind!=='larva'&&c.kind!=='pearl'&&(!hasPenta||c.kind!=='star'));
+    const fs=battle?[]:food.filter(f=>!f.removed&&!f.bounced&&f.type<3);
+    const options=[...cs.map(c=>({x:c.x,y:c.y,half:36})),...fs.map(f=>({x:f.x,y:f.y,half:20}))];
+    if(options.length){
+      const d=(o:{x:number;y:number;half:number})=>(o.x+o.half-this.x-40)**2+(o.y+o.half-this.y-40)**2;
+      const o=options.reduce((a,b)=>d(a)<=d(b)?a:b);
+      const dx=o.x+o.half-this.x-40;
+      if(dx&&Math.sign(dx)*this.vx<2)this.vx+=Math.sign(dx)*.5;
+    }else this.wander(rand);
+    this.x=clamp(this.x+this.vx/.5,10,540);this.y=320;
+    this.frame=Math.floor(this.age/2)%10;
+    const c=cs.find(c=>Math.abs(c.x+36-this.x-40)<30&&Math.abs(c.y+36-this.y-40)<30);
+    if(c)c.bounce(this.y-25);
+    const f=fs.find(f=>Math.abs(f.x+20-this.x-40)<30&&Math.abs(f.y+20-this.y-40)<30);
+    if(f)f.bounce(this.y-30);
   }
 }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Tank 1-1 through Tank 3-5 classic board: original resource IDs, sprite rectangles and HUD coordinates.
+// Tank 1-1 through Tank 4-2 classic board: original resource IDs, sprite rectangles and HUD coordinates.
 import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
+import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
 import {Gus,Psychosquid} from './Level2Entities.js';
-import {Tank1Model,RULES,Grubber,Penta,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
+import {Tank1Model,RULES,Grubber,Penta,Breeder,Ultra,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
   private unlockTicks=8;
-  constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|2|3|4|5|6|7|8|10|11,listener:ButtonListener){
+  constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|1|2|3|4|5|6|7|8|9|10|11,listener:ButtonListener){
     super(slot,listener);this.Resize(board.config.slotX[slot],3,58,60);this.mClip=false;this.mDoFinger=true;
     this.mButtonImage=resources.GetImageThrow('IMAGE_MENUBTNU');
     this.mOverImage=resources.GetImageThrow('IMAGE_MENUBTNO');
@@ -19,6 +20,8 @@ class ShopButton extends ButtonWidget{
       super.Draw(g);
       if(this.slot===11)g.DrawImageCel(im('EGGPIECES'),7,3,Math.min(2,this.board.eggPieces));
       else if(this.slot===0)g.DrawImageCel(im('SMALLSWIM'),-12,-18,Math.floor(this.board.tickCount/2)%10,0);
+      else if(this.slot===1)g.DrawImageCel(im('SCL_BREEDER'),8,3,Math.floor(this.board.tickCount/2)%10);
+      else if(this.slot===9)g.DrawImageCel(im('SCL_ULTRA'),8,3,Math.floor(this.board.tickCount/2)%10);
       else if(this.slot===4)g.DrawImageCel(im('SCL_OSCAR'),8,3,Math.floor(this.board.tickCount/2)%10);
       else if(this.slot===5)g.DrawImageCel(im('FOOD'),9,3,Math.floor(this.board.tickCount/3)%10,3);
       else if(this.slot===6)g.DrawImageCel(im('SCL_STARCATCHER'),8,3,Math.floor(this.board.tickCount/2)%10);
@@ -31,7 +34,7 @@ class ShopButton extends ButtonWidget{
         g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+9);
       }
     }
-    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?'$'+this.board.eggPrice:this.slot===0?'$100':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
+    const f=this.resources.GetFontThrow('FONT_TINY'),label=this.slot===11?'$'+this.board.eggPrice:this.slot===0?'$100':this.slot===1?'$200':this.slot===9?'$10000':this.slot===2?(this.board.foodType>=2?'MAX':'$200'):this.slot===4?'$1000':this.slot===5?(this.board.potionArmed?'READY':'$250'):this.slot===6||this.slot===7?'$750':this.slot===8?'$2000':this.slot===10?(this.board.weaponLevel>=12?'MAX':'$'+this.board.weaponPrice):(this.board.foodLimit>=9?'MAX':'$300');
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));
     g.DrawString(label,Math.trunc((58-f.StringWidth(label))/2),f.GetAscent()+45);
     if(this.unlockTicks>0&&this.unlockTicks<7)g.DrawImageCel(im('HATCHANIMATION'),0,0,Math.floor((6-this.unlockTicks)/2));
@@ -44,7 +47,7 @@ export class Board extends Widget implements ButtonListener{
   private slots=new Map<number,ShopButton>();
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3=1){
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4=1){
     super();this.Resize(0,0,640,480);this.model=new Tank1Model(random,level,pets,tank);
     const b=new ButtonWidget(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
     b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
@@ -54,7 +57,7 @@ export class Board extends Widget implements ButtonListener{
   override Update(){
     if(!this.mIsDown)this.model.pointerUp();
     this.model.tick();
-    for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[4,this.model.oscarUnlocked],[5,this.model.potionUnlocked],[6,this.model.pentaUnlocked],[7,this.model.grubberUnlocked],[8,this.model.gekkoUnlocked],[10,this.model.weaponUnlocked],[11,this.model.eggUnlocked]] as const){
+    for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[1,this.model.breederUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[4,this.model.oscarUnlocked],[5,this.model.potionUnlocked],[6,this.model.pentaUnlocked],[7,this.model.grubberUnlocked],[8,this.model.gekkoUnlocked],[9,this.model.ultraUnlocked],[10,this.model.weaponUnlocked],[11,this.model.eggUnlocked]] as const){
       if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);}
     }
     this.flush();this.MarkDirty();
@@ -65,6 +68,8 @@ export class Board extends Widget implements ButtonListener{
   ButtonPress(id:number):void{
     this.model.sound('BUTTONCLICK');
     if(id===0)this.model.buyGuppy();
+    else if(id===1)this.model.buyBreeder();
+    else if(id===9)this.model.buyUltra();
     else if(id===11)this.model.buyEgg();
     else if(id===2)this.model.buyFoodQuality();
     else if(id===3)this.model.buyFoodQuantity();
@@ -122,6 +127,14 @@ export class Board extends Widget implements ButtonListener{
         g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(im('SPARKS'),Math.trunc(coin.x)+10,Math.trunc(coin.y)-10,coin.frame%5);
       }else g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.row);g.PopState();
     }
+    for(const f of m.breeders){
+      const row=f.hungryVisible&&!f.turn&&f.eat>0?f.size+9:f.row;
+      g.DrawImageMirror(im(f.hungryVisible?'HUNGRYBREEDER':'BREEDER'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*80,row*80,80,80),f.mirror);
+    }
+    for(const f of m.ultras){
+      g.PushState();if(f.hungryVisible){g.SetColorizeImages(true);g.SetColor(new Color(0xfad75f));}
+      g.DrawImageMirror(im('ULTRA'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*160,f.row*160,160,160),f.mirror);g.PopState();
+    }
     for(const f of m.pentas)g.DrawImageCel(im('STARCATCHER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.hungryVisible?1:0);
     for(const f of m.grubbers)g.DrawImageCel(im('GRUBBER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.row);
     for(const f of m.gekkos)g.DrawImageMirror(im('GEKKO'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*80,f.row*80,80,80),f.mirror);
@@ -148,7 +161,28 @@ export class Board extends Widget implements ButtonListener{
         g.SetColor(new Color(255,255,0,Math.trunc(Math.abs(p.light)*255)));g.DrawImageMirror(im('GUMBOLIGHT'),x,y,src,p.mirror);g.PopState();}
     }
     if(m.blip){const p=m.blip;g.DrawImageMirror(im('BLIP'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    if(m.rhubarb){const p=m.rhubarb;g.DrawImageCel(im('RHUBARB'),Math.trunc(p.x),p.y,p.frame,p.row);}
+    if(m.nimbus){const p=m.nimbus;g.DrawImageMirror(im('NIMBUS'),Math.trunc(p.x),p.y,new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     for(const a of m.aliens){
+      if(a instanceof Bilaterus){
+        const drawHead=(h:typeof a.active)=>{
+          g.PushState();if(h.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
+          g.DrawImageMirror(im('BILATERUS'),Math.trunc(h.x),Math.trunc(h.y),new Rect(h.frame*80,(h.kind===1?2:5)*80,80,80),h.vx>0);g.PopState();
+        };
+        if(a.passive)drawHead(a.passive);
+        if(!a.spawn)for(let i=a.bones.length-1;i>=0;i--){
+          const b=a.bones[i],prev=i===0?a.active:a.bones[i-1],dx=b.x-prev.x;
+          const frame=dx>-30&&dx<36?5-Math.trunc(dx/6):0;
+          g.DrawImageCel(im('BILATERUS'),Math.trunc(b.x),Math.trunc(b.y),frame,6+i%2);
+        }
+        drawHead(a.active);
+        if(m.blip){
+          const bar=im('HEALTHBAR'),w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/100)));
+          const x=Math.trunc(a.x)-20,y=Math.trunc(a.y)+77;
+          if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);
+        }
+        continue;
+      }
       g.PushState();
       if(a.spawn){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round((15-a.spawn)*255/15)));}
       else if(a.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
@@ -163,7 +197,7 @@ export class Board extends Widget implements ButtonListener{
     for(const missile of m.missiles){
       const f=missile.target,cross=im('CROSSHAIR');
       if(!f.dead){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
-        g.DrawImageCel(cross,Math.trunc(f.x+40-cross.GetCelWidth()/2),Math.trunc(f.y+40-cross.GetCelHeight()/2),Math.floor(m.tickCount/4)%5);g.PopState();}
+        g.DrawImageCel(cross,Math.trunc(f.x+f.halfSize-cross.GetCelWidth()/2),Math.trunc(f.y+f.halfSize-cross.GetCelHeight()/2),Math.floor(m.tickCount/4)%5);g.PopState();}
       if(missile instanceof EnergyBall){
         g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
         g.SetColor(missile.reflected?new Color(175,175,50):new Color(100,100,255,55));
@@ -188,8 +222,8 @@ export class Board extends Widget implements ButtonListener{
     if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
       const x=92+Math.trunc((460-outline.StringWidth(m.message))/2),y=448+outline.GetAscent();
-      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED')?0x641414:0x004b00));g.DrawString(m.message,x,y);
-      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED')?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
+      g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(m.message,x,y);
+      g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0xff3232:0xb4fa5a));g.DrawString(m.message,x,y);
     }
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));

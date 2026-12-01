@@ -98,3 +98,6 @@ tags.
 Next: Tank 4, breeder and ultravore economy, Bilaterus and combined
 invasions, Rhubarb and subsequent pets, then Tank 5/Cyrax. Overhaul remains
 a separate future project.
+
+## v0.9.0 follow-up
+Tank 4-1 is now playable; the path continues through 4-2 and the Amp hatch. See tank-4-core.md for v0.9.0.

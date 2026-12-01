@@ -16,7 +16,9 @@ const INFO=[
  ['SEYMOUR','Seymour',"SEYMOUR's presence makes all",'coins and diamonds drift','at a slower rate.'],
  ['SHRAPNEL','Shrapnel','SHRAPNEL drops bombs that','blow up fish on contact but','give lots of cash when clicked.'],
  ['GUMBO','Gumbo','GUMBO attracts guppies using','the lantern on his head,','luring them away from aliens.'],
- ['BLIP','Blip','BLIP provides you with info','that helps you better combat','aliens and keep your fish fed.']
+ ['BLIP','Blip','BLIP provides you with info','that helps you better combat','aliens and keep your fish fed.'],
+ ['RHUBARB','Rhubarb','RHUBARB snaps his claws at','fish, keeping them off the','bottom of your tank.'],
+ ['NIMBUS','Nimbus','NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.']
 ] as const;
 export function petPosition(id:number):[number,number]{
   if(id<0||id>=24)throw Error('Invalid pet ID');

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// WinFish/HatchScreen.cpp: classic first fifteen pets animation and text.
+// WinFish/HatchScreen.cpp: classic first seventeen pets animation and text.
 import {Widget,DialogButton,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
 const PETS=[
  {image:'STINKY',y:100,title:'STINKY the Snail',description:['STINKY roams around the','bottom of your tank, catching','any coins you may have missed.']},
@@ -16,12 +16,14 @@ const PETS=[
  {image:'SHRAPNEL',y:90,title:'SHRAPNEL the Robot Fish',description:['SHRAPNEL drops bombs that','blow up fish on contact but','give lots of cash when clicked.']},
  {image:'GUMBO',y:90,title:'GUMBO the Angler',description:['GUMBO attracts guppies using','the lantern on his head,','luring them away from aliens.']},
  {image:'BLIP',y:90,title:'BLIP the Porpoise',description:['BLIP provides you with info','that helps you better combat','aliens and keep your fish fed.']},
- {image:'RHUBARB',y:100,title:'RHUBARB the Hermit Crab',description:['RHUBARB snaps his claws at','fish, keeping them off the','bottom of your tank.']}
+ {image:'RHUBARB',y:100,title:'RHUBARB the Hermit Crab',description:['RHUBARB snaps his claws at','fish, keeping them off the','bottom of your tank.']},
+ {image:'NIMBUS',y:90,title:'NIMBUS the Manta Ray',description:['NIMBUS tosses any coins or','food he catches back up','toward the top of the tank.']},
+ {image:'AMP',y:100,title:'AMP the Electric Eel',description:['AMP can electrocute your','entire tank, killing your fish','and turning them into diamonds.']}
 ] as const;
 export class HatchScreen extends Widget implements ButtonListener{
   ticks=0;private shakeX=0;private shakeY=0;
   readonly continueButton:DialogButton;
-  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14,
+  constructor(private readonly resources:ResourceManager,readonly petId:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16,
     private readonly saved:boolean,private readonly next:()=>void,private readonly menu:()=>void,
     private readonly sound:(name:string)=>void,private readonly random:()=>number=Math.random){
     super();this.Resize(0,0,640,480);
@@ -58,7 +60,8 @@ export class HatchScreen extends Widget implements ButtonListener{
       let frame=Math.floor(t%20/2);
       if(this.petId===5||this.petId===7)frame=Math.floor(t%40/4);
       if(this.petId===1||this.petId===6){frame=t%20;if(frame>9)frame=19-frame;}
-      g.DrawImage(this.im(p.image),278,p.y,new Rect(frame*80,0,80,80));
+      if(this.petId===16)g.DrawImage(this.im(p.image),236,p.y,new Rect(frame*160,0,160,60));
+      else g.DrawImage(this.im(p.image),278,p.y,new Rect(frame*80,0,80,80));
       g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE'));g.SetColor(new Color(0xffc800));
       g.DrawString(p.title,Math.trunc((650-g.GetFont()!.StringWidth(p.title))/2)-3,260);
     }

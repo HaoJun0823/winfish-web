@@ -6,3 +6,14 @@ reference/
 *.zip
 *.log
 .DS_Store
+
+# Native packaging (generated web trees and outputs)
+/packaging/windows/web/
+/packaging/windows/release/
+/packaging/android/.gradle/
+/packaging/android/app/build/
+/packaging/android/app/src/main/assets/web/
+/packaging/android/local.properties
+/release/
+*.jks
+*.keystore

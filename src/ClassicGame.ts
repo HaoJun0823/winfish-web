@@ -36,6 +36,7 @@ export interface ClassicGameOptions{
   playerName?:string;
   persistRuns?:boolean;
   openProject?:()=>void;
+  cursorAvailable?:()=>boolean;
   language?:Locale;
   playSample?:(id:number,options?:SampleOptions)=>void;
   stopSampleGroup?:(group:string)=>void;
@@ -71,7 +72,7 @@ export class ClassicGame extends WinFishApp{
   private board:Board|null=null;
   private virtual:VirtualTankModel|null=null;
   private observing=false;
-  private backgrounded=false;private observationSound=true;
+  private backgrounded=false;private hostSettingsOpen=false;private observationSound=true;
   private musicCue:ClassicMusicName|null|undefined;private audioPaused:boolean|undefined;private musicPaused:boolean|undefined;private gameAudioPaused=false;
   private booting=false;private booted=false;
   private lastRunSave=-1;
@@ -89,6 +90,10 @@ export class ClassicGame extends WinFishApp{
   ApplySettings(patch:Partial<ClassicSettings>){
     const settings=validateClassicSettings({...this.GetSettings(),...patch});this.profile.settings=settings;
     this.options.onSettings?.({...settings});this.saveCheckpoint();this.syncAudio();
+  }
+  SetHostSettingsOpen(open:boolean){
+    if(this.hostSettingsOpen===open)return;this.hostSettingsOpen=open;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();
+    if(open&&this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   SetBackgrounded(hidden:boolean){
     if(this.backgrounded===hidden)return;this.backgrounded=hidden;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();if(hidden&&this.options.persistRuns)this.SaveCurrentCheckpoint();
@@ -114,7 +119,7 @@ export class ClassicGame extends WinFishApp{
     const musicPaused=paused;
     if(paused!==this.audioPaused){this.audioPaused=paused;this.options.onAudioPause?.(paused);}
     if(musicPaused!==this.musicPaused){this.musicPaused=musicPaused;this.options.onMusicPause?.(musicPaused);}
-    const gamePaused=backgroundPause||boardPaused||virtualPaused||this.modal instanceof OptionsDialog;
+    const gamePaused=this.hostSettingsOpen||backgroundPause||boardPaused||virtualPaused||this.modal instanceof OptionsDialog;
     if(gamePaused&&!this.gameAudioPaused){this.options.stopSamples?.();this.stopFishVoices();}this.gameAudioPaused=gamePaused;
     let cue:ClassicMusicName|null=null;
     if(current instanceof TitleScreen)cue='tank4';
@@ -130,7 +135,7 @@ export class ClassicGame extends WinFishApp{
     if(cue!==this.musicCue){this.musicCue=cue;this.options.onMusic?.(cue);}
   }
   override UpdateFrame(){
-    if(this.backgrounded&&this.GetSettings().pauseOnBlur)return;
+    if(this.hostSettingsOpen||this.backgrounded&&this.GetSettings().pauseOnBlur)return;
     super.UpdateFrame();this.syncAudio();
     if(this.options.persistRuns){const model=this.activeRun();if(model&&model.tickCount!==this.lastRunSave&&model.tickCount%180===0)this.SaveCurrentCheckpoint();}
   }
@@ -144,7 +149,7 @@ export class ClassicGame extends WinFishApp{
       if(fromPause&&board){this.showTankMenu();}
       else{if(board)board.model.setPaused(wasPaused);if(virtual)virtual.paused=wasVirtualPaused;}
       this.syncAudio();
-    },this.options.toggleFullscreen);
+    },this.options.toggleFullscreen,this.options.cursorAvailable?.()??true);
     this.mWidgetManager.AddWidget(this.modal);this.syncAudio();return true;
   }
   private status(message:string){this.options.onStatus?.(lt(this.resources,message));}

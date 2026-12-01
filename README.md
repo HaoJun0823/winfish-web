@@ -5,7 +5,7 @@ and timing audit. It depends on the separate `poplib-web` repository.
 
 ## Provenance and upstream
 
-- **This archive:** `winfish-web` v0.23.0, development continuation of the uploaded local checkout; project at
+- **This archive:** `winfish-web` v0.24.0, development continuation of the uploaded local checkout; project at
   https://github.com/HaoJun0823/winfish-web.
 - **Upstream reference:** [Vindirect/WinFish](https://github.com/Vindirect/WinFish) —
   the reverse-engineered WinFish source used as the interface and timing audit
@@ -299,3 +299,16 @@ See [local browser smoke test (Chinese)](docs/browser-smoke-test.zh-CN.md).
 ## v0.23.0 — First browser feedback
 
 See [feedback implementation (Chinese)](docs/feedback-20261202.zh-CN.md) and [native bug audit, no fixes](docs/native-bug-audit.zh-CN.md). The user-provided direct libopenmpt WASM path remains the default for local MO3 music. The launcher supports directory-handle memory where authorized by the browser. English bitmap text is retained; Unicode names are supported through the shared fallback font. This is an engineering release, not a claim of exact native parity.
+
+
+## v0.24.0 — Display, mobile layout and native clients
+
+The launcher offers a local ZIP import, optional animated aquarium
+background, four presentation modes (smooth, nearest, Scale2x and
+adaptive sharpening), grouped display settings, fullscreen shortcuts
+and touch secondary action. Game logic remains 640x480. The new native
+packaging project builds an unsigned Windows x64 portable EXE and an
+Android APK in GitHub Actions. A release tag creates a draft release
+with matching source; no original game assets are shipped. See
+[display/mobile and CI guide (Chinese)](docs/client-packaging.zh-CN.md)
+for local commands, signing configuration, limitations and acceptance.

@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+def gameVersion = new groovy.json.JsonSlurper().parse(file('../../../package.json')).version
+def versionParts = gameVersion.tokenize('.').collect { it.toInteger() }
+def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+def keyPass = System.getenv('ANDROID_KEY_PASSWORD')
+def storePass = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+def aliasName = System.getenv('ANDROID_KEY_ALIAS')
+def releaseReady = keystorePath && keyPass && storePass && aliasName
+android {
+ namespace 'io.github.haojun0823.winfishweb'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'io.github.haojun0823.winfishweb'
+  minSdk 26
+  targetSdk 35
+  versionCode versionParts[0]*1000000+versionParts[1]*1000+versionParts[2]
+  versionName gameVersion
+ }
+ compileOptions {
+  sourceCompatibility JavaVersion.VERSION_17
+  targetCompatibility JavaVersion.VERSION_17
+ }
+ signingConfigs {
+  if (releaseReady) {
+   release {
+    storeFile file(keystorePath)
+    storePassword storePass
+    keyAlias aliasName
+    keyPassword keyPass
+   }
+  }
+ }
+ buildTypes {
+  release {
+   minifyEnabled false
+   if (releaseReady) signingConfig signingConfigs.release
+  }
+ }
+ androidResources {
+  noCompress += ['wasm']
+ }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

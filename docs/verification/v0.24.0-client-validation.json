@@ -1,0 +1,44 @@
+{
+  "version": "0.24.0",
+  "frameworkTests": {
+    "passed": 41,
+    "total": 41
+  },
+  "gameTests": {
+    "passed": 264,
+    "total": 264,
+    "added": 13
+  },
+  "localeKeysPerLanguage": 846,
+  "originalZip": {
+    "importedFiles": 602,
+    "uncompressedBytes": 8428398,
+    "auditedFiles": 599,
+    "missing": [],
+    "mo3": 3,
+    "executables": 0
+  },
+  "cumulativeResourceAudit": {
+    "baseline": "v0.23.0",
+    "changedEvidenceKeys": [],
+    "definitions": 326,
+    "snapshotRoundTrips": 1277,
+    "auFilesDecoded": 15
+  },
+  "staticValidation": {
+    "ciYaml": "passed",
+    "androidXml": "passed",
+    "hostJsSyntax": "passed",
+    "windowsIcon": "passed",
+    "localeDomKeys": "passed",
+    "stagingSyntheticFixture": "passed"
+  },
+  "limitations": [
+    "Chromium sandbox initialization failed",
+    "WebGL2 shader compile and real output not verified",
+    "Electron dependencies not installed and actual EXE not built",
+    "Android SDK and Gradle not installed and actual APK not built",
+    "Windows wrapper transitive lockfile pending first network-enabled CI run",
+    "Android real-device behavior and signing pending"
+  ]
+}

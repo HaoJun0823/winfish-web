@@ -1,3 +1,5 @@
+import * as displayHelpers from '../examples/classic/display.mjs';
+import {readGameZip} from '../examples/classic/zip-assets.mjs';
 import * as localAssets from '../examples/classic/local-assets.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,12 +12,12 @@ function fixture(){
  const storage={get length(){return map.size;},key:i=>[...map.keys()][i]??null,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
  const element=id=>{
   if(!elements.has(id))elements.set(id,{id,handlers:{},value:id==='name'?'Player':'',files:[],disabled:true,textContent:'',
-   addEventListener(event,fn){this.handlers[event]=fn;},replaceChildren(){this.children=[];},appendChild(v){(this.children??=[]).push(v);},open:false,showModal(){this.open=true;},close(){this.open=false;},focus(){},select(){},
+   addEventListener(event,fn){this.handlers[event]=fn;},setAttribute(k,v){this[k]=v;},replaceChildren(){this.children=[];},appendChild(v){(this.children??=[]).push(v);},open:false,showModal(){this.open=true;},close(){this.open=false;},focus(){},select(){},
    async dispatch(event){return this.handlers[event]?.({target:this,preventDefault(){}});}});
   return elements.get(id);
  };
  const document={handlers:{},fullscreenElement:null,getElementById:element,addEventListener(event,fn){this.handlers[event]=fn;},createElement:()=>({click(){download.name=this.download;download.url=this.href;}}),async exitFullscreen(){this.fullscreenElement=null;this.handlers.fullscreenchange?.();}};
- const context=vm.createContext({...localAssets,cleanDisplayName,PROJECT_VERSION,PROJECT_URL,document,
+ const context=vm.createContext({...localAssets,...displayHelpers,readGameZip,PageAquarium:class{set(){} setSuspended(){} schedule(){} dispose(){} async load(){}},cleanDisplayName,PROJECT_VERSION,PROJECT_URL,document,
    window:{localStorage:storage,addEventListener(){},confirm:()=>true},localStorage:storage,
    exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings,loadProfile,saveProfile,Blob,
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
@@ -77,7 +79,7 @@ test('Observation browser controls enter, request fullscreen and exit without a 
  context.stub={BeginObservation(o){calls.push(['begin',o]);this.active=true;vm.runInContext("screenChanged('virtual-observe')",context);return true;},EndObservation(){calls.push(['end']);this.active=false;vm.runInContext("screenChanged('virtual-tank')",context);return true;},IsObserving(){return this.active;}};
  vm.runInContext("game=stub;screenChanged('virtual-tank')",context);
  element('observe-rotate').checked=true;element('observe-dim').checked=true;element('observe-shells').checked=false;element('observe-sound').checked=false;
- element('game').requestFullscreen=async()=>{calls.push(['fullscreen']);document.fullscreenElement=element('game');};
+ element('game-shell').requestFullscreen=async()=>{calls.push(['fullscreen']);document.fullscreenElement=element('game-shell');};
  await element('observe-start').dispatch('click');assert.equal(calls[0][0],'begin');assert.equal(calls[0][1].sound,false);assert.equal(calls[1][0],'fullscreen');
  assert.equal(element('observe-start').disabled,true);assert.equal(element('observe-stop').disabled,false);
  document.fullscreenElement=null;document.handlers.fullscreenchange();assert.equal(calls.at(-1)[0],'end');
@@ -146,4 +148,47 @@ test('Fish name dialog accepts Chinese and rejects control characters without cl
  assert.equal(element('fish-name-dialog').open,true);assert.equal(results.length,0);
  element('fish-name-input').value='小金魚';await element('fish-name-form').dispatch('submit');
  assert.deepEqual(results,['小金魚']);assert.equal(element('fish-name-dialog').open,false);
+});
+
+test('Display controls persist per device, restore sliders, and leave player checkpoint untouched',async()=>{
+ const {element,storage,context}=fixture();
+ const p={...newProfile('Player'),shells:425};saveProfile(p,storage);
+ const before=storage.getItem('winfish-web:classic:v1:Player');
+ await element('settings-toggle').dispatch('click');assert.equal(element('display-dialog').open,true);
+ element('display-filter').value='scale2x';await element('display-filter').dispatch('change');
+ assert.equal(displayHelpers.readDisplay(storage).filter,'scale2x');assert.equal(element('display-sharpness').disabled,true);
+ element('display-filter').value='sharp';await element('display-filter').dispatch('change');
+ element('display-sharpness').value='75';await element('display-sharpness').dispatch('change');
+ assert.equal(displayHelpers.readDisplay(storage).strength,.75);
+ element('page-background').checked=false;await element('page-background').dispatch('change');
+ assert.equal(displayHelpers.readDisplay(storage).background,false);assert.equal(element('page-motion').disabled,true);
+ assert.equal(storage.getItem('winfish-web:classic:v1:Player'),before);
+ await element('display-close').dispatch('click');assert.equal(element('display-dialog').open,false);
+});
+test('Host settings pause and resume the current game without overwriting its mode; Alt+Enter targets the game shell',async()=>{
+ const {element,context,document}=fixture(),calls=[];
+ context.stub={profile:newProfile('Player'),GetSettings:defaultClassicSettings,IsObserving:()=>false,SetHostSettingsOpen(v){calls.push(['modal',v]);}};
+ vm.runInContext('game=stub',context);
+ await element('display-settings-button').dispatch('click');assert.deepEqual(calls,[['modal',true]]);
+ await element('display-close').dispatch('click');assert.deepEqual(calls,[['modal',true],['modal',false]]);
+ element('game-shell').requestFullscreen=async()=>{document.fullscreenElement=element('game-shell');calls.push(['fullscreen']);};
+ let prevented=false;document.handlers.keydown({key:'Enter',altKey:true,preventDefault(){prevented=true;}});
+ assert.equal(prevented,true);assert.equal(document.fullscreenElement,element('game-shell'));
+ document.handlers.keydown({key:'F11',target:{tagName:'INPUT'},preventDefault(){throw Error('input captured');}});
+ assert.equal(document.fullscreenElement,element('game-shell'));
+ await element('fullscreen-button').dispatch('click');assert.equal(document.fullscreenElement,null);
+});
+test('Touch secondary mode and Android native export use explicit user actions',async()=>{
+ const {element,context,storage}=fixture(),exports=[];
+ vm.runInContext('touchMode=true;syncTouchControls()',context);
+ assert.equal(element('cursor-setting-row').hidden,true);assert.equal(element('touch-action').hidden,false);
+ await element('touch-action').dispatch('click');assert.equal(element('touch-action')['aria-pressed'],'true');
+ await element('touch-action').dispatch('click');assert.equal(element('touch-action')['aria-pressed'],'false');
+ saveProfile(newProfile('Player'),storage);
+ context.bridge={saveBackup(name,json){exports.push({name,json});}};
+ vm.runInContext('window.WinFishNative=bridge',context);
+ await element('export-save').dispatch('click');
+ assert.equal(exports.length,1);assert.equal(exports[0].name,'winfish-Player-save.json');
+ assert.equal(parseBackup(exports[0].json).profile.name,'Player');
+ assert.match(element('data-status').textContent,/Choose where to save/);
 });

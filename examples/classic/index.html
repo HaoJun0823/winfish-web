@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WinFish Web — Classic port</title>
 <style>
 :root{color-scheme:dark;font:15px/1.5 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:#edf8f9;background:#081f31}
@@ -38,23 +38,82 @@ button:disabled{opacity:.45;cursor:default}#boot{background:linear-gradient(#ffe
 #fish-name-error{color:#ffd2b9}
 footer{font-size:12px;color:#98b6c4;border-top:1px solid #365866;margin-top:22px;padding-top:14px}
 @media(max-width:620px){.launch{grid-template-columns:1fr}body{padding:16px 12px}header nav{font-size:13px}}
+
+#page-aquarium{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:#0c3249}
+#page-aquarium canvas{width:100%;height:100%;object-fit:cover;display:block;opacity:.72}
+body{isolation:isolate;background:transparent;padding-top:max(20px,env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#081f3199,#081f31aa);z-index:-1;pointer-events:none}
+.brand-mark{background:#173d54;border:1px solid #5b8c98;overflow:hidden}
+header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px solid #456e7c}
+.fineprint{font-size:12px;color:#b3cbd2;line-height:1.5}
+#game-shell{width:100%;margin:16px auto;max-width:960px}
+.game-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;padding:6px;background:#0c283cce;border:1px solid #466b7c;border-radius:12px}
+.game-toolbar button{min-height:42px;padding:7px 11px;font-size:13px;flex:0 1 auto}
+#touch-action[aria-pressed="true"]{background:#f1cd86;color:#183447;border-color:#f9df9a}
+#game{position:relative;display:grid;place-items:center;width:100%;max-width:none;aspect-ratio:4/3;margin:10px 0;background:#000;overflow:hidden}
+#game canvas.game-source{position:absolute;display:block;width:100%;height:100%;inset:0;object-fit:fill;touch-action:none}
+#game canvas.game-effect{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#game-shell.expanded{position:fixed;inset:0;z-index:100;overflow:hidden}#game-shell:is(:fullscreen,.expanded){margin:0;max-width:none;width:100vw;height:100dvh;background:#071723;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#game-shell:is(:fullscreen,.expanded) .game-toolbar{flex:0 0 auto;max-width:100%;border:0;background:transparent}
+#game-shell:is(:fullscreen,.expanded) #game{flex:0 0 auto;width:min(100vw,calc((100dvh - 100px)*4/3));height:auto;margin:2px 0;border:0;border-radius:0;aspect-ratio:4/3}
+#game-shell:is(:fullscreen,.expanded) #audio-status{display:none}
+#game-shell:is(:fullscreen,.expanded) .game-toolbar button{min-height:34px;padding:5px 9px}
+#display-dialog{width:min(94vw,760px);max-height:90dvh;overflow-y:auto;background:#102e43;color:#edf8f9;border:1px solid #80a8b2;border-radius:18px;padding:clamp(16px,3vw,25px);box-shadow:0 20px 80px #00111ecc}
+#display-dialog::backdrop{background:#00111ebd;backdrop-filter:blur(3px)}
+.settings-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
+.settings-heading h2{margin:0;font-size:25px}
+.settings-heading button{background:#f0cb80;color:#173649;min-width:85px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.settings-group{padding:15px;background:#0a2537;border:1px solid #426777;border-radius:12px;min-width:0}
+.settings-group h3{font-size:13px;letter-spacing:.04em;margin-bottom:13px;color:#a7d5dc}
+.settings-group .group-spacer{margin-top:22px}
+.settings-wide{grid-column:1/-1}
+.range-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.range-label output{font-variant-numeric:tabular-nums;color:#f0cb80}
+.settings-group input[type=range]{width:100%;accent-color:#edc47d;margin:5px 0 14px;min-height:28px}
+.setting-check{display:flex;gap:9px;align-items:center;min-height:38px;font-weight:500}
+.setting-check input{width:19px;height:19px;accent-color:#efc47d;flex:none}
+@media(max-width:620px){.settings-grid{grid-template-columns:1fr}.settings-wide{grid-column:auto}
+ header{padding:8px 10px}.brand{gap:8px}.brand-mark{width:38px;height:38px}.brand-mark img{width:36px;height:36px}h1{font-size:19px}
+ .launch{gap:10px;margin:14px 0}#setup{margin:12px 0;padding:14px}.panel{padding:12px}
+ button,input[type=text],input[type=number],select{min-height:44px;font-size:16px}
+ .game-toolbar{gap:5px;justify-content:space-evenly}.game-toolbar button{font-size:12px;min-height:42px}
+ #game-shell{margin:8px auto}#game{margin:4px 0;border-radius:6px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body.playing{padding:0;max-width:none;min-height:100dvh}
+ body.playing header,body.playing footer,body.playing #status,body.playing #audio-status{display:none}
+ body.playing #game-shell{display:flex;flex-direction:row;align-items:center;justify-content:center;max-width:none;margin:0;height:100dvh;gap:5px}
+ body.playing #game{height:min(100dvh,calc((100vw - 104px)*3/4));width:auto;flex:0 0 auto;margin:0;border:0;border-radius:0;aspect-ratio:4/3}
+ body.playing .game-toolbar{width:94px;flex:0 0 94px;flex-direction:column;padding:3px;gap:3px;max-height:100dvh;overflow:auto}
+ body.playing .game-toolbar button{width:100%;min-height:35px;font-size:12px;padding:5px 3px}
+ body.playing #game-shell:is(:fullscreen,.expanded){flex-direction:row}
+ body.playing #game-shell:is(:fullscreen,.expanded) #game{height:min(100dvh,calc((100vw - 104px)*3/4));width:auto}
+}
+@media(pointer:coarse){button,select{min-height:44px}.game-toolbar button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
 </style>
 <script type="importmap">{"imports":{"poplib-web":"/framework/index.js","pixi.js":"/vendor/pixi.mjs"}}</script>
 </head>
 <body>
-<header><div class="brand"><div class="brand-mark" aria-hidden="true">W</div><div><h1>WinFish Web</h1><div class="meta"><span id="project-version">v0.23.0</span> · AGPL-3.0</div></div></div><nav><a href="https://github.com/HaoJun0823/winfish-web" target="_blank" rel="noopener noreferrer">GitHub</a><button id="settings-toggle" type="button" data-i18n="Options">Options</button></nav></header>
+<div id="page-aquarium" hidden aria-hidden="true"></div>
+<header><div class="brand"><div class="brand-mark" aria-hidden="true"><img src="/examples/classic/fish-mark.svg" alt="" width="42" height="42"></div><div><h1>WinFish Web</h1><div class="meta"><span id="project-version">v0.23.0</span> · AGPL-3.0</div></div></div><nav><a href="https://github.com/HaoJun0823/winfish-web" data-project-link target="_blank" rel="noopener noreferrer">GitHub</a><button id="settings-toggle" type="button" data-i18n="Options">Options</button></nav></header>
 <section id="setup">
-<h2 data-i18n="Your aquarium awaits">Your aquarium awaits</h2>
-<p data-i18n="Classic gameplay, lovingly preserved for the web.">Classic gameplay, lovingly preserved for the web.</p>
+<h2 data-i18n="Start game">Start game</h2>
+<p data-i18n="Select your game files and a player to begin.">Select your game files and a player to begin.</p>
 <div class="launch"><div class="panel"><h3 data-i18n="Game data">Game data</h3>
 <label for="language" data-i18n="Language">Language</label>
 <select id="language" style="font:inherit;max-width:100%" aria-label="Language" data-i18n-aria-label="Language">
 <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option>
 </select>
 <p data-i18n="Language change saves your current game and returns to setup.">Language change saves your current game and returns to setup.</p>
-<label for="folder" data-i18n="Select your extracted game installation folder">Select your extracted game installation folder</label>
+<label id="folder-label" for="folder" data-i18n="Select your extracted game installation folder">Select your extracted game installation folder</label>
 <div class="actions"><button id="pick-folder" type="button" data-i18n="Choose game folder">Choose game folder</button><button id="reuse-folder" type="button" data-i18n="Use last game folder">Use last game folder</button></div>
 <input type="file" id="folder" webkitdirectory multiple>
+<label for="zip-file" data-i18n="Or import a local game ZIP">Or import a local game ZIP</label>
+<input type="file" id="zip-file" accept=".zip,application/zip">
+<p class="fineprint" data-i18n="On phones, choose a ZIP containing your original game files.">On phones, choose a ZIP containing your original game files.</p>
 <p id="folder-status" role="status"></p><p data-i18n="Local game data stays on your device.">Local game data stays on your device.</p></div>
 <div class="panel"><h3 data-i18n="Players &amp; saves">Players &amp; saves</h3>
 <label for="profile-list" data-i18n="Local players">Local players</label>
@@ -98,6 +157,38 @@ footer{font-size:12px;color:#98b6c4;border-top:1px solid #365866;margin-top:22px
 </details><p id="data-status" role="status"></p>
 </details>
 </section>
+<dialog id="display-dialog" aria-labelledby="display-title">
+<div class="settings-heading"><h2 id="display-title" data-i18n="Settings">Settings</h2><button type="button" id="display-close" data-i18n="Done">Done</button></div>
+<div class="settings-grid">
+<section class="settings-group"><h3 data-i18n="Display">Display</h3>
+<label for="display-filter" data-i18n="Scaling filter">Scaling filter</label>
+<select id="display-filter">
+<option value="smooth" data-i18n="Smooth (default)">Smooth (default)</option>
+<option value="nearest" data-i18n="Nearest-neighbor">Nearest-neighbor</option>
+<option value="scale2x" data-i18n="Scale2x (edge-aware)">Scale2x (edge-aware)</option>
+<option value="sharp" data-i18n="Adaptive sharpening">Adaptive sharpening</option></select>
+<label class="range-label" for="display-sharpness"><span data-i18n="Sharpness">Sharpness</span><output id="sharpness-value">55%</output></label>
+<input type="range" id="display-sharpness" min="0" max="100" step="5" value="55">
+<label class="setting-check"><input type="checkbox" id="page-background" checked><span data-i18n="Aquarium page background">Aquarium page background</span></label>
+<label class="setting-check"><input type="checkbox" id="page-motion" checked><span data-i18n="Swimming fish and bubbles">Swimming fish and bubbles</span></label>
+<p class="fineprint" data-i18n="Display effects do not change game speed or input coordinates.">Display effects do not change game speed or input coordinates.</p>
+</section>
+<section class="settings-group"><h3 data-i18n="Sound">Sound</h3>
+<label class="range-label" for="settings-music"><span data-i18n="Music">Music</span><output id="settings-music-value">100%</output></label>
+<input id="settings-music" type="range" min="0" max="100" step="1" value="100">
+<label class="range-label" for="settings-sfx"><span data-i18n="Sound FX">Sound FX</span><output id="settings-sfx-value">85%</output></label>
+<input id="settings-sfx" type="range" min="0" max="100" step="1" value="85">
+<h3 class="group-spacer" data-i18n="Input">Input</h3>
+<label class="setting-check" id="cursor-setting-row"><input type="checkbox" id="settings-cursor"><span data-i18n="Custom Cursors">Custom Cursors</span></label>
+<label class="setting-check"><input type="checkbox" id="settings-pause"><span data-i18n="Pause when tab hidden">Pause when tab hidden</span></label>
+<p id="touch-hint" class="fineprint" hidden data-i18n="Touch: tap to play. Use Pet ability then tap Presto to simulate right-click.">Touch: tap to play. Use Pet ability then tap Presto to simulate right-click.</p>
+</section>
+<section class="settings-group settings-wide"><h3 data-i18n="Language">Language</h3>
+<select id="display-language" aria-label="Language"><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select>
+<p class="fineprint" data-i18n="Language change saves your current game and returns to setup.">Language change saves your current game and returns to setup.</p>
+<h3 class="group-spacer" data-i18n="Keyboard shortcuts">Keyboard shortcuts</h3>
+<p class="fineprint" data-i18n="F11 or Alt+Enter: toggle fullscreen. Some browsers reserve F11.">F11 or Alt+Enter: toggle fullscreen. Some browsers reserve F11.</p>
+<p id="display-status" role="status"></p></section></div></dialog>
 <dialog id="fish-name-dialog">
 <form id="fish-name-form" method="dialog">
 <label for="fish-name-input" data-i18n="Choose a name for your fish">Choose a name for your fish</label>
@@ -117,8 +208,15 @@ footer{font-size:12px;color:#98b6c4;border-top:1px solid #365866;margin-top:22px
 <button type="button" id="observe-start" disabled data-i18n="Observe fullscreen">Observe fullscreen</button>
 <button type="button" id="observe-stop" disabled data-i18n="Exit observation">Exit observation</button>
 </section>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="enable-audio" data-i18n="Enable audio">Enable audio</button><button type="button" id="game-settings" disabled data-i18n="Game options">Game options</button></div><p id="audio-status" role="status" data-i18n="Original MO3 music is decoded locally via WASM.">Original MO3 music is decoded locally via WASM.</p>
-<div id="game" hidden></div><p id="status" role="status" data-i18n="Select the folder containing properties/resources.xml.">Select the folder containing properties/resources.xml.</p>
-<footer>WinFish Web · AGPL-3.0 · <a href="https://github.com/HaoJun0823/winfish-web" target="_blank" rel="noopener noreferrer" data-i18n="Source code">Source code</a><br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
+<div id="game-shell" hidden>
+<div class="game-toolbar">
+<button type="button" id="enable-audio" data-i18n="Enable audio">Enable audio</button><button type="button" id="game-settings" disabled data-i18n="Game options">Game options</button>
+<button type="button" id="display-settings-button" data-i18n="Display settings">Display settings</button>
+<button type="button" id="fullscreen-button" data-i18n="Fullscreen">Fullscreen</button>
+<button type="button" id="touch-action" aria-pressed="false" hidden data-i18n="Pet ability">Pet ability</button>
+<button type="button" id="back-setup" data-i18n="Back to setup">Back to setup</button>
+</div><div id="game" hidden></div><p id="audio-status" role="status" data-i18n="Original MO3 music is decoded locally via WASM.">Original MO3 music is decoded locally via WASM.</p>
+</div><p id="status" role="status" data-i18n="Select the folder containing properties/resources.xml.">Select the folder containing properties/resources.xml.</p>
+<footer>WinFish Web · AGPL-3.0 · <a href="https://github.com/HaoJun0823/winfish-web" data-project-link target="_blank" rel="noopener noreferrer" data-i18n="Source code">Source code</a><br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>
 <script type="module" src="/examples/classic/main.mjs"></script>
 </body></html>

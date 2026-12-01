@@ -1,0 +1,192 @@
+name: Build Windows and Android clients
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            poplib-web/package-lock.json
+      - name: Build and test PopLib
+        run: |
+          npm ci --prefix poplib-web
+          npm test --prefix poplib-web
+      - name: Build and test WinFish
+        run: |
+          npm ci
+          npm test
+      - name: Verify source tag
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag and package version disagree" >&2
+            exit 1
+          fi
+      - name: Bundle corresponding source
+        run: python3 scripts/archive-client-source.py release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-source
+          path: release/*-source.zip
+          if-no-files-found: error
+  windows:
+    needs: verify
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            poplib-web/package-lock.json
+      - name: Build shared web app
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix poplib-web
+          npm run build --prefix poplib-web
+          npm ci
+          npm run build
+          npm run stage:client -- packaging/windows/web
+      - name: Package unsigned portable EXE
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $wrapper = node -p "require('./packaging/windows/package.json').version"
+          if ($version -ne $wrapper) { throw "Update Windows wrapper version" }
+          if (Test-Path packaging/windows/package-lock.json) {
+            npm ci --prefix packaging/windows
+          } else {
+            npm install --prefix packaging/windows --no-audit --no-fund
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run package:win --prefix packaging/windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-wrapper-lockfile
+          path: packaging/windows/package-lock.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-windows-x64
+          path: packaging/windows/release/*-portable.exe
+          if-no-files-found: error
+  android:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            poplib-web/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build shared web app
+        run: |
+          npm ci --prefix poplib-web
+          npm run build --prefix poplib-web
+          npm ci
+          npm run build
+          npm run stage:client -- packaging/android/app/src/main/assets/web
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build APK (release if signing is configured)
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p release
+          if [[ -n "$ANDROID_KEYSTORE_B64" || -n "$ANDROID_KEYSTORE_PASSWORD" || -n "$ANDROID_KEY_ALIAS" || -n "$ANDROID_KEY_PASSWORD" ]]; then
+            [[ -n "$ANDROID_KEYSTORE_B64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]] || { echo "All four Android signing secrets are required"; exit 1; }
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/winfish-signing.jks"
+            trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+            python3 -c 'import os,base64,pathlib; pathlib.Path(os.environ["ANDROID_KEYSTORE_PATH"]).write_bytes(base64.b64decode(os.environ["ANDROID_KEYSTORE_B64"],validate=True))'
+            gradle --no-daemon -p packaging/android :app:assembleRelease
+            APK="packaging/android/app/build/outputs/apk/release/app-release.apk"
+            OUTPUT="release/WinFish-Web-$VERSION-release.apk"
+          else
+            gradle --no-daemon -p packaging/android :app:assembleDebug
+            APK="packaging/android/app/build/outputs/apk/debug/app-debug.apk"
+            OUTPUT="release/WinFish-Web-$VERSION-debug.apk"
+          fi
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          cp "$APK" "$OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-android
+          path: release/*.apk
+          if-no-files-found: error
+  draft-release:
+    if: github.ref_type == 'tag'
+    needs: [verify, windows, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: winfish-*
+          merge-multiple: true
+          path: release
+      - name: Create checksums
+        working-directory: release
+        run: sha256sum *.exe *.apk *.zip > SHA256SUMS.txt
+      - name: Attach clients and source to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if [[ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" != true ]]; then
+              echo "Existing published release left unchanged. Download CI artifacts." >&2
+              exit 1
+            fi
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+              --title "WinFish Web $GITHUB_REF_NAME" \
+              --notes "User-supplied original game files required. Windows portable EXE is unsigned; debug APKs are test builds. Includes corresponding source and SHA-256 checksums. Review and test before publishing." \
+              release/*
+          fi

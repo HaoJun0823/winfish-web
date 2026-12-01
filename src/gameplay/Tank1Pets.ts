@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin} from './Tank1Model.js';
-import type {Sylv} from './Level2Entities.js';
+import {Psychosquid,type Sylv} from './Level2Entities.js';
 const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11;
+export type Tank1PetId=0|1|2|3|4|5|6|7|8|9|10|11|12|13;
 export function validatePetSelection(unlocked:readonly number[],chosen:readonly number[]):Tank1PetId[]{
   if(chosen.length>3||new Set(chosen).size!==chosen.length||
-     chosen.some(id=>!Number.isInteger(id)||id<0||id>11||!unlocked.includes(id)))
+     chosen.some(id=>!Number.isInteger(id)||id<0||id>13||!unlocked.includes(id)))
     throw Error('Invalid pet selection');
   return [...chosen] as Tank1PetId[];
 }
@@ -169,5 +169,37 @@ export class Shrapnel extends SwimmingPet{
   tick(rand:(n:number)=>number,battle:boolean,drop:(x:number,y:number)=>void){
     this.age++;this.wander(rand);this.move();
     if(!battle&&++this.bombTicks>=this.interval){this.bombTicks=0;drop(this.x+15,this.y+10);}
+  }
+}
+
+// FishTypePet.cpp:720–724,924–936,1136–1163,1586–1597.
+export class Gumbo extends SwimmingPet{
+  battle=false;light=0;
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number,aliens:readonly Sylv[]){
+    this.age++;this.battle=aliens.length>0;
+    const enemies=aliens.filter(a=>!(a instanceof Psychosquid&&a.healing));
+    if(enemies.length){
+      const d=(a:Sylv)=>(this.x+40-a.x-80)**2+(this.y+40-a.y-80)**2;
+      const a=enemies.reduce((a,b)=>d(a)<=d(b)?a:b);
+      if(++this.steer>=5){
+        this.steer=0;
+        if(a.y+80>260&&this.vy>-8)this.vy-=2;else if(a.y+80<300&&this.vy<8)this.vy+=2;
+        if(a.x+80>290&&this.vx>-8)this.vx-=2;else if(a.x+80<330&&this.vx<8)this.vx+=2;
+      }
+      if(this.x<=12&&this.vx<0)this.vx=0;if(this.x>=538&&this.vx>0)this.vx=0;
+      if(this.y<=97&&this.vy<0)this.vy=0;if(this.y>=358&&this.vy>0)this.vy=0;
+    }else this.wander(rand);
+    if(this.battle){this.light+=.1;if(this.light>=1)this.light=-1;}
+    this.move();
+  }
+}
+// FishTypePet.cpp:145–152; GameObject.cpp IsHungryBlipPointer.
+export class Blip extends SwimmingPet{
+  revealed=false;
+  get row(){return this.turn?1:0;}
+  tick(rand:(n:number)=>number,gameTick:number,reveal:()=>void){
+    this.age++;this.wander(rand);this.move();
+    if(!this.revealed&&gameTick>200){this.revealed=true;reveal();}
   }
 }

@@ -100,3 +100,6 @@ Next: Tank 3-4 and 3-5 with Ulysees/energy-ball reflection, Gumbo and Blip,
 third shell bonus, then Tank 4. Wadsworth/Seymour/Shrapnel remain included
 in regression testing. No original artwork, sound, executable or source
 archive is included in this distribution.
+
+## v0.8.0 follow-up
+Tank 3-4, 3-5 and 3-6 are now connected. Gumbo, Blip, Ulysees and reflection are implemented; see tank-3-complete.md. Earlier limits describe v0.7.0.

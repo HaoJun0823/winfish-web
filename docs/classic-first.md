@@ -76,3 +76,6 @@ The first two aquariums now have a cumulative core-gameplay path through Tank 3-
 
 ## v0.7.0 follow-up
 Tank 3-1 through 3-3 are connected, including the Grubber/Gekko economy, new pets, Psychosquid and thirteen-pet checkpoint. See tank-3-core.md.
+
+## v0.8.0 follow-up
+The first three aquariums now have a connected core-gameplay path and three bonus rounds, advancing to Tank 4-1. See tank-3-complete.md.

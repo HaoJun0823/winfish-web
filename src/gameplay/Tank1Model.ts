@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
 // Fish.cpp 108,668,936,1109,1297,1355,1487,1658; Food.cpp; Coin.cpp.
-// Classic Tank 1-1 through 3-3. No rendering or native save format.
-import {Destructor,HomingMissile} from './Destructor.js';
+// Classic Tank 1-1 through 3-5. No rendering or native save format.
+import {Destructor,HomingMissile,Ulysees,EnergyBall} from './Destructor.js';
 import {Stinky,Sylv,Gus,Psychosquid} from './Level2Entities.js';
 import {Niko} from './Niko.js';
-import {Itchy,Prego,Zorf,Clyde,Vert,Rufus,Meryl,Wadsworth,Seymour,Shrapnel,defaultPets,validatePetSelection,type Tank1PetId} from './Tank1Pets.js';
+import {Itchy,Prego,Zorf,Clyde,Vert,Rufus,Meryl,Wadsworth,Seymour,Shrapnel,Gumbo,Blip,defaultPets,validatePetSelection,type Tank1PetId} from './Tank1Pets.js';
 import {adventureConfig,type AdventureLevel,type AdventureConfig,type Invader,type TankId} from './AdventureConfig.js';
 export type {AdventureLevel} from './AdventureConfig.js';
 export const RULES=Object.freeze({
@@ -25,7 +25,7 @@ export class Fish {
   size:Size=0;foodAte=0;hunger:number;foodNeeded:number;coinInterval:number;coinTicks=0;
   vx:number;vy=-0.5;prevVX:number;speedMod:number;state:number;direction=1;
   specialTimer=40;stateTimer=0;swim=0;frame=0;turn=0;eat=0;growth=0;hungerFade=0;
-  bought=0;dead=false;age=0;speedyTimer=0;hungerWasVisible=false;
+  bought=0;dead=false;age=0;timesFed=0;speedyTimer=0;hungerWasVisible=false;
   constructor(public x:number,public y:number,r:(n:number)=>number){
     this.vx=r(2)?-0.1:0.1;this.prevVX=this.vx<0?-1:1;
     this.speedMod=[2,1.8,1.6][r(3)];
@@ -124,6 +124,7 @@ export class Tank1Model{
   zorf:Zorf|null=null;clyde:Clyde|null=null;vert:Vert|null=null;
   rufus:Rufus|null=null;meryl:Meryl|null=null;
   wadsworth:Wadsworth|null=null;seymour:Seymour|null=null;shrapnel:Shrapnel|null=null;
+  gumbo:Gumbo|null=null;blip:Blip|null=null;
   grubbers:Grubber[]=[];gekkos:Gekko[]=[];grubberUnlocked=false;gekkoUnlocked=false;
   get weaponPrice(){return this.tank===3?2000:1000;}
   get livestock():Fish[]{return [...this.fish,...this.oscars,...this.pentas,...this.grubbers,...this.gekkos];}
@@ -148,7 +149,6 @@ export class Tank1Model{
   private hold:{x:number;y:number;since:number}|null=null;
   constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1){
     this.config=adventureConfig(tank,level);
-    if(tank===3&&level>3)throw Error('Tank 3-4 onward not implemented');
     this.nextInvader=this.config.invader;
     const unlocked=Array.from({length:(tank-1)*5+level-1},(_,i)=>i);
     this.selectedPets=validatePetSelection(unlocked,pets??defaultPets(level));
@@ -164,6 +164,9 @@ export class Tank1Model{
     if(this.selectedPets.includes(9))this.wadsworth=new Wadsworth(this.rand(520)+20,this.rand(265)+105);
     if(this.selectedPets.includes(10))this.seymour=new Seymour(this.rand(520)+20,this.rand(265)+105);
     if(this.selectedPets.includes(11))this.shrapnel=new Shrapnel(this.rand(520)+20,this.rand(265)+105,633+this.rand(20));
+    if(this.selectedPets.includes(12))this.gumbo=new Gumbo(this.rand(520)+20,this.rand(265)+105);
+    if(this.selectedPets.includes(13))this.blip=new Blip(this.rand(520)+20,this.rand(265)+105);
+    if(tank===3&&level===5)this.nextInvader=this.rand(2)?'psychosquid':'ulysees';
     if(tank===2&&level===5||tank===3&&level===2)this.nextInvader=this.rand(2)?'gus':'destructor';
     this.alienTimer=this.config.firstInvasion;
     for(let i=0;i<2;i++){const f=this.spawn(false);f.foodAte=2;}
@@ -288,7 +291,7 @@ export class Tank1Model{
       if(healing)this.say('Stop shooting! Alien regains health!','psycho-heal',true);
       if(a.health<=0){this.removeAlien(a);break;}
     }
-    for(const missile of this.missiles)if(missile.shot(x,y)){hit=true;this.sound('EXPLODE');break;}
+    for(const missile of this.missiles)if(missile.shot(x,y)){hit=true;if(missile.removed)this.sound('EXPLODE');break;}
     this.clearMissiles();
     this.shots.push({x:x-40,y:y-40,age:0,hit});this.sound('ZAP');return hit;
   }
@@ -309,7 +312,7 @@ export class Tank1Model{
   acceptLoan():void{if(this.waiting!=='loan')return;this.money+=100;this.waiting=null;this.paused=false;}
   acceptRescue():void{if(this.waiting!=='rescue')return;this.spawn(true);this.waiting=null;this.paused=false;}
   private ate(f:Fish,food:Food):void{
-    food.removed=true;this.sound('SLURP');
+    food.removed=true;f.timesFed++;this.sound('SLURP');
     if(food.type===3){
       if(f.size<2){f.dead=true;this.deadFish.push({x:f.x,y:f.y,row:f.row,mirror:f.mirror,age:0});this.sound('EXPLODE');return;}
       f.hunger=Math.min(1400,f.hunger+1100);
@@ -376,7 +379,7 @@ export class Tank1Model{
     for(const preyFish of prey){
       const dx=f.x+40-preyFish.x,dy=f.y+45-preyFish.y;
       if(dx>10&&dx<70&&dy>22&&dy<58){
-        preyFish.dead=true;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;
+        preyFish.dead=true;f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;
         this.sound('CHOMP');break;
       }else if(!f.eat&&dx>-7&&dx<87&&dy>10&&dy<70)f.eat=20;
     }
@@ -396,7 +399,7 @@ export class Tank1Model{
     }
     for(const c of food){
       if(f.x+40>c.x+18&&f.x+40<c.x+54&&f.y+40>c.y+18&&f.y+40<c.y+54){
-        c.removed=true;f.hunger=Math.min(1000,f.hunger+700);f.eat=f.eat||8;this.sound('CHOMP');break;
+        c.removed=true;f.timesFed++;f.hunger=Math.min(1000,f.hunger+700);f.eat=f.eat||8;this.sound('CHOMP');break;
       }else if(!f.eat&&f.x+40>c.x-4&&f.x+40<c.x+76&&f.y+40>c.y-6&&f.y+40<c.y+66)f.eat=20;
     }
     return true;
@@ -415,7 +418,7 @@ export class Tank1Model{
       if(f.x+40>g.x&&f.x+40<g.x+80&&f.y+40>g.y-20&&f.y+40<g.y+160&&f.y>=355)f.vy=-14;
       for(const g of prey){
         if(f.x+40>g.x&&f.x+40<g.x+80&&f.y+40>g.y+10&&f.y+40<g.y+70){
-          g.dead=true;f.hunger=Math.min(1400,f.hunger+1000);f.eat=f.eat||12;this.sound('CHOMP');break;
+          g.dead=true;f.timesFed++;f.hunger=Math.min(1400,f.hunger+1000);f.eat=f.eat||12;this.sound('CHOMP');break;
         }
       }
     }else{
@@ -468,7 +471,14 @@ export class Tank1Model{
       const p=this.wadsworth!;f.vx=f.vx<0?-.5:.5;f.vy=0;
       f.x=approach(f.x,p.x,Math.abs(f.x-p.x)>50?5:3);
       f.y=approach(f.y,p.y,Math.abs(f.y-p.y)>50?4:3);
-    }else if(!(f instanceof Oscar?this.chaseOscar(f):f instanceof Gekko?this.chaseGekko(f):this.chase(f)))this.wander(f);
+    }else if(!(f instanceof Oscar?this.chaseOscar(f):f instanceof Gekko?this.chaseGekko(f):this.chase(f))){
+      if(this.gumbo?.battle&&this.fish.includes(f)){
+        const p=this.gumbo,dx=p.x-f.x,dy=p.y-f.y-20;
+        if(dx&&Math.sign(dx)*f.vx<4)f.vx+=Math.sign(dx)*(Math.abs(dx)>10?1.3:Math.abs(dx)>5?.2:.05);
+        if(dy>5&&f.vy<4)f.vy+=1.3;else if(dy< -5&&f.vy>-3)f.vy-=1;
+        if(dy>0&&f.vy<4)f.vy+=.7;else if(dy<0&&f.vy>-3)f.vy-=.5;
+      }else this.wander(f);
+    }
     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
     if(!this.alien&&(f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.meryl?.singing&&!(f instanceof Oscar)&&!(f instanceof Gekko)?35:f.coinInterval)){
       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+5,Math.trunc(f.y)+10,f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
@@ -509,7 +519,7 @@ export class Tank1Model{
       }
       for(const c of stars){
         if(f.x+40>c.x+16&&f.x+40<c.x+56&&f.y+40>c.y+16&&f.y+40<c.y+66){
-          c.removed=true;f.hunger=Math.min(1300,f.hunger+900);
+          c.removed=true;f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);
           this.coins.push(new Coin(f.x+5,f.y-12,'penta-diamond',20));this.sound('BUY');break;
         }
       }
@@ -536,22 +546,24 @@ export class Tank1Model{
       if(this.alienTimer===275){
         this.alienSpawnX=this.rand(450)+20;this.alienSpawnY=this.rand(195)+105;
         if((this.tank===1||this.tank===2)&&this.level===5){this.alienSpawnX2=this.rand(450)+20;this.alienSpawnY2=this.rand(195)+105;}
-        this.message=this.nextInvader==='gus'?'ALIEN SIGNATURE TYPE-G DETECTED':this.nextInvader==='destructor'?'ALIEN SIGNATURE TYPE-D DETECTED':this.nextInvader==='psychosquid'?'ALIEN SIGNATURE TYPE-P DETECTED':this.nextInvader==='mixed'||this.tank===1&&this.level===5&&this.nextDouble?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING';this.messageTicks=274;this.sound('AWOOGA');
+        this.message=this.nextInvader==='gus'?'ALIEN SIGNATURE TYPE-G DETECTED':this.nextInvader==='destructor'?'ALIEN SIGNATURE TYPE-D DETECTED':this.nextInvader==='psychosquid'?'ALIEN SIGNATURE TYPE-P DETECTED':this.nextInvader==='ulysees'?'ALIEN SIGNATURE TYPE-U DETECTED':this.nextInvader==='mixed'||this.tank===1&&this.level===5&&this.nextDouble?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING';this.messageTicks=274;this.sound('AWOOGA');
       }
       if(this.alienTimer<=0){
         const dir=()=>this.rand(2)?1:-1;
         if(this.nextInvader==='mixed'||this.tank===1&&this.level===5&&this.nextDouble)this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir()),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
         else if(this.nextInvader==='gus')this.aliens=[new Gus(this.alienSpawnX,this.alienSpawnY,dir())];
         else if(this.nextInvader==='destructor')this.aliens=[new Destructor(this.alienSpawnX,dir())];
+        else if(this.nextInvader==='ulysees')this.aliens=[new Ulysees(this.alienSpawnX,dir())];
         else if(this.nextInvader==='psychosquid')this.aliens=[new Psychosquid(this.alienSpawnX,this.alienSpawnY,dir(),n=>this.rand(n))];
         else this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),this.nextInvader==='strong-sylv',this.nextInvader==='balrog')];
         if(this.tank===1&&this.level===5)this.nextDouble=this.rand(2)===0;
-        this.hold=null;this.sound(this.nextInvader==='gus'?'GUFFAW':this.nextInvader==='destructor'?'INTERFER':this.nextInvader==='psychosquid'?'ROAR3':'ROAR');
+        this.hold=null;this.sound(this.nextInvader==='gus'?'GUFFAW':this.nextInvader==='destructor'?'INTERFER':this.nextInvader==='psychosquid'?'ROAR3':this.nextInvader==='ulysees'?'INTERFER':'ROAR');
         if(this.tank===2&&this.level===5){
           if(this.nextInvader==='mixed')this.nextInvader=this.rand(2)?'gus':'destructor';
           if(this.rand(10)===0)this.nextInvader=this.nextInvader==='destructor'?'gus':'destructor';
           else if(this.rand(20)===0)this.nextInvader='mixed';
         }
+        if(this.tank===3&&this.level===5)this.nextInvader=this.rand(2)?'psychosquid':'ulysees';
         if(this.tank===3&&this.level===2&&this.rand(10)===0)this.nextInvader=this.nextInvader==='destructor'?'gus':'destructor';
       }
     }
@@ -564,6 +576,13 @@ export class Tank1Model{
     // Stable iteration order. Exact native mixed-widget priority ordering
     // remains a separate fidelity task.
     if(this.wadsworth)this.wadsworth.tick(n=>this.rand(n),!!this.alien||this.missiles.length>0);
+    if(this.gumbo)this.gumbo.tick(n=>this.rand(n),this.aliens);
+    if(this.blip)this.blip.tick(n=>this.rand(n),this.tickCount,()=>{
+      const slot=this.config.slotX;this.guppyUnlocked=0 in slot;this.foodQualityUnlocked=2 in slot;
+      this.foodQuantityUnlocked=3 in slot;this.oscarUnlocked=4 in slot;this.potionUnlocked=5 in slot;
+      this.pentaUnlocked=6 in slot;this.grubberUnlocked=7 in slot;this.gekkoUnlocked=8 in slot;
+      this.weaponUnlocked=10 in slot;this.eggUnlocked=11 in slot;this.sound('SONAR');
+    });
     for(const f of this.fish)if(!f.dead)this.updateFish(f);
     for(const f of this.oscars)if(!f.dead)this.updateFish(f);
     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
@@ -586,7 +605,7 @@ export class Tank1Model{
     }
     if(this.itchy)this.itchy.tick(this.aliens,n=>this.rand(n),a=>{
       if(a instanceof Psychosquid&&a.healing)return;
-      a.health-=a instanceof Gus||a instanceof Destructor?.25:1;if(this.tickCount%11===0)this.sound('PUNCH');if(a.health<=0)this.removeAlien(a);
+      a.health-=a instanceof Ulysees?1:a instanceof Gus||a instanceof Destructor?.25:1;if(this.tickCount%11===0)this.sound('PUNCH');if(a.health<=0)this.removeAlien(a);
     });
     if(this.prego)this.prego.tick(n=>this.rand(n),()=>this.fish.filter(f=>!f.dead).length,(x,y)=>{
       this.fish.push(new Fish(x,y,n=>this.rand(n)));this.sound('BABY');
@@ -601,7 +620,7 @@ export class Tank1Model{
     if(this.vert)this.vert.tick(n=>this.rand(n),!!this.alien,(x,y)=>this.coins.push(new Coin(x,y,'gold',20)));
     if(this.rufus)this.rufus.tick(this.aliens,n=>this.rand(n),a=>{
       if(a instanceof Psychosquid&&a.healing)return;
-      a.health-=a instanceof Destructor?.25:a instanceof Gus?.5:2;
+      a.health-=a instanceof Ulysees?.5:a instanceof Destructor?.25:a instanceof Gus?.5:2;
       if(this.tickCount%10===0)this.sound('PUNCH');if(a.health<=0)this.removeAlien(a);
     });
     if(this.meryl)this.meryl.tick(n=>this.rand(n),!!this.alien,()=>this.sound('SING'));
@@ -612,7 +631,7 @@ export class Tank1Model{
       if(a instanceof Destructor){
         const before=this.missiles.length;
         a.tickWithMissiles(fish,this.missiles,n=>this.rand(n),m=>this.missiles.push(m));
-        if(this.missiles.length>before)this.sound('MISSLE');
+        if(this.missiles.length>before)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');
         continue;
       }
       const victim=a instanceof Gus?a.tickWithFood(fish,this.food,name=>this.sound(name)):a.tick(fish);
@@ -622,7 +641,11 @@ export class Tank1Model{
     }
     for(const missile of this.missiles){
       if(missile.removed)continue;
-      if(this.protectedGuppy(missile.target))missile.removed=true;else missile.tick();if(missile.removed)this.sound('EXPLODE');
+      if(missile instanceof EnergyBall&&missile.reflected){
+        const a=missile.collideAlien(this.aliens);if(a&&a.health<=0)this.removeAlien(a);
+        if(!missile.removed)missile.tick();
+      }else if(this.protectedGuppy(missile.target))missile.removed=true;else missile.tick();
+      if(missile.removed)this.sound('EXPLODE');
     }
     this.clearMissiles();
     this.shots=this.shots.filter(s=>++s.age<10);

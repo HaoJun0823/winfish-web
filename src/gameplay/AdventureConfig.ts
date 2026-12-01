@@ -17,5 +17,5 @@ export function adventureConfig(tank:TankId,level:AdventureLevel):AdventureConfi
     slotX:{...COMMON,5:217,6:290}};
   return {tank,level,eggPrice:[1000,5000,7500,10000,15000][level-1],
     firstInvasion:3000,invader:(['balrog','gus','psychosquid','ulysees','psychosquid'] as const)[level-1],
-    slotX:{...COMMON,7:217,8:290}};
+    slotX:level===1?{0:18,2:87,3:144,7:217,11:436}:{...COMMON,7:217,8:290}};
 }

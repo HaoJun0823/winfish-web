@@ -30,8 +30,9 @@ function approach(v:number,target:number){
  // Unlike the follower code, Alien::Update checks the downward branch first.
  if(v>target)v-=.1;if(v<target)v+=.1;return v;
 }
-export function wanderAlien(a:MovingAlien,m:AlienMotion,random:()=>number){
- if(groundAlien(a.kind)){
+export type AlienWanderState=Pick<AlienMotion,'state'|'change'|'targetVX'|'targetVY'>;
+export function advanceAlienWander(a:{vx:number;vy:number},kind:OrdinaryAlienKind,m:AlienWanderState,rand:(n:number)=>number,special=0){
+ if(groundAlien(kind)){
   if(m.state<=3)m.targetVX=m.state%2===0?-1:1;
  }else{
   if(m.state===0)m.targetVX=-1.5;else if(m.state===1)m.targetVX=1.5;
@@ -39,8 +40,18 @@ export function wanderAlien(a:MovingAlien,m:AlienMotion,random:()=>number){
   a.vy=approach(a.vy,m.targetVY);
  }
  a.vx=approach(a.vx,m.targetVX);
- if(!m.transition&&!a.launchFlash&&++m.change>20){m.change=0;if(random()<.1)m.state=Math.floor(random()*4);}
+ if(!special&&++m.change>20){m.change=0;if(rand(10)===0)m.state=rand(4);}
 }
+export function wanderAlien(a:MovingAlien,m:AlienMotion,random:()=>number){
+ advanceAlienWander(a,a.kind,m,n=>Math.floor(random()*n),m.transition||a.launchFlash||0);
+}
+// Alien::Shot's first low-health switch does not write mSpeedMod.
+// The periodic switch does; both reset the counter and special timer.
+export function psychosquidFormChange(healing:boolean,speed:number,rand:(n:number)=>number,timed:boolean){
+ return {healing,transition:10,phase:rand(100),speed:timed?(healing?2:.5):speed};
+}
+export const psychosquidLowHealth=(health:number,healed:boolean)=>health>0&&health<100&&!healed;
+
 export function chaseAlien(a:{vx:number;vy:number},dx:number,dy:number,snack=false){
  if(dx>0&&a.vx<1.8)a.vx+=.1;else if(dx<0&&a.vx>-1.8)a.vx-=.1;
  if(dy>0&&a.vy<(snack?3:1.8))a.vy+=snack?.3:.1;else if(dy<0&&a.vy>-1.8)a.vy-=.1;

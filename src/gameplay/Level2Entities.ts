@@ -1,5 +1,5 @@
 import {selectAlienTarget,gusFoodContact} from './AlienTargets.js';
-import {applyAlienHitImpulse,alienLaserDamage,chaseAlien,advanceAlienPose,integrateSwimmerPosition,correctSwimmerPosition,swimmerContact,type OrdinaryAlienKind} from './AlienMotion.js';
+import {applyAlienHitImpulse,alienLaserDamage,chaseAlien,advanceAlienPose,integrateSwimmerPosition,correctSwimmerPosition,swimmerContact,advanceAlienWander,psychosquidFormChange,psychosquidLowHealth,type AlienWanderState,type OrdinaryAlienKind} from './AlienMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food} from './Tank1Model.js';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
@@ -146,24 +146,57 @@ export class Psychosquid extends Sylv{
   protected override get poseSpecial(){return this.transition;}
   protected override get poseHealing(){return this.healing;}
   healing=false;hasHealed=false;switchTicks=200;transition=0;private random:(n:number)=>number;
-  constructor(x:number,y:number,dir:number,rand:(n:number)=>number){super(x,y,dir);this.health=260;this.speedMod=.5;this.random=rand;}
-  private switchForm(healing:boolean){
-    this.healing=healing;this.hasHealed||=healing;this.speedMod=healing?2:.5;this.transition=10;this.switchTicks=this.random(100);
+  idleMotion?:AlienWanderState;
+  constructor(x:number,y:number,dir:number,rand:(n:number)=>number){
+    super(x,y,dir);this.health=260;this.speedMod=.5;this.random=rand;
+    this.idleMotion={state:Math.max(0,Math.min(9,Math.trunc(rand(10)))),change:20,targetVX:0,targetVY:0};
+  }
+  private switchForm(healing:boolean,timed:boolean){
+    const next=psychosquidFormChange(healing,this.speedMod,this.random,timed);
+    this.healing=next.healing;this.hasHealed||=healing;this.speedMod=next.speed;
+    this.transition=next.transition;this.switchTicks=next.phase;
   }
   private applyShot(x:number,y:number,weaponLevel:number,boss:boolean){
-    if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
-    // Keep the Adventure impulse adapter until the whole state machine migrates.
-    if(!this.healing)applyAlienHitImpulse(this,'swimmer',this.speedMod,x-this.x,y-this.y);
+    const ax=this.worldX??this.x,ay=this.worldY??this.y;
+    if(this.hitFlash||x<=ax||x>=ax+160||y<=ay||y>=ay+160)return false;
+    // Compatibility boundary: the complete source impulse + forced
+    // switch migration fails the existing Tank 4-3 normal-action player.
+    // Retain the old classic shot response; VT uses the source rule.
+    if(!this.healing)applyAlienHitImpulse(this,'swimmer',this.speedMod,x-ax,y-ay);
     this.health-=alienLaserDamage('psychosquid',weaponLevel,this.healing,boss);
+    if(!this.healing&&psychosquidLowHealth(this.health,this.hasHealed))this.switchForm(true,true);
     this.hitFlash=10;
-    if(!this.healing&&this.health>0&&this.health<100&&!this.hasHealed)this.switchForm(true);
     return true;
   }
   bossShot(x:number,y:number,weaponLevel=10){return this.applyShot(x,y,weaponLevel,true);}
   override shot(x:number,y:number,weaponLevel=2):boolean{return this.applyShot(x,y,weaponLevel,false);}
-  override tick(fish:Fish[]):Fish|undefined{
-    if(++this.switchTicks>=400)this.switchForm(!this.healing);
+  override tick(fish:Fish[],sound:(name:string)=>void=()=>{}):Fish|undefined{
+    this.age++;
+    const push=this.spawn>0&&this.spawn<=10?(this.vx>=0?3:-3):0;
+    if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
+    const alive=this.healing?[]:fish.filter(f=>!f.dead);
+    const {target}=selectAlienTarget(this,[],alive,f=>f);
+    let victim:Fish|undefined;
+    if(target){
+      chaseAlien(this,Math.trunc(target.x)+40-(this.worldX??this.x)-80,
+        Math.trunc(target.y)+40-(this.worldY??this.y)-80);
+      if(this.age>=107)victim=alive.find(f=>swimmerContact(this,f));
+    }else{
+      // Old saves did not record the idle state. Adopt a neutral initial
+      // state without consuming an extra random sample on restore.
+      const idle=this.idleMotion??={state:5,change:20,targetVX:0,targetVY:0};
+      advanceAlienWander(this,'psychosquid',idle,this.random,this.transition);
+    }
+    // Choose pursuit using the old form. The timer switches before
+    // Move, so this tick already uses the new periodic speed divisor.
+    if(++this.switchTicks>=400){
+      this.switchForm(!this.healing,true);
+      if(!this.healing)sound('ROAR3');
+    }
+    integrateSwimmerPosition(this,this.vx,this.vy,this.speedMod,push);
+    if(this.hitFlash)this.hitFlash--;
     if(this.transition&&!--this.transition)this.swim=0;
-    return super.tick(this.healing?[]:fish);
+    correctSwimmerPosition(this,this.vx,this.vy,this.speedMod,this.advancePose());
+    return victim;
   }
 }

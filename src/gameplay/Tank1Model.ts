@@ -389,8 +389,9 @@ export class Tank1Model{
     for(const a of [...this.miniAliens])if(a.shot(x,y,10)){this.deathEffect(a);this.miniAliens=this.miniAliens.filter(b=>b!==a);this.sound('EXPLOSION1');hit=true;break;}
     if(this.boss.shot(x,y,10)){this.sound('HIT');hit=true;if(this.boss.health<=0){this.killBoss();return true;}}
     for(const a of [...this.aliens]){
+      const healing=a instanceof Psychosquid&&a.healing;
       const shot=a instanceof Gus||a instanceof Psychosquid?a.bossShot(x,y,10):a.shot(x,y,10);
-      if(shot){hit=true;this.sound('HIT');if(a.health<=0){this.removeAlien(a);break;}}
+      if(shot){hit=true;if(!healing)this.sound('HIT');if(a.health<=0){this.removeAlien(a);break;}}
     }
     for(const b of this.missiles)if(b.shot(x,y)){hit=true;if(b.removed)this.sound('EXPLODE');break;}
     this.clearMissiles();this.shots.push({x:x-40,y:y-40,age:0,hit});this.sound('ZAP');return hit;
@@ -435,7 +436,8 @@ export class Tank1Model{
       });
       for(const a of [...this.miniAliens,...this.aliens]){
         if(a instanceof Destructor){const n=this.missiles.length;a.tickWithMissiles(this.bossTargets(),this.missiles,r,m=>this.missiles.push(m));if(n!==this.missiles.length)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');continue;}
-        const victim=a instanceof Gus?a.tickWithFood(this.bossTargets(),this.food,s=>this.sound(s)):a.tick(this.bossTargets());
+        const victim=a instanceof Gus?a.tickWithFood(this.bossTargets(),this.food,s=>this.sound(s)):
+          a instanceof Psychosquid?a.tick(this.bossTargets(),s=>{this.sound(s);this.messageTicks=0;}):a.tick(this.bossTargets());
         if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');}
         if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
       }
@@ -674,7 +676,7 @@ export class Tank1Model{
     for(const a of [...this.aliens]){
       const healing=a instanceof Psychosquid&&a.healing;
       if(!a.shot(x,y,this.weaponLevel))continue;
-      hit=true;this.sound('HIT');
+      hit=true;if(!healing)this.sound('HIT');
       if(healing)this.say('Stop shooting! Alien regains health!','psycho-heal',true);
       if(a.health<=0){this.removeAlien(a);break;}
     }
@@ -1134,7 +1136,8 @@ export class Tank1Model{
         if(this.missiles.length>before)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');
         continue;
       }
-      const victim=a instanceof Gus?a.tickWithFood(fish,this.food,name=>this.sound(name)):a.tick(fish);
+      const victim=a instanceof Gus?a.tickWithFood(fish,this.food,name=>this.sound(name)):
+        a instanceof Psychosquid?a.tick(fish,s=>{this.sound(s);this.messageTicks=0;}):a.tick(fish);
       if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');}
       if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
     }

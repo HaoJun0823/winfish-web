@@ -5,7 +5,7 @@ import {advanceStanleyFlight,type StanleyFlight,type StanleyInterceptPose} from 
 // Native target selection excludes ALL objects with a permanent virtual ID.
 import {bilaterusKnockback,missileSteer,type CombatPoint} from './CombatGeometry.js';
 import {advanceFollower,reverseFollowers,newFollower,newLeader,wanderBilaterus,advanceLeaderAnimation,validateFollower,validateLeader,type BilaterusFollower,type BilaterusLeader} from './VirtualBilaterusMotion.js';
-import {newAlienMotion,validateAlienMotion,groundAlien,wanderAlien,chaseAlien,applyAlienGravity,integrateAlien,advanceAlienAnimation,ordinaryAlienCel,alienKnockback,alienLaserDamage,swimmerContact,type AlienMotion,type MovingAlien} from './AlienMotion.js';
+import {newAlienMotion,validateAlienMotion,groundAlien,wanderAlien,chaseAlien,applyAlienGravity,integrateAlien,advanceAlienAnimation,ordinaryAlienCel,alienKnockback,alienLaserDamage,psychosquidFormChange,psychosquidLowHealth,swimmerContact,type AlienMotion,type MovingAlien} from './AlienMotion.js';
 import type {VirtualTankData,VirtualFood} from './VirtualTank.js';
 export const VT_ALIENS=['sylv','balrog','gus','destructor','ulysees','psychosquid','bilaterus'] as const;
 export type VirtualAlienKind=typeof VT_ALIENS[number];
@@ -137,9 +137,10 @@ function damage(d:VirtualTankData,n:number,h:Hooks,flash=true,laser=false){
   if(a.kind==='bilaterus'&&a.heads===2){h.death?.(a);switchHead(a,h,true);h.sound('EXPLODE');h.sound('EXPLOSION1');}
   else{h.death?.(a);d.combat.wins=Math.min(9999999,d.combat.wins+1);d.combat.alien=null;if(!d.combat.stanleyBall?.bounced)delete d.combat.stanleyBall;d.combat.timer=3000;h.reward(a.x+vtAlienSize(a)/2,a.y+vtAlienSize(a)/2);h.sound('EXPLODE');h.sound('EXPLOSION1');h.changed();return;}
  }
- if(laser&&a.kind==='psychosquid'&&!a.healed&&a.health<100){
+ if(laser&&a.kind==='psychosquid'&&!a.healing&&psychosquidLowHealth(a.health,a.healed)){
   const motion=a.motion??=newAlienMotion(a as MovingAlien);
-  a.healing=true;a.healed=true;a.phase=Math.floor(h.random()*100);motion.transition=10;
+  const next=psychosquidFormChange(true,motion.speed,n=>Math.floor(h.random()*n),false);
+  a.healing=true;a.healed=true;a.phase=next.phase;motion.transition=next.transition;motion.speed=next.speed;
  }
 }
 export function virtualPetAttack(d:VirtualTankData,power:number,h:Hooks){const a=d.combat.alien;if(a&&!a.healing&&power>0){damage(d,power,h,false);return true;}return false;}
@@ -257,7 +258,8 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   if(c.alien!==a)return;
   if(!target)wanderAlien(actor,m,h.random);
   if(a.kind==='psychosquid'&&++a.phase>=400){
-   a.healing=!a.healing;a.healed||=a.healing;a.phase=Math.floor(h.random()*100);m.transition=10;m.speed=a.healing?2:.5;
+   const next=psychosquidFormChange(!a.healing,m.speed,n=>Math.floor(h.random()*n),true);
+   a.healing=next.healing;a.healed||=a.healing;a.phase=next.phase;m.transition=next.transition;m.speed=next.speed;
    if(!a.healing)h.sound('ROAR3');
   }
   integrateAlien(actor,m,push);if(a.hit)a.hit--;

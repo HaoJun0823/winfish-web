@@ -45,3 +45,5 @@
 宠物动作、自然产物与拾取机制的后续实现见 [v0.25.3 原版一致性报告](native-consistency-review-v0.25.3.zh-CN.md)。
 
 双头怪、导弹锁定及临时饵鱼追踪的后续修复见 [v0.25.4 实体战斗复查](native-consistency-review-v0.25.4.zh-CN.md)。
+
+每日商店、护理、退款和 Starcatcher 的后续修复见 [v0.25.5 每日商店与护理复查](native-consistency-review-v0.25.5.zh-CN.md)。

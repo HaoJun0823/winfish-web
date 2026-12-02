@@ -7,7 +7,7 @@ export const VT_TRAITS=['invisible','voracious','speedy','singing','backward'] a
 export type FishTrait=typeof VT_TRAITS[number];
 export const NAMED_FISH=['rocky','ludwig','cookie','johnny-v','kilgore','santa'] as const;
 export type NamedFish=typeof NAMED_FISH[number];
-export type FishSpecial={specialId?:NamedFish;traits?:FishTrait[];exoticDiet?:boolean;palette?:FishPalette};
+export type FishSpecial={specialId?:NamedFish;traits?:FishTrait[];exoticDiet?:boolean;palette?:FishPalette;biVariant?:0|1};
 export const TRAIT_LABEL:Record<FishTrait,string>={invisible:'Invisible',voracious:'Voracious',speedy:'Speedy',singing:'Singing',backward:'Backward swimming'};
 type NamedDefinition={name:string;species:VirtualSpecies;diet:VirtualDiet;color:VirtualColor;tint:number;traits:FishTrait[];exoticDiet?:boolean;palette?:FishPalette};
 export const NAMED_DEFINITIONS:Record<NamedFish,NamedDefinition>={
@@ -44,8 +44,8 @@ export function specialPrice(base:number,s:FishSpecial,diet?:VirtualDiet){
  if(t.length)return t[0]==='invisible'||t[0]==='singing'?30000:25000;
  return base;
 }
-// Native daily attribute table. The Web day seed is intentionally not
-// byte-for-byte compatible with native mSeedBase/MTRand.
+// Native daily attribute table. The Web uses its own persisted profile
+// seed and local day, even though the store PRNG now matches MTRand.
 export function dailyAttribute(day:number){
  const i=((day%100)+100)%100;
  if(i%10===0)return (Math.floor(i/10)%2)+7;
@@ -54,27 +54,57 @@ export function dailyAttribute(day:number){
  if(i%10===3)return 1;
  return i%20===7?2:i%20===9?0:i%20===17?6:4;
 }
+export type StorePick=(n:number)=>number;
+const RANDOM_ATTRIBUTES=[[48,5],[20,1],[10,3],[5,2],[5,0],[5,6],[5,4],[2,7]] as const;
+export function randomAttribute(pick:StorePick){
+ let roll=pick(100);for(const [weight,id] of RANDOM_ATTRIBUTES){if(roll<weight)return id;roll-=weight;}return 5;
+}
+export function specialSpeciesAllowed(species:VirtualSpecies,attr:number){
+ return attr===1?traitAllowed(species,'voracious'):attr===4?traitAllowed(species,'backward'):
+  attr===5?species!=='ball':attr===6?!['penta','grubber'].includes(species):true;
+}
+const COMBINATIONS:readonly (readonly FishTrait[])[]=[
+ ['invisible','voracious'],['invisible','singing'],['voracious','singing'],
+ ['backward','speedy'],['voracious','speedy'],['invisible','voracious','singing']
+];
+function dietFor(species:VirtualSpecies,attr:number,pick:StorePick):VirtualDiet|undefined{
+ const pool:VirtualDiet[]=attr===5?['pizza','ice-cream','chicken']:['guppy','oscar','ultra'];
+ if(attr===6&&species==='sylvester')return 'guppy';
+ if(!pool.some(d=>exoticDietAllowed(species,d)))return undefined;
+ for(let i=0;i<100;i++){const d=pool[pick(3)];if(exoticDietAllowed(species,d))return d;}
+ return pool.find(d=>exoticDietAllowed(species,d));
+}
+function attributeFields(species:VirtualSpecies,attr:number,pick:StorePick):{traits:FishTrait[];diet?:VirtualDiet;exoticDiet?:true}|undefined{
+ if(attr<5){const t=VT_TRAITS[attr];return traitAllowed(species,t)?{traits:[t]}:undefined;}
+ if(attr===5||attr===6){
+  const diet=dietFor(species,attr,pick);return diet?{traits:[],diet,exoticDiet:true}:undefined;
+ }
+ // StoreScreen::SpecialId78SetUp has six specific trait combinations plus
+ // one trait + a special diet; invalid combinations are rerolled.
+ for(let i=0;i<100;i++){
+  const choice=pick(7),traits=choice<6?[...COMBINATIONS[choice]]:[VT_TRAITS[pick(5)]];
+  const diet=choice===6?dietFor(species,pick(2)===0?6:5,pick):undefined;
+  if(traits.every(t=>traitAllowed(species,t))&&(choice!==6||diet))
+   return {traits,...(diet?{diet,exoticDiet:true as const}:{})};
+ }
+ return undefined;
+}
+export function applyStoreAttribute(base:FishOffer,attr:number|undefined,pick:StorePick):FishOffer{
+ for(let i=0;i<100;i++){
+  const a=attr!==undefined&&i<51?attr:randomAttribute(pick);
+  const fields=attributeFields(base.species,a,pick);
+  if(fields)return {...base,...fields,price:specialPrice(base.price,fields,fields.diet)};
+ }
+ // Bounded equivalent of the native retry loop, for pathological injected RNGs.
+ return {...base,traits:['singing'],price:30000};
+}
+export function availableNamedFish(owned:readonly VirtualFish[]){
+ return (['rocky','ludwig','johnny-v','kilgore'] as const).filter(id=>!owned.some(f=>f.specialId===id));
+}
 export function decorateSpecialOffer(base:FishOffer,day:number,owned:readonly VirtualFish[],random:()=>number):FishOffer{
- const roll=dailyAttribute(day);
- if(roll===8){
-  const available=(['rocky','ludwig','johnny-v','kilgore'] as const).filter(id=>!owned.some(f=>f.specialId===id));
-  if(available.length)return namedFishOffer(available[Math.floor(random()*available.length)]);
- }
- const traits:FishTrait[]=[];
- let diet:VirtualDiet|undefined;
- if(roll<5){
-  const trait=VT_TRAITS[roll];traits.push(traitAllowed(base.species,trait)?trait:'singing');
- }else if(roll===5||roll===6){
-  const pool=(roll===5?['pizza','ice-cream','chicken']:['guppy','oscar','ultra']) as VirtualDiet[];
-  const allowed=pool.filter(d=>exoticDietAllowed(base.species,d));
-  if(allowed.length)diet=allowed[Math.floor(random()*allowed.length)];else traits.push('singing');
- }else{
-  const allowed=VT_TRAITS.filter(t=>traitAllowed(base.species,t));
-  traits.push(allowed.splice(Math.floor(random()*allowed.length),1)[0]);
-  traits.push(allowed[Math.floor(random()*allowed.length)]);
- }
- const fields={traits,...(diet?{diet,exoticDiet:true}:{})};
- return {...base,...fields,price:specialPrice(base.price,fields,diet)};
+ const pick=(n:number)=>Math.min(n-1,Math.floor(random()*n)),attr=dailyAttribute(day);
+ if(attr===8){const available=availableNamedFish(owned);if(available.length)return namedFishOffer(available[pick(available.length)]);}
+ return applyStoreAttribute(base,attr,pick);
 }
 export function specialLabel(f:FishSpecial&{diet?:VirtualDiet}){
  const items=(f.traits??[]).map(t=>TRAIT_LABEL[t]);

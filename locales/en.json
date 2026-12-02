@@ -850,5 +850,8 @@
   "Get Insaniquarium Deluxe on Steam": "Get Insaniquarium Deluxe on Steam",
   "SELECT": "SELECT",
   "FOOD": "FOOD",
-  "CLOSE": "CLOSE"
+  "CLOSE": "CLOSE",
+  "Hungry indicator": "Hungry indicator",
+  "Always show hunger": "Always show hunger",
+  "Daily care only": "Daily care only"
 }

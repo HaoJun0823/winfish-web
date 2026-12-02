@@ -93,7 +93,7 @@ test('Temporary prey has species-specific hunger, shared steering and turn/eat f
  const {m,d}=fixture('destructor');d.combat.alien=null;d.attractorOn=false;
  d.food=[prey(200,220,'oscar'),prey(225,220,'guppy')];
  d.food[0].prey.hunger=100;const hunter=d.food[0];m.tick();assert.equal(d.food.length,1);
- assert.equal(hunter.prey.hunger,999);assert.ok(hunter.prey.eat>0);assert.equal(d.fish.length,0);
+ assert.equal(hunter.prey.hunger,1200);assert.ok(hunter.prey.eat>0);assert.equal(d.fish.length,0);
  const expected={vx:0,vy:0,hunger:250};steerFeedingFish(expected,'guppy',20,20);
  assert.deepEqual(expected,{vx:1.3,vy:1.3,hunger:250});
  assert.equal(missileSteer(0,100),.2);

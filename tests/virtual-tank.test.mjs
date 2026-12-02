@@ -56,7 +56,7 @@ test('Care is daily-limited, growth thresholds, happiness and missed-day decay; 
  const {p,m,next}=fixture();m.purchase(0,'A');const f=m.data.fish[0];f.growthNeeded=12;
  for(let day=0;day<4;day++){for(let j=0;j<8;j++)m.feedFish(f);assert.equal(f.fedToday,3);if(day<3)next();}
  assert.equal(f.size,1);assert.equal(f.growth,0);assert.equal(f.mood,6);
- for(let i=0;i<5000;i++)m.tick();assert.equal(f.hunger,-1);assert.equal(m.data.fish.length,1);assert.equal(p.shells,175);
+ for(let i=0;i<5000;i++)m.tick();assert.equal(f.hunger,-1000);assert.equal(m.data.fish.length,1);assert.equal(p.shells,175);
  next(4);assert.equal(f.mood,3);assert.equal(f.fedToday,0);assert.equal(m.data.fish.length,1);
 });
 test('Special feeding supplies only required diets and cannot consume purchased fish',()=>{

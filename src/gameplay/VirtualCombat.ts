@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Virtual Tank combat uses its own serializable, reduced encounter state.
 // Native target selection excludes ALL objects with a permanent virtual ID.
+import {followSegment,bilaterusKnockback,missileSteer,type CombatPoint} from './CombatGeometry.js';
 import type {VirtualTankData,VirtualFood} from './VirtualTank.js';
 export const VT_ALIENS=['sylv','balrog','gus','destructor','ulysees','psychosquid','bilaterus'] as const;
 export type VirtualAlienKind=typeof VT_ALIENS[number];
 export const VT_ALIEN_HP:Record<VirtualAlienKind,number>={sylv:60,balrog:130,gus:100,destructor:150,ulysees:220,psychosquid:260,bilaterus:100};
 export const VT_ALIEN_ART:Record<VirtualAlienKind,string>={sylv:'SYLV',balrog:'BALROG',gus:'GUS',destructor:'DESTRUCTOR',ulysees:'ULYSSES',psychosquid:'PSYCHOSQUID',bilaterus:'BILATERUS'};
 export const VT_ATTRACTOR_COORDS=[[267,320],[255,310],[260,310],[270,345],[292,320],[210,352]] as const;
+export interface VirtualHead extends CombatPoint{health:number;vx:number;vy:number;hit:number;}
+export interface VirtualBilaterus{passive:VirtualHead|null;bones:CombatPoint[];switchTicks:number;}
 export interface VirtualAlien {
  kind:VirtualAlienKind;x:number;y:number;vx:number;vy:number;health:number;age:number;hit:number;
- healing:boolean;healed:boolean;phase:number;heads:1|2;head:0|1;launch:number;
+ healing:boolean;healed:boolean;phase:number;heads:1|2;head:0|1;launch:number;body?:VirtualBilaterus;reload?:number;launchFlash?:number;
 }
 export interface VirtualProjectile{
- kind:'missile'|'energy';x:number;y:number;vx:number;vy:number;age:number;reflected:boolean;
+ kind:'missile'|'energy';x:number;y:number;vx:number;vy:number;age:number;reflected:boolean;targetId?:number;
 }
 export interface VirtualCombatData{timer:number;next:VirtualAlienKind;alien:VirtualAlien|null;projectiles:VirtualProjectile[];wins:number;escaped:number;}
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n));
@@ -28,13 +31,25 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
   if(!x||!VT_ALIENS.includes(x.kind)||!num(x.x,-10,550)||!num(x.y,55,380)||!num(x.vx,-12,12)||!num(x.vy,-12,12)||
    !num(x.health,.01,10000)||!int(x.age,0,4320)||!int(x.hit,0,10)||typeof x.healing!=='boolean'||typeof x.healed!=='boolean'||
    !int(x.phase,0,400)||!int(x.heads,1,2)||!int(x.head,0,1)||!int(x.launch,0,1000)||x.kind!=='bilaterus'&&x.heads!==1)fail();
-  a={kind:x.kind,x:x.x,y:x.y,vx:x.vx,vy:x.vy,health:x.health,age:x.age,hit:x.hit,healing:x.healing,healed:x.healed,phase:x.phase,heads:x.heads,head:x.head,launch:x.launch};
+  if(x.kind!=='bilaterus'&&(x.body!==undefined||x.head!==0)||x.kind==='bilaterus'&&x.health>100)fail();
+  if(x.reload!==undefined&&(!['destructor','ulysees'].includes(x.kind)||!(x.reload===75||int(x.reload,150,199))))fail();
+  if(x.launchFlash!==undefined&&(!['destructor','ulysees'].includes(x.kind)||!int(x.launchFlash,0,40)))fail();
+  let body:VirtualBilaterus|undefined;
+  if(x.body!==undefined){
+   const b=x.body,point=(p:CombatPoint)=>!!p&&num(p.x,0,550)&&num(p.y,55,380);
+   if(!b||!Array.isArray(b.bones)||b.bones.length!==6||!b.bones.every(point)||!int(b.switchTicks,0,1000)||
+      (x.heads===2)!==(b.passive!==null))fail();
+   const p=b.passive;
+   if(p!==null&&(!point(p)||!num(p.health,.01,100)||!num(p.vx,-12,12)||!num(p.vy,-12,12)||!int(p.hit,0,10)))fail();
+   body={passive:p?{x:p.x,y:p.y,health:p.health,vx:p.vx,vy:p.vy,hit:p.hit}:null,bones:b.bones.map(p=>({x:p.x,y:p.y})),switchTicks:b.switchTicks};
+  }
+  a={kind:x.kind,x:x.x,y:x.y,vx:x.vx,vy:x.vy,health:x.health,age:x.age,hit:x.hit,healing:x.healing,healed:x.healed,phase:x.phase,heads:x.heads,head:x.head,launch:x.launch,...(body?{body}:{}),...(x.reload!==undefined?{reload:x.reload}:{}),...(x.launchFlash!==undefined?{launchFlash:x.launchFlash}:{})};
  }
  const projectiles=v.projectiles.map(p=>{
-  if(!p||!['missile','energy'].includes(p.kind)||!num(p.x,-40,680)||!num(p.y,20,480)||!num(p.vx,-20,20)||!num(p.vy,-20,20)||!int(p.age,0,600)||typeof p.reflected!=='boolean'||p.kind==='missile'&&p.reflected)fail();
-  return {kind:p.kind,x:p.x,y:p.y,vx:p.vx,vy:p.vy,age:p.age,reflected:p.reflected};
+  if(!p||!['missile','energy'].includes(p.kind)||!num(p.x,-40,680)||!num(p.y,20,480)||!num(p.vx,-20,20)||!num(p.vy,-20,20)||!int(p.age,0,600)||typeof p.reflected!=='boolean'||p.kind==='missile'&&p.reflected||p.targetId!==undefined&&!int(p.targetId,1,64))fail();
+  return {kind:p.kind,x:p.x,y:p.y,vx:p.vx,vy:p.vy,age:p.age,reflected:p.reflected,...(p.targetId!==undefined?{targetId:p.targetId}:{})};
  });
- if(!a&&projectiles.length)fail();
+ if(!a&&projectiles.length||new Set(projectiles.filter(p=>p.targetId!==undefined).map(p=>p.targetId)).size!==projectiles.filter(p=>p.targetId!==undefined).length)fail();
  return {timer:v.timer,next:v.next,alien:a,projectiles,wins:v.wins,escaped:v.escaped};
 }
 export const vtAlienSize=(a:VirtualAlien)=>a.kind==='bilaterus'?80:160;
@@ -48,15 +63,31 @@ export function gusFoodDamage(f:VirtualFood,upgraded:boolean):number{
  return f.diet==='pizza'?30:f.diet==='chicken'?25:f.diet==='ice-cream'?20:f.diet==='pellet'?(upgraded?8:4):15;
 }
 type Hooks={random:()=>number;sound:(s:string)=>void;reward:(x:number,y:number)=>void;changed:()=>void;warp?:(x:number,y:number,bilaterus:boolean)=>void;chomp?:(f:VirtualFood)=>void;death?:(a:VirtualAlien)=>void};
+export function ensureBilaterusBody(a:VirtualAlien):VirtualBilaterus{
+ // Lazy upgrade of old saves: missing segment positions cannot be recovered.
+ return a.body??={passive:a.heads===2?{x:clamp(a.x,0,550),y:a.y,health:100,vx:0,vy:0,hit:0}:null,
+  bones:Array.from({length:6},()=>({x:clamp(a.x,0,550),y:a.y})),switchTicks:0};
+}
+function switchHead(a:VirtualAlien,h:Hooks,defeated=false){
+ const b=ensureBilaterusBody(a),p=b.passive;if(!p)return;
+ b.passive=defeated?null:{x:a.x,y:a.y,health:a.health,vx:0,vy:a.vy,hit:a.hit};
+ b.bones.reverse();b.switchTicks=0;
+ a.x=p.x;a.y=p.y;a.health=p.health;a.hit=p.hit;a.vx=0;a.vy=p.vy;a.head=a.head===0?1:0;
+ if(defeated)a.heads=1;
+ h.sound('RATTLE');
+}
 export function spawnVirtualAlien(kind:VirtualAlienKind,background:number):VirtualAlien{
  const [x,y]=VT_ATTRACTOR_COORDS[background-1];
- return {kind,x:x+(kind==='bilaterus'?1:-39),y:y-180,vx:1,vy:0,health:VT_ALIEN_HP[kind],age:0,hit:0,healing:false,healed:false,phase:200,heads:kind==='bilaterus'?2:1,head:0,launch:0};
+ const a:VirtualAlien={kind,x:x+(kind==='bilaterus'?1:-39),y:y-180,vx:1,vy:0,health:VT_ALIEN_HP[kind],age:0,hit:0,healing:false,healed:false,phase:200,heads:kind==='bilaterus'?2:1,head:0,launch:0};
+ if(kind==='bilaterus')ensureBilaterusBody(a);
+ if(kind==='destructor'||kind==='ulysees')a.reload=75;
+ return a;
 }
 function damage(d:VirtualTankData,n:number,h:Hooks){
  const a=d.combat.alien;if(!a)return;
  a.health-=n;a.hit=10;
  if(a.health<=0){
-  if(a.kind==='bilaterus'&&a.heads===2){a.heads=1;a.head=1;a.health=100;h.sound('EXPLODE');}
+  if(a.kind==='bilaterus'&&a.heads===2){h.death?.(a);switchHead(a,h,true);h.sound('EXPLODE');}
   else{h.death?.(a);d.combat.wins=Math.min(9999999,d.combat.wins+1);d.combat.alien=null;d.combat.projectiles=[];d.combat.timer=3000;h.reward(a.x+vtAlienSize(a)/2,a.y+vtAlienSize(a)/2);h.sound('EXPLODE');h.changed();return;}
  }
  if(a.kind==='psychosquid'&&!a.healed&&a.health<100){a.healing=true;a.healed=true;a.phase=0;}
@@ -66,6 +97,7 @@ export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean
  const a=d.combat.alien;if(!a)return false;
  for(const p of [...d.combat.projectiles].reverse()){
   if(Math.abs(x-p.x)<30&&Math.abs(y-p.y)<30){
+   if(p.kind==='missile'&&p.age<15)continue;
    if(p.age>=15){if(p.kind==='missile')d.combat.projectiles=d.combat.projectiles.filter(q=>q!==p);
     else {const push=(n:number)=>n>=0?Math.max(1,n):Math.min(-1,n);p.vx=push((p.x-x)/5);p.vy=push((p.y-y)/5);p.reflected=true;}h.changed();}
    h.sound('ZAP');return true;
@@ -75,8 +107,51 @@ export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean
  const w=vtAlienSize(a);
  if(a.hit||x<=a.x||x>=a.x+w||y<=a.y||y>=a.y+w)return true;
  if(a.kind==='psychosquid'&&a.healing){a.health=Math.min(10000,a.health+24);a.hit=10;}
- else {a.vx=clamp((a.x+w/2-x)/15,-5,5);a.vy=clamp((a.y+w/2-y)/15,-5,5);damage(d,['destructor','ulysees','bilaterus'].includes(a.kind)?18:24,h);}
+ else {
+  if(a.kind==='bilaterus')bilaterusKnockback(a,x-a.x,y-a.y);
+  else if(a.kind==='destructor'||a.kind==='ulysees'){
+   if(!a.launchFlash){const dx=x-a.x;if(dx<60)a.vx=(a.kind==='ulysees'?3.5:1.2)*3;else if(dx>100)a.vx=-(a.kind==='ulysees'?3.5:1.2)*3;}
+  }else{a.vx=clamp((a.x+w/2-x)/15,-5,5);a.vy=clamp((a.y+w/2-y)/15,-5,5);}
+  damage(d,['destructor','ulysees','bilaterus'].includes(a.kind)?18:24,h);
+ }
  h.sound('ZAP');h.changed();return true;
+}
+function identifyPrey(d:VirtualTankData,f:VirtualFood){
+ if(f.preyId!==undefined)return f.preyId;
+ const used=new Set([...d.food.map(f=>f.preyId),...d.combat.projectiles.map(p=>p.targetId)]);
+ let id=1;while(used.has(id))id++;f.preyId=id;return id;
+}
+function availableTargets(d:VirtualTankData){
+ const used=new Set(d.combat.projectiles.map(p=>p.targetId).filter(id=>id!==undefined));
+ return d.food.filter(f=>ediblePrey(f)&&(f.preyId===undefined||!used.has(f.preyId)));
+}
+function consumePrey(d:VirtualTankData,f:VirtualFood,h:Hooks){
+ h.chomp?.(f);h.sound('CHOMP');d.food=d.food.filter(q=>q!==f);
+}
+function tickBilaterus(d:VirtualTankData,a:VirtualAlien,h:Hooks){
+ const b=ensureBilaterusBody(a);
+ if(a.age<=15)return;
+ if(b.passive&&++b.switchTicks>=1000)switchHead(a,h);
+ const dist=(f:VirtualFood)=>Math.hypot(f.x-a.x-40,f.y-a.y-40);
+ const f=d.food.filter(ediblePrey).sort((a,b)=>dist(a)-dist(b))[0];
+ if(f){
+  const dx=f.x-(f.diet==='ultra'?40:0)-a.x-40,dy=f.y-(f.diet==='ultra'?40:0)-a.y-40;
+  if(dx&&Math.sign(dx)*a.vx<1.8)a.vx+=Math.sign(dx)*.1;
+  if(dy&&Math.sign(dy)*a.vy<1.8)a.vy+=Math.sign(dy)*.1;
+ }else if(a.age%20===0){
+  a.vx=clamp(a.vx+(h.random()-.5)*.8,-1.5,1.5);a.vy=clamp(a.vy+(h.random()-.5)*.8,-1.5,1.5);
+ }
+ if(a.x<=10&&a.vx<0||a.x>=540&&a.vx>0)a.vx=-a.vx;
+ if(a.y<=95&&a.vy<0||a.y>=370&&a.vy>0)a.vy=-a.vy;
+ a.x=clamp(a.x+a.vx/.8,10,540);a.y=clamp(a.y+a.vy/.8,95,370);
+ let prev:CombatPoint=a;
+ for(const part of b.bones){followSegment(part,prev,18);prev=part;}
+ if(b.passive){followSegment(b.passive,prev,28);if(b.passive.hit)b.passive.hit--;}
+ // C++ checks the active head and each of the six bones, not the passive head.
+ if(a.age>115)for(const part of [a,...b.bones]){
+  const prey=d.food.find(f=>ediblePrey(f)&&Math.abs(f.x-part.x-40)<(f.diet==='ultra'?70:30)&&Math.abs(f.y-part.y-40)<(f.diet==='ultra'?70:30));
+  if(prey)consumePrey(d,prey,h);
+ }
 }
 export function tickVirtualCombat(d:VirtualTankData,h:Hooks,petForms:readonly number[]){
  const c=d.combat;
@@ -92,31 +167,76 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,petForms:readonly nu
  a.age++;if(a.hit)a.hit--;
  if(a.age>4320){c.alien=null;c.projectiles=[];c.escaped=Math.min(9999999,c.escaped+1);c.timer=3000;h.changed();return;}
  if(a.kind==='psychosquid'&&++a.phase>=400){a.healing=!a.healing;a.healed||=a.healing;a.phase=Math.floor(h.random()*100);}
- const dist=(f:VirtualFood)=>Math.hypot(f.x-a.x-w/2,f.y-a.y-w/2);
- const target=(a.kind==='gus'?d.food.filter(f=>gusSnack(f)||ediblePrey(f)):d.food.filter(ediblePrey)).sort((a,b)=>dist(a)-dist(b))[0];
  const ground=a.kind==='destructor'||a.kind==='ulysees';
- if(a.age%20===0&&!target&&!ground){a.vx=clamp(a.vx+(h.random()-.5)*2,-2,2);a.vy=clamp(a.vy+(h.random()-.5)*2,-2,2);}
- if(target&&!a.healing&&!ground){const dx=target.x-a.x-w/2,dy=target.y-a.y-w/2,r=Math.hypot(dx,dy)||1;a.vx=clamp(a.vx+dx/r*.2,-2,2);a.vy=clamp(a.vy+dy/r*.2,-2,2);}
- if(ground){a.vy=a.y<280?Math.min(4,a.vy+.4):0;if(a.x<10)a.vx=1.5;if(a.x>470)a.vx=-1.5;if(Math.abs(a.vx)<.2)a.vx=1.5;}
- a.x=clamp(a.x+a.vx,0,640-w);a.y=clamp(a.y+a.vy,65,ground?280:450-w);
- if(a.age>100&&!a.healing&&target&&!ground&&(a.kind!=='gus'||isLivePrey(target)||a.hit<6)&&dist(target)<(a.kind==='bilaterus'?30:55)){
-  h.chomp?.(target);h.sound(isLivePrey(target)?'CHOMP':'SLURP');d.food=d.food.filter(f=>f!==target);
-  if(a.kind==='gus')damage(d,gusFoodDamage(target,d.foodUpgrade),h);
+ if(a.launchFlash)a.launchFlash--;
+ if(a.kind==='bilaterus')tickBilaterus(d,a,h);
+ else{
+  const dist=(f:VirtualFood)=>(f.x-a.x-80)**2+(f.y-a.y-80)**2-(a.kind==='gus'&&gusSnack(f)?2500:0);
+  const target=(a.kind==='gus'?d.food.filter(f=>gusSnack(f)||ediblePrey(f)):d.food.filter(ediblePrey)).sort((a,b)=>dist(a)-dist(b))[0];
+  if(a.age%20===0&&(!target||a.healing)&&!ground){a.vx=clamp(a.vx+(h.random()-.5)*2,-2,2);a.vy=clamp(a.vy+(h.random()-.5)*2,-2,2);}
+  if(target&&!a.healing&&!ground){
+   const off=isLivePrey(target)&&target.diet==='ultra'?40:0,dx=target.x-off-a.x-80,dy=target.y-off-a.y-80;
+   if(dx&&Math.sign(dx)*a.vx<1.8)a.vx+=Math.sign(dx)*.1;
+   if(dy&&Math.sign(dy)*a.vy<(a.kind==='gus'&&gusSnack(target)&&dy>0?3:1.8))a.vy+=dy>0&&a.kind==='gus'&&gusSnack(target)?.3:Math.sign(dy)*.1;
+  }
+  if(ground){a.vy=a.y<280?Math.min(4,a.vy+.4):0;if(a.x<10)a.vx=1.5;if(a.x>470)a.vx=-1.5;if(Math.abs(a.vx)<.2)a.vx=1.5;
+   if(a.kind==='ulysees'&&a.launchFlash)a.vx=clamp(a.vx,-.1,.1);
+   else a.vx=clamp(a.vx,-3.5,3.5);
+  }
+  const speed=a.kind==='psychosquid'?.5:a.kind==='balrog'||a.kind==='destructor'?1.2:a.kind==='ulysees'?3.5:1.6;
+  if(a.x<=0&&a.vx<0||a.x>=480&&a.vx>0)a.vx=-a.vx;
+  if(!ground&&(a.y<=65&&a.vy<0||a.y>=290&&a.vy>0))a.vy=-a.vy;
+  a.x=clamp(a.x+a.vx/speed,0,480);a.y=clamp(a.y+a.vy/speed,65,ground?280:290);
+  if(!a.healing&&!ground){
+   if(a.kind==='gus'&&a.hit<6){
+    const snack=d.food.find(f=>gusSnack(f)&&Math.abs(f.x-a.x-80)<45&&Math.abs(f.y-a.y-80)<45);
+    if(snack){h.sound('SLURP');d.food=d.food.filter(q=>q!==snack);damage(d,gusFoodDamage(snack,d.foodUpgrade),h);}
+   }
+   if(c.alien!==a)return;
+   if(a.age>100){
+    const prey=d.food.find(f=>ediblePrey(f)&&Math.abs(f.x-a.x-80)<(f.diet==='ultra'?70:45)&&Math.abs(f.y-a.y-80)<(f.diet==='ultra'?85:65));
+    if(prey){consumePrey(d,prey,h);if(a.kind==='gus')damage(d,15,h);}
+   }
+  }
  }
  if(c.alien!==a)return;
- if(ground&&++a.launch>=160){
-  a.launch=0;const prey=d.food.filter(isTemporaryPrey);
-  if(prey.length&&c.projectiles.length<10){const x=a.x+w/2,y=a.y+20;c.projectiles.push({kind:a.kind==='ulysees'?'energy':'missile',x,y,vx:0,vy:-1,age:0,reflected:false});h.sound('MISSLE');}
+ if(ground&&a.age>15&&d.food.some(isTemporaryPrey)){
+  const reload=a.reload??75;a.launch++;
+  if(a.kind==='ulysees'&&a.launch===reload-15){if(availableTargets(d).length)a.launchFlash=40;else a.launch=0;}
+  if(a.launch>reload){
+   a.launch=0;a.reload=150+Math.floor(h.random()*50);
+   const targets=availableTargets(d).sort((f,q)=>Math.hypot(q.x-a.x-80,q.y-a.y-80)-Math.hypot(f.x-a.x-80,f.y-a.y-80)).slice(0,a.kind==='ulysees'?2:3);
+   for(const [i,prey] of targets.entries()){
+    if(c.projectiles.length>=12)break;
+    const right=a.vx>=0,energy=a.kind==='ulysees',x=a.x+40+(energy?(right?70+i*8:10-i*8):(right?90+i*15:-10-i*15)),y=a.y+40+(energy?-24+i*8:-35+i*5);
+    c.projectiles.push({kind:energy?'energy':'missile',x,y,vx:0,vy:0,age:0,reflected:false,targetId:identifyPrey(d,prey)});
+   }
+   if(targets.length){h.sound(a.kind==='ulysees'?'UNLEASH':'MISSLE');if(a.kind==='destructor')a.launchFlash=10;}
+  }
  }
  for(const p of [...c.projectiles]){
-  p.age++;const prey=d.food.filter(isTemporaryPrey).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  p.age++;
+  // A legacy projectile lacked identity. Bind once, then preserve that
+  // reference through save/load and never silently retarget.
+  if(p.targetId===undefined&&!p.reflected){
+   const f=availableTargets(d).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+   if(f)p.targetId=identifyPrey(d,f);
+  }
+  const prey=p.targetId===undefined?undefined:d.food.find(f=>f.preyId===p.targetId&&isTemporaryPrey(f));
   const remove=()=>{c.projectiles=c.projectiles.filter(q=>q!==p);};
-  if(p.age>=600||!p.reflected&&!prey){remove();continue;}
-  if(!p.reflected&&prey){const dx=prey.x-p.x,dy=prey.y-p.y,r=Math.hypot(dx,dy)||1;p.vx=dx/r*2;p.vy=dy/r*2;}
-  p.x+=p.vx;p.y+=p.vy;
-  if(p.x<0||p.x>640||p.y<40||p.y>440){remove();continue;}
-  if(p.reflected){if(!a.healing&&p.x>a.x+10&&p.x<a.x+w-10&&p.y>a.y+10&&p.y<a.y+w-10){remove();damage(d,30,h);if(c.alien!==a)return;}}
-  else if(prey&&preyReady(prey)&&Math.hypot(p.x-prey.x,p.y-prey.y)<15){remove();d.food=d.food.filter(f=>f!==prey);}
+  if(p.age>=600||p.targetId!==undefined&&!prey||!p.reflected&&!prey){remove();continue;}
+  if(!p.reflected&&prey){
+   p.vx=missileSteer(p.vx,prey.x-p.x);p.vy=missileSteer(p.vy,prey.y-p.y,true);
+   const half=prey.diet==='ultra'?80:40;
+   if(preyReady(prey)&&Math.abs(prey.x-p.x)<half-10&&Math.abs(prey.y-p.y)<half-10){remove();consumePrey(d,prey,h);continue;}
+   p.x=clamp(p.x,50,590)+p.vx/.8;p.y=clamp(p.y,135,410)+p.vy/.8;
+  }else{
+   p.x+=p.vx/.8;p.y+=p.vy/.8;
+   if(p.x<20||p.x>620||p.y<85||p.y>420){remove();continue;}
+   if(!a.healing&&p.x>a.x+(a.kind==='bilaterus'?10:30)&&p.x<a.x+w-10-(a.kind==='bilaterus'?0:10)&&p.y>a.y+10&&p.y<a.y+w-10){
+    remove();damage(d,30,h);if(c.alien!==a)return;
+   }
+  }
  }
  // Native combat pets cannot kill permanent virtual fish. Reduced support
  // uses a bounded hit cadence; exact steering/attack animation is pending.

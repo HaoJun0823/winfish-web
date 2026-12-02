@@ -856,7 +856,16 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Hungry indicator": "Hungry indicator",
     "Always show hunger": "Always show hunger",
     "Daily care only": "Daily care only",
-    "+10 (MAX CHAIN!!)": "+10 (MAX CHAIN!!)"
+    "+10 (MAX CHAIN!!)": "+10 (MAX CHAIN!!)",
+    "Show Bubbulator": "Show Bubbulator",
+    "Allow shell drops": "Allow shell drops",
+    "Bubbulator: {0}": "Bubbulator: {0}",
+    "Fish names: {0}": "Fish names: {0}",
+    "Attractor: {0}": "Attractor: {0}",
+    "Shell drops: {0}": "Shell drops: {0}",
+    "ON": "ON",
+    "OFF": "OFF",
+    "Not owned": "Not owned"
   },
   "zh-CN": {
     "Start Adventure": "开始冒险",
@@ -1714,7 +1723,16 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Hungry indicator": "饥饿提示",
     "Always show hunger": "始终显示饥饿",
     "Daily care only": "仅每日护理",
-    "+10 (MAX CHAIN!!)": "+10（最大连击！）"
+    "+10 (MAX CHAIN!!)": "+10（最大连击！）",
+    "Show Bubbulator": "显示增氧器",
+    "Allow shell drops": "允许掉落贝壳",
+    "Bubbulator: {0}": "增氧器：{0}",
+    "Fish names: {0}": "鱼名：{0}",
+    "Attractor: {0}": "怪物吸引器：{0}",
+    "Shell drops: {0}": "贝壳掉落：{0}",
+    "ON": "开启",
+    "OFF": "关闭",
+    "Not owned": "未购买"
   },
   "zh-TW": {
     "Start Adventure": "開始冒險",
@@ -2572,6 +2590,15 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Hungry indicator": "飢餓提示",
     "Always show hunger": "始終顯示飢餓",
     "Daily care only": "僅每日照護",
-    "+10 (MAX CHAIN!!)": "+10（最大連擊！）"
+    "+10 (MAX CHAIN!!)": "+10（最大連擊！）",
+    "Show Bubbulator": "顯示增氧器",
+    "Allow shell drops": "允許掉落貝殼",
+    "Bubbulator: {0}": "增氧器：{0}",
+    "Fish names: {0}": "魚名：{0}",
+    "Attractor: {0}": "怪物吸引器：{0}",
+    "Shell drops: {0}": "貝殼掉落：{0}",
+    "ON": "開啟",
+    "OFF": "關閉",
+    "Not owned": "未購買"
   }
 };

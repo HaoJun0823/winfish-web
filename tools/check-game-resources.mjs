@@ -203,7 +203,30 @@ else{
  new VirtualTankScreen(manager,petModel,()=>{},()=>{}).Draw(combatPetGfx);probe(combatPetGfx);
  assert.equal(combatPetGfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BALLS')).length,2);
  combatPetFrames++;
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames};
+ let setupFrames=0,prestoMorphFrames=0;
+ const setupProfile={...newProfile('SetupProbe'),shells:900000,unlockedPets:Array.from({length:24},(_,i)=>i),finishedGame:true,bonusItemId:6};
+ const setupModel=new VirtualTankModel(setupProfile,()=>{},()=>.5,()=>new Date(2026,0,15,12).getTime());
+ assert.ok(setupModel.purchase(2));
+ const setupScreen=new VirtualOptionsScreen(manager,setupModel,()=>{},()=>{},()=>{});
+ const setupTank=new VirtualTankScreen(manager,setupModel,()=>{},()=>{});
+ for(const enabled of [true,false]){
+  assert.equal(setupModel.bubbulatorVisible,enabled);
+  let gfx=new Graphics(640,480);setupTank.Draw(gfx);probe(gfx);
+  assert.equal(gfx.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BUBBULATOR')),enabled);setupFrames++;
+  gfx=new Graphics(640,480);setupScreen.Draw(gfx);probe(gfx);setupFrames++;
+  setupScreen.ButtonDepress(7);
+ }
+ setupScreen.ButtonDepress(8);assert.equal(setupModel.shellDropsAllowed,false);
+ assert.equal(setupModel.capacity,20);
+ assert.ok(setupModel.setPets([19]));assert.ok(setupModel.morphPresto(6));
+ for(const ticks of [20,10,1]){
+  setupModel.petRuntime(19).morph.ticks=ticks;
+  const gfx=new Graphics(640,480);drawVirtualPet(gfx,manager,setupModel,19);probe(gfx);
+  const glow=gfx.commands.find(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_PRESTO'));
+  assert.ok(glow);assert.equal(glow.src.mY,160);assert.equal(glow.src.mX,Math.floor((20-ticks)/2)*80);
+  assert.equal(glow.mode,Graphics.DRAWMODE_ADDITIVE);prestoMorphFrames++;
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

@@ -64,6 +64,11 @@ export function drawVirtualPet(g:Graphics,res:ResourceManager,model:VirtualTankM
   const clicks=st?.ampClicks??0;overlay('AMPCHARGE',new Color(255,clicks===2?100:clicks===1?200:255,clicks?100:200,Math.min(255,Math.floor(pulse*510))));
  }
  if(id===18)overlay('HALO',new Color(255,255,255,Math.floor(pulse*255)));
+ if(slot===19&&st?.morph){
+  g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(0xafafaf));
+  g.DrawImageMirror(im('PRESTO'),x,y,new Rect(Math.floor((20-st.morph.ticks)/2)*80,160,80,80),mirror);g.PopState();
+ }
+
 }
 
 export function drawVirtualPetNotes(g:Graphics,res:ResourceManager,model:VirtualTankModel){

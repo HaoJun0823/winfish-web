@@ -854,5 +854,14 @@
   "Hungry indicator": "Hungry indicator",
   "Always show hunger": "Always show hunger",
   "Daily care only": "Daily care only",
-  "+10 (MAX CHAIN!!)": "+10 (MAX CHAIN!!)"
+  "+10 (MAX CHAIN!!)": "+10 (MAX CHAIN!!)",
+  "Show Bubbulator": "Show Bubbulator",
+  "Allow shell drops": "Allow shell drops",
+  "Bubbulator: {0}": "Bubbulator: {0}",
+  "Fish names: {0}": "Fish names: {0}",
+  "Attractor: {0}": "Attractor: {0}",
+  "Shell drops: {0}": "Shell drops: {0}",
+  "ON": "ON",
+  "OFF": "OFF",
+  "Not owned": "Not owned"
 }

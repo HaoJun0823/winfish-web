@@ -65,6 +65,7 @@ export function advanceOwnedFishAnimation(f:VirtualFish){
   const delay=f.size===1?12:6,rate=Math.abs(f.vx*2)>1?3:Math.abs(f.vx*2)>.5?2:1;
   a.swim=mod(a.swim+(right?rate:-rate),delay*10);f.frame=Math.floor(a.swim/delay);
  }else if(a.turn){
+  if(kind==='ultra')a.eat=0;
   f.frame=kind==='sylvester'?a.turn<0?a.turn+10:9-a.turn:9-Math.trunc(Math.abs(a.turn)/2);
  }else if(kind==='bi'){
   a.swim=mod(a.swim+1,20);

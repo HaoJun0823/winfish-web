@@ -1,0 +1,104 @@
+{
+  "baseline": "6f687be4ca52a0985e2abc10267d984b92a4d544",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 497,
+      "total": 497
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1367,
+      "kinds": {
+        "adventure": 954,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 280
+      },
+      "maxBytes": 68741,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "postgameResult",
+      "runProbes",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "tank4Results",
+      "trialResults",
+      "virtualResult"
+    ],
+    "visualFeedbackIdentical": true
+  },
+  "independentLevelMatrices": {
+    "levels": {
+      "trials": 64,
+      "wins": 60,
+      "checkpointCount": 772
+    },
+    "ultra": {
+      "trials": 8,
+      "wins": 8,
+      "checkpointCount": 352
+    },
+    "ground": {
+      "trials": 24,
+      "wins": 24,
+      "checkpointCount": 1277
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

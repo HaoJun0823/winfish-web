@@ -1,0 +1,157 @@
+{
+  "baseline": "29076e1223bac744fca97362b7544ef1ba96618d",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 462,
+      "total": 462
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1376,
+      "kinds": {
+        "adventure": 973,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 270
+      },
+      "maxBytes": 60445,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "visualFeedback": {
+      "maskResults": [
+        {
+          "id": "TITLEPAGEMASK",
+          "width": 202,
+          "height": 67,
+          "pixels": 13534
+        },
+        {
+          "id": "TANKMASK1",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK2",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK3",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK4",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK5",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        },
+        {
+          "id": "TANKMASK6",
+          "width": 640,
+          "height": 80,
+          "pixels": 51200
+        }
+      ],
+      "maskPixels": 320734,
+      "helpFrames": 192,
+      "petFrames": 96,
+      "alienFrames": 28,
+      "preyFrames": 18,
+      "storeCareFrames": 4,
+      "ownedFishFrames": 84,
+      "bonusFeedbackFrames": 1,
+      "combatPetFrames": 13,
+      "setupFrames": 4,
+      "prestoMorphFrames": 3,
+      "combatMotionFrames": 11,
+      "ordinaryMotionFrames": 23,
+      "projectileEffectFrames": 3,
+      "combatIndicatorFrames": 11,
+      "sharedAlienFrames": 5,
+      "stanleyCrossModeFrames": 6,
+      "migratedPoseFrames": 4,
+      "missileOnlyFrames": 2
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bonus2",
+      "bonus3",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "postgameResult",
+      "retries",
+      "runProbes",
+      "tank2Results",
+      "tank3Results",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "tank4Results",
+      "trialResults",
+      "virtualResult"
+    ]
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

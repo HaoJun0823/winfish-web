@@ -1,3 +1,4 @@
+import {selectAlienTarget,gusFoodContact} from './AlienTargets.js';
 import {applyAlienHitImpulse,alienLaserDamage,chaseAlien,advanceAlienPose,integrateSwimmerPosition,correctSwimmerPosition,swimmerContact,type OrdinaryAlienKind} from './AlienMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food} from './Tank1Model.js';
@@ -105,23 +106,37 @@ export class Gus extends Sylv{
   constructor(x:number,y:number,dir:number){super(x,y,dir,true);this.health=100;}
   override shot(_x:number,_y:number,_weaponLevel=2){return false;}
   bossShot(x:number,y:number,weaponLevel=10){return super.shot(x,y,weaponLevel);}
+  override tick(fish:Fish[]):Fish|undefined{return this.tickWithFood(fish,[],()=>{});}
   tickWithFood(fish:Fish[],food:Food[],sound:(name:string)=>void):Fish|undefined{
-    const available=food.filter(f=>!f.removed&&!f.delay);
-    const d=(p:{x:number;y:number})=>(this.x+80-p.x-20)**2+(this.y+80-p.y-20)**2;
-    const target=available.length?available.reduce((a,b)=>d(a)<=d(b)?a:b):undefined;
-    if(!target)return this.tick(fish);
-    // Food pursuit accelerations; use the common spawn and movement integration,
-    // without allowing the base fish chase to override the food steering.
-    const dx=target.x+20-this.x-80,dy=target.y+20-this.y-80;
-    chaseAlien(this,dx,dy,true);
-    this.tick([]);
-    for(const p of available){
-      if(this.hitFlash<6&&this.x+80>p.x-25&&this.x+80<p.x+65&&this.y+80>p.y-25&&this.y+80<p.y+65){
-        p.removed=true;this.health-=p.type===3?20:p.type*2+4;this.hitFlash=10;
-        sound(p.type===3?'EXPLODE':'SLURP');break;
+    this.age++;
+    const push=this.spawn>0&&this.spawn<=10?(this.vx>=0?3:-3):0;
+    if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
+    const available=food.filter(f=>!f.removed&&!f.delay&&!f.snot&&!f.pickedUp);
+    const alive=this.age>=107?fish.filter(f=>!f.dead):[];
+    const point=(f:Fish|Food)=>({x:f.x,y:f.y,halfSize:'halfSize' in f?f.halfSize:20});
+    const {target,foodFlag}=selectAlienTarget<Fish|Food>(this,available,alive,point);
+    let victim:Fish|undefined;
+    if(target){
+      const offset=foodFlag?20:40;
+      chaseAlien(this,Math.trunc(target.x)+offset-(this.worldX??this.x)-80,
+        Math.trunc(target.y)+offset-(this.worldY??this.y)-80,foodFlag);
+      if(this.hitFlash<6){
+        const snack=available.find(p=>gusFoodContact(this,point(p)));
+        if(snack){
+          snack.removed=true;this.health-=snack.type===3?20:snack.type*2+4;this.hitFlash=10;
+          if(snack.type===3)sound('EXPLODE');
+          sound('SLURP');
+        }
       }
+      victim=alive.find(f=>swimmerContact(this,f));
+      if(victim){this.health-=15;this.hitFlash=10;}
     }
-    if(this.age>100&&!this.spawn)return fish.find(f=>!f.dead&&Math.abs(this.x+80-f.x-f.halfSize)<45+f.halfSize-40&&Math.abs(this.y+80-f.y-f.halfSize)<65+f.halfSize-40);
+    // OnFoodAte and food damage occur before Move. The board settles
+    // removal once, after this update, even if a snack was already fatal.
+    integrateSwimmerPosition(this,this.vx,this.vy,this.speedMod,push);
+    if(this.hitFlash)this.hitFlash--;
+    correctSwimmerPosition(this,this.vx,this.vy,this.speedMod,this.advancePose());
+    return victim;
   }
 }
 

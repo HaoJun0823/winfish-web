@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Graphics,Color,Rect,type ResourceManager} from 'poplib-web';
-import {classicGuppyGrowthOffset} from '../gameplay/ClassicFishPose.js';
+import {classicGuppyGrowthOffset,classicBreederGrowthOffset,classicBreederRow} from '../gameplay/ClassicFishPose.js';
 import {activeEffects,warpFrame,chompFrame} from '../gameplay/ClassicEffects.js';
 export function drawWarps(g:Graphics,res:ResourceManager,owner:object,tick:number){
  for(const w of activeEffects(owner,tick).warps){
@@ -55,6 +55,23 @@ export function drawClassicSwimmer(g:Graphics,res:ResourceManager,f:{x:number;y:
    g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(f.hungerFade*255/5)));
    g.DrawImageMirror(im('HUNGRY'+f.sheet),dest,src,f.mirror);
   }
+ }
+ g.PopState();
+}
+
+// Breeder.cpp::DrawBreeder / GetRowToDraw. Normal and hungry eating
+// frames have different atlas rows, including during cross-fade.
+export function drawClassicBreeder(g:Graphics,res:ResourceManager,f:{x:number;y:number;frame:number;mirror:boolean;size:number;growth:number;turn:number;eat:number;hungryVisible:boolean;hungerFade:number}){
+ const row=classicBreederRow(f.size,f.turn,f.eat,f.hungryVisible);
+ const offset=classicBreederGrowthOffset(f.growth);
+ const dest=new Rect(Math.trunc(f.x)-offset,Math.trunc(f.y)-offset,80+2*offset,80+2*offset);
+ const src=new Rect(Math.max(0,Math.min(9,f.frame))*80,row*80,80,80);
+ g.PushState();g.SetColorizeImages(false);
+ g.DrawImageMirror(res.GetImageThrow(f.hungryVisible?'IMAGE_HUNGRYBREEDER':'IMAGE_BREEDER'),dest,src,f.mirror);
+ if(f.hungerFade>0){
+  const hungrySrc=new Rect(src.mX,classicBreederRow(f.size,f.turn,f.eat,true)*80,80,80);
+  g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(f.hungerFade*255/5)));
+  g.DrawImageMirror(res.GetImageThrow('IMAGE_HUNGRYBREEDER'),dest,hungrySrc,f.mirror);
  }
  g.PopState();
 }

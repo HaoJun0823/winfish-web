@@ -755,7 +755,7 @@ export class Tank1Model{
     if(victims.length)this.sound('DIE');
   }
   private ate(f:Fish,food:Food):void{
-    const wasHungry=f.constructor===Fish&&f.hungryVisible;
+    const wasHungry=(f.constructor===Fish||f instanceof Breeder)&&f.hungryVisible;
     food.removed=true;f.timesFed++;this.sound('SLURP');
     if(food.snot){
       if(this.fish.includes(f)&&f.size<3){
@@ -934,7 +934,7 @@ export class Tank1Model{
     }
   }
   private updateFish(f:Fish):void{
-    const classicHunger=f.constructor===Fish||f instanceof Oscar;
+    const classicHunger=f.constructor===Fish||f instanceof Oscar||f instanceof Breeder;
     if(classicHunger)advanceClassicHungerPose(f,!this.alien);
     if(f instanceof Gekko&&f.hungerFade>0)f.hungerFade--;
     f.age++;if(!this.alien)f.hunger--;if(f.speedyTimer>0)f.speedyTimer--;

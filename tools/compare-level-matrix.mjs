@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {feedingPolicies,diagnosticFeedingPoint} from './bonus-adventure-replay.mjs';
 export const levelSeeds=[17,101,2026,65537];
 export const levelCases=[
  {id:'1-1',tank:1,level:1,pets:[],limit:24000},
@@ -24,7 +25,8 @@ export const gekkoLevelCases=[
 ];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds){
+export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds,{feedingPolicy='legacy'}={}){
+ if(!Object.hasOwn(feedingPolicies,feedingPolicy))throw Error('Unknown feeding policy');
  const {Tank1Model,makeRunRandom,captureRun,restoreRun,Gus,Psychosquid,Bilaterus,EnergyBall}=await import(pathToFileURL(resolve(directory,'dist/index.js')).href);
  const results=[];
  for(const spec of selectedCases)for(const seed of selectedSeeds){
@@ -99,7 +101,11 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
    if(!m.alien&&!m.missiles.length&&!m.won&&m.food.length<m.foodLimit){
     const pool=spec.tank===4?[...m.breeders,...m.fish.filter(f=>f.size>0||m.fish.filter(g=>g.size>=1).length<Math.min(5,m.breeders.length+1)||m.fish.filter(g=>g.size===0).length>8)]:spec.gekko?m.fish.filter(f=>f.size>0||!m.grubbers.length||m.fish.length<=2):m.fish;
     const f=[...pool].sort((a,b)=>a.hunger-b.hunger)[0];
-    if(f&&f.hunger<(spec.level===1&&spec.tank===1?480:490)&&m.dropFood(clamp(f.x+25,31,586),clamp(f.y+18,61,399)))coverage.food++;
+    const threshold=feedingPolicy==='legacy'?(spec.level===1&&spec.tank===1?480:490):feedingPolicies[feedingPolicy].threshold;
+    if(f&&f.hunger<threshold){
+     const {x,y}=diagnosticFeedingPoint(f,feedingPolicy);
+     if(m.dropFood(x,y))coverage.food++;
+    }
    }
    const meals=spec.ultra?m.ultras.map(f=>[f,f.timesFed]):[];
    const gekkoMeals=spec.gekko?m.gekkos.map(f=>[f,f.timesFed]):[];

@@ -4,7 +4,7 @@ import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/Com
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {bilaterusBoneFrame} from './CombatGeometry.js';
 import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
-import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer} from '../screens/ClassicEffectDrawing.js';
+import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer,drawClassicBreeder} from '../screens/ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
@@ -166,10 +166,7 @@ export class Board extends Widget implements ButtonListener{
       g.PushState();if(f.hungryVisible){g.SetColorizeImages(true);g.SetColor(new Color(0xfad75f));}
       g.DrawImageMirror(im('ULTRA'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*160,f.row*160,160,160),f.mirror);g.PopState();
     }
-    for(const f of m.breeders){
-      const row=f.hungryVisible&&!f.turn&&f.eat>0?f.size+9:f.row;
-      g.DrawImageMirror(im(f.hungryVisible?'HUNGRYBREEDER':'BREEDER'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*80,row*80,80,80),f.mirror);
-    }
+    for(const f of m.breeders)drawClassicBreeder(g,this.resources,f);
     for(const f of m.fish)if(f.size===4)drawSwimmer(f);
     if(m.hasBlip)for(const f of m.livestock){
       const whale=m.activeWadsworth;

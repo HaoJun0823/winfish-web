@@ -1,0 +1,82 @@
+{
+  "baseline": "2eba9569c00fbae2f9fb83cd5c985a8239eca483",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 542,
+      "total": 542
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "firstMealRuns": 64,
+  "firstMealSuccessful": 63,
+  "independentLevelRuns": 80,
+  "independentCheckpointComparisons": 3794,
+  "finalLevelChangedFields": [
+    "traceHash"
+  ],
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

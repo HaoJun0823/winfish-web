@@ -93,3 +93,5 @@ Widget 调度实验、Gekko 饥饿图像及独立经营验证见 [v0.25.26 复�
 累计关卡随机状态及 Bonus Adventure 入口交叉重放见 [v0.25.27 复查](native-consistency-review-v0.25.27.zh-CN.md)。
 
 固定 Bonus 入口摄食策略、普通鱼饥饿过渡及星形发光见 [v0.25.28 复查](native-consistency-review-v0.25.28.zh-CN.md)。
+
+Breeder 成长与饥饿图像、首餐策略及独立完整关卡实验见 [v0.25.29 复查](native-consistency-review-v0.25.29.zh-CN.md)。

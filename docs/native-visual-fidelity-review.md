@@ -51,3 +51,5 @@
 奖励关连击反馈、特殊掉落及永久鱼动作的后续实现见 [v0.25.6 奖励关与鱼类动作复查](native-consistency-review-v0.25.6.zh-CN.md)。
 
 虚拟鱼缸的宠物接触攻击、保护移动和 Stanley 飞行拦截见 [v0.25.7 宠物战斗与保护复查](native-consistency-review-v0.25.7.zh-CN.md)。
+
+鱼类运动、进食碰撞和宠物随机产出周期见 [v0.25.8 鱼类运动与宠物周期复查](native-consistency-review-v0.25.8.zh-CN.md)。

@@ -87,14 +87,14 @@ test('Brinkley pursues temporary food, waits between meals, and produces 3/5/10/
 });
 test('Nostradamus produces collectible snot worth one shell; eaten snot does not count as a care meal',()=>{
  const {p,m,sounds}=fixture([21]);m.purchase(0,'A');
- for(let i=0;i<1180;i++)m.tick();let f=m.data.food.find(p=>p.diet==='snot');assert.ok(f);assert.ok(sounds.includes('SNEEZE'));
+ const interval=m.petOutputInterval(21);for(let i=0;i<interval;i++)m.tick();let f=m.data.food.find(p=>p.diet==='snot');assert.ok(f);assert.ok(sounds.includes('SNEEZE'));
  const balance=p.shells;assert.ok(m.collect(f.x,f.y));assert.equal(p.shells,balance);assert.equal(m.collect(f.x,f.y),false);for(let i=0;i<40;i++)m.tick();assert.equal(p.shells,balance+1);
  const a=m.data.fish[0];a.hunger=100;const fed=a.fedToday;
  m.data.food.push({x:a.x+40,y:a.y+40,diet:'snot',age:21});m.tick();assert.ok(a.hunger<=30);assert.equal(a.fedToday,fed);
 });
 test('Shrapnel bomb is collectible only manually; bomb collision kills temporary prey but not purchased fish',()=>{
  const {m,p}=fixture([11,5]);m.purchase(0,'A');
- m.data.petTimers[11]=1222;m.tick();let c=m.data.shells.find(s=>s.bomb);assert.ok(c);
+ m.petOutputInterval(11);m.data.petRuntime[11].outputInterval=1223;m.data.petTimers[11]=1222;m.tick();let c=m.data.shells.find(s=>s.bomb);assert.ok(c);
  m.data.petTimers[5]=39;m.tick();assert.ok(m.data.shells.includes(c));
  const before=p.shells;assert.ok(m.collect(c.x,c.y));assert.equal(p.shells,before);for(let i=0;i<40;i++)m.tick();assert.equal(p.shells,before+5);
  m.data.shells.push({x:250,y:220,value:5,age:31,bottom:0,bomb:true});m.data.food.push({x:250,y:220,diet:'guppy',age:0});m.tick();

@@ -2,7 +2,7 @@
 import type {VirtualTankData} from './VirtualTank.js';
 export interface VirtualPetRuntime{
  ampClicks:number; ampCool:number; brinkMeals:number; brinkRest:number; walterTicks:number; zorfDrops:number; x?:number;y?:number;right?:boolean;
- lastRight?:boolean;turn?:number;hide?:number;spit?:number;birthInterval?:number;
+ lastRight?:boolean;turn?:number;hide?:number;spit?:number;birthInterval?:number;outputInterval?:number;
  nikoCollected?:boolean;gashBite?:number;noteX?:number;noteY?:number;
  vx?:number;vy?:number;chaseTicks?:number;skillCooldown?:number;skillPose?:number;guardTicks?:number;guarding?:boolean;
 
@@ -23,13 +23,14 @@ export function validateVirtualPetRuntime(value:unknown):VirtualPetRuntime[]{
    if(v[key]!==undefined&&!integer(v[key],min,max))throw Error('Invalid virtual pet skill timer');
   if((v.vx!==undefined||v.vy!==undefined)&&(!number(v.vx,-12,12)||!number(v.vy,-12,12)))throw Error('Invalid virtual pet velocity');
   if(v.guarding!==undefined&&typeof v.guarding!=='boolean')throw Error('Invalid virtual pet guard flag');
+  if(v.outputInterval!==undefined&&!integer(v.outputInterval,1080,1279))throw Error('Invalid pet output interval');
   if(v.birthInterval!==undefined&&![930,1230,2000].includes(v.birthInterval))throw Error('Invalid Prego interval');
   for(const key of ['lastRight','nikoCollected'])if(v[key]!==undefined&&typeof v[key]!=='boolean')throw Error('Invalid virtual pet flag');
   if((v.noteX!==undefined||v.noteY!==undefined)&&(!number(v.noteX,0,640)||!number(v.noteY,0,480)))throw Error('Invalid Meryl note origin');
   return {ampClicks:v.ampClicks,ampCool:v.ampCool,brinkMeals:v.brinkMeals,brinkRest:v.brinkRest,walterTicks:v.walterTicks,zorfDrops:v.zorfDrops,...(v.x!==undefined?{x:v.x,y:v.y,right:v.right}:{}),
    ...(v.lastRight!==undefined?{lastRight:v.lastRight}:{}),...(v.turn!==undefined?{turn:v.turn}:{}),
    ...(v.hide!==undefined?{hide:v.hide}:{}),...(v.spit!==undefined?{spit:v.spit}:{}),
-   ...(v.birthInterval!==undefined?{birthInterval:v.birthInterval}:{}),...(v.nikoCollected!==undefined?{nikoCollected:v.nikoCollected}:{}),
+   ...(v.birthInterval!==undefined?{birthInterval:v.birthInterval}:{}),...(v.outputInterval!==undefined?{outputInterval:v.outputInterval}:{}),...(v.nikoCollected!==undefined?{nikoCollected:v.nikoCollected}:{}),
    ...(v.gashBite!==undefined?{gashBite:v.gashBite}:{}),
    ...(v.vx!==undefined?{vx:v.vx,vy:v.vy}:{}),...(v.chaseTicks!==undefined?{chaseTicks:v.chaseTicks}:{}),
    ...(v.skillCooldown!==undefined?{skillCooldown:v.skillCooldown}:{}),...(v.skillPose!==undefined?{skillPose:v.skillPose}:{}),

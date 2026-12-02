@@ -97,7 +97,7 @@ test('Stanley launches a 15-damage ball that must hit the alien; no instant dama
 test('Rhubarb winds up only near low eligible fish and launches them when the attack animation reaches tick five',()=>{
  const {m,d}=fixture([14]);d.combat.alien=null;position(d,14,200,355);assert.ok(m.purchase(0,'Low'));const f=d.fish[0];
  f.x=210;f.y=335;f.vx=0;f.vy=0;
- m.tick();assert.equal(d.petRuntime[14].skillPose,20);assert.equal(f.vy,0);
+ m.tick();assert.equal(d.petRuntime[14].skillPose,20);assert.ok(f.vy> -2);
  assert.equal(virtualPetPose(m,14).row,1);
  for(let i=0;i<15;i++)m.tick();
  assert.ok(f.vy<=-5);

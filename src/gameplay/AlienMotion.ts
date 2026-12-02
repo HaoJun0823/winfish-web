@@ -63,6 +63,25 @@ export function integrateAlien(a:MovingAlien,m:AlienMotion){
  a.y=clamp(clamp(a.y,85,290)+a.vy/m.speed,85,groundAlien(a.kind)?280:290);
  if(groundAlien(a.kind)&&a.y===280)a.vy=0;
 }
+export interface AlienPosition{x:number;y:number;worldX?:number;worldY?:number;}
+/** Alien.cpp::Update: clamp the floating position before integrating,
+ * publish the integer widget coordinates, then retain the world position. */
+export function integrateSwimmerPosition(a:AlienPosition,vx:number,vy:number,speed:number,spawnPush=0){
+ const x=clamp(a.worldX??a.x,-10,490)+vx/speed+spawnPush;
+ const y=clamp(a.worldY??a.y,85,290)+vy/speed;
+ a.worldX=x;a.worldY=y;a.x=Math.trunc(x);a.y=Math.trunc(y);
+}
+/** Alien.cpp::UpdateAnimations adjusts mXD/mYD after Move. Do not change
+ * the just-published widget position: correction affects the next tick. */
+export function correctSwimmerPosition(a:AlienPosition,vx:number,vy:number,speed:number,factor:number){
+ a.worldX=(a.worldX??a.x)+vx/speed*(factor-1);
+ a.worldY=(a.worldY??a.y)+vy/speed*(factor-1);
+}
+export function swimmerContact(a:{x:number;y:number},f:{x:number;y:number;halfSize:number},mini=false){
+ const half=mini?40:80,large=f.halfSize===80;
+ return Math.abs(a.x+half-Math.trunc(f.x)-f.halfSize)<(large?70:mini?30:45)&&
+ Math.abs(a.y+half-Math.trunc(f.y)-f.halfSize)<(large?85:mini?30:65);
+}
 export type AlienPoseState=Pick<AlienMotion,'turn'|'swim'|'frame'|'right'>;
 /** Pure pose transition: no position, random source or game objects.
  * The returned displacement multiplier belongs to the motion adapter. */

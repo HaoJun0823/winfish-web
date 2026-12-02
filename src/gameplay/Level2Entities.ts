@@ -1,4 +1,4 @@
-import {applyAlienHitImpulse,alienLaserDamage,chaseAlien,advanceAlienPose,type OrdinaryAlienKind} from './AlienMotion.js';
+import {applyAlienHitImpulse,alienLaserDamage,chaseAlien,advanceAlienPose,integrateSwimmerPosition,correctSwimmerPosition,swimmerContact,type OrdinaryAlienKind} from './AlienMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food} from './Tank1Model.js';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
@@ -41,7 +41,7 @@ export class Stinky{
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
   health:number;speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
-  swim?:number;
+  swim?:number;worldX?:number;worldY?:number;
   constructor(public x:number,public y:number,dir:number,readonly strong=false,readonly balrog=false){
     this.vx=dir*3;this.prev=dir;this.health=balrog?130:strong?60:50;this.speedMod=balrog?1.2:strong?1.6:2;
     this.swim=0;
@@ -55,18 +55,36 @@ export class Sylv{
     // turn. Infer the missing phase once; preserve subsequent exact state.
     const pose={turn:this.swim===undefined?Math.trunc(this.turn/2):this.turn,
       swim:this.resetPoseSwim?0:this.swim??((this.age-1)%20),frame:this.frame,right:this.prev>0};
-    advanceAlienPose(this.motionKind,this.vx,pose,this.poseSpecial,this.poseHealing);
+    const factor=advanceAlienPose(this.motionKind,this.vx,pose,this.poseSpecial,this.poseHealing);
     this.turn=pose.turn;this.swim=pose.swim;this.frame=pose.frame;
     if(this.vx!==0)this.prev=this.vx;
+    return factor;
   }
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
   shot(x:number,y:number,weaponLevel=2):boolean{
-    if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
+    const ax=this.worldX??this.x,ay=this.worldY??this.y;
+    if(this.hitFlash||x<=ax||x>=ax+160||y<=ay||y>=ay+160)return false;
     this.health-=alienLaserDamage('sylv',weaponLevel);this.hitFlash=10;
-    applyAlienHitImpulse(this,'swimmer',this.speedMod,x-this.x,y-this.y);
+    applyAlienHitImpulse(this,'swimmer',this.speedMod,x-ax,y-ay);
     return true;
   }
   tick(fish:Fish[]):Fish|undefined{
+    if(this.motionKind==='sylv'||this.motionKind==='balrog'){
+      this.age++;
+      const push=this.spawn>0&&this.spawn<=10?(this.vx>=0?3:-3):0;
+      if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
+      const alive=fish.filter(f=>!f.dead);
+      if(alive.length){
+        const distance=(f:Fish)=>(this.x+80-Math.trunc(f.x)-f.halfSize)**2+(this.y+80-Math.trunc(f.y)-f.halfSize)**2;
+        const f=alive.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+        chaseAlien(this,Math.trunc(f.x)+40-(this.worldX??this.x)-80,Math.trunc(f.y)+40-(this.worldY??this.y)-80);
+      }
+      const victim=this.age>=107?alive.find(f=>swimmerContact(this,f)):undefined;
+      integrateSwimmerPosition(this,this.vx,this.vy,this.speedMod,push);
+      if(this.hitFlash)this.hitFlash--;
+      correctSwimmerPosition(this,this.vx,this.vy,this.speedMod,this.advancePose());
+      return victim;
+    }
     this.age++;if(this.hitFlash)this.hitFlash--;
     if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
     const alive=fish.filter(f=>!f.dead);

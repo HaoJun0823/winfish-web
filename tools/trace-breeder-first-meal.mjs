@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Diagnostic prefix of tests/tank4-final.test.mjs::play (Tank4-3, seed2026).
+// Stops at the original initial starvation boundary. Not a native oracle.
+import {resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const trunc=Math.trunc;
+export function nativeWidgetFoodPlacement(x,y,fish){
+ // Board::MouseDown versus Fish/Breeder::MouseDown: incoming board
+ // coordinates and local widget coordinates are integer. The fish's
+ // world position remains double and is converted at DropFood.
+ x=trunc(x);y=trunc(y);
+ if(!fish)return {x:x-10,y:y-10,delay:0,allowed:x>30&&x<587&&y>60&&y<400};
+ const lx=x-trunc(fish.x),ly=y-trunc(fish.y),wx=lx+fish.x,wy=ly+fish.y;
+ return {x:trunc(wx),y:trunc(wy-10),delay:lx>=10&&lx<=70&&ly>=10&&ly<=70?trunc((70-ly)/2):0,allowed:wx>30&&wx<587&&wy>60&&wy<400};
+}
+function rng(seed=2026){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
+export async function traceFirstMeal(directory,limit=408){
+ const {Tank1Model}=await import(pathToFileURL(resolve(directory,'dist/index.js')).href);
+ const m=new Tank1Model(rng(),3,[3,13,16],4);
+ const rows=[],drops=[];
+ let firstMealTick=null;
+ for(let i=0;i<=limit;i++){
+  const a=m.breeders[0];
+  rows.push({i,tick:m.tickCount,money:m.money,foodLimit:m.foodLimit,food:m.food.map(p=>({x:p.x,y:p.y,delay:p.delay,age:p.age,removed:p.removed})),breeders:m.breeders.map(f=>({x:f.x,y:f.y,vx:f.vx,vy:f.vy,hunger:f.hunger,eat:f.eat,bought:f.bought,timesFed:f.timesFed,size:f.size})),fish:m.fish.length,aliens:m.aliens.map(a=>a.constructor.name)});
+  if(firstMealTick===null&&a?.timesFed)firstMealTick=m.tickCount;
+  if(i===limit||!a||m.paused||m.won||m.alien||m.missiles.length)break;
+  // Only the pre-invasion, pre-breeding prefix is reproduced. Stop
+  // rather than pretending this simplified player handles later play.
+  m.drainEvents();
+  if(m.fish.length||m.breeders.length!==1||m.breederUnlocked||m.oscarUnlocked)break;
+  if(m.food.length<m.foodLimit&&a.hunger<490){
+   const x=clamp(a.x+25,31,586),y=clamp(a.y+18,61,399);
+   const reference=nativeWidgetFoodPlacement(x,y,a);
+   const actual=m.dropFood(x,y);
+   if(actual){const p=m.food.at(-1);drops.push({tick:m.tickCount,click:{x,y},nativeReference:reference,actual:{x:p.x,y:p.y,delay:p.delay}});}
+  }
+  m.tick();
+ }
+ return {firstMealTick,lastTick:m.tickCount,survivingBreeders:m.breeders.length,drops,rows};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const dirs=process.argv.slice(2);if(!dirs.length)dirs.push(fileURLToPath(new URL('..',import.meta.url)));
+ const runs=[];for(const dir of dirs)runs.push({directory:resolve(dir),...await traceFirstMeal(dir)});
+ console.log(JSON.stringify({schema:1,seed:2026,runs},null,2));
+}

@@ -1,3 +1,4 @@
+import {classicFoodPose} from './FoodMotion.js';
 import {stanleyFrame,interceptBallPosition,interceptionDuration} from './StanleyMotion.js';
 import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/CombatIndicatorDrawing.js';
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
@@ -138,8 +139,9 @@ export class Board extends Widget implements ButtonListener{
     for(const f of m.pentas)g.DrawImageCel(im('STARCATCHER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.hungryVisible?1:0);
     for(const f of m.grubbers)g.DrawImageCel(im('GRUBBER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.row);
     for(const food of m.food){
-      g.PushState();if(food.fade){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(food.fade*255/15)));}
-      g.DrawImageCel(im('FOOD'),Math.trunc(food.x)-5,Math.trunc(food.y)-4,food.frame,food.snot?4:food.type);g.PopState();
+      const pose=classicFoodPose(food);
+      g.PushState();if(pose.alpha!==255){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,pose.alpha));}
+      g.DrawImageCel(im('FOOD'),pose.x,pose.y,food.frame,pose.row);g.PopState();
     }
     const drawSwimmer=(f:typeof m.fish[number])=>{
       const whale=m.activeWadsworth;

@@ -1,0 +1,164 @@
+{
+  "baseline": "6dfed2fd0791f53ec1515f5ce7b241f17cb38b1f",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 518,
+      "total": 518
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69444,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "postgameResult",
+      "runProbes",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "tank4Results",
+      "trialResults",
+      "virtualResult"
+    ],
+    "visualFeedbackIdentical": true
+  },
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "revision": "v0.25.24",
+          "trials": 16,
+          "wins": 15,
+          "checkpointCount": 194
+        },
+        {
+          "revision": "v0.25.25",
+          "trials": 16,
+          "wins": 15,
+          "checkpointCount": 194
+        }
+      ],
+      "changedFields": []
+    },
+    "ultra": {
+      "runs": [
+        {
+          "revision": "v0.25.24",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 167
+        },
+        {
+          "revision": "v0.25.25",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 173
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "ground": {
+      "runs": [
+        {
+          "revision": "v0.25.24",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 232
+        },
+        {
+          "revision": "v0.25.25",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 232
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "breederDiagnostic": {
+    "base": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+    "patchSha256": "dc14e6a7bfe0837802b17e50989d99f2edea4682ad70d3d473af4cd9703ab6a0",
+    "seed": 2026,
+    "baselineFirstMeal": 66,
+    "candidateFirstMeal": null,
+    "focusedPrefixEnd": 201,
+    "candidateStarvationTick": 408,
+    "candidateMerged": false,
+    "initialFood": {
+      "x": 369,
+      "y": 315,
+      "delay": 26
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

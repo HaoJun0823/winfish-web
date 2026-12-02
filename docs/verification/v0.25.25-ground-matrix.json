@@ -1,0 +1,400 @@
+{
+  "schema": 1,
+  "seeds": [
+    17,
+    101,
+    2026,
+    65537
+  ],
+  "cases": [
+    {
+      "id": "4-4-ground",
+      "tank": 4,
+      "level": 4,
+      "pets": [
+        3,
+        13,
+        17
+      ],
+      "limit": 180000,
+      "ultra": true,
+      "ground": true
+    }
+  ],
+  "runs": [
+    {
+      "summary": [
+        {
+          "case": "4-4-ground",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 4,
+          "checkpointCount": 232
+        }
+      ],
+      "results": [
+        {
+          "case": "4-4-ground",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 31556,
+          "ticks": 31555,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1400,
+            "fish": 78,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 207,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 4409,
+            "shots": 212,
+            "food": 2828,
+            "kills": 17,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 73,
+            "ultraMeals": 27,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 53,
+          "traceHash": "9bcb385f894e0e91613188b8f16f8b01148bdf10770843bd3bf630881a0f34ca"
+        },
+        {
+          "case": "4-4-ground",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 34371,
+          "ticks": 34370,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 2790,
+            "fish": 80,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 210,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 4818,
+            "shots": 199,
+            "food": 2790,
+            "kills": 13,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 70,
+            "ultraMeals": 30,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 58,
+          "traceHash": "a02dabd61ab53847db5d002bc46f312f970bdf238cef47925d6918b73b449528"
+        },
+        {
+          "case": "4-4-ground",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 34976,
+          "ticks": 34975,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1010,
+            "fish": 78,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 213,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 4568,
+            "shots": 223,
+            "food": 2854,
+            "kills": 16,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 70,
+            "ultraMeals": 30,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 59,
+          "traceHash": "1017ab864cab00b70d557d6cba2e55077af5d363c0aa441449494b33a7978ac0"
+        },
+        {
+          "case": "4-4-ground",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 36822,
+          "ticks": 36821,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1015,
+            "fish": 93,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 226,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 5067,
+            "shots": 249,
+            "food": 3089,
+            "kills": 17,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 64,
+            "ultraMeals": 30,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 62,
+          "traceHash": "83b6688e8c8b0a599080c8c25e491885954478782b71749a87f0a75397a65498"
+        }
+      ],
+      "revision": "v0.25.24"
+    },
+    {
+      "summary": [
+        {
+          "case": "4-4-ground",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 4,
+          "checkpointCount": 232
+        }
+      ],
+      "results": [
+        {
+          "case": "4-4-ground",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 31556,
+          "ticks": 31555,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1400,
+            "fish": 78,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 207,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 4409,
+            "shots": 212,
+            "food": 2828,
+            "kills": 17,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 73,
+            "ultraMeals": 27,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 53,
+          "traceHash": "9bcb385f894e0e91613188b8f16f8b01148bdf10770843bd3bf630881a0f34ca"
+        },
+        {
+          "case": "4-4-ground",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 34371,
+          "ticks": 34370,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 2790,
+            "fish": 80,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 210,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 4818,
+            "shots": 199,
+            "food": 2790,
+            "kills": 13,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 70,
+            "ultraMeals": 30,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 58,
+          "traceHash": "a02dabd61ab53847db5d002bc46f312f970bdf238cef47925d6918b73b449528"
+        },
+        {
+          "case": "4-4-ground",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 34976,
+          "ticks": 34975,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1010,
+            "fish": 78,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 213,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 4568,
+            "shots": 223,
+            "food": 2854,
+            "kills": 16,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 70,
+            "ultraMeals": 30,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 59,
+          "traceHash": "1017ab864cab00b70d557d6cba2e55077af5d363c0aa441449494b33a7978ac0"
+        },
+        {
+          "case": "4-4-ground",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 36822,
+          "ticks": 36821,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1015,
+            "fish": 93,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 226,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 5067,
+            "shots": 249,
+            "food": 3089,
+            "kills": 17,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 64,
+            "ultraMeals": 30,
+            "seen": [
+              "Bilaterus",
+              "Destructor",
+              "Ulysees"
+            ]
+          },
+          "checkpointCount": 62,
+          "traceHash": "83b6688e8c8b0a599080c8c25e491885954478782b71749a87f0a75397a65498"
+        }
+      ],
+      "revision": "v0.25.25"
+    }
+  ],
+  "baselineCommit": "6dfed2fd0791f53ec1515f5ce7b241f17cb38b1f",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078"
+}

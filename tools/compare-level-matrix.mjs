@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Independent normal-action levels; no forced growth, money, invasions,
+// unlocks or retries. Report outcome separately from feature coverage.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+export const levelSeeds=[17,101,2026,65537];
+export const levelCases=[
+ {id:'1-1',tank:1,level:1,pets:[],limit:24000},
+ {id:'1-2',tank:1,level:2,pets:[0],limit:48000},
+ {id:'4-1',tank:4,level:1,pets:[1,3,14],limit:100000},
+ {id:'bonus-1-1',tank:1,level:1,pets:[0,1,2],bonus:true,limit:48000}
+];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds){
+ const {Tank1Model,makeRunRandom,captureRun,restoreRun,Gus,Psychosquid,Bilaterus,EnergyBall}=await import(pathToFileURL(resolve(directory,'dist/index.js')).href);
+ const results=[];
+ for(const spec of selectedCases)for(const seed of selectedSeeds){
+  const m=new Tank1Model(makeRunRandom(seed),spec.level,spec.pets,spec.tank,0,!!spec.bonus,
+   spec.bonus?Array.from({length:24},(_,i)=>i):undefined);
+  const coverage={births:0,oscarBought:false,breederAndGuppy:false,coins:0,shots:0,food:0,kills:0,warnings:0,loans:0,rescues:0};
+  const start={money:m.money,fish:m.fish.length,breeders:m.breeders.length,weapon:m.weaponLevel};
+  const trace=[];
+  let outcome='timeout',checkpointCount=0,iterations=0;
+  for(;iterations<spec.limit;iterations++){
+   for(const e of m.drainEvents()){
+    if(e.kind==='warning'){coverage.warnings++;m.acceptWarning();}
+    if(e.kind==='loan'){coverage.loans++;m.acceptLoan();}
+    if(e.kind==='rescue'){coverage.rescues++;m.acceptRescue();}
+    if(e.kind==='sound'&&e.name==='BABY')coverage.births++;
+    if(e.kind==='sound'&&e.name==='EXPLOSION1')coverage.kills++;
+   }
+   if(m.won){outcome='win';break;}
+   if(m.paused){outcome=m.livestock.length?'paused':'gameover';break;}
+   if(m.alien instanceof Gus){
+    if(m.food.length<m.foodLimit&&m.dropFood(clamp(m.alien.x+80,31,586),clamp(m.alien.y+55,61,379)))coverage.food++;
+   }else{
+    for(const b of [...m.missiles])if(!b.shield&&!b.removed){
+     if(b instanceof EnergyBall){
+      if(b.reflected)continue;
+      const a=m.aliens.find(a=>!(a instanceof Psychosquid&&a.healing));
+      const h=a instanceof Bilaterus?40:80,dx=a?a.x+h-b.x-40:0,dy=a?a.y+h-b.y-40:1,l=Math.hypot(dx,dy)||1;
+      m.shoot(b.x+40-dx/l*25,b.y+40-dy/l*25);
+     }else m.shoot(b.x+40,b.y+40);
+    }
+    for(const a of [...m.aliens])if(!a.hitFlash&&!(a instanceof Psychosquid&&a.healing)){
+     const h=a instanceof Bilaterus?40:80;
+     const f=[...m.alienTargets].sort((p,q)=>Math.hypot(p.x+p.halfSize-a.x-h,p.y+p.halfSize-a.y-h)-Math.hypot(q.x+q.halfSize-a.x-h,q.y+q.halfSize-a.y-h))[0];
+     const x=spec.tank===1?a.x+h:a.x+(a.x<100||a.x>440||!f?h:f.x+f.halfSize<a.x+h?h*.4:h*1.6);
+     const y=spec.tank===1?a.y+h:a.y+(f&&f.y+f.halfSize<a.y+h?h*.4:h*1.6);
+     if(m.shoot(x,y))coverage.shots++;
+    }
+   }
+   for(const c of [...m.coins])if(!c.collected&&!c.removed){m.pointerDown(c.x+36,c.y+36);m.pointerUp();if(c.collected)coverage.coins++;}
+   if(spec.tank===4){
+    if(m.breederUnlocked&&m.breeders.length<3&&m.money>=350)m.buyBreeder();
+    if(m.foodQualityUnlocked&&m.foodType<2&&m.money>=400)m.buyFoodQuality();
+    if(m.foodQuantityUnlocked&&m.foodLimit<4&&m.money>=600)m.buyFoodQuantity();
+    if(m.oscarUnlocked&&m.money>=1600&&m.oscars.length<1&&m.fish.filter(f=>f.size===0).length>=2)coverage.oscarBought=m.buyOscar()||coverage.oscarBought;
+    if(m.weaponUnlocked&&m.weaponLevel<8&&m.money>=6500)m.buyWeapon();
+    if(m.eggUnlocked&&m.money>=m.eggPrice+1000&&coverage.oscarBought)m.buyEgg();
+   }else{
+    if(m.foodQualityUnlocked&&m.foodType===0&&m.money>=205)m.buyFoodQuality();
+    if(m.foodQuantityUnlocked&&m.foodLimit===1&&m.money>=305)m.buyFoodQuantity();
+    if(m.eggUnlocked&&m.money>=m.eggPrice+(spec.level===1?0:10))m.buyEgg();
+   }
+   if(!m.alien&&!m.missiles.length&&!m.won&&m.food.length<m.foodLimit){
+    const pool=spec.tank===4?[...m.breeders,...m.fish.filter(f=>f.size>0||m.fish.filter(g=>g.size>=1).length<Math.min(5,m.breeders.length+1)||m.fish.filter(g=>g.size===0).length>8)]:m.fish;
+    const f=[...pool].sort((a,b)=>a.hunger-b.hunger)[0];
+    if(f&&f.hunger<(spec.level===1&&spec.tank===1?480:490)&&m.dropFood(clamp(f.x+25,31,586),clamp(f.y+18,61,399)))coverage.food++;
+   }
+   m.tick();
+   coverage.breederAndGuppy||=m.breeders.some(f=>f.size>=1)&&m.fish.length>0;
+   if(iterations%600===0){
+    const snap=captureRun(m),copy=restoreRun(JSON.parse(JSON.stringify(snap)));
+    assert.deepEqual(captureRun(copy),snap,spec.id+'/'+seed+' @ '+m.tickCount);
+    checkpointCount++;trace.push([m.tickCount,hash(snap)]);
+   }
+  }
+  if(m.won)outcome='win';
+  else if(m.paused&&!m.livestock.length)outcome='gameover';
+  results.push({case:spec.id,seed,outcome,iterations,ticks:m.tickCount,start,end:{money:m.money,fish:m.fish.length,breeders:m.breeders.length,eggs:m.eggPieces,weapon:m.weaponLevel},coverage,checkpointCount,traceHash:hash(trace)});
+ }
+ return results;
+}
+export function summarizeLevels(rows){
+ return [...new Set(rows.map(r=>r.case))].map(id=>{
+  const group=rows.filter(r=>r.case===id);
+  return {case:id,trials:group.length,wins:group.filter(r=>r.outcome==='win').length,gameovers:group.filter(r=>r.outcome==='gameover').length,timeouts:group.filter(r=>r.outcome==='timeout').length,paused:group.filter(r=>r.outcome==='paused').length,birthCoverage:group.filter(r=>r.coverage.births>0).length,breederAndGuppy:group.filter(r=>r.coverage.breederAndGuppy).length,checkpointCount:group.reduce((s,r)=>s+r.checkpointCount,0)};
+ });
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const dirs=process.argv.slice(2);if(!dirs.length)dirs.push(fileURLToPath(new URL('..',import.meta.url)));
+ const runs=[];
+ for(const dir of dirs){const results=await runLevelMatrix(dir);runs.push({directory:resolve(dir),summary:summarizeLevels(results),results});}
+ console.log(JSON.stringify({schema:1,seeds:levelSeeds,cases:levelCases,runs},null,2));
+}

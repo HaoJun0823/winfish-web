@@ -77,3 +77,5 @@ Psychosquid 定时治疗、游荡、双坐标与保留的射击兼容边界见 [
 新生鱼捕食保护、地面怪物发射与暂缓的完整运动实验见 [v0.25.19 复查](native-consistency-review-v0.25.19.zh-CN.md)。
 
 Gash 捕食预备、特殊宠物资格与独立多种子对照见 [v0.25.20 复查](native-consistency-review-v0.25.20.zh-CN.md)。未合并的地面物理候选见 [实验记录](experiments/ground-motion.zh-CN.md)。
+
+鱼类最终积分、Ultra 边界行为、普通游泳相位与独立多种子验证见 [v0.25.21 复查](native-consistency-review-v0.25.21.zh-CN.md)。

@@ -1,3 +1,4 @@
+import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
 import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
 import {invasionPreviews} from './CombatIndicators.js';
@@ -948,26 +949,19 @@ export class Tank1Model{
       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
       this.say('Click on coins for extra money!','first-coin',true);
     }
-    if(f.bought){f.bought--;f.vy*=.9;}
-    if(f.vx===0)f.y+=1/f.speedMod;
-    else if(f.vx===1)f.y+=.75/f.speedMod;
-    else if(f.vx===2)f.y+=.5/f.speedMod;
-    else if(f.vx===3)f.y+=.25/f.speedMod;
-    f.x=clamp(f.x,f instanceof Ultra?0:10,f instanceof Ultra?480:540);f.y=Math.min(f.y,f instanceof Ultra?310:f instanceof Oscar?360:370);
-    if(!f.bought||f.vy<=0)f.y=Math.max(f.y,f instanceof Ultra?75:95);
-    if(f.x>535&&f.vx>.1)f.vx-=.1;
-    if(f.x<15&&f.vx<-.1)f.vx+=.1;
+    prepareSwimmingPosition(f,{left:f instanceof Ultra?0:10,right:f instanceof Ultra?480:540,
+      top:f instanceof Ultra?75:95,bottom:f instanceof Ultra?310:f instanceof Oscar?360:370});
     if(f.prevVX<0&&f.vx>0)f.turn=-20;
     else if(f.prevVX>0&&f.vx<0)f.turn=20;
     if(f.turn>0)f.turn--;else if(f.turn<0)f.turn++;
     if(f.eat>0)f.eat--;
     if(f.turn)f.frame=9-Math.trunc(Math.abs(f.turn)/2);
     else if(f.eat>0)f.frame=9-Math.trunc(f.eat/2);
-    else{f.swim=(f.swim+(Math.abs(f.vx)<2?1:2))%20;f.frame=Math.floor(f.swim/2);}
+    else{f.swim=nextOrdinarySwim(f.swim,Math.abs(f.vx)>=2);f.frame=Math.floor(f.swim/2);}
     if(f.growth>0)f.growth--;
     if(f.vx!==0)f.prevVX=f.vx;
     if(f.hungerFade>0)f.hungerFade--;
-    f.x+=f.vx/f.speedMod;f.y+=f.vy/f.speedMod;
+    integrateSwimmingPosition(f);
   }
 
   private updatePenta(f:Penta):void{

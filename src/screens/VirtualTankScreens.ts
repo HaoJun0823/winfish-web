@@ -1,3 +1,4 @@
+import {drawVirtualPet,drawVirtualPetNotes} from './VirtualPetDrawing.js';
 import {VirtualFoodSelector} from './VirtualFoodSelector.js';
 import {storeDescription} from '../gameplay/StoreDescription.js';
 import {drawFloorLighting,drawShadow,petShadow,drawBubbulator,drawTankBubbles,drawDeadAliens,drawDeathBursts,drawAlienAttractor} from './TankAtmosphere.js';
@@ -120,7 +121,7 @@ export class VirtualTankScreen extends VirtualScreen{
    if(this.observationTicks%30===0){
     for(const f of this.model.activeFish){if(f.diet==='pellet'&&f.hunger<400&&!d.food.some(p=>p.diet==='pellet'))this.model.dropFood(Math.max(20,Math.min(620,f.x+40)),Math.max(65,Math.min(405,f.y+40))); }
     this.model.feedSpecial();
-    for(const c of [...d.shells])if(!c.bomb&&c.y>380)this.model.collect(c.x,c.y);
+    for(const c of [...d.shells])if(!c.pickedUp&&!c.bomb&&c.y>380)this.model.collect(c.x,c.y);
    }
    this.model.tick();this.MarkDirty();return;
   }
@@ -133,24 +134,21 @@ export class VirtualTankScreen extends VirtualScreen{
   drawFloorLighting(g,this.res,d.background,d.tick);
   if(d.bubbulator)drawBubbulator(g,this.res,d.background,d.tick);
   drawAlienAttractor(g,this.res,d.background,d.attractorOn,d.combat);
-  if(d.pets.includes(1)){const [x,y]=this.petPosition(1),image=im(PET_ART[1]),t=d.petTimers[1];
-   const row=t<1224?0:t<1234?1:d.shells.some(c=>c.nikoSlot===1)?1:2;
-   const frame=t<1224?Math.abs(d.tick%19-9):t<1234?t-1224:t<1440?9:Math.max(0,1449-t);
-   g.DrawImageCel(image,Math.trunc(x),Math.trunc(y),frame,row);if(d.background===3)g.DrawImage(im('NIKOTOWER'),Math.trunc(x)+4,Math.trunc(y)+67);
-  }
+  if(d.pets.includes(1))drawVirtualPet(g,this.res,this.model,1);
   for(const f of this.model.activeFish)drawShadow(g,this.res,d.background,f.x,f.y,f.species==='ultra'||f.species==='sylvester'&&f.size>=2?2:f.species==='penta'||f.species==='grubber'?1:0,fishVisibility(f));
   for(const p of d.food)if(!p.sheltered&&['guppy','oscar','ultra'].includes(p.diet)){const half=p.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,p.x-half,p.y-half,p.diet==='ultra'?2:0);}
   for(const c of d.corpses??[]){const half=c.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,c.x-half,c.y-half,c.diet==='ultra'?2:0);}
   for(const slot of d.pets){const id=slot===19?d.prestoForm:slot,size=petShadow(id),[x,y]=this.petPosition(slot);if(size!==null)drawShadow(g,this.res,d.background,x,y,size);}
   if(d.combat.alien&&d.combat.alien.kind!=='bilaterus'){const a=d.combat.alien;drawShadow(g,this.res,d.background,a.x,a.y,2,Math.min(255,Math.round(a.age*255/15)));}
   drawDeadAliens(g,this.res,this.model,d.tick);
+  drawVirtualPetNotes(g,this.res,this.model);
   drawWarps(g,this.res,this.model,d.tick);
   const drawOwned=(f:VirtualFish)=>{const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),f.hunger<300,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13);
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
    if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',f.hunger<300?new Color(0xd6cf29):Color.White,'center',true);}
   const drawFood=(p:typeof d.food[number])=>{
    if(p.sheltered)return;
-   g.PushState();if(p.fade!==undefined){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(p.fade*255/15)));}
+   g.PushState();if(p.fade!==undefined){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(p.fade*255/(p.diet==='star'?5:15))));}
    if(p.diet==='snot'){g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,200));g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,4);g.PopState();}
    else if(p.diet==='pellet')g.DrawImageCel(im('FOOD'),Math.trunc(p.x)-20,Math.trunc(p.y)-20,Math.floor(p.age/4)%10,d.foodUpgrade?2:0);
    else if(p.diet==='guppy'||p.diet==='oscar'||p.diet==='ultra'){const w=p.diet==='ultra'?160:80;drawFish(g,this.res,p.diet,0,'normal',0xffffff,Math.floor(p.age/3)%10,p.x-w/2,p.y-w/2,w,(p.prey?.vx??-1)>0,(p.prey?.hunger??550)<300);}
@@ -186,12 +184,8 @@ export class VirtualTankScreen extends VirtualScreen{
    if(this.model.petForms.includes(13)){g.SetColor(new Color(0x184227));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,w,4);g.SetColor(new Color(0x9df65e));g.FillRect(Math.trunc(a.x),Math.trunc(a.y)-5,Math.round(w*Math.min(1,a.health/VT_ALIEN_HP[a.kind])),4);}
   }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x+(d.combat.next==='bilaterus'?1:-39),y-180,Math.floor(d.tick/4)%5);}
   for(const slot of [...d.pets].filter(slot=>slot!==1).sort((a,b)=>Number(![0,1,5,7,14].includes(a===19?d.prestoForm:a))-Number(![0,1,5,7,14].includes(b===19?d.prestoForm:b)))){
-   const id=slot===19?d.prestoForm:slot,[x,y,mirror]=this.petPosition(slot),image=im(PET_ART[id]);
-   const t=d.petTimers[slot],frame=id===1?(t<1224?Math.abs(d.tick%19-9):t<1234?t-1224:t<1440?9:Math.max(0,1449-t)):Math.floor(d.tick/3)%10;
-   const runtime=this.model.petRuntime(slot),row=id===1?(t<1224?0:t<1234||d.shells.some(c=>c.nikoSlot===slot)?1:2):id===23&&runtime?.walterTicks?2:id===9&&d.food.some(f=>f.sheltered)?2:id===20&&runtime?.brinkRest?1:0;
-   g.DrawImageMirror(image,Math.trunc(x),Math.trunc(y),image.GetCelRect(frame,row),mirror);
-   if(id===16&&d.petTimers[slot]>=3000){g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255-(runtime?.ampClicks??0)*70,180,180));g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageMirror(im('AMPCHARGE'),Math.trunc(x),Math.trunc(y),im('AMPCHARGE').GetCelRect(frame,0),mirror);g.PopState();}
-   if(id===23&&runtime?.walterTicks&&runtime.walterTicks<35){g.DrawImageMirror(image,Math.trunc(x+(mirror?55:-55)),Math.trunc(y),new Rect(400,160,80,80),mirror);}
+   const id=slot===19?d.prestoForm:slot,[x,y]=this.petPosition(slot);
+   drawVirtualPet(g,this.res,this.model,slot);
    if(!this.observation&&slot===19&&id!==19)this.label(g,'Presto',x+40,y+76,'TINY',new Color(0xb9ffbb));
   }
   for(const p of d.combat.projectiles){
@@ -204,7 +198,18 @@ export class VirtualTankScreen extends VirtualScreen{
   drawDeathBursts(g,this.res,this.model,d.tick);
   drawChomps(g,this.res,this.model,d.tick);
   for(const p of d.food)if(p.diet==='star')drawFood(p);
-  for(const c of d.shells){if(c.nikoSlot!==undefined)continue;if(c.bomb){const bomb=im('MISCITEMS'),spark=im('SPARKS');g.DrawImageCel(bomb,Math.trunc(c.x)-36,Math.trunc(c.y)-36,0);g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,Math.trunc(c.x)-26,Math.trunc(c.y)-46,Math.floor(c.age/2)%spark.mNumCols);g.PopState();}else shell(g,this.res,c.value,Math.trunc(c.x),Math.trunc(c.y),Math.floor(c.age/(this.model.petForms.includes(10)?4:2)));}
+  for(const c of d.shells){
+   if(c.nikoSlot!==undefined&&!c.pickedUp)continue;
+   g.PushState();
+   if(c.fade!==undefined){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.floor(c.fade*255/5)));}
+   const x=Math.trunc(c.x),y=Math.trunc(c.y);
+   if(c.nikoSlot!==undefined)g.DrawImage(im('PEARL'),x-36,y-36);
+   else if(c.bomb){
+    const spark=im('SPARKS');g.DrawImageCel(im('MISCITEMS'),x-36,y-36,0);
+    g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(spark,x-26,y-46,Math.floor(c.age/2)%spark.mNumCols);
+   }else shell(g,this.res,c.value,x,y,Math.floor(c.age/(this.model.petForms.includes(10)?4:2)));
+   g.PopState();
+  }
 
   drawTankBubbles(g,this.res,this.model,d.tick,d.background,d.bubbulator);
   if(this.observation){

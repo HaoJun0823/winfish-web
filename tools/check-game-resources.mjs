@@ -307,7 +307,72 @@ else{
   assert.ok(gfx.commands.some(c=>c.kind==='image'&&['IMAGE_EXPLOSION','IMAGE_EXPLOSIONSMALL','IMAGE_EXPLOSIONTINY'].some(id=>c.image===manager.GetImage(id))));
   projectileEffectFrames++;
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames};
+ let combatIndicatorFrames=0,sharedAlienFrames=0;
+ {
+  const d=setupModel.data,cross=manager.GetImage('IMAGE_CROSSHAIR'),misc=manager.GetImage('IMAGE_MISCITEMS');
+  setupModel.setPets([]);d.combat.alien=spawnVirtualAlien('ulysees',1);d.combat.alien.age=100;
+  d.food=[
+   {x:180,y:230,diet:'guppy',age:100,preyId:1,prey:{vx:0,vy:0,hunger:200,entry:0,delay:0}},
+   {x:440,y:250,diet:'ultra',age:100,preyId:2,prey:{vx:0,vy:0,hunger:200,entry:0,delay:0}}
+  ];
+  d.combat.projectiles=[
+   {kind:'missile',x:300,y:210,vx:1,vy:0,age:9,reflected:false,targetId:1},
+   {kind:'energy',x:320,y:260,vx:1,vy:1,age:17,reflected:true,targetId:2}
+  ];
+  for(const pets of [[],[13],[19]]){
+   assert.ok(setupModel.setPets(pets));if(pets[0]===19)assert.ok(setupModel.morphPresto(13));
+   const gfx=new Graphics(640,480);setupTank.Draw(gfx);probe(gfx);
+   const marks=gfx.commands.filter(c=>c.kind==='image'&&c.image===cross);
+   assert.equal(marks.length,2);assert.ok(marks.every(c=>c.mode===Graphics.DRAWMODE_ADDITIVE));
+   assert.deepEqual(marks.map(c=>[c.dest.mX,c.dest.mY,c.src.mX]),[[140,190,160],[400,210,320]]);
+   const hunger=gfx.commands.filter(c=>c.kind==='image'&&c.image===misc&&c.src.mX===144);
+   assert.equal(hunger.length,pets.length?2:0);
+   combatIndicatorFrames++;
+  }
+  d.food[0].sheltered=true;
+  const gfx=new Graphics(640,480);setupTank.Draw(gfx);probe(gfx);
+  assert.equal(gfx.commands.filter(c=>c.kind==='image'&&c.image===cross).length,1);combatIndicatorFrames++;
+ }
+ for(const mode of ['adventure','challenge','time-trial']){
+  const board=new Board(manager,()=>{},()=>{},makeRunRandom(2026),5,[13],4,0,false,Array.from({length:24},(_,i)=>i),3,undefined,mode);
+  const m=board.model,cross=manager.GetImage('IMAGE_CROSSHAIR');
+  m.nextInvader='destructor-ulysees';m.alienSpawnX=160;m.alienSpawnY=120;m.alienSpawnX2=420;m.alienSpawnY2=180;m.alienTimer=225;
+  const before=captureRun(m),gfx=new Graphics(640,480);board.Draw(gfx);probe(gfx);
+  assert.deepEqual(captureRun(m),before);
+  const marks=gfx.commands.filter(c=>c.kind==='image'&&c.image===cross);
+  assert.equal(marks.length,2);assert.deepEqual(marks.map(c=>[c.dest.mX,c.dest.mY,c.src.mX]),[[200,320,0],[460,320,160]]);
+  combatIndicatorFrames++;
+  m.alienTimer=226;
+  const hidden=new Graphics(640,480);board.Draw(hidden);probe(hidden);
+  assert.equal(hidden.commands.filter(c=>c.kind==='image'&&c.image===cross).length,0);combatIndicatorFrames++;
+ }
+ {
+  const board=new Board(manager,()=>{},()=>{},makeRunRandom(2026),5,[],4);
+  const m=board.model,f=m.livestock[0],a=new Ulysees(300,1);
+  a.spawn=0;m.aliens=[a];const p=new EnergyBall(280,180,f);p.reflected=true;p.age=12;m.missiles=[p];
+  const gfx=new Graphics(640,480);board.Draw(gfx);probe(gfx);
+  const marks=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_CROSSHAIR'));
+  assert.equal(marks.length,1);assert.equal(marks[0].src.mX,240);assert.equal(marks[0].mode,Graphics.DRAWMODE_ADDITIVE);combatIndicatorFrames++;
+ }
+ {
+  const board=new Board(manager,()=>{},()=>{},makeRunRandom(2026),5,[13],4);
+  const m=board.model;
+  for(const [kind,a,spawn,hit,healing,row,draws] of [
+   ['GUS',new Gus(200,150,1),0,10,false,2,1],
+   ['PSYCHOSQUID',new Psychosquid(200,150,1,()=>0),0,8,true,2,1],
+   ['DESTRUCTOR',new Destructor(200,1),0,8,false,0,2],
+   ['DESTRUCTOR',new Destructor(200,1),5,0,false,0,1],
+   ['DESTRUCTOR',new Destructor(200,1),15,0,false,0,0]
+  ]){
+   a.spawn=spawn;a.hitFlash=hit;if(healing)a.healing=true;
+   m.aliens=[a];const gfx=new Graphics(640,480);board.Draw(gfx);probe(gfx);
+   const cells=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+kind));
+   assert.equal(cells.length,draws);if(draws)assert.equal(cells[0].src.mY,row*160);
+   const tubes=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_HEALTHBARTUBE'));
+   assert.equal(tubes.length,spawn?0:1);sharedAlienFrames++;
+  }
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames,combatIndicatorFrames,sharedAlienFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

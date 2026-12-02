@@ -1,3 +1,5 @@
+import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/CombatIndicatorDrawing.js';
+import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {bilaterusBoneFrame} from './CombatGeometry.js';
 import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
 import {drawWarps,drawChomps} from '../screens/ClassicEffectDrawing.js';
@@ -9,7 +11,7 @@ import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
 import {Gus,Psychosquid} from './Level2Entities.js';
-import {Tank1Model,RULES,Grubber,Penta,Breeder,Ultra,PET_ART,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
+import {Tank1Model,RULES,Grubber,Penta,Breeder,Ultra,Oscar,Gekko,PET_ART,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
   private unlockTicks=8;
   constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|1|2|3|4|5|6|7|8|9|10|11,listener:ButtonListener){
@@ -139,7 +141,8 @@ export class Board extends Widget implements ButtonListener{
       g.DrawImageCel(im('FOOD'),Math.trunc(food.x)-5,Math.trunc(food.y)-4,food.frame,food.snot?4:food.type);g.PopState();
     }
     const drawSwimmer=(f:typeof m.fish[number])=>{
-      if(m.protectedGuppy(f)&&Math.abs(f.x-m.wadsworth!.x)<8&&Math.abs(f.y-m.wadsworth!.y)<8)return;
+      const whale=m.activeWadsworth;
+      if(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)return;
       const hungry=f.hungryVisible;
       const key=(hungry?'HUNGRY':'SMALL')+f.sheet;
       const src=new Rect(Math.max(0,Math.min(9,f.frame))*80,f.row*80,80,80);
@@ -176,8 +179,10 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const f of m.fish)if(f.size===4)drawSwimmer(f);
     if(m.hasBlip)for(const f of m.livestock){
-      if(!f.dead&&!m.protectedGuppy(f)&&f.timesFed<3&&f.hunger<(f instanceof Grubber||f instanceof Penta?900:500))
-        g.DrawImageCel(im('MISCITEMS'),Math.trunc(f.x),Math.trunc(f.y),2);
+      const whale=m.activeWadsworth;
+      if(f.dead||whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)continue;
+      const species=f instanceof Ultra?'ultra':f instanceof Grubber?'grubber':f instanceof Penta?'penta':f instanceof Breeder?'breeder':f instanceof Gekko?'gekko':f instanceof Oscar?'oscar':'guppy';
+      drawBlipHunger(g,this.resources,species,f.x,f.y,f.hunger,f.timesFed,true,false,f.halfSize*2);
     }
     const drawAliens=()=>{for(const a of [...(m.boss?[m.boss]:[]),...m.aliens,...m.miniAliens]){
       if(a instanceof Bilaterus){
@@ -192,23 +197,19 @@ export class Board extends Widget implements ButtonListener{
           g.DrawImageCel(im('BILATERUS'),Math.trunc(b.x),Math.trunc(b.y),frame,6+i%2);
         }
         drawHead(a.active);
-        if(m.hasBlip&&m.tank!==5){
-          const bar=im('HEALTHBAR'),w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/100)));
-          const x=Math.trunc(a.x)-20,y=Math.trunc(a.y)+77;
-          if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);
-        }
+        if(m.hasBlip&&m.tank!==5&&!a.spawn)drawAlienHealthBar(g,this.resources,a.x,a.y,80,a.health,100,true);
         continue;
       }
-      g.PushState();
-      if(a.spawn){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round((15-a.spawn)*255/15)));}
-      else if(a.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
-      const cell=a instanceof MiniSylv?80:160;
-      g.DrawImageMirror(im(a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV'),Math.trunc(a.x),Math.trunc(a.y),new Rect(a.frame*cell,(a instanceof Psychosquid?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):a instanceof Ulysees&&a.launchFlash?2:(a.turn?1:0))*cell,cell,cell),a.mirror);g.PopState();
-      if(a instanceof Cyrax||m.hasBlip&&m.tank!==5){
-        const bar=im('HEALTHBAR'),max=a instanceof Cyrax?a.maxHealth:a instanceof Ulysees?220:a instanceof Destructor?150:a instanceof Psychosquid?260:a instanceof Gus?100:a.balrog?130:a.strong?60:50;
-        const w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/max)));
-        const x=Math.trunc(a.x)+10,y=Math.trunc(a.y)+157;
-        if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);
+      const cell=a instanceof MiniSylv?80:160,psycho=a instanceof Psychosquid,gus=a instanceof Gus,uly=a instanceof Ulysees;
+      const art=a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':gus?'GUS':uly?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':psycho?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV';
+      const gusFoodHit=gus&&m.tank!==5&&a.hitFlash>0;
+      const row=gusFoodHit?2:psycho?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):uly&&a.launchFlash?2:(a.turn?1:0);
+      const mirror=gusFoodHit||psycho&&a.transition||uly&&a.launchFlash?a.vx>=0:a.mirror;
+      const visible=drawAlienSprite(g,this.resources,{art,x:a.x,y:a.y,size:cell,row,frame:gusFoodHit?Math.min(9,a.hitFlash):a.frame,mirror,spawn:a.spawn,hit:a.hitFlash,
+        healing:psycho&&a.healing,gusFoodHit,mini:a instanceof MiniSylv,launchFlash:a instanceof Destructor?a.launchFlash:undefined});
+      if(visible&&(a instanceof Cyrax||m.hasBlip&&m.tank!==5)){
+        const max=a instanceof Cyrax?a.maxHealth:uly?220:a instanceof Destructor?150:psycho?260:gus?100:a.balrog?130:a.strong?60:50;
+        drawAlienHealthBar(g,this.resources,a.x,a.y,cell,a.health,max);
       }
     }};
     if(m.tank!==5)drawAliens();
@@ -261,9 +262,9 @@ export class Board extends Widget implements ButtonListener{
     }
     if(m.tank===5)drawAliens();
     for(const missile of m.missiles){
-      const f=missile.target,cross=im('CROSSHAIR');
-      if(!f.dead){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
-        g.DrawImageCel(cross,Math.trunc(f.x+f.halfSize-cross.GetCelWidth()/2),Math.trunc(f.y+f.halfSize-cross.GetCelHeight()/2),Math.floor(m.tickCount/4)%5);g.PopState();}
+      const f=missile.target,whale=m.activeWadsworth;
+      if(!missile.removed&&!f.dead&&!(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8))
+        drawTargetMarker(g,this.resources,f.x,f.y,f.halfSize*2,missile.age);
       if(missile instanceof EnergyBall){
         g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
         g.SetColor(missile.reflected?new Color(175,175,50):new Color(100,100,255,55));
@@ -296,6 +297,8 @@ export class Board extends Widget implements ButtonListener{
       g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(message,x,y);
       g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0xff3232:0xb4fa5a));g.DrawString(message,x,y);
     }
+    for(const p of m.blipInvasionPreviews)
+      drawTargetMarker(g,this.resources,p.x,p.y,p.kind==='bilaterus'?80:160,m.tickCount,p.phase);
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
       g.SetColor(new Color(0x6efa6e));g.DrawString(lt(this.resources,'Click here to'),65,95);g.DrawString(lt(this.resources,'buy fish!'),83,107);

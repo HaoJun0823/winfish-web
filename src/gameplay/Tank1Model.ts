@@ -1,3 +1,4 @@
+import {invasionPreviews} from './CombatIndicators.js';
 import {steerFeedingFish} from './FishSteering.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
@@ -238,6 +239,10 @@ export class Tank1Model{
   }
   get prestoPet(){return this.prestoId===19?this.presto:this.prestoForm;}
   get hasBlip(){return this.petCopies('blip').length>0;}
+  get blipInvasionPreviews(){
+    if(!this.hasBlip||this.tank===5||this.alien||this.missiles.length||this.alienTimer<=0||this.alienTimer>225)return [];
+    return invasionPreviews(this.nextInvader,this.alienSpawnX,this.alienSpawnY,this.alienSpawnX2,this.alienSpawnY2,this.tank===1&&this.level===5&&this.nextDouble);
+  }
   get activeWadsworth(){return this.petCopies('wadsworth').find(p=>p.protecting);}
   get activeGumbo(){return this.petCopies('gumbo').find(p=>p.battle);}
   get hasAngie(){return this.petCopies('angie').length>0;}
@@ -381,7 +386,7 @@ export class Tank1Model{
     if(this.seymour)this.seymour.tick(r);
     if(this.shrapnel)this.shrapnel.tick(r,battle,(x,y)=>this.coins.push(new Coin(x,y,'bomb',20)));
     if(this.gumbo)this.gumbo.tick(r,this.aliens);
-    if(this.blip)this.blip.tick(r,this.tickCount,()=>{});
+    if(this.blip)this.blip.tick(r,0,()=>{});
     if(this.rhubarb)this.rhubarb.tick(this.fish,battle,r);
     if(this.nimbus)this.nimbus.tick(this.coins,this.food,battle,false,r);
     if(this.amp)this.amp.tick(r,battle,()=>this.sound('EEL2'));
@@ -966,6 +971,7 @@ export class Tank1Model{
         this.warnings=1;this.waiting='warning';this.paused=true;this.hold=null;this.emit({kind:'warning',tip:2});return;
       }
       this.alienTimer--;
+      if(this.alienTimer===225&&this.hasBlip)this.sound('SONAR');
       if(this.alienTimer===275){
         this.alienSpawnX=this.rand(450)+20;this.alienSpawnY=this.rand(195)+105;
         if((this.tank===1||this.tank===2)&&this.level===5||this.tank===4&&(this.nextInvader==='psycho-balrog'||this.nextInvader==='destructor-ulysees'||this.nextInvader==='balrog-bilaterus')){this.alienSpawnX2=this.rand(450)+20;this.alienSpawnY2=this.rand(195)+105;}
@@ -1013,10 +1019,11 @@ export class Tank1Model{
     for(const p of this.petCopies('wadsworth'))p.tick(n=>this.rand(n),!!this.alien||this.missiles.length>0);
     for(const p of this.petCopies('gumbo'))p.tick(n=>this.rand(n),this.aliens);
     for(const p of this.petCopies('blip'))p.tick(n=>this.rand(n),p===this.prestoForm&&p.age<=720?0:this.tickCount,()=>{
-      const slot=this.config.slotX;this.guppyUnlocked=0 in slot;this.breederUnlocked=1 in slot;this.ultraUnlocked=9 in slot;this.foodQualityUnlocked=2 in slot;
-      this.foodQuantityUnlocked=3 in slot;this.oscarUnlocked=4 in slot;this.potionUnlocked=5 in slot;
-      this.pentaUnlocked=6 in slot;this.grubberUnlocked=7 in slot;this.gekkoUnlocked=8 in slot;
-      this.weaponUnlocked=10 in slot;this.eggUnlocked=11 in slot;this.sound('SONAR');
+      const slot=this.config.slotX;
+      const keys=['guppyUnlocked','breederUnlocked','foodQualityUnlocked','foodQuantityUnlocked','oscarUnlocked','potionUnlocked','pentaUnlocked','grubberUnlocked','gekkoUnlocked','ultraUnlocked','weaponUnlocked','eggUnlocked'] as const;
+      let changed=false;
+      for(const [id,key] of keys.entries())if(id in slot&&!this[key]){this[key]=true;changed=true;}
+      if(changed)this.sound('SONAR');
     });
     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
     for(const f of this.fish)if(!f.dead)this.updateFish(f);

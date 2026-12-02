@@ -1,3 +1,4 @@
+import {applyAlienHitImpulse,alienLaserDamage,chaseAlien} from './AlienMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food} from './Tank1Model.js';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
@@ -46,11 +47,8 @@ export class Sylv{
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
   shot(x:number,y:number,weaponLevel=2):boolean{
     if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
-    this.health-=weaponLevel*3;this.hitFlash=10;
-    const dx=x-this.x,dy=y-this.y;
-    if(dx<60){this.vx=this.speedMod*(dy<60||dy>=100?2.5:3);if(dy<60)this.vy=this.speedMod*2.5;else if(dy>=100)this.vy=-this.speedMod*2.5;}
-    else if(dx>100){this.vx=-this.speedMod*(dy<60||dy>100?2.5:3);if(dy<60)this.vy=this.speedMod*2.5;else if(dy>100)this.vy=-this.speedMod*2.5;}
-    else if(dy<60)this.vy=this.speedMod*3;else if(dy>100)this.vy=-this.speedMod*3;
+    this.health-=alienLaserDamage('sylv',weaponLevel);this.hitFlash=10;
+    applyAlienHitImpulse(this,'swimmer',this.speedMod,x-this.x,y-this.y);
     return true;
   }
   tick(fish:Fish[]):Fish|undefined{
@@ -60,10 +58,7 @@ export class Sylv{
     if(alive.length){
       const distance=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
       const f=alive.reduce((a,b)=>distance(a)<distance(b)?a:b);
-      if(this.x+80<f.x+f.halfSize&&this.vx<1.8)this.vx+=.1;
-      else if(this.x+80>f.x+f.halfSize&&this.vx>-1.8)this.vx-=.1;
-      if(this.y+80<f.y+f.halfSize&&this.vy<1.8)this.vy+=.1;
-      else if(this.y+80>f.y+f.halfSize&&this.vy>-1.8)this.vy-=.1;
+      chaseAlien(this,f.x+f.halfSize-this.x-80,f.y+f.halfSize-this.y-80);
     }
     this.x=clamp(this.x+this.vx/this.speedMod,-10,490);this.y=clamp(this.y+this.vy/this.speedMod,55,300);
     if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
@@ -87,8 +82,7 @@ export class Gus extends Sylv{
     // Food pursuit accelerations; use the common spawn and movement integration,
     // without allowing the base fish chase to override the food steering.
     const dx=target.x+20-this.x-80,dy=target.y+20-this.y-80;
-    if(dx&&Math.sign(dx)*this.vx<1.8)this.vx+=Math.sign(dx)*.1;
-    if(dy>0&&this.vy<3)this.vy+=.3;else if(dy<0&&this.vy>-1.8)this.vy-=.1;
+    chaseAlien(this,dx,dy,true);
     this.tick([]);
     for(const p of available){
       if(this.hitFlash<6&&this.x+80>p.x-25&&this.x+80<p.x+65&&this.y+80>p.y-25&&this.y+80<p.y+65){
@@ -107,19 +101,17 @@ export class Psychosquid extends Sylv{
   private switchForm(healing:boolean){
     this.healing=healing;this.hasHealed||=healing;this.speedMod=healing?2:.5;this.transition=10;this.switchTicks=this.random(100);
   }
-  bossShot(x:number,y:number,weaponLevel=10){
-    if(this.healing){if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;this.hitFlash=10;return true;}
-    return this.shot(x,y,weaponLevel);
-  }
-  override shot(x:number,y:number,weaponLevel=2):boolean{
-    if(this.healing){
-      if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
-      this.health+=weaponLevel*3;this.hitFlash=10;return true;
-    }
-    if(!super.shot(x,y,weaponLevel))return false;
-    if(this.health>0&&this.health<100&&!this.hasHealed)this.switchForm(true);
+  private applyShot(x:number,y:number,weaponLevel:number,boss:boolean){
+    if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
+    // Keep the Adventure impulse adapter until the whole state machine migrates.
+    if(!this.healing)applyAlienHitImpulse(this,'swimmer',this.speedMod,x-this.x,y-this.y);
+    this.health-=alienLaserDamage('psychosquid',weaponLevel,this.healing,boss);
+    this.hitFlash=10;
+    if(!this.healing&&this.health>0&&this.health<100&&!this.hasHealed)this.switchForm(true);
     return true;
   }
+  bossShot(x:number,y:number,weaponLevel=10){return this.applyShot(x,y,weaponLevel,true);}
+  override shot(x:number,y:number,weaponLevel=2):boolean{return this.applyShot(x,y,weaponLevel,false);}
   override tick(fish:Fish[]):Fish|undefined{
     if(++this.switchTicks>=400)this.switchForm(!this.healing);
     if(this.transition)this.transition--;

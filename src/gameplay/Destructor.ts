@@ -1,3 +1,4 @@
+import {applyAlienHitImpulse,alienLaserDamage} from './AlienMotion.js';
 import {missileSteer,missileFrame} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Bilaterus} from './Bilaterus.js';
@@ -17,7 +18,7 @@ export class HomingMissile{
     if(this.target.dead){this.removed=true;return;}
     this.age++;
     const tx=Math.trunc(this.target.x),ty=Math.trunc(this.target.y),cx=this.x+40,cy=this.y+40;
-    this.vx=missileSteer(this.vx,tx+this.target.halfSize-cx);this.vy=missileSteer(this.vy,ty+this.target.halfSize-cy,true);
+    this.vx=missileSteer(this.vx,tx+this.target.halfSize-cx,false,this.target.halfSize===80);this.vy=missileSteer(this.vy,ty+this.target.halfSize-cy,true,this.target.halfSize===80);
     if(cx>tx+10&&cx<tx+this.target.halfSize*2-10&&cy>ty+10&&cy<ty+this.target.halfSize*2-10){
       this.target.dead=true;this.removed=true;return;
     }
@@ -33,11 +34,8 @@ export class Destructor extends Sylv{
   constructor(x:number,dir:number){super(x,280,dir,false,true);this.health=150;}
   override shot(x:number,y:number,weaponLevel=2):boolean{
     if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
-    this.health-=weaponLevel*2+2;this.hitFlash=10;
-    if(!this.launchFlash){
-      if(x<this.x+60)this.vx=this.speedMod*3;
-      else if(x>this.x+100)this.vx=-this.speedMod*3;
-    }
+    this.health-=alienLaserDamage('destructor',weaponLevel);this.hitFlash=10;
+    applyAlienHitImpulse(this,'ground',this.speedMod,x-this.x,y-this.y,!!this.launchFlash);
     return true;
   }
   tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void):void{

@@ -41,7 +41,7 @@ export function wanderAlien(a:MovingAlien,m:AlienMotion,random:()=>number){
  a.vx=approach(a.vx,m.targetVX);
  if(!m.transition&&!a.launchFlash&&++m.change>20){m.change=0;if(random()<.1)m.state=Math.floor(random()*4);}
 }
-export function chaseAlien(a:MovingAlien,dx:number,dy:number,snack=false){
+export function chaseAlien(a:{vx:number;vy:number},dx:number,dy:number,snack=false){
  if(dx>0&&a.vx<1.8)a.vx+=.1;else if(dx<0&&a.vx>-1.8)a.vx-=.1;
  if(dy>0&&a.vy<(snack?3:1.8))a.vy+=snack?.3:.1;else if(dy<0&&a.vy>-1.8)a.vy-=.1;
 }
@@ -105,13 +105,21 @@ export function ordinaryAlienCel(a:MovingAlien,m:AlienMotion){
  if(a.kind==='gus'&&a.hit){row=2;frame=Math.min(9,a.hit);mirror=a.vx>=0;}
  return {row,frame,mirror};
 }
+// Alien::Shot / BilaterusHead::TakeHit. Each mode supplies its own
+// current weapon power. Boss reinforcement exceptions are explicit.
+export function alienLaserDamage(kind:OrdinaryAlienKind|'bilaterus'|'cyrax',weapon:number,healing=false,boss=false){
+ if(kind==='gus'&&!boss)return 0;
+ if(kind==='psychosquid'&&healing)return boss?0:-weapon*3;
+ return kind==='destructor'||kind==='ulysees'||kind==='bilaterus'?weapon*2+2:weapon*3;
+}
+export type HitImpulseKind='swimmer'|'psychosquid'|'ground';
 // Same nine hit zones as Alien::Shot, with the original strict boundaries.
-export function alienKnockback(a:MovingAlien,m:AlienMotion,dx:number,dy:number){
- if(groundAlien(a.kind)){
-  if(!a.launchFlash){if(dx<60)a.vx=m.speed*3;else if(dx>100)a.vx=-m.speed*3;}
+export function applyAlienHitImpulse(a:{vx:number;vy:number},kind:HitImpulseKind,speed:number,dx:number,dy:number,launching=false){
+ if(kind==='ground'){
+  if(!launching){if(dx<60)a.vx=speed*3;else if(dx>100)a.vx=-speed*3;}
   return;
  }
- const corner=m.speed*(a.kind==='psychosquid'?3.5:2.5),side=m.speed*(a.kind==='psychosquid'?4:3);
+ const corner=speed*(kind==='psychosquid'?3.5:2.5),side=speed*(kind==='psychosquid'?4:3);
  if(dx<60){
   if(dy<60){a.vx=corner;a.vy=corner;}
   else if(dy<100)a.vx=side;
@@ -122,4 +130,7 @@ export function alienKnockback(a:MovingAlien,m:AlienMotion,dx:number,dy:number){
   else if(dy<60){a.vx=-corner;a.vy=corner;}
   else a.vx=-side;
  }else if(dy>100)a.vy=-side;
+}
+export function alienKnockback(a:MovingAlien,m:AlienMotion,dx:number,dy:number){
+ applyAlienHitImpulse(a,groundAlien(a.kind)?'ground':a.kind==='psychosquid'?'psychosquid':'swimmer',m.speed,dx,dy,!!a.launchFlash);
 }

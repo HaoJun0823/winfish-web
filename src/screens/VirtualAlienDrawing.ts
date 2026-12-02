@@ -1,3 +1,5 @@
+import {drawAlienSprite} from './AlienSpriteDrawing.js';
+import {drawAlienHealthBar} from './CombatIndicatorDrawing.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Graphics,Color,Rect,type ResourceManager} from 'poplib-web';
 import {leaderCel} from '../gameplay/VirtualBilaterusMotion.js';
@@ -29,22 +31,11 @@ export function drawVirtualAlien(g:Graphics,res:ResourceManager,a:VirtualAlien,b
    g.DrawImageCel(art,Math.trunc(b.x),Math.trunc(b.y),bilaterusBoneFrame(b.x,prev.x),6+i%2);
   }
   drawHead(a,a.head,true);
-  if(blip){const bar=im('HEALTHBAR'),w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/100))),x=Math.trunc(a.x)-20,y=Math.trunc(a.y)+77;
-   if(w)g.DrawImage(bar,x,y,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x,y);}
+  if(blip&&a.age>=15)drawAlienHealthBar(g,res,a.x,a.y,80,a.health,100,true);
   return;
  }
  const {row,frame,mirror}=virtualAlienCel(a);
- const x=Math.trunc(a.x),y=Math.trunc(a.y),src=new Rect(frame*160,row*160,160,160);
- if(a.age<6)return;
- if(a.age<15){
-  const inset=Math.trunc((15-a.age)*16);
-  g.DrawImageMirror(art,new Rect(x+Math.trunc(inset/2),y+Math.trunc(inset/2),160-inset,160-inset),src,mirror);
-  return;
- }
- g.DrawImageMirror(art,x,y,src,mirror);
- const flash=a.hit&&a.kind!=='gus'&&!a.healing?a.hit*25:
-  a.kind==='destructor'&&a.launchFlash&&a.launchFlash<10?Math.trunc(Math.min(a.launchFlash,10-a.launchFlash)*255/5):0;
- if(flash){g.PushState();g.SetColorizeImages(true);g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColor(new Color(255,255,255,flash));g.DrawImageMirror(art,x,y,src,mirror);g.PopState();}
- if(blip){const bar=im('HEALTHBAR'),w=Math.max(0,Math.min(bar.mWidth,Math.trunc(bar.mWidth*a.health/VT_ALIEN_HP[a.kind])));
-  if(w)g.DrawImage(bar,x+10,y+157,new Rect(0,0,w,bar.mHeight));g.DrawImage(im('HEALTHBARTUBE'),x+10,y+157);}
+ if(drawAlienSprite(g,res,{art:VT_ALIEN_ART[a.kind],x:a.x,y:a.y,size:160,row,frame,mirror,
+  spawn:Math.max(0,15-a.age),hit:a.hit,healing:a.healing,gusFoodHit:a.kind==='gus',launchFlash:a.launchFlash})&&blip)
+  drawAlienHealthBar(g,res,a.x,a.y,160,a.health,VT_ALIEN_HP[a.kind]);
 }

@@ -247,7 +247,7 @@ export class ClassicGame extends WinFishApp{
     this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);return true;
   }
   private resumeRun(snapshot:RunSnapshot){
-    const model=restoreRun(snapshot,this.options.random??makeRunRandom(),name=>this.playSound(name));
+    const model=restoreRun(snapshot,this.options.random??makeRunRandom(),(name,options)=>this.playSound(name,options));
     if(model instanceof BonusRound){this.startShellBonus(model);return;}
     this.virtual=null;this.trialTank=model.mode==='adventure'?null:model.tank as TrialTank;this.challengeMode=model.mode==='challenge';
     this.board=new Board(this.resources,event=>this.tankEvent(event),()=>this.showTankMenu(),undefined,model.level,model.selectedPets,model.tank,model.bossLosses,model.bonusAdventure,model.unlockedPets,petLimit(this.profile),()=>this.openPresto(),model.mode,model);
@@ -374,7 +374,7 @@ export class ClassicGame extends WinFishApp{
     this.options.onScreen?.('board');this.status(tank===5?'Final Boss — defend your pets!':`Tank ${tank}-${level} — feed your fish, collect coins, buy three egg pieces.`);
     this.playSound('BUBBLES');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
-  private playSound(name:string):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id);}
+  private playSound(name:string,options?:SampleOptions):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id,options);}
   private tankEvent(event:TankEvent):void{
     if(this.board&&(event.kind==='won'||event.kind==='gameover'||event.kind==='times-up'))this.clearRun(this.board.model.mode);
     if(event.kind==='sound'){this.playSound(event.name);return;}
@@ -441,7 +441,7 @@ export class ClassicGame extends WinFishApp{
     this.board=null;
     this.setScreen(new BonusRoundScreen(this.resources,reward=>{
       this.clearRun('adventure');completeBonus(this.profile,reward);this.saveCheckpoint();this.showBonusResults(reward);
-    },name=>this.playSound(name),this.runRandom(),tank,level,restored));
+    },(name,options)=>this.playSound(name,options),this.runRandom(),tank,level,restored));
     this.options.onScreen?.('bonus');this.status('Bonus Round — collect as many shells as you can!');if(this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private showBonusResults(reward:number,final=false,survivors?:number,trial?:TrialResult,challenge?:ChallengeResult){

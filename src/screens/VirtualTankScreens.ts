@@ -1,4 +1,5 @@
-import {ownedHungryVisible,hungryThreshold} from '../gameplay/VirtualCare.js';
+import {ownedFishMirror,ownedFishGrowthScale,type VirtualFishAnimation} from '../gameplay/VirtualFishAnimation.js';
+import {ownedHungryVisible} from '../gameplay/VirtualCare.js';
 import {drawVirtualPrey} from './VirtualPreyDrawing.js';
 import {drawVirtualAlien} from './VirtualAlienDrawing.js';
 import {drawVirtualPet,drawVirtualPetNotes} from './VirtualPetDrawing.js';
@@ -18,17 +19,25 @@ import {fishVisibility,specialLabel,NAMED_DEFINITIONS} from '../gameplay/Virtual
 import {PET_ART} from '../gameplay/Tank1Model.js';
 const ART:Record<VirtualSpecies,[string,number,number]>={guppy:['SMALLSWIM',0,80],oscar:['SMALLSWIM',4,80],penta:['STARCATCHER',0,80],grubber:['GRUBBER',0,80],gekko:['GEKKO',0,80],breeder:['BREEDER',6,80],ultra:['ULTRA',0,160],bi:['BILATERUS',2,80],ball:['BALLS',0,50],sylvester:['MINISYLV',0,80]};
 const PET_NAMES=['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto','Brinkley','Nostradamus','Stanley','Walter'];
-function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:number,color:VirtualColor,tint:number,frame:number,x:number,y:number,w:number,mirror=false,hungry=false,alpha=255,forceTint=false,palette?:readonly number[],phase=frame,biVariant?:0|1){
+function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:number,color:VirtualColor,tint:number,frame:number,x:number,y:number,w:number,mirror=false,hungry=false,alpha=255,forceTint=false,palette?:readonly number[],phase=frame,biVariant?:0|1,animation?:VirtualFishAnimation,screaming=false){
  let [art,row,cell]=ART[species];
- if(species==='guppy'){row=size===3?3:size;if(hungry)art='HUNGRYSWIM';}
- else if(species==='oscar'&&hungry)art='HUNGRYSWIM';
- else if(species==='breeder'){row=Math.min(2,size)*3;if(hungry)art='HUNGRYBREEDER';}
- else if(species==='penta'&&hungry)row=1;
- else if(species==='grubber'&&hungry)row=2;
- else if(species==='gekko'&&hungry)row=3;
- else if(species==='bi'){row=biVariant===0?5:2;}
- else if(species==='ball')row=[0,2,1][Math.min(2,size)];
- else if(species==='sylvester'&&size>=2){art='SYLV';cell=160;}
+ const turning=!!animation?.turn,eating=!!animation?.eat||screaming;
+ const action=turning?'TURN':eating?'EAT':'SWIM';
+ if(species==='guppy'||species==='oscar'){
+  row=species==='guppy'?size===3?3:size:4;
+  art=(hungry?'HUNGRY':'SMALL')+action;
+ }else if(species==='breeder'){
+  row=Math.min(2,size)*3+(turning?1:eating?2:0);
+  if(hungry){art='HUNGRYBREEDER';if(eating&&!turning)row=Math.min(2,size)+9;}
+ }else if(species==='penta'){row=hungry?1:0;mirror=false;}
+ else if(species==='grubber'){row=eating?(hungry?4:1):(hungry?2:0);mirror=false;}
+ else if(species==='gekko'){row=turning?(hungry?4:1):eating?(hungry?6:2):hungry?3:0;}
+ else if(species==='ultra'){row=turning?2:eating?1:0;}
+ else if(species==='bi'){
+  row=biVariant===0?(turning?(animation?.biFlip?3:4):5):(turning?(animation?.biFlip?0:1):2);
+ }else if(species==='ball')row=[0,2,1][Math.min(2,size)];
+ else if(species==='sylvester'){if(size>=2){art='SYLV';cell=160;}row=turning?1:0;}
+
 
  const image=res.GetImageThrow('IMAGE_'+art);
  g.PushState();
@@ -38,8 +47,8 @@ function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:num
    g.SetDrawMode(additive?Graphics.DRAWMODE_ADDITIVE:Graphics.DRAWMODE_NORMAL);g.SetColorizeImages(true);g.SetColor(new Color(tint,alpha));
    g.DrawImageMirror(res.GetImageThrow('IMAGE_'+id),dst,new Rect(frame*80,sourceRow*80,80,80),mirror);
   };
-  if(species==='guppy'){const maskRow=Math.min(2,row);layer('SIMSWIM1',maskRow,0xffffff,false);layer('SIMSWIM2',maskRow,colors[1],true);layer('SIMSWIM3',maskRow,colors[0],true);}
-  else{layer('SIMCARNIVORE',3,0xffffff,false);layer('SIMCARNIVORE',1,colors[1],true);layer('SIMCARNIVORE',0,colors[0],true);layer('SIMCARNIVORE',2,colors[2],true);}
+  if(species==='guppy'){const maskRow=Math.min(2,row),prefix='SIM'+action;layer(prefix+'1',maskRow,0xffffff,false);layer(prefix+'2',maskRow,colors[1],true);layer(prefix+'3',maskRow,colors[0],true);}
+  else{const base=turning?4:eating?8:0;layer('SIMCARNIVORE',base+3,0xffffff,false);layer('SIMCARNIVORE',base+1,colors[1],true);layer('SIMCARNIVORE',base,colors[0],true);layer('SIMCARNIVORE',base+2,colors[2],true);}
   g.PopState();return;
  }
  if(alpha!==255||forceTint||color!=='normal'&&!hungry||species==='ultra'&&hungry){g.SetColorizeImages(true);g.SetColor(new Color(hungry&&species==='ultra'?0xfad75f:hungry&&!forceTint?0xffffff:color==='rainbow'?renderedFishPalette(species,color,tint,phase,palette)[0]:tint,alpha));}
@@ -150,10 +159,24 @@ export class VirtualTankScreen extends VirtualScreen{
   drawDeadAliens(g,this.res,this.model,d.tick);
   drawVirtualPetNotes(g,this.res,this.model);
   drawWarps(g,this.res,this.model,d.tick);
-  const drawOwned=(f:VirtualFish)=>{const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f),hungry=!this.observation&&ownedHungryVisible(f,d.alwaysShowHungry);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),hungry,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13,f.biVariant);
+  const drawOwned=(f:VirtualFish)=>{
+   const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;
+   const alpha=fishVisibility(f),a=f.animation,fade=this.observation?0:a?.hungerFade??0;
+   const hungry=!this.observation&&!fade&&ownedHungryVisible(f,d.alwaysShowHungry);
+   const visualSize=f.species==='ball'?50:w,scale=ownedFishGrowthScale(f),width=Math.max(1,Math.trunc(visualSize*scale));
+   const x=f.x+(w-width)/2,y=f.y+(w-width)/2;
+   const draw=(h:boolean,opacity:number,glow=false)=>{
+    g.PushState();if(glow)g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
+    drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,x,y,width,ownedFishMirror(f),h,opacity,!h&&f.specialId==='kilgore',f.palette,d.tick+f.id*13,f.biVariant,a,(f.screamTicks??0)>100);
+    g.PopState();
+   };
+   draw(hungry,alpha);
+   if(fade&&['guppy','oscar','breeder','penta','grubber','gekko','ultra'].includes(f.species))draw(true,Math.floor(alpha*fade/5));
+   if(f.specialId==='cookie'&&a?.grow&&Math.floor(a.grow/8)%2===0)draw(hungry,alpha,true);
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
-   if(!this.observation&&this.model.petForms.includes(13)&&f.hunger<hungryThreshold(f.species)&&(f.fedToday<3||d.alwaysShowHungry))g.DrawImageCel(im('MISCITEMS'),Math.trunc(f.x+(w-80)/2),Math.trunc(f.y)-10,2);
-   if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',hungry?new Color(0xd6cf29):Color.White,'center',true);}
+   if(!this.observation&&this.model.petForms.includes(13)&&f.hunger<(f.species==='grubber'?900:500)&&(f.fedToday<3||d.alwaysShowHungry))g.DrawImageCel(im('MISCITEMS'),Math.trunc(f.x+(w-80)/2),Math.trunc(f.y)-10,2);
+   if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',hungry?new Color(0xd6cf29):Color.White,'center',true);
+  };
   const drawFood=(p:typeof d.food[number])=>{
    if(p.sheltered)return;
    g.PushState();if(p.fade!==undefined){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(p.fade*255/(p.diet==='star'?5:15))));}

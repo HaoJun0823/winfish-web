@@ -1,3 +1,4 @@
+import {virtualFishPrice} from '../dist/gameplay/VirtualTank.js';
 import {drawVirtualAlien} from '../dist/screens/VirtualAlienDrawing.js';
 import {drawVirtualPrey} from '../dist/screens/VirtualPreyDrawing.js';
 import {VT_ALIENS} from '../dist/gameplay/VirtualCombat.js';
@@ -140,7 +141,46 @@ else{
  gfx=new Graphics(640,480);tankScreen.Draw(gfx);probe(gfx);
  assert.ok(gfx.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_HUNGRYSWIM')));
  storeCareFrames++;
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames};
+ let ownedFishFrames=0,bonusFeedbackFrames=0;
+ const poseProfile={...newProfile('OwnedPoseProbe'),shells:900000};
+ const poseModel=new VirtualTankModel(poseProfile,()=>{},()=>.5,()=>new Date(2026,0,15,12).getTime());
+ const poseScreen=new VirtualTankScreen(manager,poseModel,()=>{},()=>{});
+ for(const species of ['guppy','oscar','penta','grubber','gekko','breeder','ultra','bi','ball','sylvester']){
+  poseModel.data.offers[5]={kind:'fish',species,color:'normal',tint:0xffffff,price:virtualFishPrice(species,'normal')};
+  poseModel.data.bought[5]=false;poseModel.data.fish=[];
+  assert.ok(poseModel.purchase(5,'Pose '+species));const f=poseModel.data.fish[0];
+  f.size=['breeder','guppy','ball','sylvester'].includes(species)?2:0;
+  for(const hungry of [false,true])for(const phase of ['swim','turn','eat','growth']){
+   f.x=180;f.y=180;f.frame=4;f.fedToday=0;f.hunger=hungry?200:550;
+   f.animation={turn:phase==='turn'&&!['penta','grubber'].includes(species)?6:0,eat:phase==='eat'?8:0,grow:phase==='growth'?10:0,swim:8,right:true,biFlip:false,hungerFade:0,hungerShowing:false};
+   const gfx=new Graphics(640,480);poseScreen.Draw(gfx);probe(gfx);ownedFishFrames++;
+   const art=species==='guppy'||species==='oscar'?(hungry?'HUNGRY':'SMALL')+(phase==='turn'?'TURN':phase==='eat'?'EAT':'SWIM'):
+    species==='breeder'?hungry?'HUNGRYBREEDER':'BREEDER':
+    ({penta:'STARCATCHER',grubber:'GRUBBER',gekko:'GEKKO',ultra:'ULTRA',bi:'BILATERUS',ball:'BALLS',sylvester:'SYLV'})[species];
+   const cmd=gfx.commands.find(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+art));
+   assert.ok(cmd,`Permanent fish ${species} ${phase} ${hungry}`);
+   if(species==='breeder'&&phase==='eat')assert.equal(cmd.src.mY,hungry?880:640);
+   if(species==='gekko'&&phase==='eat')assert.equal(cmd.src.mY,hungry?480:160);
+   if(species==='grubber'&&phase==='eat')assert.equal(cmd.src.mY,hungry?320:80);
+   if(species==='ball'&&phase==='swim')assert.equal(cmd.dest.mWidth,50);
+  }
+  if(species==='guppy'||species==='oscar'){
+   f.color='colored';f.palette=species==='guppy'?[0xff6600,0x33ff33]:[0x33ff33,0x3366ff,0xff5500];
+   f.hunger=550;
+   for(const phase of ['turn','eat']){
+    f.animation.turn=phase==='turn'?10:0;f.animation.eat=phase==='eat'?8:0;f.animation.grow=0;
+    const gfx=new Graphics(640,480);poseScreen.Draw(gfx);probe(gfx);ownedFishFrames++;
+    const commands=gfx.commands.filter(c=>c.kind==='image');
+    if(species==='guppy')for(const id of [1,2,3])assert.ok(commands.some(c=>c.image===manager.GetImage('IMAGE_SIM'+phase.toUpperCase()+id)));
+    else assert.ok(commands.some(c=>c.image===manager.GetImage('IMAGE_SIMCARNIVORE')&&c.src.mY===(phase==='turn'?560:880)&&c.mode===Graphics.DRAWMODE_NORMAL));
+   }
+  }
+ }
+ const bonusScreen=new BonusRoundScreen(manager,()=>{},()=>{},()=>.5);
+ bonusScreen.model.start();bonusScreen.model.notes=[{x:250,y:210,kind:2,age:8,multiplier:2},{x:320,y:220,kind:4,age:12,multiplier:25}];
+ const bonusGfx=new Graphics(640,480);bonusScreen.Draw(bonusGfx);probe(bonusGfx);bonusFeedbackFrames++;
+ assert.ok(bonusGfx.commands.length>8);
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

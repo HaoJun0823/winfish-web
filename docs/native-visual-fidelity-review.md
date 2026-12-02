@@ -91,3 +91,5 @@ Food 上升、snot 收集、药水落底及 Breeder 首餐复现见 [v0.25.25 �
 Widget 调度实验、Gekko 饥饿图像及独立经营验证见 [v0.25.26 复查](native-consistency-review-v0.25.26.zh-CN.md)。
 
 累计关卡随机状态及 Bonus Adventure 入口交叉重放见 [v0.25.27 复查](native-consistency-review-v0.25.27.zh-CN.md)。
+
+固定 Bonus 入口摄食策略、普通鱼饥饿过渡及星形发光见 [v0.25.28 复查](native-consistency-review-v0.25.28.zh-CN.md)。

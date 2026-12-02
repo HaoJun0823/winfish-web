@@ -1,3 +1,4 @@
+import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet} from './ClassicFishPose.js';
 import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
 import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
@@ -45,7 +46,7 @@ export class Fish {
   get hungryVisible(){return this.hunger<301&&this.hungerFade===0;}
   get mirror(){return this.turn>0||this.turn===0&&(this.vx>0||Math.trunc(this.vx)===0&&this.prevVX>0);}
   get row():number{return this.size===4?3:this.size===3?2:this.size;}
-  get sheet(){return this.turn?'TURN':this.eat>0||this.speedyTimer>50?'EAT':'SWIM';}
+  get sheet(){return classicSwimmerSheet(this.turn,this.eat);}
 }
 /** Oscar uses the native fifth row in the shared fish atlas, never eats pellets. */
 export class Oscar extends Fish{
@@ -53,7 +54,7 @@ export class Oscar extends Fish{
     super(x,y,r);this.hunger=r(200)+600;
   }
   override get row(){return 4;}
-  override get sheet(){return this.turn?'TURN':this.eat>0?'EAT':'SWIM';}
+  override get sheet(){return classicSwimmerSheet(this.turn,this.eat);}
 }
 
 // Penta.cpp:244-273,275-349,421-519. Ground starcatcher.
@@ -754,6 +755,7 @@ export class Tank1Model{
     if(victims.length)this.sound('DIE');
   }
   private ate(f:Fish,food:Food):void{
+    const wasHungry=f.constructor===Fish&&f.hungryVisible;
     food.removed=true;f.timesFed++;this.sound('SLURP');
     if(food.snot){
       if(this.fish.includes(f)&&f.size<3){
@@ -766,10 +768,12 @@ export class Tank1Model{
     if(food.type===3){
       if(f.size<2){this.die(f);this.sound('EXPLODE');return;}
       f.hunger=Math.min(1400,f.hunger+1100);
+      fadeClassicHungerAfterMeal(f,wasHungry);
       if(f.size===2){f.size=3;this.sound('GROW');}
       return;
     }
     f.hunger=Math.min([800,1000,1400][food.type],f.hunger+[this.beginner?700:500,700,1100][food.type]);
+    fadeClassicHungerAfterMeal(f,wasHungry);
     f.foodAte+=food.type+1;f.eat=f.eat||8;f.speedyTimer=0;
     if(f.foodAte>=f.foodNeeded&&f.size<2){
       f.size=(f.size+1) as Size;f.foodAte=0;f.growth=10;this.sound('GROW');
@@ -825,7 +829,9 @@ export class Tank1Model{
       const p=fishDisplayPosition(preyFish);
       const contact=oscarFeedingContact(p.x-f.x,p.y-f.y);
       if(contact===1){
+        const wasHungry=f.hungryVisible;
         preyFish.dead=true;this.chomp(preyFish);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;
+        fadeClassicHungerAfterMeal(f,wasHungry);
         this.sound('CHOMP');break;
       }else if(contact===2&&!f.eat)f.eat=20;
     }
@@ -928,6 +934,8 @@ export class Tank1Model{
     }
   }
   private updateFish(f:Fish):void{
+    const classicHunger=f.constructor===Fish||f instanceof Oscar;
+    if(classicHunger)advanceClassicHungerPose(f,!this.alien);
     if(f instanceof Gekko&&f.hungerFade>0)f.hungerFade--;
     f.age++;if(!this.alien)f.hunger--;if(f.speedyTimer>0)f.speedyTimer--;
     if(f.hunger===-1)this.say('Fish are hungry! Click to drop food!','hungry',true);
@@ -971,7 +979,7 @@ export class Tank1Model{
     else{f.swim=nextOrdinarySwim(f.swim,Math.abs(f.vx)>=2);f.frame=Math.floor(f.swim/2);}
     if(f.growth>0)f.growth--;
     if(f.vx!==0)f.prevVX=f.vx;
-    if(!(f instanceof Gekko)&&f.hungerFade>0)f.hungerFade--;
+    if(!classicHunger&&!(f instanceof Gekko)&&f.hungerFade>0)f.hungerFade--;
     integrateSwimmingPosition(f);
   }
 

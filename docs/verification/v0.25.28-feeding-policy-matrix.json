@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "baseline": "df5d2fdd122b0fdf918ce84346de88692cf2a8fc",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "policies": {
+    "legacy": {
+      "dx": 25,
+      "dy": 18,
+      "threshold": 490
+    },
+    "above": {
+      "dx": 30,
+      "dy": -5,
+      "threshold": 490
+    },
+    "forward": {
+      "dx": 30,
+      "dy": -20,
+      "threshold": 490
+    },
+    "earlyAbove": {
+      "dx": 30,
+      "dy": -5,
+      "threshold": 560
+    }
+  },
+  "baselineRuns": [
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 2480,
+      "drops": 49,
+      "feedingPolicy": "legacy",
+      "meals": 12,
+      "removedWithoutMeal": 37,
+      "deaths": 0
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 1734,
+      "drops": 12,
+      "feedingPolicy": "above",
+      "meals": 12,
+      "removedWithoutMeal": 0,
+      "deaths": 0
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 1683,
+      "drops": 12,
+      "feedingPolicy": "forward",
+      "meals": 12,
+      "removedWithoutMeal": 0,
+      "deaths": 0
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 1654,
+      "drops": 16,
+      "feedingPolicy": "earlyAbove",
+      "meals": 11,
+      "removedWithoutMeal": 4,
+      "deaths": 0
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "feedingPolicy": "legacy",
+      "meals": 6,
+      "removedWithoutMeal": 26,
+      "deaths": 2
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 2417801937,
+      "outcome": "win",
+      "ticks": 1700,
+      "drops": 12,
+      "feedingPolicy": "above",
+      "meals": 12,
+      "removedWithoutMeal": 0,
+      "deaths": 0
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 2417801937,
+      "outcome": "win",
+      "ticks": 1729,
+      "drops": 12,
+      "feedingPolicy": "forward",
+      "meals": 12,
+      "removedWithoutMeal": 0,
+      "deaths": 0
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 2417801937,
+      "outcome": "win",
+      "ticks": 1855,
+      "drops": 15,
+      "feedingPolicy": "earlyAbove",
+      "meals": 12,
+      "removedWithoutMeal": 3,
+      "deaths": 0
+    }
+  ],
+  "finalRuns": [
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 2480,
+      "drops": 49,
+      "feedingPolicy": "legacy",
+      "meals": 12,
+      "removedWithoutMeal": 37,
+      "deaths": 0,
+      "feedingTraceIdentical": true
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 1734,
+      "drops": 12,
+      "feedingPolicy": "above",
+      "meals": 12,
+      "removedWithoutMeal": 0,
+      "deaths": 0,
+      "feedingTraceIdentical": true
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "feedingPolicy": "legacy",
+      "meals": 6,
+      "removedWithoutMeal": 26,
+      "deaths": 2,
+      "feedingTraceIdentical": true
+    },
+    {
+      "source": "v0.25.27-baseline-campaign.json",
+      "boardSeed": 2417801937,
+      "outcome": "win",
+      "ticks": 1700,
+      "drops": 12,
+      "feedingPolicy": "above",
+      "meals": 12,
+      "removedWithoutMeal": 0,
+      "deaths": 0,
+      "feedingTraceIdentical": true
+    }
+  ],
+  "originalPlayerUnchanged": true,
+  "diagnosticOnly": true
+}

@@ -4,7 +4,7 @@ import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/Com
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {bilaterusBoneFrame} from './CombatGeometry.js';
 import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
-import {drawWarps,drawChomps,drawClassicGekko} from '../screens/ClassicEffectDrawing.js';
+import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer} from '../screens/ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
@@ -146,17 +146,7 @@ export class Board extends Widget implements ButtonListener{
     const drawSwimmer=(f:typeof m.fish[number])=>{
       const whale=m.activeWadsworth;
       if(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)return;
-      const hungry=f.hungryVisible;
-      const key=(hungry?'HUNGRY':'SMALL')+f.sheet;
-      const src=new Rect(Math.max(0,Math.min(9,f.frame))*80,f.row*80,80,80);
-      const factor=f.growth>3?(10-f.growth)*.7/7+.5:f.growth>0?1+f.growth*.2/3:1;
-      const size=Math.round(80*factor),x=Math.trunc(f.x)+(80-size)/2,y=Math.trunc(f.y)+(80-size)/2;
-      if(f.size===3){
-        g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,155));
-        g.DrawImageMirror(im(key),new Rect(Math.trunc(x),Math.trunc(y),size,size),src,f.mirror);
-        if(!hungry){g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColor(new Color(255,255,255,200));g.DrawImageMirror(im(key),new Rect(Math.trunc(x),Math.trunc(y),size,size),src,f.mirror);}
-        g.PopState();
-      }else g.DrawImageMirror(im(key),new Rect(Math.trunc(x),Math.trunc(y),size,size),src,f.mirror);
+      drawClassicSwimmer(g,this.resources,f);
     }
     for(const f of m.fish)if(f.size!==4)drawSwimmer(f);
     for(const f of m.oscars)drawSwimmer(f);

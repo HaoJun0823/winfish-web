@@ -1,3 +1,4 @@
+import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
 import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
 import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
@@ -98,16 +99,17 @@ export class Food {
   bounce(y:number){this.y=y;this.bounced=true;this.bounceRise=true;this.fade=0;}
   constructor(public x:number,public y:number,public delay:number,public frameDelay:number,public type=0){}
   get frame(){return Math.floor(this.age/this.frameDelay)%10;}
-  tick():void{
-    if(this.snot&&this.pickedUp){this.x+=(550-this.x)/7;this.y+=(30-this.y)/7;if(this.y<40)this.removed=true;return;}
+  tick():'potion-explosion'|undefined{
+    if(this.removed)return;
     if(this.delay>0)this.delay--;
     this.age++;
     if(this.fade){if(--this.fade===0)this.removed=true;return;}
-    if(this.bounceRise){this.y-=this.y>=150?8:2;if(this.y<120)this.bounceRise=false;}
+    if(this.snot&&this.pickedUp){if(advanceSnotPickup(this))this.removed=true;return;}
+    if(this.bounceRise){const rise=advanceFoodRise(this.y);this.y=rise.y;this.bounceRise=rise.rising;}
     else this.y+=RULES.foodFall;
     this.x+=this.vx;this.vx*=.93;
-    if(this.type===3&&this.y>400)this.removed=true;
-    else if(this.y>RULES.foodBottom){if(this.snot)this.removed=true;else this.fade=15;}
+    if(this.type===3&&this.y>400){this.removed=true;return 'potion-explosion';}
+    if(this.y>RULES.foodBottom){if(this.snot)this.removed=true;else this.fade=15;}
   }
 }
 export class Coin {
@@ -428,7 +430,7 @@ export class Tank1Model{
     if(this.amp)this.amp.tick(r,battle,()=>this.sound('EEL2'));
     if(this.gash)this.gash.tick(this.aliens,this.fish,r,a=>damage(a,a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3),f=>{f.dead=true;this.chomp(f);this.sound('CHOMP');});
     for(const f of this.fish)if(!f.dead)this.updateFish(f);
-    for(const f of this.food)if(!f.removed)f.tick();
+    for(const f of this.food)if(!f.removed&&f.tick()==='potion-explosion')this.sound('EXPLODE');
     for(const c of this.coins)if(!c.removed)this.money+=c.tick(!!this.seymour);
     for(const d of this.deadFish){d.age++;d.y=Math.min(380,d.y+1);}
     this.syncBossPets();
@@ -1079,7 +1081,7 @@ export class Tank1Model{
     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
-    for(const food of this.food)if(!food.removed){food.tick();if(food.snot&&food.pickedUp&&food.removed)this.money++;}
+    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
     for(const coin of this.coins)if(!coin.removed){
       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){

@@ -7,7 +7,7 @@ export interface AlienMotion{
  turn:number;swim:number;frame:number;right:boolean;
  transition:number;speed:number;
 }
-export interface MovingAlien{x:number;y:number;vx:number;vy:number;kind:OrdinaryAlienKind;healing:boolean;hit:number;age:number;launchFlash?:number;}
+export interface MovingAlien extends AlienPosition{vx:number;vy:number;kind:OrdinaryAlienKind;healing:boolean;hit:number;age:number;launchFlash?:number;}
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const int=(n:unknown,a:number,b:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=a&&n<=b;
 const num=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>=-12&&n<=12;
@@ -47,9 +47,12 @@ export function chaseAlien(a:{vx:number;vy:number},dx:number,dy:number,snack=fal
 }
 export function applyAlienGravity(a:MovingAlien,m:AlienMotion){
  if(!groundAlien(a.kind))return;
- if(a.y>=280){a.y=280;a.vy=0;}else a.vy+=m.speed*.4;
+ if((a.worldY??a.y)>=280){
+  if(a.worldY!==undefined)a.worldY=280;else a.y=280;
+  a.vy=0;
+ }else a.vy+=m.speed*.4;
 }
-export function integrateAlien(a:MovingAlien,m:AlienMotion){
+export function integrateAlien(a:MovingAlien,m:AlienMotion,spawnPush=a.age>=7&&a.age<=15?(a.vx<0?-3:3):0){
  if(a.kind==='ulysees'){
   if(!a.launchFlash){
    const phase=m.frame%5;
@@ -58,10 +61,7 @@ export function integrateAlien(a:MovingAlien,m:AlienMotion){
   }else a.vx=clamp(a.vx,-.1,.1);
  }
  a.vx=clamp(a.vx,-12,12);a.vy=clamp(a.vy,-12,12);
- const spawnPush=a.age>=6&&a.age<=15?(a.vx<0?-3:3):0;
- a.x=clamp(clamp(a.x,-10,490)+a.vx/m.speed+spawnPush,-10,490);
- a.y=clamp(clamp(a.y,85,290)+a.vy/m.speed,85,groundAlien(a.kind)?280:290);
- if(groundAlien(a.kind)&&a.y===280)a.vy=0;
+ integrateSwimmerPosition(a,a.vx,a.vy,m.speed,spawnPush);
 }
 export interface AlienPosition{x:number;y:number;worldX?:number;worldY?:number;}
 /** Alien.cpp::Update: clamp the floating position before integrating,
@@ -115,12 +115,10 @@ export function advanceAlienAnimation(a:MovingAlien,m:AlienMotion){
  if(m.transition&&!--m.transition)m.swim=0;
  if(a.launchFlash&&!--a.launchFlash)m.swim=0;
  const factor=advanceAlienPose(a.kind,a.vx,m,a.kind==='psychosquid'?m.transition:a.launchFlash??0,a.healing);
- if(factor!==1){
-  // Native UpdateAnimations changes mXD/mYD after Move. Apply that
-  // fractional correction in the same Web tick and clamp saved positions.
-  a.x=clamp(a.x+a.vx/m.speed*(factor-1),-10,490);
-  a.y=clamp(a.y+a.vy/m.speed*(factor-1),85,290);
- }
+ // A pose-only caller need not run a movement tick. Once the world
+ // position exists, retain the correction there, after publishing Move.
+ if(a.worldX!==undefined&&a.worldY!==undefined)
+  correctSwimmerPosition(a,a.vx,a.vy,m.speed,factor);
  return factor;
 }
 export function ordinaryAlienCel(a:MovingAlien,m:AlienMotion){

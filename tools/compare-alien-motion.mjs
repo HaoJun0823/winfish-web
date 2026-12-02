@@ -21,7 +21,7 @@ export function compareAlienMotion(){
   const snap=(x,y,vx,vy,frame,turn,speed,worldX=x,worldY=y)=>({x:round(x),y:round(y),worldX:round(worldX),worldY:round(worldY),vx:round(vx),vy:round(vy),frame,turn,speed});
   for(let i=0;i<40;i++){
    classic.tick([prey]);tickVirtualCombat(d,h,[]);
-   trace.push({tick:i+1,adventure:snap(classic.x,classic.y,classic.vx,classic.vy,classic.frame,classic.turn,classic.speedMod,classic.worldX,classic.worldY),virtual:snap(native.x,native.y,native.vx,native.vy,native.motion.frame,native.motion.turn,native.motion.speed)});
+   trace.push({tick:i+1,adventure:snap(classic.x,classic.y,classic.vx,classic.vy,classic.frame,classic.turn,classic.speedMod,classic.worldX,classic.worldY),virtual:snap(native.x,native.y,native.vx,native.vy,native.motion.frame,native.motion.turn,native.motion.speed,native.worldX,native.worldY)});
   }
   const last=trace.at(-1),maxSeparation=Math.max(...trace.map(t=>Math.hypot(t.adventure.x-t.virtual.x,t.adventure.y-t.virtual.y)));
   const maxWorldSeparation=Math.max(...trace.map(t=>Math.hypot(t.adventure.worldX-t.virtual.worldX,t.adventure.worldY-t.virtual.worldY)));

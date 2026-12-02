@@ -1,6 +1,6 @@
 {
   "name": "winfish-web",
-  "version": "0.25.15",
+  "version": "0.25.16",
   "private": true,
   "type": "module",
   "description": "Faithful WinFish browser port, before InsaniquariumOverhaul",

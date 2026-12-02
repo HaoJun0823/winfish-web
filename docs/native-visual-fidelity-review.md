@@ -67,3 +67,5 @@
 普通怪物共用姿态、剩余导弹及战斗生命周期见 [v0.25.14 复查](native-consistency-review-v0.25.14.zh-CN.md)。
 
 Sylv/Balrog 双坐标与高速位移、碰撞顺序见 [v0.25.15 复查](native-consistency-review-v0.25.15.zh-CN.md)。
+
+虚拟鱼缸普通怪物双坐标、Gus 寻食与吞食结算见 [v0.25.16 复查](native-consistency-review-v0.25.16.zh-CN.md)。

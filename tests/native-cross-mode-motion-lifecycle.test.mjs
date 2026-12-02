@@ -34,7 +34,7 @@ test('Ordinary Adventure swimmers share native ten-tick turning and pose sequenc
  for(const a of [new Sylv(200,150,1),new Sylv(200,150,1,true,true),new Gus(200,150,1),new Psychosquid(200,150,1,()=>50)]){
   Object.assign(a,{spawn:0,age:200,vx:-2,vy:0,prev:1});
   const x=a.x,step=a.vx/a.speedMod;a.tick([]);
-  assert.equal(a.turn,9);assert.equal(a.frame,0);assert.equal(a.x,a.constructor===Sylv?Math.trunc(x+step):x+step);
+  assert.equal(a.turn,9);assert.equal(a.frame,0);assert.equal(a.x,a instanceof Psychosquid?x+step:Math.trunc(x+step));
   for(let i=0;i<9;i++)a.tick([]);
   assert.equal(a.turn,0);
   assert.equal(a.prev,-2);

@@ -69,3 +69,5 @@
 Sylv/Balrog 双坐标与高速位移、碰撞顺序见 [v0.25.15 复查](native-consistency-review-v0.25.15.zh-CN.md)。
 
 虚拟鱼缸普通怪物双坐标、Gus 寻食与吞食结算见 [v0.25.16 复查](native-consistency-review-v0.25.16.zh-CN.md)。
+
+Adventure Gus 浮点运动、吞食结算与 VT 地面怪物发射顺序见 [v0.25.17 复查](native-consistency-review-v0.25.17.zh-CN.md)。

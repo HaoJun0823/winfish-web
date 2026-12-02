@@ -436,7 +436,7 @@ export class Tank1Model{
       for(const a of [...this.miniAliens,...this.aliens]){
         if(a instanceof Destructor){const n=this.missiles.length;a.tickWithMissiles(this.bossTargets(),this.missiles,r,m=>this.missiles.push(m));if(n!==this.missiles.length)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');continue;}
         const victim=a instanceof Gus?a.tickWithFood(this.bossTargets(),this.food,s=>this.sound(s)):a.tick(this.bossTargets());
-        if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');if(a instanceof Gus)a.health-=15;}
+        if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');}
         if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
       }
       for(const b of this.missiles){
@@ -1135,9 +1135,8 @@ export class Tank1Model{
         continue;
       }
       const victim=a instanceof Gus?a.tickWithFood(fish,this.food,name=>this.sound(name)):a.tick(fish);
-      if(victim&&a instanceof Gus)a.health-=15;
-      if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
       if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');}
+      if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
     }
     for(const missile of this.missiles){
       if(missile.removed)continue;

@@ -1,4 +1,4 @@
-import {selectAlienTarget,gusFoodContact} from './AlienTargets.js';
+import {selectAlienTarget,gusFoodContact,targetDistance} from './AlienTargets.js';
 import {advanceStanleyFlight,type StanleyFlight,type StanleyInterceptPose} from './StanleyMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Virtual Tank combat uses its own serializable, reduced encounter state.
@@ -222,7 +222,7 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   if(c.timer===0){c.alien=spawnVirtualAlien(c.next,d.background,h.random);h.warp?.(c.alien.x,c.alien.y,c.alien.kind==='bilaterus');c.next=VT_ALIENS[Math.floor(h.random()*VT_ALIENS.length)];h.changed();}
   return;
  }
- const a=c.alien,w=vtAlienSize(a);
+ const a=c.alien,w=vtAlienSize(a),launchOrigin={x:Math.trunc(a.x),y:Math.trunc(a.y)};
  a.age++;if(a.kind==='bilaterus'&&a.hit)a.hit--;
  if(a.age>4320){h.escape?.(a);h.sound('SFX');c.alien=null;if(!c.stanleyBall?.bounced)delete c.stanleyBall;c.escaped=Math.min(9999999,c.escaped+1);c.timer=3000;h.changed();tickVirtualProjectiles(d,h);tickStanleyBall(d,h);return;}
  const ground=a.kind==='destructor'||a.kind==='ulysees';
@@ -265,13 +265,13 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
  if(c.alien!==a)return;
  if(ground&&(d.fish.some(f=>!f.hidden)||d.food.some(isTemporaryPrey))){
   const reload=a.reload??75;a.launch++;
-  if(a.kind==='ulysees'&&a.launch===reload-15){if(a.motion?.turn)a.launch-=2;else if(availableTargets(d).length)a.launchFlash=40;else a.launch=0;}
+  if(a.kind==='ulysees'&&a.launch===reload-15){if(a.motion?.turn)a.launch-=2;else if(availableTargets(d).some(f=>targetDistance(launchOrigin,alienFoodPoint(f))>0))a.launchFlash=40;else a.launch=0;}
   if(a.launch>reload){
    a.launch=0;a.reload=150+Math.floor(h.random()*50);
-   const targets=availableTargets(d).sort((f,q)=>Math.hypot(q.x-a.x-80,q.y-a.y-80)-Math.hypot(f.x-a.x-80,f.y-a.y-80)).slice(0,a.kind==='ulysees'?2:3);
+   const targets=availableTargets(d).map(f=>({f,dist:targetDistance(launchOrigin,alienFoodPoint(f))})).filter(p=>p.dist>0).sort((f,q)=>q.dist-f.dist).slice(0,a.kind==='ulysees'?2:3).map(p=>p.f);
    for(const [i,prey] of targets.entries()){
     if(c.projectiles.length>=12)break;
-    const right=a.vx>=0,energy=a.kind==='ulysees',x=a.x+40+(energy?(right?70+i*8:10-i*8):(right?90+i*15:-10-i*15)),y=a.y+40+(energy?-24+i*8:-35+i*5);
+    const right=a.vx>=0,energy=a.kind==='ulysees',x=launchOrigin.x+40+(energy?(right?70+i*8:10-i*8):(right?90+i*15:-10-i*15)),y=launchOrigin.y+40+(energy?-24+i*8:-35+i*5);
     c.projectiles.push({kind:energy?'energy':'missile',x,y,vx:0,vy:0,age:0,reflected:false,targetId:identifyPrey(d,prey)});
    }
    if(targets.length){h.sound(a.kind==='ulysees'?'UNLEASH':'MISSLE');if(a.kind==='destructor')a.launchFlash=10;}

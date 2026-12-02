@@ -89,3 +89,5 @@ Breeder 专属追踪中心与两份未合并摄食实验见 [v0.25.24 复查](na
 Food 上升、snot 收集、药水落底及 Breeder 首餐复现见 [v0.25.25 复查](native-consistency-review-v0.25.25.zh-CN.md)。
 
 Widget 调度实验、Gekko 饥饿图像及独立经营验证见 [v0.25.26 复查](native-consistency-review-v0.25.26.zh-CN.md)。
+
+累计关卡随机状态及 Bonus Adventure 入口交叉重放见 [v0.25.27 复查](native-consistency-review-v0.25.27.zh-CN.md)。

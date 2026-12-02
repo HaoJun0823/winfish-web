@@ -1,0 +1,144 @@
+{
+  "baseline": "75ac2414c8104ad6181a5fdc863c9f36ae839f2a",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 526,
+      "total": 526
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69444,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "campaignComparison": {
+    "experimentBase": "884f7e1d137addf6dae50e9ab28adee6dc7cdc05",
+    "experimentPatchSha256": "6014e145e562571d719af8d2adbcaa2e226c8144da0fe903470a2129b6b6a816",
+    "experimentAuditExitCode": 1,
+    "firstMismatch": {
+      "label": "board.entry:3-3",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3688414931,
+      "after": 197264729,
+      "stateEqual": false,
+      "drawDelta": 30,
+      "phaseDrawDelta": 30
+    }
+  },
+  "replayMatrix": [
+    {
+      "case": "stable-good",
+      "source": "baseline",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 2480,
+      "drops": 49,
+      "revision": "v0.25.26",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "stable-bad",
+      "source": "baseline",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "revision": "v0.25.26",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "candidate-good",
+      "source": "baseline",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 2480,
+      "drops": 49,
+      "revision": "v0.25.25+gekko-motion-candidate",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "candidate-bad",
+      "source": "baseline",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "revision": "v0.25.25+gekko-motion-candidate",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "candidate-original",
+      "source": "gekko-experiment",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "revision": "v0.25.25+gekko-motion-candidate",
+      "traceMatchesOriginal": true
+    }
+  ],
+  "cliReplayVerified": true,
+  "gameplaySourceChanged": false,
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

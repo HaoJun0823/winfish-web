@@ -1,3 +1,4 @@
+import {alienLaserDamage} from './AlienMotion.js';
 import {followSegment,bilaterusKnockback} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Bilaterus.cpp, BilaterusHead.cpp and BilaterusBone.cpp.
@@ -34,7 +35,7 @@ export class Bilaterus extends Sylv{
     if(this.hitFlash||x<=h.x||x>=h.x+80||y<=h.y||y>=h.y+80)return false;
     const dx=x-h.x,dy=y-h.y;
     bilaterusKnockback(h,dx,dy);
-    this.health-=weaponLevel*2+2;h.health=this.health;h.hitFlash=10;this.hitFlash=10;
+    this.health-=alienLaserDamage('bilaterus',weaponLevel);h.health=this.health;h.hitFlash=10;this.hitFlash=10;
     this.settleDamage();return true;
   }
   override tick(fish:Fish[]):Fish|undefined{

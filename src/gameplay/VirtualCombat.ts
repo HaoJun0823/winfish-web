@@ -3,7 +3,7 @@
 // Native target selection excludes ALL objects with a permanent virtual ID.
 import {bilaterusKnockback,missileSteer,type CombatPoint} from './CombatGeometry.js';
 import {advanceFollower,reverseFollowers,newFollower,newLeader,wanderBilaterus,advanceLeaderAnimation,validateFollower,validateLeader,type BilaterusFollower,type BilaterusLeader} from './VirtualBilaterusMotion.js';
-import {newAlienMotion,validateAlienMotion,groundAlien,wanderAlien,chaseAlien,applyAlienGravity,integrateAlien,advanceAlienAnimation,ordinaryAlienCel,alienKnockback,type AlienMotion,type MovingAlien} from './AlienMotion.js';
+import {newAlienMotion,validateAlienMotion,groundAlien,wanderAlien,chaseAlien,applyAlienGravity,integrateAlien,advanceAlienAnimation,ordinaryAlienCel,alienKnockback,alienLaserDamage,type AlienMotion,type MovingAlien} from './AlienMotion.js';
 import type {VirtualTankData,VirtualFood} from './VirtualTank.js';
 export const VT_ALIENS=['sylv','balrog','gus','destructor','ulysees','psychosquid','bilaterus'] as const;
 export type VirtualAlienKind=typeof VT_ALIENS[number];
@@ -146,8 +146,8 @@ export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean
  if(a.hit||x<=a.x||x>=a.x+w||y<=a.y||y>=a.y+w)return true;
  if(a.kind==='bilaterus')bilaterusKnockback(a,x-a.x,y-a.y);
  else alienKnockback(a as MovingAlien,a.motion??=newAlienMotion(a as MovingAlien),x-a.x,y-a.y);
- if(a.kind==='psychosquid'&&a.healing){a.health=Math.min(10000,a.health+24);a.hit=10;}
- else damage(d,['destructor','ulysees','bilaterus'].includes(a.kind)?18:24,h,true,true);
+ if(a.kind==='psychosquid'&&a.healing){a.health=Math.min(10000,a.health-alienLaserDamage(a.kind,8,true));a.hit=10;}
+ else damage(d,alienLaserDamage(a.kind,8),h,true,true);
  h.sound('ZAP');h.changed();return true;
 }
 function identifyPrey(d:VirtualTankData,f:VirtualFood){

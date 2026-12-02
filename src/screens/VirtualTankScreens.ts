@@ -1,3 +1,4 @@
+import {drawTargetMarker,drawBlipHunger} from './CombatIndicatorDrawing.js';
 import {missileFrame} from '../gameplay/CombatGeometry.js';
 import {drawVirtualCombatEffects} from './VirtualCombatEffectsDrawing.js';
 import {interceptBallPosition} from '../gameplay/VirtualCombatEffects.js';
@@ -154,7 +155,7 @@ export class VirtualTankScreen extends VirtualScreen{
   if(this.model.bubbulatorVisible)drawBubbulator(g,this.res,d.background,d.tick);
   drawAlienAttractor(g,this.res,d.background,d.attractorOn,d.combat);
   if(d.pets.includes(1))drawVirtualPet(g,this.res,this.model,1);
-  const whaleSlot=d.combat.alien?[...d.pets].reverse().find(slot=>(slot===19?d.prestoForm:slot)===9):undefined;
+  const whaleSlot=(d.combat.alien||d.combat.projectiles.length)?[...d.pets].reverse().find(slot=>(slot===19?d.prestoForm:slot)===9):undefined;
   const ownedSheltered=(f:VirtualFish)=>{
    if(whaleSlot===undefined||f.species!=='guppy'||f.size>=2)return false;
    const [x,y]=this.model.petPosition(whaleSlot);
@@ -184,7 +185,7 @@ export class VirtualTankScreen extends VirtualScreen{
    if(fade&&['guppy','oscar','breeder','penta','grubber','gekko','ultra'].includes(f.species))draw(true,Math.floor(alpha*fade/5));
    if(f.specialId==='cookie'&&a?.grow&&Math.floor(a.grow/8)%2===0)draw(hungry,alpha,true);
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
-   if(!this.observation&&this.model.petForms.includes(13)&&f.hunger<(f.species==='grubber'?900:500)&&(f.fedToday<3||d.alwaysShowHungry))g.DrawImageCel(im('MISCITEMS'),Math.trunc(f.x+(w-80)/2),Math.trunc(f.y)-10,2);
+   if(!this.observation&&alpha>0)drawBlipHunger(g,this.res,f.species,f.x,f.y,f.hunger,f.fedToday,this.model.petForms.includes(13),d.alwaysShowHungry,w);
    if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',hungry?new Color(0xd6cf29):Color.White,'center',true);
   };
   const drawFood=(p:typeof d.food[number])=>{
@@ -197,6 +198,10 @@ export class VirtualTankScreen extends VirtualScreen{
    else if(p.diet==='larva')g.DrawImageCel(im('MONEY'),Math.trunc(p.x)-36,Math.trunc(p.y)-36,p.age%10,5);
    else {const art=im(p.diet==='pizza'?'PIZZA':p.diet==='chicken'?'CHICKEN':'ICECREAM');g.DrawImage(art,Math.trunc(p.x-art.mWidth/2),Math.trunc(p.y-art.mHeight/2));}
    g.PopState();
+   if(!this.observation&&(p.diet==='guppy'||p.diet==='oscar'||p.diet==='ultra')){
+    const size=p.diet==='ultra'?160:80;
+    drawBlipHunger(g,this.res,p.diet,p.x-size/2,p.y-size/2,p.prey?.hunger??550,0,this.model.petForms.includes(13),false,size);
+   }
   }
 
   for(const corpse of d.corpses??[]){
@@ -217,15 +222,17 @@ export class VirtualTankScreen extends VirtualScreen{
   const a=d.combat.alien;
   if(a){
    drawVirtualAlien(g,this.res,a,this.model.petForms.includes(13));
-  }else if(d.attractorOn&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1];g.DrawImageCel(im('CROSSHAIR'),x+(d.combat.next==='bilaterus'?1:-39),y-180,Math.floor(d.tick/4)%5);}
+  }else if(d.attractorOn&&d.combat.timer>0&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1],bil=d.combat.next==='bilaterus';drawTargetMarker(g,this.res,x+(bil?1:-39),y-180,bil?80:160,d.tick);}
   for(const slot of [...d.pets].filter(slot=>slot!==1).sort((a,b)=>Number(![0,1,5,7,14].includes(a===19?d.prestoForm:a))-Number(![0,1,5,7,14].includes(b===19?d.prestoForm:b)))){
    const id=slot===19?d.prestoForm:slot,[x,y]=this.petPosition(slot);
    drawVirtualPet(g,this.res,this.model,slot);
    if(!this.observation&&slot===19&&id!==19)this.label(g,'Presto',x+40,y+76,'TINY',new Color(0xb9ffbb));
   }
-  if(this.model.petForms.includes(13))for(const p of d.combat.projectiles){
+  // A native missile owns its target pointer until removal, including
+  // reflected energy balls. This lock is independent of the Blip pet.
+  for(const p of d.combat.projectiles){
    const target=p.targetId===undefined?undefined:d.food.find(f=>f.preyId===p.targetId&&!f.sheltered);
-   if(target&&!p.reflected)g.DrawImageCel(im('CROSSHAIR'),Math.trunc(target.x)-40,Math.trunc(target.y)-40,Math.floor(d.tick/4)%5);
+   if(target){const size=target.diet==='ultra'?160:80;drawTargetMarker(g,this.res,target.x-size/2,target.y-size/2,size,p.age);}
   }
   for(const p of d.combat.projectiles){
    const art=im(p.kind==='energy'?'ENERGYBALL':'MISSILE'),frame=p.kind==='energy'?(p.age+1)%5:missileFrame(p.vx,p.vy);

@@ -1,4 +1,4 @@
-import {ultraFeedingContact,oscarFeedingContact,pelletFeedingContact} from './FishMotion.js';
+import {ultraFeedingContact,oscarFeedingContact,pelletFeedingContact,gekkoLarvaContact} from './FishMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Native feeding rectangles and movement-state subsets from WinFish C++.
 // Web velocities remain pixel displacements, not C++ raw velocity units.
@@ -42,7 +42,7 @@ export function feedingBounds(species:VirtualSpecies,food:VirtualFood,dx:number,
   case 'ultra':return ultraFeedingContact(dx,dy);
   case 'penta':return within(-20,20,-30,20)?1:0;
   case 'grubber':return within(-40,40,-30,30)?1:within(-40,40,-120,60)?2:0;
-  case 'gekko':return within(-18,18,-18,18)?1:within(-40,40,-30,42)?2:0;
+  case 'gekko':return gekkoLarvaContact(dx,dy);
   case 'sylvester':{const r=food.diet==='ultra'?70:30,offset=size>=2?-30:0;return Math.abs(dx)<r&&Math.abs(dy-offset)<r?1:0;}
   default:return within(-30,30,-30,30)?1:0;
  }

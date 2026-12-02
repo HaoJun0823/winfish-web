@@ -1,0 +1,151 @@
+{
+  "baseline": "884f7e1d137addf6dae50e9ab28adee6dc7cdc05",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 522,
+      "total": 522
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69444,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "independentMatrices": {
+    "gekko": {
+      "runs": [
+        {
+          "revision": "v0.25.25",
+          "trials": 8,
+          "successful": 8,
+          "checkpointCount": 361,
+          "continuationTicks": 0
+        },
+        {
+          "revision": "v0.25.26",
+          "trials": 8,
+          "successful": 8,
+          "checkpointCount": 361,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": []
+    },
+    "battle": {
+      "runs": [
+        {
+          "revision": "v0.25.25",
+          "trials": 64,
+          "successful": 64,
+          "checkpointCount": 323,
+          "continuationTicks": 17590
+        },
+        {
+          "revision": "v0.25.26",
+          "trials": 64,
+          "successful": 64,
+          "checkpointCount": 323,
+          "continuationTicks": 17590
+        }
+      ],
+      "changedFields": []
+    },
+    "stress": {
+      "runs": [
+        {
+          "revision": "v0.25.25",
+          "trials": 64,
+          "successful": 64,
+          "checkpointCount": 564,
+          "continuationTicks": 31717
+        },
+        {
+          "revision": "v0.25.26",
+          "trials": 64,
+          "successful": 64,
+          "checkpointCount": 564,
+          "continuationTicks": 31717
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "rejectedExperiments": {
+    "foodOrder": {
+      "patch": "WinFish-Web-v0.25.26-food-order-candidate.patch",
+      "sha256": "afbe8f86a9f9bbc4ce19faa866b7407ff200de8b14ac4fd2ef5fc1bdae6dcc87",
+      "unitPassed": 516,
+      "unitTotal": 518,
+      "firstMealWithin201Ticks": false
+    },
+    "gekkoMotion": {
+      "patch": "WinFish-Web-v0.25.26-gekko-motion-candidate.patch",
+      "sha256": "6014e145e562571d719af8d2adbcaa2e226c8144da0fe903470a2129b6b6a816",
+      "existingUnitPassed": 518,
+      "focusedUnitPassed": 6,
+      "cumulativeAuditExitCode": 1,
+      "cumulativeFailure": "Bonus Adventure 1-1 game over"
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

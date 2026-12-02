@@ -93,3 +93,10 @@ export function pelletFeedingContact(dx:number,dy:number,breeder=false):0|1|2{
  }
  return 0;
 }
+
+// Gekko.cpp::FoodCollided, expressed relative to the +36 larva centre.
+export function gekkoLarvaContact(dx:number,dy:number):0|1|2{
+ if(dx> -18&&dx<18&&dy> -18&&dy<18)return 1;
+ if(dx> -40&&dx<40&&dy> -30&&dy<42)return 2;
+ return 0;
+}

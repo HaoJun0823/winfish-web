@@ -1,0 +1,30 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index 2e71769..d0380a2 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -429,8 +429,8 @@ export class Tank1Model{
+     if(this.nimbus)this.nimbus.tick(this.coins,this.food,battle,false,r);
+     if(this.amp)this.amp.tick(r,battle,()=>this.sound('EEL2'));
+     if(this.gash)this.gash.tick(this.aliens,this.fish,r,a=>damage(a,a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3),f=>{f.dead=true;this.chomp(f);this.sound('CHOMP');});
+-    for(const f of this.fish)if(!f.dead)this.updateFish(f);
+     for(const f of this.food)if(!f.removed&&f.tick()==='potion-explosion')this.sound('EXPLODE');
++    for(const f of this.fish)if(!f.dead)this.updateFish(f);
+     for(const c of this.coins)if(!c.removed)this.money+=c.tick(!!this.seymour);
+     for(const d of this.deadFish){d.age++;d.y=Math.min(380,d.y+1);}
+     this.syncBossPets();
+@@ -1074,6 +1074,7 @@ export class Tank1Model{
+       if(changed)this.sound('SONAR');
+     });
+     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
++    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+     for(const f of this.fish)if(!f.dead)this.updateFish(f);
+     for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
+@@ -1081,7 +1082,6 @@ export class Tank1Model{
+     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
+     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
+     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
+-    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+     for(const coin of this.coins)if(!coin.removed){
+       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
+       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){

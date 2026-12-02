@@ -15,7 +15,7 @@ import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
 import {VirtualTankModel,VIRTUAL_NAMES,type VirtualFish,type VirtualOffer,type VirtualSpecies,type VirtualColor,type ShellValue} from '../gameplay/VirtualTank.js';
-import {VT_ATTRACTOR_COORDS,vtAlienSize} from '../gameplay/VirtualCombat.js';
+import {VT_ATTRACTOR_COORDS,vtAlienSize,hasVirtualThreat} from '../gameplay/VirtualCombat.js';
 import {renderedFishPalette} from '../gameplay/VirtualColors.js';
 import {fishBiography,type FishBiographyCatalog} from '../gameplay/VirtualBiography.js';
 import {wrapLines} from './GameSelector.js';
@@ -222,7 +222,7 @@ export class VirtualTankScreen extends VirtualScreen{
   const a=d.combat.alien;
   if(a){
    drawVirtualAlien(g,this.res,a,this.model.petForms.includes(13));
-  }else if(d.attractorOn&&d.combat.timer>0&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1],bil=d.combat.next==='bilaterus';drawTargetMarker(g,this.res,x+(bil?1:-39),y-180,bil?80:160,d.tick);}
+  }else if(!hasVirtualThreat(d.combat)&&d.attractorOn&&d.combat.timer>0&&d.combat.timer<=275){const [x,y]=VT_ATTRACTOR_COORDS[d.background-1],bil=d.combat.next==='bilaterus';drawTargetMarker(g,this.res,x+(bil?1:-39),y-180,bil?80:160,d.tick);}
   for(const slot of [...d.pets].filter(slot=>slot!==1).sort((a,b)=>Number(![0,1,5,7,14].includes(a===19?d.prestoForm:a))-Number(![0,1,5,7,14].includes(b===19?d.prestoForm:b)))){
    const id=slot===19?d.prestoForm:slot,[x,y]=this.petPosition(slot);
    drawVirtualPet(g,this.res,this.model,slot);
@@ -288,7 +288,7 @@ export class VirtualTankScreen extends VirtualScreen{
   this.label(g,String(this.model.profile.shells),615,40+this.res.GetFontThrow('FONT_CONTINUUMBOLD12').GetAscent(),'CONTINUUMBOLD12',new Color(250,155,150),'right');
   this.label(g,'Virtual Tank',15,471,'JUNGLEFEVER10OUTLINE',Color.White,'left');
   this.label(g,`${this.model.activeFish.length} shown / ${d.fish.length} owned`,625,471,'JUNGLEFEVER10OUTLINE',Color.White,'right');
-  if(d.combat.alien)this.label(g,d.combat.alien.kind==='gus'?'Feed the invader!':'Defend the tank!',320,87,'JUNGLEFEVER12OUTLINE',new Color(0xff8080));
+  if(hasVirtualThreat(d.combat))this.label(g,d.combat.alien?.kind==='gus'?'Feed the invader!':'Defend the tank!',320,87,'JUNGLEFEVER12OUTLINE',new Color(0xff8080));
   else if(d.attractorOn&&d.combat.timer<=275)this.label(g,'ENEMY APPROACHING',320,87,'JUNGLEFEVER12OUTLINE',new Color(0xff8080));
   if(!this.model.activeFish.length)this.label(g,d.fish.length?'Use FISH to show your fish.':'Visit the Store to buy your first fish!',320,100,'JUNGLEFEVER12OUTLINE',new Color(0xffff88));
  }

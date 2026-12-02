@@ -44,10 +44,10 @@ const specs:Record<string,Fields>={
  BossPetTarget:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool,petId:num},
  Food:{x:num,y:num,delay:num,frameDelay:num,type:num,age:num,fade:num,removed:bool,vx:num,snot:bool,pickedUp:bool,bounced:bool,bounceRise:bool},
  Coin:{x:num,y:num,kind:choice('silver','gold','star','diamond','penta-diamond','pearl','larva','gekko-pearl','bomb','treasure','bonus-shell1','bonus-shell2','bonus-shell3','bonus-shell4'),bottomLimit:num,age:num,bottomTicks:num,fade:num,collected:bool,removed:bool,rising:bool,bounced:bool},
- Sylv:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num},
- Gus:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num},
- Psychosquid:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,healing:bool,hasHealed:bool,switchTicks:num,transition:num},
- Destructor:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num},
+ Sylv:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num)},
+ Gus:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num)},
+ Psychosquid:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,healing:bool,hasHealed:bool,switchTicks:num,transition:num,swim:optional(num)},
+ Destructor:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num,swim:optional(num)},
  Ulysees:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num},
  Bilaterus:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,active:head,passive:nullable(head),bones:list(point,6),switchTicks:num,firstHeadDefeated:bool},
  Cyrax:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,maxHealth:num,reinforcementTicks:num,miniTicks:num,movementTicks:num,movementState:num,targetVX:num,targetVY:num},
@@ -164,6 +164,8 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
   
   const state=fields(node.state,specs[node.tag],decodeRef,true);
   if(node.tag==='BonusShell'&&(!integer(state.kind,0,4)||!integer(state.combo,1,25)||!integer(state.fade,0,5)||!integer(state.flight,0,15)||!integer(state.duration,5,15)))return fail('bonus shell');
+  if(['Sylv','Gus','Psychosquid','Destructor'].includes(node.tag)&&state.swim!==undefined&&
+     (!integer(state.swim,0,node.tag==='Sylv'||node.tag==='Gus'?50:19)||!integer(state.turn,-10,10)))return fail('alien pose');
   if(node.tag==='Food'&&(!integer(state.type,0,3)||!integer(state.frameDelay,1,100)))return fail('food');
   if(node.tag==='Bilaterus'&&(state.bones.length!==6||!integer(state.active.kind,0,1)||state.passive&&!integer(state.passive.kind,0,1)))return fail('Bilaterus');
   if(node.tag==='HomingMissile'||node.tag==='EnergyBall'){if(!integer(state.frame,0,15)||!integer(state.shield,0,15))return fail('missile');}

@@ -24,7 +24,8 @@ export function compareAlienMotion(){
    trace.push({tick:i+1,adventure:snap(classic.x,classic.y,classic.vx,classic.vy,classic.frame,classic.turn,classic.speedMod),virtual:snap(native.x,native.y,native.vx,native.vy,native.motion.frame,native.motion.turn,native.motion.speed)});
   }
   const last=trace.at(-1),maxSeparation=Math.max(...trace.map(t=>Math.hypot(t.adventure.x-t.virtual.x,t.adventure.y-t.virtual.y)));
-  cases.push({kind,initialSpeed:classic.speedMod,maxSeparation:round(maxSeparation),last,trace});
+  const poseMismatchTicks=trace.filter(t=>t.adventure.frame!==t.virtual.frame||t.adventure.turn!==t.virtual.turn).map(t=>t.tick);
+  cases.push({kind,initialSpeed:classic.speedMod,maxSeparation:round(maxSeparation),poseMismatchTicks,last,trace});
  }
  // This fixture explicitly captures the previous release's deliberate
  // Adventure Psychosquid exception. It is not a native parity assertion.

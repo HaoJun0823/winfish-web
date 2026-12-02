@@ -1,4 +1,4 @@
-import {applyAlienHitImpulse,alienLaserDamage,chaseAlien} from './AlienMotion.js';
+import {applyAlienHitImpulse,alienLaserDamage,chaseAlien,advanceAlienPose,type OrdinaryAlienKind} from './AlienMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food} from './Tank1Model.js';
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
@@ -41,8 +41,23 @@ export class Stinky{
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
   health:number;speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
+  swim?:number;
   constructor(public x:number,public y:number,dir:number,readonly strong=false,readonly balrog=false){
     this.vx=dir*3;this.prev=dir;this.health=balrog?130:strong?60:50;this.speedMod=balrog?1.2:strong?1.6:2;
+    this.swim=0;
+  }
+  protected get motionKind():OrdinaryAlienKind{return this.balrog?'balrog':'sylv';}
+  protected get poseSpecial(){return 0;}
+  protected get poseHealing(){return false;}
+  protected get resetPoseSwim(){return false;}
+  protected advancePose(){
+    // Legacy checkpoints only stored an age-derived cel and a 20-tick
+    // turn. Infer the missing phase once; preserve subsequent exact state.
+    const pose={turn:this.swim===undefined?Math.trunc(this.turn/2):this.turn,
+      swim:this.resetPoseSwim?0:this.swim??((this.age-1)%20),frame:this.frame,right:this.prev>0};
+    advanceAlienPose(this.motionKind,this.vx,pose,this.poseSpecial,this.poseHealing);
+    this.turn=pose.turn;this.swim=pose.swim;this.frame=pose.frame;
+    if(this.vx!==0)this.prev=this.vx;
   }
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
   shot(x:number,y:number,weaponLevel=2):boolean{
@@ -61,16 +76,14 @@ export class Sylv{
       chaseAlien(this,f.x+f.halfSize-this.x-80,f.y+f.halfSize-this.y-80);
     }
     this.x=clamp(this.x+this.vx/this.speedMod,-10,490);this.y=clamp(this.y+this.vy/this.speedMod,55,300);
-    if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
-    if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
-    if(this.vx!==0)this.prev=this.vx;
-    this.frame=this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/2)%10;
+    this.advancePose();
     if(this.age>100&&!this.spawn)return alive.find(f=>Math.abs(this.x+80-f.x-f.halfSize)<45+f.halfSize-40&&Math.abs(this.y+80-f.y-f.halfSize)<65+f.halfSize-40);
   }
 }
 
 // Alien.cpp:93-97,797-825,875-885,923-969; Board.cpp:1534-1544.
 export class Gus extends Sylv{
+  protected override get motionKind():OrdinaryAlienKind{return 'gus';}
   constructor(x:number,y:number,dir:number){super(x,y,dir,true);this.health=100;}
   override shot(_x:number,_y:number,_weaponLevel=2){return false;}
   bossShot(x:number,y:number,weaponLevel=10){return super.shot(x,y,weaponLevel);}
@@ -96,6 +109,9 @@ export class Gus extends Sylv{
 
 // Alien.cpp:118-125,225-244,526-557. Shooting the healing form restores health.
 export class Psychosquid extends Sylv{
+  protected override get motionKind():OrdinaryAlienKind{return 'psychosquid';}
+  protected override get poseSpecial(){return this.transition;}
+  protected override get poseHealing(){return this.healing;}
   healing=false;hasHealed=false;switchTicks=200;transition=0;private random:(n:number)=>number;
   constructor(x:number,y:number,dir:number,rand:(n:number)=>number){super(x,y,dir);this.health=260;this.speedMod=.5;this.random=rand;}
   private switchForm(healing:boolean){
@@ -114,7 +130,7 @@ export class Psychosquid extends Sylv{
   override shot(x:number,y:number,weaponLevel=2):boolean{return this.applyShot(x,y,weaponLevel,false);}
   override tick(fish:Fish[]):Fish|undefined{
     if(++this.switchTicks>=400)this.switchForm(!this.healing);
-    if(this.transition)this.transition--;
+    if(this.transition&&!--this.transition)this.swim=0;
     return super.tick(this.healing?[]:fish);
   }
 }

@@ -63,3 +63,5 @@
 跨模式武器/怪物绘制、Blip 饥饿提示、入侵预告及导弹锁定见 [v0.25.12 跨模式战斗提示复查](native-consistency-review-v0.25.12.zh-CN.md)。
 
 跨模式 Stanley 球体物理、拦截与 Wadsworth 保护规则见 [v0.25.13 复查](native-consistency-review-v0.25.13.zh-CN.md)。
+
+普通怪物共用姿态、剩余导弹及战斗生命周期见 [v0.25.14 复查](native-consistency-review-v0.25.14.zh-CN.md)。

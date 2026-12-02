@@ -151,10 +151,10 @@ export class Wadsworth extends SwimmingPet{
     const t=this.mouthTimer;
     return t===0?this.frame:Math.max(0,Math.min(9,!this.protecting&&t>20?9-Math.trunc((29-t)/2):this.protecting&&t>110?9-Math.trunc((119-t)/2):t<11?9-Math.trunc((t-1)/2):5));
   }
-  tick(rand:(n:number)=>number,battle:boolean){
+  tick(rand:(n:number)=>number,battle:boolean,renew=true){
     this.age++;if(this.mouthTimer>0)this.mouthTimer--;
     if(battle!==this.protecting){this.protecting=battle;this.mouthTimer=battle?120:30;}
-    else if(battle&&this.mouthTimer===0)this.mouthTimer=100;
+    else if(battle&&renew&&this.mouthTimer===0)this.mouthTimer=100;
     this.wander(rand);this.move();
   }
 }
@@ -355,11 +355,11 @@ export class Stanley extends SwimmingPet{
   get row(){return this.battle?(this.attackTicks?4:this.turn?3:2):this.turn?1:0;}
   tick(rand:(n:number)=>number,battle:boolean,launch:()=>boolean,intercept:()=>boolean){
     this.age++;this.battle=battle;if(this.attackTicks)this.attackTicks--;if(this.interceptCooldown)this.interceptCooldown--;
-    this.wander(rand);this.move();if(!battle)return;
+    this.wander(rand);this.move();
     if(!this.interceptCooldown&&intercept()){
       const n=rand(100);this.interceptCooldown=n<10?30:n>59?90:60;this.launchTicks=0;this.attackTicks=10;
     }
-    if(++this.launchTicks>100){this.launchTicks=0;if(launch())this.attackTicks=10;}
+    if(battle&&++this.launchTicks>100){this.launchTicks=0;if(launch()){this.attackTicks=10;if(!this.interceptCooldown)this.interceptCooldown=50;}}
   }
 }
 export class Walter extends SwimmingPet{

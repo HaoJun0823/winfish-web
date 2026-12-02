@@ -1,3 +1,5 @@
+import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
+import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
 import {invasionPreviews} from './CombatIndicators.js';
 import {steerFeedingFish} from './FishSteering.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -232,7 +234,7 @@ export class Tank1Model{
     this.trialFinished=true;this.won=true;this.paused=true;this.hold=null;
     this.emit({kind:'times-up',score:this.money});
   }
-  readonly stanleyBalls:{x:number;y:number;target:Sylv;age:number;variant:number;intercept?:HomingMissile}[]=[];
+  readonly stanleyBalls:{x:number;y:number;target?:Sylv;age:number;variant:number;intercept?:HomingMissile;duration?:number;vx?:number;vy?:number;bounced?:true;spin?:number}[]=[];
   petCopies<K extends PetKey>(key:K):NonNullable<Tank1Model[K]>[]{
     const regular=this[key],morph=PET_KEYS[this.prestoId]===key?this.prestoForm:null;
     return [regular,morph,...(key==='nostradamus'?this.convertedNoses:[])].filter(Boolean) as NonNullable<Tank1Model[K]>[];
@@ -243,7 +245,7 @@ export class Tank1Model{
     if(!this.hasBlip||this.tank===5||this.alien||this.missiles.length||this.alienTimer<=0||this.alienTimer>225)return [];
     return invasionPreviews(this.nextInvader,this.alienSpawnX,this.alienSpawnY,this.alienSpawnX2,this.alienSpawnY2,this.tank===1&&this.level===5&&this.nextDouble);
   }
-  get activeWadsworth(){return this.petCopies('wadsworth').find(p=>p.protecting);}
+  get activeWadsworth(){return this.petCopies('wadsworth').filter(p=>p.protecting).at(-1);}
   get activeGumbo(){return this.petCopies('gumbo').find(p=>p.battle);}
   get hasAngie(){return this.petCopies('angie').length>0;}
   private makePet(id:number,x:number,y:number):NonNullable<Tank1Model[PetKey]>{
@@ -281,27 +283,26 @@ export class Tank1Model{
       const f=new Food(x,y,0,3);f.snot=true;f.bounce(y);this.food.push(f);
     });
     for(const p of this.petCopies('stanley'))p.tick(rand,battle,()=>{
-      const targets=this.aliens.filter(a=>!(a instanceof Psychosquid&&a.healing)&&!this.stanleyBalls.some(b=>!b.intercept&&b.target===a));
+      const targets=this.aliens.filter(a=>!(a instanceof Psychosquid&&a.healing)&&!this.stanleyBalls.some(b=>!b.bounced&&!b.intercept&&b.target===a));
       const d=(a:Sylv)=>(a.x+(a instanceof Bilaterus?40:80)-p.x-40)**2+(a.y+(a instanceof Bilaterus?40:80)-p.y-40)**2;
       if(!targets.length)return false;
       const a=targets.reduce((a,b)=>d(a)<=d(b)?a:b);
-      this.stanleyBalls.push({x:p.x+15,y:p.y+15,target:a,age:0,variant:rand(4)});this.sound('GROW');return true;
+      // The ball is 50px wide, and the native spawn is at the pet's
+      // left or right edge. Stored x/y remain top-left for old saves.
+      const x=clamp(p.x+(p.vx<0?0:40),-20,580),y=clamp(p.y,45,380);
+      this.stanleyBalls.push({x,y,target:a,age:0,variant:rand(4),vx:0,vy:0,spin:0});this.sound('GROW');return true;
     },()=>{
-      const eligible=this.missiles.filter(b=>!b.removed&&b.shield<11&&!this.stanleyBalls.some(a=>a.intercept===b));
-      if(!eligible.length)return false;
-      const b=eligible.sort((a,b)=>(a instanceof EnergyBall?1:0)-(b instanceof EnergyBall?1:0))[0];
-      this.stanleyBalls.push({x:p.x+15,y:p.y+15,target:this.aliens[0],age:0,variant:rand(4),intercept:b});this.sound('GROW');return true;
+      const b=selectStanleyIntercept(this.missiles,b=>{
+        if(b.removed||b.shield>=11||b.target.dead||this.stanleyBalls.some(a=>a.intercept===b))return undefined;
+        const rank=b instanceof EnergyBall?(b.reflected?2:1):0;
+        return {rank,distance:(b.x+40-b.target.x-b.target.halfSize)**2+(b.y+40-b.target.y-b.target.halfSize)**2};
+      });
+      if(!b)return false;
+      const x=p.x+15,y=p.y-15;
+      this.stanleyBalls.push({x,y,age:0,variant:rand(4),intercept:b,duration:interceptionDuration(x+25,y+25,b.x+40,b.y+40)});
+      this.sound('GROW');return true;
     });
-    for(let i=this.stanleyBalls.length-1;i>=0;i--){
-      const b=this.stanleyBalls[i],a=b.target,t=b.intercept??a;
-      if(b.intercept?b.intercept.removed:!this.aliens.includes(a)){this.stanleyBalls.splice(i,1);continue;}
-      const half=b.intercept||a instanceof Bilaterus?40:80,dx=t.x+half-b.x-25,dy=t.y+half-b.y-25,d=Math.hypot(dx,dy);b.age++;
-      if(d<24){
-        if(b.intercept)b.intercept.removed=true;
-        else if(!(a instanceof Psychosquid&&a.healing)){a.health-=15;if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);}
-        this.sound('SFX');this.stanleyBalls.splice(i,1);
-      }else{b.x+=dx/d*5;b.y+=dy/d*5;}
-    }
+    this.tickStanleyBalls();
     for(const p of this.petCopies('walter'))p.tick(rand,(x,y,dir)=>{
       for(const f of [...this.fish,...this.oscars,...this.ultras,...this.gekkos]){
         if(f.dead||f.walterStun||Math.abs(f.x+f.halfSize-x)>=40||Math.abs(f.y+f.halfSize-y)>=40)continue;
@@ -315,6 +316,38 @@ export class Tank1Model{
         else if(pet instanceof Nostradamus)pet.dropTicks=pet.interval-5;
       }
     });
+  }
+  private tickStanleyBalls(){
+    // Iterate over a copy; a fatal ball may remove an alien and its
+    // other homing balls. Never splice a stale array index.
+    for(const b of [...this.stanleyBalls]){
+      if(!this.stanleyBalls.includes(b))continue;
+      const remove=()=>{const i=this.stanleyBalls.indexOf(b);if(i>=0)this.stanleyBalls.splice(i,1);};
+      if(b.intercept){
+        if(b.intercept.removed||!this.missiles.includes(b.intercept)){remove();continue;}
+        // Old saves contain a linear flight's current position, not its
+        // origin. Recalculate only the remaining intercept from that point.
+        if(b.duration===undefined){
+          b.duration=interceptionDuration(b.x+25,b.y+25,b.intercept.x+40,b.intercept.y+40);b.age=0;
+        }
+        if(++b.age>=b.duration){b.intercept.removed=true;this.sound('SFX');remove();}
+        continue;
+      }
+      const a=b.target;
+      const flight:StanleyFlight={x:b.x+25,y:b.y+25,vx:b.vx??0,vy:b.vy??0,age:b.age,variant:b.variant,...(b.bounced?{bounced:true as const}:{}),...(b.spin!==undefined?{spin:b.spin}:{})};
+      const target=a&&this.aliens.includes(a)?{x:a.x,y:a.y,size:(a instanceof Bilaterus?80:160) as 80|160}:undefined;
+      const result=advanceStanleyFlight(flight,target);
+      Object.assign(b,flight,{x:flight.x-25,y:flight.y-25});
+      if(result.hit){
+        // Clear the pointer before damage. A fatal hit must not remove
+        // the rebound or leave a detached alien in the save graph.
+        delete b.target;this.sound('SFX');
+        if(a&&!(a instanceof Psychosquid&&a.healing)){
+          a.health-=15;if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
+        }
+      }
+      if(!result.alive)remove();
+    }
   }
   boss:Cyrax|null=null;miniAliens:MiniSylv[]=[];bossDefeated=false;
   readonly bossPets:BossPetTarget[]=[];
@@ -382,7 +415,7 @@ export class Tank1Model{
     if(this.vert)this.vert.tick(r,battle,(x,y)=>this.coins.push(new Coin(x,y,'gold',20)));
     if(this.rufus)this.rufus.tick(this.aliens,r,a=>damage(a,a instanceof Ulysees?.5:a instanceof Destructor?.25:a instanceof Gus?.5:2));
     if(this.meryl)this.meryl.tick(r,battle,()=>this.sound('SING'));
-    if(this.wadsworth)this.wadsworth.tick(r,battle||this.missiles.length>0);
+    if(this.wadsworth)this.wadsworth.tick(r,battle||this.missiles.length>0,renewShelter(1,this.wadsworth.x,this.wadsworth.y,this.fish));
     if(this.seymour)this.seymour.tick(r);
     if(this.shrapnel)this.shrapnel.tick(r,battle,(x,y)=>this.coins.push(new Coin(x,y,'bomb',20)));
     if(this.gumbo)this.gumbo.tick(r,this.aliens);
@@ -442,7 +475,7 @@ export class Tank1Model{
   breeders:Breeder[]=[];ultras:Ultra[]=[];breederUnlocked=false;ultraUnlocked=false;
   get weaponPrice(){return this.slotPrice(10);}
   get livestock():Fish[]{return [...this.fish,...this.oscars,...this.pentas,...this.grubbers,...this.gekkos,...this.breeders,...this.ultras];}
-  protectedGuppy(f:Fish){return !!this.activeWadsworth&&this.fish.includes(f)&&f.size<2;}
+  protectedGuppy(f:Fish){return !!this.activeWadsworth&&this.fish.includes(f)&&isShelterGuppy(f);}
   get alienTargets(){return this.livestock.filter(f=>!f.dead&&!this.protectedGuppy(f));}
   missiles:HomingMissile[]=[];nextInvader:Invader;
   pentas:Penta[]=[];potionUnlocked=false;pentaUnlocked=false;potionArmed=false;
@@ -659,12 +692,18 @@ export class Tank1Model{
     if(!this.aliens.includes(a))return;
     this.deathEffect(a);
     if(this.tank!==5)this.coins.push(new Coin(a.x+25,a.y+25,'diamond',20));
-    this.aliens=this.aliens.filter(x=>x!==a);this.sound('EXPLOSION1');
+    this.aliens=this.aliens.filter(x=>x!==a);
+    for(let i=this.stanleyBalls.length-1;i>=0;i--){
+      const b=this.stanleyBalls[i];if(b.target!==a)continue;
+      if(b.intercept||b.bounced)delete b.target;else this.stanleyBalls.splice(i,1);
+    }
+    this.sound('EXPLOSION1');
     if(!this.aliens.length){this.alienTimer=3000;if(!this.missiles.length){this.feedDelay=36;this.hold=null;}}
   }
   private clearMissiles():void{
     const had=this.missiles.length>0;
     this.missiles=this.missiles.filter(m=>!m.removed);
+    for(let i=this.stanleyBalls.length-1;i>=0;i--)if(this.stanleyBalls[i].intercept?.removed)this.stanleyBalls.splice(i,1);
     if(had&&!this.missiles.length&&!this.alien){this.feedDelay=36;this.hold=null;}
   }
   pointerMove(x:number,y:number):void{if(this.hold){this.hold.x=x;this.hold.y=y;}}
@@ -886,6 +925,9 @@ export class Tank1Model{
     }
     if(this.protectedGuppy(f)){
       const p=this.activeWadsworth!;f.vx=f.vx<0?-.5:.5;f.vy=0;
+      // The classic fish adapter still uses its existing continuous
+      // integration and snap-to-target correction. A dead-zone-only port
+      // changes campaign-wide deterministic feeding/RNG trajectories.
       f.x=approach(f.x,p.x,Math.abs(f.x-p.x)>50?5:3);
       f.y=approach(f.y,p.y,Math.abs(f.y-p.y)>50?4:3);
     }else if(!(f instanceof Oscar?this.chaseOscar(f):f instanceof Ultra?this.chaseUltra(f):f instanceof Gekko?this.chaseGekko(f):this.chase(f))){
@@ -1016,7 +1058,10 @@ export class Tank1Model{
     }
     // Stable iteration order. Exact native mixed-widget priority ordering
     // remains a separate fidelity task.
-    for(const p of this.petCopies('wadsworth'))p.tick(n=>this.rand(n),!!this.alien||this.missiles.length>0);
+    const whales=this.petCopies('wadsworth');
+    const guard=shouldGuardGuppies(!!this.alien||this.missiles.some(m=>!m.removed),this.challenge,this.challengeWaves,this.fish,
+      this.livestock.filter(f=>!f.dead&&!this.fish.includes(f)).length);
+    for(const p of whales)p.tick(n=>this.rand(n),guard,renewShelter(whales.length,p.x,p.y,this.fish));
     for(const p of this.petCopies('gumbo'))p.tick(n=>this.rand(n),this.aliens);
     for(const p of this.petCopies('blip'))p.tick(n=>this.rand(n),p===this.prestoForm&&p.age<=720?0:this.tickCount,()=>{
       const slot=this.config.slotX;

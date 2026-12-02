@@ -58,7 +58,7 @@ export function drawVirtualPet(g:Graphics,res:ResourceManager,model:VirtualTankM
   g.DrawImageMirror(im(art),x,y,im(art).GetCelRect(frame,row),mirror);g.PopState();
  };
  if(id===1&&slot===1&&d.background===3)g.DrawImage(im('NIKOTOWER'),x+4,y+67);
- if(id===11&&1080+id*13-d.petTimers[slot]<50)overlay('SHRAPNEL',new Color(255,255,255,Math.floor(pulse*255)));
+ if(id===11&&(st?.outputInterval??1080+id*13)-d.petTimers[slot]<50)overlay('SHRAPNEL',new Color(255,255,255,Math.floor(pulse*255)));
  if(id===12&&d.combat.alien)overlay('GUMBOLIGHT',new Color(255,255,0,Math.floor(pulse*255)));
  if(id===16&&(d.petTimers[slot]>=3000||st?.ampCool&&!d.combat.alien)){
   const clicks=st?.ampClicks??0;overlay('AMPCHARGE',new Color(255,clicks===2?100:clicks===1?200:255,clicks?100:200,Math.min(255,Math.floor(pulse*510))));

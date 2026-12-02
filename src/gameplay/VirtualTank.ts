@@ -1,3 +1,4 @@
+import {contactPetDamage,moveCombatPet,chaseShelter,chooseStanleyIntercept} from './VirtualPetCombat.js';
 import {fishAnimation,validateFishAnimation,revealInvisible,prepareFishMeal,finishFishMeal,updateOwnedHungerAnimation,advanceOwnedFishAnimation,type VirtualFishAnimation} from './VirtualFishAnimation.js';
 import {hungryThreshold,initialVirtualHunger,hungerAfterMeal,ownedHungryVisible} from './VirtualCare.js';
 import {generateVirtualStock} from './VirtualStoreStock.js';
@@ -8,7 +9,7 @@ import {cleanDisplayName,validDisplayName} from './Names.js';
 // Source-guided persistent virtual aquarium. This mode must not reuse Adventure
 // death, dollar economy, temporary fish ownership or three-egg victory rules.
 import {spawnWarpEffect,spawnChompEffect,spawnAlienDeath} from './ClassicEffects.js';
-import {VT_ALIENS,VT_ALIEN_ART,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData} from './VirtualCombat.js';
+import {VT_ALIENS,VT_ALIEN_ART,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,whaleProtects,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData} from './VirtualCombat.js';
 import {NAMED_FISH,NAMED_DEFINITIONS,VT_TRAITS,namedFishOffer,specialPrice,traitAllowed,exoticDietAllowed,type FishSpecial} from './VirtualSpecialFish.js';
 import {type FishPalette} from './VirtualColors.js';
 import {makeFishBiographySeed,validateFishBiographySeed,type FishBiographySeed} from './VirtualBiography.js';
@@ -252,7 +253,7 @@ export class VirtualTankModel{
  get petForms(){return this.data.pets.map(id=>id===19?this.data.prestoForm:id);}
  morphPresto(id:number){
   if(!this.data.pets.includes(19)||!this.profile.unlockedPets.includes(id))return false;
-  this.data.prestoForm=id;this.data.petTimers[19]=id===16?300:0;if(this.data.petRuntime)this.data.petRuntime[19]=newVirtualPetRuntime();this.sound('GROW');this.save();return true;
+  this.data.prestoForm=id;this.data.petTimers[19]=id===16?300:id===17?1520:0;if(!this.petForms.includes(9))for(const f of this.data.food)delete f.sheltered;if(this.data.petRuntime)this.data.petRuntime[19]=newVirtualPetRuntime();this.sound('GROW');this.save();return true;
  }
 
  private petState(slot:number){
@@ -483,6 +484,11 @@ export class VirtualTankModel{
   if(d.tick%150===0)this.refreshDay();
   for(const f of [...this.activeFish]){
    fishAnimation(f);const hungerBefore=f.hunger;
+   const whale=d.combat.alien&&f.species==='guppy'&&f.size<2?[...d.pets].reverse().find(slot=>(slot===19?d.prestoForm:slot)===9):undefined;
+   if(whale!==undefined){
+    const [x,y]=this.petPosition(whale),next=chaseShelter(f.x,f.y,x,y);
+    f.x=next.x;f.y=next.y;f.vy=0;advanceOwnedFishAnimation(f);continue;
+   }
    if(f.songTicks){this.advanceSong(f);if(f.traits?.includes('invisible')&&!f.visibleTicks)f.visibleTicks=1;}
    else if(!d.combat.alien)f.hunger=Math.max(-1000,f.hunger-1);
    if(f.specialId==='kilgore'&&hungerBefore===291&&f.hunger===290&&!f.songTicks&&(f.meals??0)%5===0){this.beginSong(f);}
@@ -503,6 +509,10 @@ export class VirtualTankModel{
     const reach=target.y>=410&&!isLivePrey(target)&&dy>0?Math.hypot(dx,Math.max(0,dy-(half-8))):dist;
     if(reach<18){this.chomp(target);if(target.shell)d.shells=d.shells.filter(c=>c!==target.shell);else d.food=d.food.filter(p=>p!==target);if(target.diet==='snot'){prepareFishMeal(f,true);f.hunger=Math.min(f.hunger,30);this.sound('SLURP');}else{this.feedFish(f);this.sound(isLivePrey(target)||target.diet==='larva'?'CHOMP':'SLURP');}}
     else{if(reach<40)prepareFishMeal(f,false);f.vx=clamp(f.vx+dx/dist*.25,-2.8,2.8);f.vy=clamp(f.vy+dy/dist*.25,-2.2,2.2);if(f.traits?.includes('speedy'))f.speedTicks=100;if(f.traits?.includes('invisible')&&!(f.visibleTicks))f.visibleTicks=1;}
+   }else if(d.combat.alien&&f.species==='guppy'&&this.petForms.includes(12)){
+    const slot=d.pets.find(slot=>(slot===19?d.prestoForm:slot)===12)!,[x,y]=this.petPosition(slot);
+    if(d.tick%3===0){const v={vx:f.vx*2,vy:f.vy*2,hunger:f.hunger};
+     steerFeedingFish(v,'guppy',x-f.x,y-20-f.y);f.vx=v.vx/2;f.vy=v.vy/2;}
    }else if(d.tick%40===f.id%40){f.vx=clamp(f.vx+(this.random()-.5)*.9,-1.5,1.5);f.vy=clamp(f.vy+(this.random()-.5)*.6,-.8,.8);}
    const speed=f.traits?.includes('speedy')?(f.speedTicks?1.25:3.33):1;
    f.x+=f.vx*speed;f.y+=f.vy*speed;
@@ -547,8 +557,10 @@ export class VirtualTankModel{
    if(isLivePrey(f)){
     const p=f.prey??=newPreyMotion(f.x,false,f.diet),half=f.diet==='ultra'?80:40;
     if(p.delay)p.delay--;
-    if(f.diet==='guppy'&&battle&&this.petForms.includes(9)){
-     f.sheltered=true;const slot=d.pets.find(slot=>(slot===19?d.prestoForm:slot)===9)!;const [x,y]=this.petPosition(slot);f.x=x+40;f.y=y+35;continue;
+    if(whaleProtects(d,f)){
+     const slot=[...d.pets].reverse().find(slot=>(slot===19?d.prestoForm:slot)===9)!;
+     const [x,y]=this.petPosition(slot),next=chaseShelter(f.x,f.y,x+40,y+40);
+     f.x=next.x;f.y=next.y;f.sheltered=next.arrived;p.vx=0;p.vy=0;continue;
     }
     delete f.sheltered;
     if(p.entry){
@@ -559,9 +571,11 @@ export class VirtualTankModel{
     if(!p.hunger){this.killPrey(f);continue;}
     const diet=f.diet==='guppy'?'pellet':f.diet==='oscar'?'guppy':'oscar';
     const prey=p.hunger<500&&!(battle?.kind==='gus'&&f.diet==='guppy')?d.food.filter(q=>q!==f&&!q.sheltered&&preyReady(q)&&(q.diet===diet||f.diet==='guppy'&&q.diet==='snot'&&p.hunger<108)).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0]:undefined;
-    if(f.diet==='guppy'&&battle&&!battle.healing&&this.petForms.includes(12)){
-     const w=vtAlienSize(battle),dx=f.x-battle.x-w/2,dy=f.y-battle.y-w/2,r=Math.hypot(dx,dy)||1;
-     p.vx=dx/r*1.5;p.vy=dy/r*1.5;
+    if(!prey&&f.diet==='guppy'&&battle&&this.petForms.includes(12)){
+     const slot=d.pets.find(slot=>(slot===19?d.prestoForm:slot)===12)!,[gx,gy]=this.petPosition(slot);
+     if(f.age%3===0){const v={vx:p.vx*2,vy:p.vy*2,hunger:p.hunger};
+      steerFeedingFish(v,'guppy',gx+40-f.x,gy+20-f.y);p.vx=v.vx/2;p.vy=v.vy/2;}
+
     }else if(prey){
      const dx=prey.x-f.x,dy=prey.y-f.y;
      const collision=f.diet==='guppy'?Math.abs(dx)<15&&dy>-15&&dy<20:
@@ -633,7 +647,8 @@ export class VirtualTankModel{
       d.corpses=d.corpses.filter(c=>c!==corpse);this.sound('HEAL');
      }}else if(angel!==undefined&&corpse.remaining>95){
      const [x,y]=this.petPosition(angel);
-     if(Math.abs(x+40-corpse.x)<45&&Math.abs(y+40-corpse.y)<45)corpse.revive=10;
+     const reach=corpse.diet==='ultra'?60:30;
+     if(Math.abs(x+40-corpse.x)<reach&&Math.abs(y+40-corpse.y)<reach)corpse.revive=10;
     }
     corpse.remaining--;corpse.y=Math.min(435,corpse.y+.8);
    }
@@ -660,7 +675,17 @@ export class VirtualTankModel{
     }
    }
    if(id===0)st.hide=clamp((st.hide??0)+(battle?1:-1),0,9);
-   if(id===14&&timer>=40){d.petTimers[slot]=0;for(const f of this.activeFish)if(f.y>330)f.vy=-Math.max(1,Math.abs(f.vy));}
+   if(id===9){
+    const threat=!!(d.combat.alien||d.combat.projectiles.length);
+    if(st.guardTicks)st.guardTicks--;
+    if(threat&&!st.guarding){st.guarding=true;st.guardTicks=120;}
+    else if(!threat&&st.guarding){st.guarding=false;st.guardTicks=30;}
+    else if(threat&&!st.guardTicks){
+     const far=d.food.some(f=>f.diet==='guppy'&&Math.abs(f.x-x-40)>10&&Math.abs(f.y-y-40)>10)||
+      this.activeFish.some(f=>f.species==='guppy'&&f.size<2&&Math.abs(f.x-x)>10&&Math.abs(f.y-y)>10);
+     if(far&&this.petForms.filter(id=>id===9).length===1)st.guardTicks=100;
+    }
+   }
    if(id===6&&timer>=1080+id*13){d.petTimers[slot]=0;this.spawnShell(x+51,y+46,2);}
    if(id===1){
     if(timer===1224)this.sound('NIKOOPEN');
@@ -700,7 +725,40 @@ export class VirtualTankModel{
 
   for(const slot of d.pets){
    const id=slot===19?d.prestoForm:slot;
-   if([17,18,20].includes(id)){
+   const state=this.petState(slot),enemy=d.combat.alien;
+   if(state.skillCooldown)state.skillCooldown--;
+   if(state.skillPose)state.skillPose--;
+   if([2,7,12,17].includes(id)&&enemy&&!enemy.healing){
+    const [x,y,right]=this.petPosition(slot),w=vtAlienSize(enemy),cx=enemy.x+w/2,cy=enemy.y+w/2;
+    const [nx,ny]=moveCombatPet(state,id,x,y,right,cx,cy,id===12);
+    if(id===17&&Math.abs(nx+40-cx)<30&&Math.abs(ny+40-cy)<30&&!state.gashBite)state.gashBite=10;
+    const power=contactPetDamage(id,enemy,nx,ny);
+    if(power&&virtualPetAttack(d,power,this.combatHooks())){
+     if(id===7)state.vx=0;
+     if(d.tick%(id===2?11:id===7?10:9)===0)this.sound('PUNCH');
+    }
+   }else if([2,7,12,17].includes(id)&&(!enemy||enemy.healing)){
+    // Return to ambient movement after combat, except Gash's feeding chase.
+    if(id!==17||enemy||d.petTimers[slot]<=1570){delete state.x;delete state.y;delete state.right;delete state.vx;delete state.vy;delete state.chaseTicks;}
+   }
+   if(id===14){
+    const [x,y,right]=this.petPosition(slot),limit=d.combat.alien?260:270;
+    const eligible=[
+     ...this.activeFish.filter(f=>['guppy','oscar','gekko','breeder','ultra'].includes(f.species)).map(f=>({x:f.x,y:f.y,w:f.species==='ultra'?160:80,fish:f})),
+     ...d.food.filter(f=>isLivePrey(f)&&!f.sheltered).map(f=>({x:f.x-(f.diet==='ultra'?80:40),y:f.y-(f.diet==='ultra'?80:40),w:f.diet==='ultra'?160:80,food:f}))
+    ].filter(f=>f.y>limit-(f.w===160?40:0));
+    const target=eligible.sort((a,b)=>Math.abs(a.x+a.w/2-x-40)-Math.abs(b.x+b.w/2-x-40))[0];
+    if(target)moveCombatPet(state,14,x,y,right,target.x+target.w/2,395);
+    const px=this.petPosition(slot)[0]+40;
+    if(!state.skillPose&&eligible.some(f=>px>f.x-10&&px<f.x+f.w+10))state.skillPose=20;
+    if(state.skillPose===10)this.sound('BUTTONCLICK');
+    if(state.skillPose===5)for(const f of eligible)if(px>f.x&&px<f.x+f.w){
+     const lift=this.random()<.5?-5:-6;
+     if('fish' in f)f.fish.vy=lift;
+     else if(f.food.prey)f.food.prey.vy=lift;
+    }
+   }
+   if([17,18,20].includes(id)&&!(id===17&&enemy)){
     const runtime=this.petState(slot),[px,py,mirror]=this.petPosition(slot),[ax,ay]=virtualPetPosition(d,slot,true);
     const candidates=id===18?(d.corpses??[]).filter(c=>c.remaining>95&&!c.revive):
      id===20&&!d.combat.alien&&!runtime.brinkRest?d.food.filter(f=>!['guppy','oscar','ultra','star','larva'].includes(f.diet)):
@@ -730,14 +788,30 @@ export class VirtualTankModel{
     d.petTimers[slot]=0;if(d.food.length<32){d.food.push({x:clamp(x+40,20,620),y:clamp(y+40,65,405),diet:'snot',age:0});this.sound('SNEEZE');}
    }
    if(id===17&&!d.combat.alien&&d.petTimers[slot]>1570){
-    const food=d.food.find(f=>f.diet==='guppy'&&!f.sheltered&&Math.hypot(f.x-x-40,f.y-y-40)<30);
+    const food=d.food.find(f=>f.diet==='guppy'&&!f.sheltered&&Math.abs(f.x-x-40)<20&&Math.abs(f.y-y-40)<20);
     if(food){d.food=d.food.filter(f=>f!==food);d.petTimers[slot]=0;pose.gashBite=10;this.sound('CHOMP');}
    }
-   if(id===22&&d.combat.alien&&d.petTimers[slot]>=100){
-    const p=d.combat.projectiles.find(p=>p.age>=15&&!p.reflected);
-    if(p){if(p.kind==='missile')d.combat.projectiles=d.combat.projectiles.filter(q=>q!==p);else{const a=d.combat.alien,w=vtAlienSize(a),dx=a.x+w/2-p.x,dy=a.y+w/2-p.y,r=Math.hypot(dx,dy)||1;p.vx=dx/r*5;p.vy=dy/r*5;p.reflected=true;}this.sound('GROW');}
-    else virtualPetAttack(d,4,this.combatHooks());
-    d.petTimers[slot]=0;
+   if(id===22){
+    // Native Stanley opens/closes the battle pose in ten ticks. Interception
+    // marks an individual missile, not an instant global removal.
+    const a=d.combat.alien;
+    pose.guardTicks=clamp((pose.guardTicks??0)+(a?1:-1),0,10);
+    if(a&&!pose.skillCooldown){
+     const p=chooseStanleyIntercept(d.combat,d.food);
+     if(p){
+      const roll=this.rand(100);pose.skillCooldown=roll<10?30:roll>59?90:60;
+      p.intercept={x:x+40,y:y+10,age:0,duration:clamp(Math.floor(Math.hypot(x+40-p.x,y+10-p.y)/16),1,60),variant:this.rand(4)};
+      pose.skillPose=10;d.petTimers[slot]=0;this.sound('GROW');
+     }
+    }
+    if(d.petTimers[slot]>100){
+     d.petTimers[slot]=0;
+     if(a&&!a.healing&&!d.combat.stanleyBall){
+      if(!pose.skillCooldown)pose.skillCooldown=50;
+      d.combat.stanleyBall={x:clamp(x+(right?65:25),20,620),y:y+25,vx:0,vy:0,age:0,variant:this.rand(4)};
+      pose.skillPose=10;this.sound('GROW');
+     }
+    }
    }
   }
   tickVirtualCombat(d,this.combatHooks(),this.petForms);

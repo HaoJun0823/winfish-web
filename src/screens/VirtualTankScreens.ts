@@ -151,7 +151,13 @@ export class VirtualTankScreen extends VirtualScreen{
   if(d.bubbulator)drawBubbulator(g,this.res,d.background,d.tick);
   drawAlienAttractor(g,this.res,d.background,d.attractorOn,d.combat);
   if(d.pets.includes(1))drawVirtualPet(g,this.res,this.model,1);
-  for(const f of this.model.activeFish)drawShadow(g,this.res,d.background,f.x,f.y,f.species==='ultra'||f.species==='sylvester'&&f.size>=2?2:f.species==='penta'||f.species==='grubber'?1:0,fishVisibility(f));
+  const whaleSlot=d.combat.alien?[...d.pets].reverse().find(slot=>(slot===19?d.prestoForm:slot)===9):undefined;
+  const ownedSheltered=(f:VirtualFish)=>{
+   if(whaleSlot===undefined||f.species!=='guppy'||f.size>=2)return false;
+   const [x,y]=this.model.petPosition(whaleSlot);
+   return Math.abs(f.x-x)<8&&Math.abs(f.y-y)<8;
+  };
+  for(const f of this.model.activeFish)if(!ownedSheltered(f))drawShadow(g,this.res,d.background,f.x,f.y,f.species==='ultra'||f.species==='sylvester'&&f.size>=2?2:f.species==='penta'||f.species==='grubber'?1:0,fishVisibility(f));
   for(const p of d.food)if(!p.sheltered&&['guppy','oscar','ultra'].includes(p.diet)){const half=p.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,p.x-half,p.y-half,p.diet==='ultra'?2:0);}
   for(const c of d.corpses??[]){const half=c.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,c.x-half,c.y-half,c.diet==='ultra'?2:0);}
   for(const slot of d.pets){const id=slot===19?d.prestoForm:slot,size=petShadow(id),[x,y]=this.petPosition(slot);if(size!==null)drawShadow(g,this.res,d.background,x,y,size);}
@@ -160,6 +166,7 @@ export class VirtualTankScreen extends VirtualScreen{
   drawVirtualPetNotes(g,this.res,this.model);
   drawWarps(g,this.res,this.model,d.tick);
   const drawOwned=(f:VirtualFish)=>{
+   if(ownedSheltered(f))return;
    const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;
    const alpha=fishVisibility(f),a=f.animation,fade=this.observation?0:a?.hungerFade??0;
    const hungry=!this.observation&&!fade&&ownedHungryVisible(f,d.alwaysShowHungry);
@@ -221,9 +228,17 @@ export class VirtualTankScreen extends VirtualScreen{
    const art=im(p.kind==='energy'?'ENERGYBALL':'MISSILE'),frame=p.kind==='energy'?Math.floor(p.age/2)%5:((Math.round(Math.atan2(-p.vy,p.vx)*8/Math.PI)%16)+16)%16;
    g.PushState();if(p.reflected){g.SetColorizeImages(true);g.SetColor(new Color(0xffdf88));}
    g.DrawImageCel(art,Math.trunc(p.x-art.GetCelWidth()/2),Math.trunc(p.y-art.GetCelHeight()/2),frame);g.PopState();
+   if(p.intercept){
+    const t=p.intercept,q=t.age/t.duration;
+    g.DrawImageCel(im('BALLS'),Math.trunc(t.x+(p.x-t.x)*q)-25,Math.trunc(t.y+(p.y-t.y)*q)-25,t.age%10,t.variant);
+   }
   }
 
 
+  if(d.combat.stanleyBall){
+   const b=d.combat.stanleyBall;
+   g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,Math.floor(b.age/2)%10,b.variant);
+  }
   drawDeathBursts(g,this.res,this.model,d.tick);
   drawChomps(g,this.res,this.model,d.tick);
   for(const p of d.food)if(p.diet==='star')drawFood(p);

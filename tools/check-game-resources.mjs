@@ -180,7 +180,30 @@ else{
  bonusScreen.model.start();bonusScreen.model.notes=[{x:250,y:210,kind:2,age:8,multiplier:2},{x:320,y:220,kind:4,age:12,multiplier:25}];
  const bonusGfx=new Graphics(640,480);bonusScreen.Draw(bonusGfx);probe(bonusGfx);bonusFeedbackFrames++;
  assert.ok(bonusGfx.commands.length>8);
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames};
+ let combatPetFrames=0;
+ for(const [id,fields,expectedRow,battle] of [
+  [2,{turn:8},3,true],[7,{vx:0},1,true],[7,{vx:2},0,true],
+  [9,{guarding:true,guardTicks:115},2,true],[9,{guarding:true,guardTicks:60},2,true],
+  [9,{guarding:false,guardTicks:28},2,false],[14,{skillPose:12},1,false],
+  [17,{gashBite:6},2,true],[22,{guardTicks:4},5,true],[22,{guardTicks:10,skillPose:7},4,true],
+  [22,{guardTicks:10,turn:6},3,true],[22,{guardTicks:5},5,false]
+ ]){
+  petModel.setPets([id]);const d=petModel.data;d.combat.alien=battle?spawnVirtualAlien('sylv',1):null;
+  const state=d.petRuntime[id]=newVirtualPetRuntime();Object.assign(state,fields);
+  const gfx=new Graphics(640,480);drawVirtualPet(gfx,manager,petModel,id);probe(gfx);
+  const c=gfx.commands.find(c=>c.kind==='image');
+  assert.equal(c.src.mY,expectedRow*80,`Combat pet pose ${id}`);
+  combatPetFrames++;
+ }
+ petModel.setPets([22]);petModel.data.combat.alien=spawnVirtualAlien('destructor',1);
+ petModel.data.combat.projectiles=[{kind:'missile',x:410,y:200,vx:0,vy:0,age:30,reflected:false,targetId:1,intercept:{x:150,y:140,age:5,duration:20,variant:2}}];
+ petModel.data.food=[{x:520,y:180,diet:'guppy',age:100,preyId:1}];
+ petModel.data.combat.stanleyBall={x:200,y:200,vx:1,vy:1,age:5,variant:1};
+ const combatPetGfx=new Graphics(640,480);
+ new VirtualTankScreen(manager,petModel,()=>{},()=>{}).Draw(combatPetGfx);probe(combatPetGfx);
+ assert.equal(combatPetGfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BALLS')).length,2);
+ combatPetFrames++;
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

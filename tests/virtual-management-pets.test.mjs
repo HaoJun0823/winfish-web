@@ -106,21 +106,25 @@ test('Angie revives a fresh temporary prey corpse, not a purchased fish',()=>{
  for(let i=0;i<12;i++)m.tick();
  assert.equal(m.data.corpses.length,0);assert.ok(m.data.food.some(f=>f.diet==='guppy'));assert.equal(m.data.fish.length,1);
 });
-test('Wadsworth shelters temporary guppy prey during battle, Gumbo directs prey away, and Gash hunts temporary prey',()=>{
+test('Wadsworth approaches shelter without teleporting, Gumbo follows its actual position, and Gash hunts temporary prey',()=>{
  const {m}=fixture([9,12,17]);m.purchase(0,'Owned');m.data.attractor=true;m.data.attractorOn=true;
  m.data.combat.alien=spawnVirtualAlien('sylv',1);
  m.data.food=[{x:280,y:230,diet:'guppy',age:0}];m.tick();
+ assert.equal(m.data.food[0].sheltered,false);assert.equal(m.data.fish.length,1);
+ for(let i=0;i<160&&!m.data.food[0].sheltered;i++)m.tick();
  assert.equal(m.data.food[0].sheltered,true);assert.equal(m.data.fish.length,1);
- m.setPets([12]);const f=m.data.food[0],old={x:f.x,y:f.y};m.tick();assert.ok(!f.sheltered);assert.ok(f.x!==old.x||f.y!==old.y);
+ m.setPets([12]);const f=m.data.food[0],old={x:f.x,y:f.y};for(let i=0;i<5;i++)m.tick();assert.ok(!f.sheltered);assert.ok(f.x!==old.x||f.y!==old.y);
  m.setAttractor(false);m.data.combat.alien=null;m.setPets([17]);m.data.petTimers[17]=1571;
  const [x,y]=m.petPosition(17);m.data.food=[{x:x+40,y:y+40,diet:'guppy',age:0}];m.tick();
  assert.equal(m.data.food.length,0);assert.equal(m.data.fish.length,1);
 });
 test('Stanley intercepts an aged missile instead of firing only a generic damage tick',()=>{
  const {m}=fixture([22]);m.data.attractor=true;m.data.attractorOn=true;m.data.combat.alien=spawnVirtualAlien('destructor',1);
- m.data.food=[{x:400,y:200,diet:'guppy',age:100}];
- m.data.combat.projectiles=[{kind:'missile',x:300,y:200,vx:1,vy:0,age:20,reflected:false}];m.data.petTimers[22]=99;
- m.tick();assert.equal(m.data.combat.projectiles.length,0);assert.equal(m.data.petTimers[22],0);
+ m.data.food=[{x:540,y:150,diet:'guppy',age:100,preyId:1}];
+ m.data.combat.projectiles=[{kind:'missile',x:100,y:340,vx:0,vy:0,age:20,reflected:false,targetId:1}];m.data.petTimers[22]=99;
+ m.tick();assert.equal(m.data.combat.projectiles.length,1);assert.ok(m.data.combat.projectiles[0].intercept);assert.equal(m.data.petTimers[22],0);
+ for(let i=0;i<60&&m.data.combat.projectiles.length;i++)m.tick();
+ assert.equal(m.data.combat.projectiles.length,0);assert.equal(m.data.food.length,1);
 });
 test('Hidden fish, parent relationships, biography and pet states round-trip; malformed fields cannot overwrite save',()=>{
  const {m,p}=fixture([16]);m.purchase(0,'A');m.setFishShown(0,false);m.data.petTimers[16]=3001;

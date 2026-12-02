@@ -47,3 +47,5 @@
 双头怪、导弹锁定及临时饵鱼追踪的后续修复见 [v0.25.4 实体战斗复查](native-consistency-review-v0.25.4.zh-CN.md)。
 
 每日商店、护理、退款和 Starcatcher 的后续修复见 [v0.25.5 每日商店与护理复查](native-consistency-review-v0.25.5.zh-CN.md)。
+
+奖励关连击反馈、特殊掉落及永久鱼动作的后续实现见 [v0.25.6 奖励关与鱼类动作复查](native-consistency-review-v0.25.6.zh-CN.md)。

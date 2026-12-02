@@ -855,7 +855,8 @@ export const catalogs: Record<string,Record<string,string>> = {
     "CLOSE": "CLOSE",
     "Hungry indicator": "Hungry indicator",
     "Always show hunger": "Always show hunger",
-    "Daily care only": "Daily care only"
+    "Daily care only": "Daily care only",
+    "+10 (MAX CHAIN!!)": "+10 (MAX CHAIN!!)"
   },
   "zh-CN": {
     "Start Adventure": "开始冒险",
@@ -1712,7 +1713,8 @@ export const catalogs: Record<string,Record<string,string>> = {
     "CLOSE": "关闭",
     "Hungry indicator": "饥饿提示",
     "Always show hunger": "始终显示饥饿",
-    "Daily care only": "仅每日护理"
+    "Daily care only": "仅每日护理",
+    "+10 (MAX CHAIN!!)": "+10（最大连击！）"
   },
   "zh-TW": {
     "Start Adventure": "開始冒險",
@@ -2569,6 +2571,7 @@ export const catalogs: Record<string,Record<string,string>> = {
     "CLOSE": "關閉",
     "Hungry indicator": "飢餓提示",
     "Always show hunger": "始終顯示飢餓",
-    "Daily care only": "僅每日照護"
+    "Daily care only": "僅每日照護",
+    "+10 (MAX CHAIN!!)": "+10（最大連擊！）"
   }
 };

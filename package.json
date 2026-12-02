@@ -1,6 +1,6 @@
 {
   "name": "winfish-web",
-  "version": "0.25.29",
+  "version": "0.25.30",
   "private": true,
   "type": "module",
   "description": "Faithful WinFish browser port, before InsaniquariumOverhaul",
@@ -29,6 +29,7 @@
     "verify:levels:ground": "npm run build && node tools/compare-level-matrix.mjs --ground",
     "verify:first-meal": "npm run build && node tools/trace-breeder-first-meal.mjs",
     "verify:levels:gekko": "npm run build && node tools/compare-level-matrix.mjs --gekko",
-    "verify:levels:breeder": "npm run build && node tools/compare-breeder-feeding.mjs"
+    "verify:levels:breeder": "npm run build && node tools/compare-breeder-feeding.mjs",
+    "verify:breeder:trace": "npm run build && node tools/trace-breeder-level.mjs"
   }
 }

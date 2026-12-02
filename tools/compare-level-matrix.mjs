@@ -25,7 +25,7 @@ export const gekkoLevelCases=[
 ];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds,{feedingPolicy='legacy'}={}){
+export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds,{feedingPolicy='legacy',observe}={}){
  if(!Object.hasOwn(feedingPolicies,feedingPolicy))throw Error('Unknown feeding policy');
  const {Tank1Model,makeRunRandom,captureRun,restoreRun,Gus,Psychosquid,Bilaterus,EnergyBall}=await import(pathToFileURL(resolve(directory,'dist/index.js')).href);
  const results=[];
@@ -35,6 +35,7 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
   const coverage={births:0,oscarBought:false,breederAndGuppy:false,coins:0,shots:0,food:0,kills:0,warnings:0,loans:0,rescues:0};
   if(spec.ultra)Object.assign(coverage,{ultraBought:false,treasures:0,ultraMeals:0});
   if(spec.gekko)Object.assign(coverage,{grubberBought:false,gekkoBought:false,larvaeSold:0,gekkoMeals:0,pearls:0});
+  const observer=observe?.({spec,seed,model:m});
   const start={money:m.money,fish:m.fish.length,breeders:m.breeders.length,weapon:m.weaponLevel};
   const trace=[],seen=new Set();
   let outcome='timeout',checkpointCount=0,iterations=0;
@@ -107,9 +108,11 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
      if(m.dropFood(x,y))coverage.food++;
     }
    }
+   observer?.before?.(m);
    const meals=spec.ultra?m.ultras.map(f=>[f,f.timesFed]):[];
    const gekkoMeals=spec.gekko?m.gekkos.map(f=>[f,f.timesFed]):[];
    m.tick();
+   observer?.after?.(m);
    if(spec.gekko)for(const [f,before] of gekkoMeals)coverage.gekkoMeals+=Math.max(0,f.timesFed-before);
    if(spec.ultra)for(const [f,before] of meals)coverage.ultraMeals+=Math.max(0,f.timesFed-before);
    coverage.breederAndGuppy||=m.breeders.some(f=>f.size>=1)&&m.fish.length>0;
@@ -122,6 +125,7 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
   if(m.won)outcome='win';
   else if(m.paused&&!m.livestock.length)outcome='gameover';
   if(spec.ground)coverage.seen=[...seen].sort();
+  observer?.finish?.(m,outcome);
   results.push({case:spec.id,seed,outcome,iterations,ticks:m.tickCount,start,end:{money:m.money,fish:m.fish.length,breeders:m.breeders.length,eggs:m.eggPieces,weapon:m.weaponLevel},coverage,checkpointCount,traceHash:hash(trace)});
  }
  return results;

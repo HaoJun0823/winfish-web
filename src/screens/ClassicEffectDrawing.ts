@@ -75,3 +75,23 @@ export function drawClassicBreeder(g:Graphics,res:ResourceManager,f:{x:number;y:
  }
  g.PopState();
 }
+
+// Ultra.cpp::DrawFish: when already hungry the sprite is fully tinted.
+// Before the threshold and after a meal, blend the same tinted pose
+// over the neutral atlas, using the existing five-tick counter.
+export function drawClassicUltra(g:Graphics,res:ResourceManager,f:{x:number;y:number;frame:number;row:number;mirror:boolean;hungryVisible:boolean;hungerFade:number}){
+ const image=res.GetImageThrow('IMAGE_ULTRA');
+ const x=Math.trunc(f.x),y=Math.trunc(f.y),src=new Rect(f.frame*160,f.row*160,160,160);
+ g.PushState();
+ if(f.hungryVisible){
+  g.SetColorizeImages(true);g.SetColor(new Color(0xfa,0xd7,0x5f));
+  g.DrawImageMirror(image,x,y,src,f.mirror);
+ }else{
+  g.SetColorizeImages(false);g.DrawImageMirror(image,x,y,src,f.mirror);
+  if(f.hungerFade>0){
+   g.SetColorizeImages(true);g.SetColor(new Color(0xfa,0xd7,0x5f,Math.trunc(f.hungerFade*255/5)));
+   g.DrawImageMirror(image,x,y,src,f.mirror);
+  }
+ }
+ g.PopState();
+}

@@ -852,7 +852,10 @@ export class Tank1Model{
     for(const g of prey){
       const p=fishDisplayPosition(g),contact=ultraFeedingContact(p.x+40-f.x-80,p.y+40-f.y-80);
       if(contact===1){
-        g.dead=true;this.chomp(g);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;this.sound('CHOMP');break;
+        const wasHungry=f.hungryVisible;
+        g.dead=true;this.chomp(g);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);
+        fadeClassicHungerAfterMeal(f,wasHungry);
+        f.eat=f.eat||8;this.sound('CHOMP');break;
       }else if(contact===2&&!f.eat)f.eat=20;
     }
     return true;
@@ -934,7 +937,7 @@ export class Tank1Model{
     }
   }
   private updateFish(f:Fish):void{
-    const classicHunger=f.constructor===Fish||f instanceof Oscar||f instanceof Breeder;
+    const classicHunger=f.constructor===Fish||f instanceof Oscar||f instanceof Breeder||f instanceof Ultra;
     if(classicHunger)advanceClassicHungerPose(f,!this.alien);
     if(f instanceof Gekko&&f.hungerFade>0)f.hungerFade--;
     f.age++;if(!this.alien)f.hunger--;if(f.speedyTimer>0)f.speedyTimer--;

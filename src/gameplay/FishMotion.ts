@@ -75,3 +75,21 @@ export function advanceBreederBirth(f:{size:number;birthTicks:number;birthInterv
  if(++f.birthTicks<f.birthInterval)return false;
  f.birthTicks=0;return true;
 }
+
+// Fish.cpp::FindNearestFood / HungryBehavior / CollideWithFood;
+// Breeder.cpp::HungryBehavior / FindNearestFood / CollideWithFood.
+// The ordinary pellet sprite is 40x40, the consumer 80x80.
+export function pelletPursuitDelta(f:{x:number;y:number},pellet:{x:number;y:number},breeder=false){
+ const p=fishDisplayPosition(pellet);
+ return {dx:p.x+20-Math.trunc(f.x+40),dy:p.y+20-Math.trunc(f.y+(breeder?45:40))};
+}
+export function pelletFeedingContact(dx:number,dy:number,breeder=false):0|1|2{
+ if(breeder){
+  if(dx> -20&&dx<20&&dy> -20&&dy<15)return 1;
+  if(dx> -35&&dx<35&&dy> -25&&dy<20)return 2;
+ }else{
+  if(dx> -15&&dx<15&&dy> -15&&dy<20)return 1;
+  if(dx> -30&&dx<30&&dy> -20&&dy<25)return 2;
+ }
+ return 0;
+}

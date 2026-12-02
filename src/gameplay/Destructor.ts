@@ -1,3 +1,4 @@
+import {missileSteer} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Bilaterus} from './Bilaterus.js';
 import {Sylv,Psychosquid} from './Level2Entities.js';
@@ -16,17 +17,7 @@ export class HomingMissile{
     if(this.target.dead){this.removed=true;return;}
     this.age++;
     const tx=Math.trunc(this.target.x),ty=Math.trunc(this.target.y),cx=this.x+40,cy=this.y+40;
-    const steer=(v:number,delta:number,vertical=false)=>{
-      if(delta>40&&v<1.8)return v+.2;
-      if(delta< -40&&v> -1.8)return v-.2;
-      if(delta>20&&v<1.4)return v+.2;
-      if(delta< -20&&v> -1.4)return v-.2;
-      const cap=vertical?.2:.6,inc=vertical?.1:.2;
-      if(delta>0&&v<cap)return v+inc;
-      if(delta<0&&v> -cap)return v-inc;
-      return v;
-    };
-    this.vx=steer(this.vx,tx+this.target.halfSize-cx);this.vy=steer(this.vy,ty+this.target.halfSize-cy,true);
+    this.vx=missileSteer(this.vx,tx+this.target.halfSize-cx);this.vy=missileSteer(this.vy,ty+this.target.halfSize-cy,true);
     if(cx>tx+10&&cx<tx+this.target.halfSize*2-10&&cy>ty+10&&cy<ty+this.target.halfSize*2-10){
       this.target.dead=true;this.removed=true;return;
     }

@@ -1,3 +1,4 @@
+import {followSegment,bilaterusKnockback} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Bilaterus.cpp, BilaterusHead.cpp and BilaterusBone.cpp.
 // Native independent heads; the body uses a reduced segment-following integration.
@@ -32,8 +33,7 @@ export class Bilaterus extends Sylv{
     const h=this.active;
     if(this.hitFlash||x<=h.x||x>=h.x+80||y<=h.y||y>=h.y+80)return false;
     const dx=x-h.x,dy=y-h.y;
-    if(dx<30||dx>50)h.vx=(dx<30?1:-1)*.8*(dy<30||dy>50?3.5:4);
-    if(dy<30||dy>50)h.vy=(dy<30?1:-1)*.8*(dx<30||dx>50?3.5:4);
+    bilaterusKnockback(h,dx,dy);
     this.health-=weaponLevel*2+2;h.health=this.health;h.hitFlash=10;this.hitFlash=10;
     this.settleDamage();return true;
   }
@@ -55,13 +55,11 @@ export class Bilaterus extends Sylv{
     if(h.hitFlash)h.hitFlash--;h.frame=Math.floor(this.age/2)%10;
     let prev:{x:number;y:number}=h;
     for(const b of this.bones){
-      const dx=prev.x-b.x,dy=prev.y-b.y,dist=Math.hypot(dx,dy);
-      if(dist>18){b.x+=dx*(dist-18)/dist;b.y+=dy*(dist-18)/dist;}
+      followSegment(b,prev,18);
       prev=b;
     }
     if(this.passive){
-      const t=this.passive,dx=prev.x-t.x,dy=prev.y-t.y,dist=Math.hypot(dx,dy);
-      if(dist>28){t.x+=dx*(dist-28)/dist;t.y+=dy*(dist-28)/dist;}
+      const t=this.passive;followSegment(t,prev,28);
       if(t.hitFlash)t.hitFlash--;t.frame=h.frame;
     }
     this.sync();

@@ -50,8 +50,11 @@ test('No owned fish can be eaten or missile-targeted; only temporary prey attrac
  const {m}=upgraded(),d=m.data;assert.ok(m.purchase(0,'A'));assert.ok(m.purchase(1,'B'));
  d.combat.alien=spawnVirtualAlien('destructor',1);
  for(let i=0;i<300;i++)m.tick();assert.equal(d.combat.projectiles.length,0);assert.equal(d.fish.length,2);
- d.combat.alien.launch=159;m.feedSpecial();m.tick();assert.equal(d.combat.projectiles.length,1);
- const q=d.combat.projectiles[0];q.age=15;assert.ok(m.shoot(q.x,q.y));assert.equal(d.combat.projectiles.length,0);
+ d.combat.alien.launch=159;m.feedSpecial();m.tick();assert.equal(d.combat.projectiles.length,0);
+ for(let i=0;i<40;i++)m.tick();
+ d.combat.alien.launch=d.combat.alien.reload;m.tick();assert.equal(d.combat.projectiles.length,3);
+ assert.equal(new Set(d.combat.projectiles.map(q=>q.targetId)).size,3);
+ const q=d.combat.projectiles[0];q.age=15;assert.ok(m.shoot(q.x,q.y));assert.equal(d.combat.projectiles.length,2);
  assert.equal(d.fish.length,2);
 });
 test('Energy balls reflect and hit aliens, and escaped opponents give no reward',()=>{

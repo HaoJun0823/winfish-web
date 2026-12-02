@@ -1,3 +1,4 @@
+import {bilaterusBoneFrame} from './CombatGeometry.js';
 import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
 import {drawWarps,drawChomps} from '../screens/ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
@@ -186,8 +187,8 @@ export class Board extends Widget implements ButtonListener{
         };
         if(a.passive)drawHead(a.passive);
         if(!a.spawn)for(let i=a.bones.length-1;i>=0;i--){
-          const b=a.bones[i],prev=i===0?a.active:a.bones[i-1],dx=b.x-prev.x;
-          const frame=dx>-30&&dx<36?5-Math.trunc(dx/6):0;
+          const b=a.bones[i],prev=i===0?a.active:a.bones[i-1];
+          const frame=bilaterusBoneFrame(b.x,prev.x);
           g.DrawImageCel(im('BILATERUS'),Math.trunc(b.x),Math.trunc(b.y),frame,6+i%2);
         }
         drawHead(a.active);

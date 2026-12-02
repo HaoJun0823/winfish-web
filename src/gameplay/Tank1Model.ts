@@ -1,3 +1,4 @@
+import {steerFeedingFish} from './FishSteering.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
 // Fish.cpp 108,668,936,1109,1297,1355,1487,1658; Food.cpp; Coin.cpp.
@@ -749,14 +750,7 @@ export class Tank1Model{
     if(dist(p)<10000)f.speedyTimer=100;
     if(f.specialTimer>2){
       f.specialTimer=0;
-      const dx=p.x+20-cx,dy=p.y+20-cy,very=f.hunger<301;
-      if(dx!==0){
-        const inc=Math.abs(dx)>8?(very?1.3:1):Math.abs(dx)>4?(very?.2:.1):.05;
-        const dir=Math.sign(dx),cap=very?4:3;
-        if(dir*f.vx<cap)f.vx+=dir*inc;
-      }
-      if(dy<0&&f.vy>-(very?3:2))f.vy-=Math.abs(dy)>6?(very?1:.6):(very?.5:.3);
-      if(dy>0&&f.vy<(very?4:3))f.vy+=dy>6?(very?1.3:1):(very?.7:.5);
+      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy);
     }
     // Same collision rectangle as Fish::CollideWithFood.
     for(const food of available){
@@ -775,11 +769,7 @@ export class Tank1Model{
     if(dist(g)<10000)f.speedyTimer=100;
     if(f.specialTimer>2){
       f.specialTimer=0;
-      const dx=g.x-f.x,dy=g.y+40-(f.y+50),very=f.hunger<=300;
-      const inc=Math.abs(dx)>8?1.5:Math.abs(dx)>4?.2:very?.05:.1;
-      if(dx&&Math.sign(dx)*f.vx<(very?5:4))f.vx+=Math.sign(dx)*inc;
-      if(dy<0&&f.vy>-3)f.vy-=Math.abs(dy)>6?(very?1.3:.8):(very?.5:.3);
-      if(dy>0&&f.vy<4)f.vy+=Math.abs(dy)>6?(very?1.5:1.3):(very?.7:.5);
+      steerFeedingFish(f,'oscar',g.x-f.x,g.y+40-(f.y+50));
     }
     for(const preyFish of prey){
       const dx=f.x+40-preyFish.x,dy=f.y+45-preyFish.y;
@@ -799,9 +789,7 @@ export class Tank1Model{
     const d=(g:Fish)=>(f.x+80-g.x-40)**2+(f.y+80-g.y-40)**2;
     const g=prey.reduce((a,b)=>d(a)<=d(b)?a:b);
     if(f.specialTimer>2){
-      f.specialTimer=0;const dx=g.x+40-f.x-80,dy=g.y+40-f.y-100,very=f.hunger<=300;
-      if(dx&&Math.sign(dx)*f.vx<(very?5:4))f.vx+=Math.sign(dx)*(Math.abs(dx)>4?1.5:.2);
-      if(dy<0&&f.vy>-3)f.vy-=very?1.3:.8;else if(dy>0&&f.vy<4)f.vy+=1.3;
+      f.specialTimer=0;steerFeedingFish(f,'ultra',g.x+40-f.x-80,g.y+40-f.y-100);
     }
     for(const g of prey){
       if(f.x+80>g.x-40&&f.x+80<g.x+120&&f.y+90>g.y&&f.y+90<g.y+80){

@@ -1,3 +1,6 @@
+import {drawVirtualAlien} from '../dist/screens/VirtualAlienDrawing.js';
+import {drawVirtualPrey} from '../dist/screens/VirtualPreyDrawing.js';
+import {VT_ALIENS} from '../dist/gameplay/VirtualCombat.js';
 import {drawVirtualPet} from '../dist/screens/VirtualPetDrawing.js';
 import {VirtualTankModel} from '../dist/gameplay/VirtualTank.js';
 import {newVirtualPetRuntime} from '../dist/gameplay/VirtualPetState.js';
@@ -96,7 +99,24 @@ else{
    petFrames++;
   }
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames};
+ let alienFrames=0,preyFrames=0;
+ const probe=(gfx)=>{
+  assert.ok(gfx.commands.some(c=>c.kind==='image'));
+  for(const c of gfx.commands.filter(c=>c.kind==='image'))assert.ok(c.src.mX>=0&&c.src.mY>=0&&c.src.mX+c.src.mWidth<=c.image.mWidth&&c.src.mY+c.src.mHeight<=c.image.mHeight,`Combat art: ${c.image.mFilePath} ${JSON.stringify(c.src)}`);
+  assert.equal(gfx.GetDrawMode(),Graphics.DRAWMODE_NORMAL);assert.equal(gfx.GetColorizeImages(),false);
+ };
+ for(const kind of VT_ALIENS)for(const age of [10,15,150,1001]){
+  const a=spawnVirtualAlien(kind,1);a.age=age;a.hit=age===150?6:0;
+  if(kind==='psychosquid')a.healing=age===1001;
+  if(kind==='ulysees')a.launchFlash=age===150?25:0;
+  if(a.body){a.body.bones.forEach((b,i)=>{b.x=a.x+(i+1)*18;b.y=a.y;});a.body.passive.x=a.x+136;}
+  const gfx=new Graphics(640,480);drawVirtualAlien(gfx,manager,a,true);probe(gfx);alienFrames++;
+ }
+ for(const diet of ['guppy','oscar','ultra'])for(const hunger of [200,550])for(const phase of ['swim','turn','eat']){
+  const gfx=new Graphics(640,480);drawVirtualPrey(gfx,manager,{x:250,y:250,diet,age:50,prey:{vx:1,vy:0,hunger,delay:0,entry:0,turn:phase==='turn'?12:0,eat:phase==='eat'?8:0}});
+  probe(gfx);preyFrames++;
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

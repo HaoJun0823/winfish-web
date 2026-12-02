@@ -1,0 +1,3 @@
+
+# Preserve exact whitespace in archived experimental unified diffs.
+docs/experiments/*.patch -whitespace

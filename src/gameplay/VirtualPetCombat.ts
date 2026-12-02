@@ -20,6 +20,17 @@ export function contactPetDamage(id:number,a:VirtualAlien,x:number,y:number):num
  }
  return 0;
 }
+// FishTypePet::CollideWithFood, PET_GASH non-battle branch.
+// A preparation contact in list order may precede a later actual bite.
+// The ordinary temporary-prey protection timer is not a Gash gate.
+export function gashPreyContact<T extends {x:number;y:number}>(prey:readonly T[],x:number,y:number,preparing:boolean){
+ for(const target of prey){
+  const dx=Math.abs(x-target.x),dy=Math.abs(y-target.y);
+  if(dx<20&&dy<20)return {target,kind:'bite' as const};
+  if(!preparing&&dx<30&&dy<30)return {target,kind:'prepare' as const};
+ }
+ return undefined;
+}
 export function moveCombatPet(st:VirtualPetRuntime,id:number,x:number,y:number,right:boolean,tx:number,ty:number,away=false){
  const ground=id===7||id===14,cap=id===2?10:id===17?9:ground?5:8,verticalCap=away?8:4;
  let vx=st.vx??(right?.5:-.5),vy=st.vy??0;

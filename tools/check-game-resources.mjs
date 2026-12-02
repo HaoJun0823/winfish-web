@@ -900,7 +900,7 @@ else{
    }
    if(defeated){tank4Retries.push({level,attempt,ticks:m.tickCount});click(320,330);click(465,80);game.Step(28);continue;}
    assert.ok(m.won,JSON.stringify({level,ticks:m.tickCount,money:m.money,eggs:m.eggPieces,oscarBought,ultraBought,treasures,heads,bred,breeders:m.breeders.length,fish:m.fish.length,oscars:m.oscars.length,ultras:m.ultras.length}));
-   assert.ok(bred&&oscarBought&&breederDrawn&&petDrawn);
+   assert.ok(bred&&oscarBought&&breederDrawn&&petDrawn,JSON.stringify({level,attempt,ticks:m.tickCount,bred,oscarBought,breederDrawn,petDrawn,won:m.won,money:m.money,fish:m.fish.length,breeders:m.breeders.length}));
    if(level===2)assert.ok(ultraBought&&treasures&&heads&&ultraDrawn&&bilaterusDrawn&&treasureDrawn);
    const hatch=wm.mWidgets[0];assert.ok(hatch instanceof HatchScreen);assert.equal(hatch.petId,level+14);
    for(let i=0;i<175;i++)game.Step(28);

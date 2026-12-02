@@ -2,7 +2,7 @@ import {renewShelter} from './WadsworthRules.js';
 import {interceptionDuration} from './StanleyMotion.js';
 import {spawnVirtualDeath,spawnEscapeFlash,spawnProjectileBurst,spawnProjectileTrail} from './VirtualCombatEffects.js';
 import {validateSwimState,advanceSwimState,feedingBounds,steerVirtualFeeding,wanderVirtualFish,integrateBottomFish,beginFishLift,finishFishLift,ownedFishBounds,type SwimState} from './VirtualFishMotion.js';
-import {contactPetDamage,moveCombatPet,chaseShelter,chooseStanleyIntercept} from './VirtualPetCombat.js';
+import {contactPetDamage,moveCombatPet,chaseShelter,chooseStanleyIntercept,gashPreyContact} from './VirtualPetCombat.js';
 import {fishAnimation,validateFishAnimation,revealInvisible,prepareFishMeal,finishFishMeal,updateOwnedHungerAnimation,advanceOwnedFishAnimation,type VirtualFishAnimation} from './VirtualFishAnimation.js';
 import {hungryThreshold,initialVirtualHunger,hungerAfterMeal,ownedHungryVisible} from './VirtualCare.js';
 import {generateVirtualStock} from './VirtualStoreStock.js';
@@ -836,8 +836,13 @@ export class VirtualTankModel{
     d.petTimers[slot]=0;if(d.food.length<32){d.food.push({x:clamp(x+40,20,620),y:clamp(y+40,65,405),diet:'snot',age:0});this.sound('SNEEZE');}
    }
    if(id===17&&!d.combat.alien&&d.petTimers[slot]>1570){
-    const food=d.food.find(f=>f.diet==='guppy'&&!f.sheltered&&Math.abs(f.x-x-40)<20&&Math.abs(f.y-y-40)<20);
-    if(food){d.food=d.food.filter(f=>f!==food);d.petTimers[slot]=0;pose.gashBite=10;this.sound('CHOMP');}
+    const contact=gashPreyContact(d.food.filter(f=>f.diet==='guppy'&&!f.sheltered),x+40,y+40,!!pose.gashBite);
+    if(contact?.kind==='prepare')pose.gashBite=10;
+    else if(contact){
+     d.food=d.food.filter(f=>f!==contact.target);d.petTimers[slot]=0;
+     // Keep the immediate-hit visual feedback without restarting an active pose.
+     pose.gashBite ||= 10;this.sound('CHOMP');
+    }
    }
    if(id===22){
     // Native Stanley opens/closes the battle pose in ten ticks. Interception

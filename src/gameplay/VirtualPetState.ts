@@ -2,6 +2,8 @@
 import type {VirtualTankData} from './VirtualTank.js';
 export interface VirtualPetRuntime{
  ampClicks:number; ampCool:number; brinkMeals:number; brinkRest:number; walterTicks:number; zorfDrops:number; x?:number;y?:number;right?:boolean;
+ lastRight?:boolean;turn?:number;hide?:number;spit?:number;birthInterval?:number;
+ nikoCollected?:boolean;gashBite?:number;noteX?:number;noteY?:number;
 }
 export interface VirtualPreyCorpse{x:number;y:number;diet:'guppy'|'oscar'|'ultra';remaining:number;revive:number;}
 export const newVirtualPetRuntime=():VirtualPetRuntime=>({ampClicks:0,ampCool:0,brinkMeals:0,brinkRest:0,walterTicks:0,zorfDrops:0});
@@ -13,7 +15,16 @@ export function validateVirtualPetRuntime(value:unknown):VirtualPetRuntime[]{
  return value.map(v=>{
   if(!v||Object.keys(caps).some(k=>!integer(v[k],0,caps[k as keyof typeof caps])))throw Error('Invalid virtual pet counters');
   if((v.x!==undefined||v.y!==undefined||v.right!==undefined)&&(!number(v.x,10,550)||!number(v.y,65,370)||typeof v.right!=='boolean'))throw Error('Invalid virtual pet position');
-  return {ampClicks:v.ampClicks,ampCool:v.ampCool,brinkMeals:v.brinkMeals,brinkRest:v.brinkRest,walterTicks:v.walterTicks,zorfDrops:v.zorfDrops,...(v.x!==undefined?{x:v.x,y:v.y,right:v.right}:{})};
+  for(const [key,min,max] of [['turn',-20,20],['hide',0,9],['spit',0,10],['gashBite',0,10]] as const)
+   if(v[key]!==undefined&&!integer(v[key],min,max))throw Error('Invalid virtual pet animation');
+  if(v.birthInterval!==undefined&&![930,1230,2000].includes(v.birthInterval))throw Error('Invalid Prego interval');
+  for(const key of ['lastRight','nikoCollected'])if(v[key]!==undefined&&typeof v[key]!=='boolean')throw Error('Invalid virtual pet flag');
+  if((v.noteX!==undefined||v.noteY!==undefined)&&(!number(v.noteX,0,640)||!number(v.noteY,0,480)))throw Error('Invalid Meryl note origin');
+  return {ampClicks:v.ampClicks,ampCool:v.ampCool,brinkMeals:v.brinkMeals,brinkRest:v.brinkRest,walterTicks:v.walterTicks,zorfDrops:v.zorfDrops,...(v.x!==undefined?{x:v.x,y:v.y,right:v.right}:{}),
+   ...(v.lastRight!==undefined?{lastRight:v.lastRight}:{}),...(v.turn!==undefined?{turn:v.turn}:{}),
+   ...(v.hide!==undefined?{hide:v.hide}:{}),...(v.spit!==undefined?{spit:v.spit}:{}),
+   ...(v.birthInterval!==undefined?{birthInterval:v.birthInterval}:{}),...(v.nikoCollected!==undefined?{nikoCollected:v.nikoCollected}:{}),
+   ...(v.gashBite!==undefined?{gashBite:v.gashBite}:{}),...(v.noteX!==undefined?{noteX:v.noteX,noteY:v.noteY}:{})};
  });
 }
 export function validateVirtualPreyCorpses(value:unknown):VirtualPreyCorpse[]{
@@ -27,6 +38,6 @@ export function virtualPetPosition(d:VirtualTankData,slot:number,ambientOnly=fal
  const r=d.petRuntime?.[slot];if(!ambientOnly&&r?.x!==undefined&&r.y!==undefined)return [r.x,r.y,r.right??false];
  const id=slot===19?d.prestoForm:slot,t=d.tick*.012+slot*1.35,ground=id===0||id===7||id===14;
  const x=id===1?[95,175,65,145,67,160][d.background-1]:id===16?230+Math.sin(t*.35)*220:270+Math.sin(t*.35)*235;
- const y=id===1?[253,163,156,260,185,176][d.background-1]:ground?360:id===15?320:Math.min(345,190+Math.cos(t*.22+slot)*85);
+ const y=id===1?[253,163,156,260,185,176][d.background-1]:ground?id===7?365:id===14?355:360:id===15?320:Math.min(id===4?270:345,190+Math.cos(t*.22+slot)*85);
  return [x,y,Math.cos(t*.35)>0];
 }

@@ -39,8 +39,8 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
 }
 export const vtAlienSize=(a:VirtualAlien)=>a.kind==='bilaterus'?80:160;
 export const isLivePrey=(f:VirtualFood)=>f.diet==='guppy'||f.diet==='oscar'||f.diet==='ultra';
-export const preyReady=(f:VirtualFood)=>isLivePrey(f)?!f.prey?.delay:
- f.diet==='star'||f.diet==='larva'||f.age>=20;
+export const preyReady=(f:VirtualFood)=>!f.pickedUp&&(isLivePrey(f)?!f.prey?.delay:
+ f.diet==='star'||f.diet==='larva'||f.age>=20);
 export const isTemporaryPrey=(f:VirtualFood)=>!f.sheltered&&isLivePrey(f);
 const ediblePrey=(f:VirtualFood)=>isTemporaryPrey(f)&&preyReady(f);
 const gusSnack=(f:VirtualFood)=>preyReady(f)&&['pellet','chicken','pizza','ice-cream'].includes(f.diet);

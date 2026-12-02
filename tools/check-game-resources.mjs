@@ -1,3 +1,7 @@
+import {drawVirtualPet} from '../dist/screens/VirtualPetDrawing.js';
+import {VirtualTankModel} from '../dist/gameplay/VirtualTank.js';
+import {newVirtualPetRuntime} from '../dist/gameplay/VirtualPetState.js';
+import {spawnVirtualAlien} from '../dist/gameplay/VirtualCombat.js';
 import {drawHelpArt} from '../dist/screens/HelpArt.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // CPU smoke test over decoded files produced from the caller's own game ZIP.
@@ -74,7 +78,25 @@ else{
   for(const c of gfx.commands.filter(c=>c.kind==='image'))assert.ok(c.src.mX>=0&&c.src.mY>=0&&c.src.mX+c.src.mWidth<=c.image.mWidth&&c.src.mY+c.src.mHeight<=c.image.mHeight);
   helpFrames++;
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames};
+ const petFixture={...newProfile('PetAtlasProbe'),unlockedPets:Array.from({length:24},(_,i)=>i),finishedGame:true,bonusItemId:6};
+ const petModel=new VirtualTankModel(petFixture,()=>{},()=>.5,()=>new Date(2026,0,15,12).getTime());
+ petModel.data.attractor=true;petModel.data.attractorOn=true;
+ petModel.data.petRuntime=Array.from({length:24},newVirtualPetRuntime);
+ let petFrames=0;
+ for(let id=0;id<24;id++){
+  petModel.setPets([id]);const state=petModel.data.petRuntime[id];
+  for(const phase of ['idle','turn','action','battle']){
+   const d=petModel.data;d.tick=123;d.petTimers[id]=phase==='action'?(id===1?1234:id===3?735:id===8?1302:id===11?1200:id===16?3000:40):0;
+   d.combat.alien=phase==='battle'?spawnVirtualAlien('sylv',1):null;
+   Object.assign(state,{turn:phase==='turn'?12:0,hide:phase==='battle'?9:0,spit:phase==='action'?7:0,gashBite:phase==='action'?8:0,walterTicks:phase==='action'?25:0,ampClicks:phase==='action'?1:0,brinkRest:phase==='action'?80:0,nikoCollected:phase==='action'});
+   d.food=phase==='action'&&id===9?[{x:200,y:200,diet:'guppy',age:100,sheltered:true}]:[];
+   const gfx=new Graphics(640,480);drawVirtualPet(gfx,manager,petModel,id);
+   for(const c of gfx.commands.filter(c=>c.kind==='image'))assert.ok(c.src.mX>=0&&c.src.mY>=0&&c.src.mX+c.src.mWidth<=c.image.mWidth&&c.src.mY+c.src.mHeight<=c.image.mHeight,`Pet ${id} ${phase}: ${c.image.mFilePath}`);
+   assert.ok(gfx.commands.some(c=>c.kind==='image'));assert.equal(gfx.GetDrawMode(),Graphics.DRAWMODE_NORMAL);
+   petFrames++;
+  }
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;
@@ -954,11 +976,12 @@ else{
      const d=m.data,guppy=d.fish.find(f=>f.species==='guppy'),oscar=d.fish.find(f=>f.species==='oscar');
      if(guppy.hunger<420&&!d.food.some(f=>f.diet==='pellet')){const count=d.food.length;click(Math.min(600,guppy.x+68),Math.min(395,guppy.y+48));if(d.food.length>count)drops++;}
      if(oscar.hunger<420&&!d.food.some(f=>f.diet==='guppy')){const count=d.food.length;click(318,32);if(d.food.length>count)special++;}
-     for(const c of [...d.shells]){const old=game.profile.shells;click(c.x,c.y);earned+=game.profile.shells-old;}
-     game.Step(28);
+     for(const c of [...d.shells])if(!c.pickedUp)click(c.x,c.y);
+     const old=game.profile.shells;game.Step(28);earned+=game.profile.shells-old;
      foodArt||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_FOOD'));
      shellArt||=renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_SHELLS'));
    }
+   for(let i=0;i<40&&m.data.shells.some(c=>c.pickedUp);i++){const old=game.profile.shells;game.Step(28);earned+=game.profile.shells-old;}
    assert.ok(drops>0&&special>0&&earned>0&&foodArt&&shellArt);
    assert.equal(m.data.fish.length,2);assert.equal(m.data.fish[0].fedToday,3);
    assert.equal(game.profile.shells,balance-20125+earned);
@@ -1051,7 +1074,9 @@ else{
      step();
    }
    assert.equal(m.data.combat.wins,1);assert.equal(m.data.fish.length,2);
-   for(const c of [...m.data.shells]){const old=vg.profile.shells;vc(c.x,c.y);earned+=vg.profile.shells-old;}step();
+   for(const c of [...m.data.shells])if(!c.pickedUp)vc(c.x,c.y);
+    for(let i=0;i<40&&m.data.shells.some(c=>c.pickedUp);i++)step();
+    earned=vg.profile.shells-before;
    assert.ok(earned>=5);assert.equal(vg.profile.shells,before+earned);
    vg.SaveVirtualCheckpoint();const saved=loadProfile('CombatFixture',local);
    assert.equal(saved.virtualTank.combat.wins,1);assert.equal(saved.virtualTank.fish.length,2);assert.equal(saved.virtualTank.prestoForm,6);
@@ -1161,10 +1186,10 @@ else{
    assert.deepEqual([...m.data.pets].sort((a,b)=>a-b),[16,21,23]);
    let ampArt=false,snotArt=false,snotCount=0,ampRewards=0;
    for(let i=0;i<3000;i++){
-    step();
+    const old=vg.profile.shells;step();snotCount+=vg.profile.shells-old;
     ampArt||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AMPCHARGE'));
-    const snot=m.data.food.find(f=>f.diet==='snot');
-    if(snot){snotArt||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_FOOD')&&c.src.mY===160);const before=vg.profile.shells;vc(snot.x,snot.y);snotCount+=vg.profile.shells-before;}
+    const snot=m.data.food.find(f=>f.diet==='snot'&&!f.pickedUp);
+    if(snot){snotArt||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_FOOD')&&c.src.mY===160);vc(snot.x,snot.y);}
     if(m.data.petTimers[16]>=3000&&ampArt&&snotCount>=2)break;
    }
    assert.ok(ampArt&&snotArt&&snotCount>=2);assert.deepEqual(m.data.fish[0],hidden);
@@ -1173,8 +1198,12 @@ else{
    const [x,y]=vw.mWidgets[0].petPosition(16);
    vc(x+8,y+8);vc(x+8,y+8);vc(x+8,y+8);step();
    assert.equal(m.petRuntime(16).ampCool,19);assert.equal(m.data.food.some(f=>f.diet==='guppy'),false);assert.equal(m.data.fish.length,2);
-   const beforeReward=vg.profile.shells;for(const c of [...m.data.shells])vc(c.x,c.y);ampRewards=vg.profile.shells-beforeReward;assert.equal(ampRewards,5);
+   const beforeReward=vg.profile.shells;
    assert.ok(rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_SMALLDIE')));
+   for(const c of [...m.data.shells])if(!c.pickedUp)vc(c.x,c.y);
+   assert.equal(vg.profile.shells,beforeReward);
+   for(let i=0;i<40&&m.data.shells.some(c=>c.pickedUp);i++)step();
+   ampRewards=vg.profile.shells-beforeReward;assert.equal(ampRewards,5);
    vg.SaveVirtualCheckpoint();const original=exportBackup('ManageFixture',local);
    const originalState=JSON.stringify(vg.profile),originalTick=m.data.tick;
    assert.ok(vg.BeginObservation({rotateBackdrops:true,periodicDim:true,showShells:true,sound:false}));

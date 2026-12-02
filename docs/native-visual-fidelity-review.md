@@ -41,3 +41,5 @@
 真实浏览器/桌面客户端验收仍需独立进行。
 
 后续复查：[v0.25.2 原版一致性报告](native-consistency-review-v0.25.2.zh-CN.md)。
+
+宠物动作、自然产物与拾取机制的后续实现见 [v0.25.3 原版一致性报告](native-consistency-review-v0.25.3.zh-CN.md)。

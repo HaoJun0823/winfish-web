@@ -67,7 +67,7 @@ test('Special feeding supplies only required diets and cannot consume purchased 
 test('Shell production uses mood-adjusted native cadence; hungry fish cannot produce; collection pays once',()=>{
  const {p,m}=fixture();m.purchase(0,'A');const f=m.data.fish[0];f.coinInterval=4320;f.mood=3;f.coinTicks=2699;f.hunger=500;m.tick();
  assert.equal(m.data.shells.length,0); // ordinary small guppy earns no shells
- f.size=1;f.coinTicks=2699;m.tick();assert.equal(m.data.shells.length,1);assert.equal(m.data.shells[0].value,1);const c=m.data.shells[0];assert.ok(m.collect(c.x,c.y));assert.equal(p.shells,176);assert.equal(m.collect(c.x,c.y),false);
+ f.size=1;f.coinTicks=2699;m.tick();assert.equal(m.data.shells.length,1);assert.equal(m.data.shells[0].value,1);const c=m.data.shells[0];assert.ok(m.collect(c.x,c.y));assert.equal(p.shells,175);assert.equal(m.collect(c.x,c.y),false);for(let i=0;i<40;i++)m.tick();assert.equal(p.shells,176);
  f.hunger=-1;f.coinTicks=2700;m.tick();assert.equal(m.data.shells.length,0);
 });
 test('Virtual pet limit respects actual purchased cap, locked and duplicate IDs rejected',()=>{

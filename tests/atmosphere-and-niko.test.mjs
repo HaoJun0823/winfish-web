@@ -55,9 +55,9 @@ test('Niko has source positions, a stationary 10-shell pearl and 217-tick expiry
  m.data.petTimers[1]=1232;m.tick();const pearl=m.data.shells.find(c=>c.nikoSlot===1);
  assert.ok(pearl);assert.equal(pearl.value,10);
  for(let i=0;i<30;i++)m.tick();
- assert.deepEqual([pearl.x,pearl.y],[105,196]);assert.equal(pearl.age,30);
+ assert.deepEqual([pearl.x,pearl.y],[102,190]);assert.equal(pearl.age,30);
  assert.equal(validateVirtualTank(JSON.parse(JSON.stringify(m.data)),p).shells[0].nikoSlot,1);
- const balance=p.shells;assert.ok(m.collect(pearl.x,pearl.y));assert.equal(p.shells,balance+10);
+ const balance=p.shells;assert.ok(m.collect(pearl.x,pearl.y));assert.equal(p.shells,balance);assert.ok(pearl.pickedUp);for(let i=0;i<40;i++)m.tick();assert.equal(p.shells,balance+10);
  m.data.petTimers[1]=1232;m.tick();for(let i=0;i<217;i++)m.tick();
  assert.equal(m.data.shells.some(c=>c.nikoSlot===1),false);
 });

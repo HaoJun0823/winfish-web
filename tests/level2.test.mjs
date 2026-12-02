@@ -40,7 +40,14 @@ test('first alien warning sequence, freeze hunger/coin drops, nine accepted shot
  let hits=0;
  while(m.alien&&hits<9){
   const a=m.alien;assert.equal(m.shoot(a.x+80,a.y+80),true);hits++;
-  if(m.alien){assert.equal(m.shoot(a.x+80,a.y+80),false);for(let i=0;i<10;i++)m.tick();}
+  if(m.alien){
+   assert.equal(m.shoot(a.x+80,a.y+80),false);
+   // Alien::Update returns during the initial hidden phase, before the
+   // hit-flash decrement. Exactly ten *processed* updates release it.
+   const hidden=Math.max(0,a.spawn-9);
+   for(let i=0;i<hidden;i++){m.tick();assert.equal(a.hitFlash,10);}
+   for(let i=0;i<10;i++){m.tick();assert.equal(a.hitFlash,9-i);}
+  }
  }
  assert.equal(hits,9);assert.equal(m.alien,null);assert.ok(m.coins.some(c=>c.kind==='diamond'));
  assert.equal(f.hunger,h);assert.equal(m.alienTimer,3000);

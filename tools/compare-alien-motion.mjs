@@ -18,14 +18,15 @@ export function compareAlienMotion(){
   d.food=[{x:500,y:320,diet:'guppy',age:200,prey:{vx:0,vy:0,hunger:700,entry:0,delay:0}}];
   const h={random:()=>.5,sound:()=>{},reward:()=>{},changed:()=>{}};
   const trace=[],round=x=>Math.round(x*1e6)/1e6;
-  const snap=(x,y,vx,vy,frame,turn,speed)=>({x:round(x),y:round(y),vx:round(vx),vy:round(vy),frame,turn,speed});
+  const snap=(x,y,vx,vy,frame,turn,speed,worldX=x,worldY=y)=>({x:round(x),y:round(y),worldX:round(worldX),worldY:round(worldY),vx:round(vx),vy:round(vy),frame,turn,speed});
   for(let i=0;i<40;i++){
    classic.tick([prey]);tickVirtualCombat(d,h,[]);
-   trace.push({tick:i+1,adventure:snap(classic.x,classic.y,classic.vx,classic.vy,classic.frame,classic.turn,classic.speedMod),virtual:snap(native.x,native.y,native.vx,native.vy,native.motion.frame,native.motion.turn,native.motion.speed)});
+   trace.push({tick:i+1,adventure:snap(classic.x,classic.y,classic.vx,classic.vy,classic.frame,classic.turn,classic.speedMod,classic.worldX,classic.worldY),virtual:snap(native.x,native.y,native.vx,native.vy,native.motion.frame,native.motion.turn,native.motion.speed)});
   }
   const last=trace.at(-1),maxSeparation=Math.max(...trace.map(t=>Math.hypot(t.adventure.x-t.virtual.x,t.adventure.y-t.virtual.y)));
+  const maxWorldSeparation=Math.max(...trace.map(t=>Math.hypot(t.adventure.worldX-t.virtual.worldX,t.adventure.worldY-t.virtual.worldY)));
   const poseMismatchTicks=trace.filter(t=>t.adventure.frame!==t.virtual.frame||t.adventure.turn!==t.virtual.turn).map(t=>t.tick);
-  cases.push({kind,initialSpeed:classic.speedMod,maxSeparation:round(maxSeparation),poseMismatchTicks,last,trace});
+  cases.push({kind,initialSpeed:classic.speedMod,maxSeparation:round(maxSeparation),maxWorldSeparation:round(maxWorldSeparation),poseMismatchTicks,last,trace});
  }
  // This fixture explicitly captures the previous release's deliberate
  // Adventure Psychosquid exception. It is not a native parity assertion.

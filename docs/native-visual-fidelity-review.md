@@ -65,3 +65,5 @@
 跨模式 Stanley 球体物理、拦截与 Wadsworth 保护规则见 [v0.25.13 复查](native-consistency-review-v0.25.13.zh-CN.md)。
 
 普通怪物共用姿态、剩余导弹及战斗生命周期见 [v0.25.14 复查](native-consistency-review-v0.25.14.zh-CN.md)。
+
+Sylv/Balrog 双坐标与高速位移、碰撞顺序见 [v0.25.15 复查](native-consistency-review-v0.25.15.zh-CN.md)。

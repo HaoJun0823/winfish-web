@@ -44,7 +44,7 @@ const specs:Record<string,Fields>={
  BossPetTarget:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool,petId:num},
  Food:{x:num,y:num,delay:num,frameDelay:num,type:num,age:num,fade:num,removed:bool,vx:num,snot:bool,pickedUp:bool,bounced:bool,bounceRise:bool},
  Coin:{x:num,y:num,kind:choice('silver','gold','star','diamond','penta-diamond','pearl','larva','gekko-pearl','bomb','treasure','bonus-shell1','bonus-shell2','bonus-shell3','bonus-shell4'),bottomLimit:num,age:num,bottomTicks:num,fade:num,collected:bool,removed:bool,rising:bool,bounced:bool},
- Sylv:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num)},
+ Sylv:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num),worldX:optional(num),worldY:optional(num)},
  Gus:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num)},
  Psychosquid:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,healing:bool,hasHealed:bool,switchTicks:num,transition:num,swim:optional(num)},
  Destructor:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num,swim:optional(num)},
@@ -164,6 +164,9 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
   
   const state=fields(node.state,specs[node.tag],decodeRef,true);
   if(node.tag==='BonusShell'&&(!integer(state.kind,0,4)||!integer(state.combo,1,25)||!integer(state.fade,0,5)||!integer(state.flight,0,15)||!integer(state.duration,5,15)))return fail('bonus shell');
+  if(node.tag==='Sylv'&&((state.worldX===undefined)!==(state.worldY===undefined)||
+     state.worldX!==undefined&&(Math.abs(state.worldX-state.x)>16||Math.abs(state.worldY-state.y)>16||
+       state.worldX< -30||state.worldX>510||state.worldY<65||state.worldY>310)))return fail('alien world position');
   if(['Sylv','Gus','Psychosquid','Destructor'].includes(node.tag)&&state.swim!==undefined&&
      (!integer(state.swim,0,node.tag==='Sylv'||node.tag==='Gus'?50:19)||!integer(state.turn,-10,10)))return fail('alien pose');
   if(node.tag==='Food'&&(!integer(state.type,0,3)||!integer(state.frameDelay,1,100)))return fail('food');

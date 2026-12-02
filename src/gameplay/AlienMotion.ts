@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Native Alien.cpp: constructor, Update, Shot, UpdateAnimations.
+// Raw velocity units, not screen displacement. No renderer or random globals.
+export type OrdinaryAlienKind='sylv'|'balrog'|'gus'|'destructor'|'ulysees'|'psychosquid';
+export interface AlienMotion{
+ state:number;change:number;targetVX:number;targetVY:number;
+ turn:number;swim:number;frame:number;right:boolean;
+ transition:number;speed:number;
+}
+export interface MovingAlien{x:number;y:number;vx:number;vy:number;kind:OrdinaryAlienKind;healing:boolean;hit:number;age:number;launchFlash?:number;}
+const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
+const int=(n:unknown,a:number,b:number)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=a&&n<=b;
+const num=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>=-12&&n<=12;
+export const groundAlien=(k:OrdinaryAlienKind)=>k==='destructor'||k==='ulysees';
+export function ordinaryAlienSpeed(k:OrdinaryAlienKind,healing=false){
+ return k==='psychosquid'?(healing?2:.5):k==='ulysees'?3.5:k==='balrog'||k==='destructor'?1.2:1.6;
+}
+export function newAlienMotion(a:MovingAlien,state=5):AlienMotion{
+ return {state,change:20,targetVX:0,targetVY:0,turn:0,swim:0,frame:1,right:a.vx>=0,transition:0,speed:ordinaryAlienSpeed(a.kind,a.healing)};
+}
+export function validateAlienMotion(raw:unknown,k:OrdinaryAlienKind):AlienMotion{
+ const m=raw as AlienMotion;
+ if(!m||!int(m.state,0,9)||!int(m.change,0,20)||!num(m.targetVX)||!num(m.targetVY)||
+ !int(m.turn,k==='ulysees'?-20:-10,k==='ulysees'?20:10)||!int(m.swim,0,k==='ulysees'?79:50)||!int(m.frame,0,9)||
+ typeof m.right!=='boolean'||!int(m.transition,0,k==='psychosquid'?10:0)||
+ !(k==='psychosquid'?m.speed===.5||m.speed===2:m.speed===ordinaryAlienSpeed(k)))throw Error('Invalid alien movement state');
+ return {state:m.state,change:m.change,targetVX:m.targetVX,targetVY:m.targetVY,turn:m.turn,swim:m.swim,frame:m.frame,right:m.right,transition:m.transition,speed:m.speed};
+}
+function approach(v:number,target:number){
+ // Unlike the follower code, Alien::Update checks the downward branch first.
+ if(v>target)v-=.1;if(v<target)v+=.1;return v;
+}
+export function wanderAlien(a:MovingAlien,m:AlienMotion,random:()=>number){
+ if(groundAlien(a.kind)){
+  if(m.state<=3)m.targetVX=m.state%2===0?-1:1;
+ }else{
+  if(m.state===0)m.targetVX=-1.5;else if(m.state===1)m.targetVX=1.5;
+  else if(m.state===2)m.targetVY=-1.5;else if(m.state===3)m.targetVY=1.5;
+  a.vy=approach(a.vy,m.targetVY);
+ }
+ a.vx=approach(a.vx,m.targetVX);
+ if(!m.transition&&!a.launchFlash&&++m.change>20){m.change=0;if(random()<.1)m.state=Math.floor(random()*4);}
+}
+export function chaseAlien(a:MovingAlien,dx:number,dy:number,snack=false){
+ if(dx>0&&a.vx<1.8)a.vx+=.1;else if(dx<0&&a.vx>-1.8)a.vx-=.1;
+ if(dy>0&&a.vy<(snack?3:1.8))a.vy+=snack?.3:.1;else if(dy<0&&a.vy>-1.8)a.vy-=.1;
+}
+export function applyAlienGravity(a:MovingAlien,m:AlienMotion){
+ if(!groundAlien(a.kind))return;
+ if(a.y>=280){a.y=280;a.vy=0;}else a.vy+=m.speed*.4;
+}
+export function integrateAlien(a:MovingAlien,m:AlienMotion){
+ if(a.kind==='ulysees'){
+  if(!a.launchFlash){
+   const phase=m.frame%5;
+   if(phase===1||phase===2){if(a.vx<0)a.vx-=.55;else if(a.vx>0)a.vx+=.55;}
+   else if(phase===0||phase===4){if(a.vx<-.9)a.vx+=.8;else if(a.vx>.9)a.vx-=.8;}
+  }else a.vx=clamp(a.vx,-.1,.1);
+ }
+ a.vx=clamp(a.vx,-12,12);a.vy=clamp(a.vy,-12,12);
+ const spawnPush=a.age>=6&&a.age<=15?(a.vx<0?-3:3):0;
+ a.x=clamp(clamp(a.x,-10,490)+a.vx/m.speed+spawnPush,-10,490);
+ a.y=clamp(clamp(a.y,85,290)+a.vy/m.speed,85,groundAlien(a.kind)?280:290);
+ if(groundAlien(a.kind)&&a.y===280)a.vy=0;
+}
+export function advanceAlienAnimation(a:MovingAlien,m:AlienMotion){
+ if(a.vx!==0&&(a.vx>0)!==m.right)m.turn=(m.right?1:-1)*(a.kind==='ulysees'?20:10);
+ if(a.vx!==0)m.right=a.vx>0;
+ if(m.turn)m.turn-=Math.sign(m.turn);
+ if(m.transition&&!--m.transition)m.swim=0;
+ if(a.launchFlash&&!--a.launchFlash)m.swim=0;
+ let factor=1;
+ const special=a.kind==='psychosquid'?m.transition:a.launchFlash??0;
+ if(special){
+  if(a.kind==='destructor')m.frame=special;
+  else if(a.kind==='ulysees')m.frame=special>20?9-Math.trunc((special-20)/2):Math.trunc((special-1)/2);
+  else if(a.kind==='psychosquid'&&a.healing)m.frame=10-special;
+ }else if(m.turn){
+  m.frame=a.kind==='ulysees'?9-Math.trunc(Math.abs(m.turn)/2):m.turn>0?9-m.turn:10+m.turn;
+ }else if(a.kind==='ulysees'){
+  m.swim=(m.swim+(Math.abs(a.vx)>8?2:1))%80;m.frame=Math.trunc(m.swim/8);
+ }else if(a.kind==='destructor'||a.kind==='psychosquid'||Math.abs(a.vx)<=1.6){
+  if(++m.swim>19)m.swim=0;m.frame=Math.trunc(m.swim/2);
+ }else{
+  if(++m.swim<7){factor=.75;m.frame=Math.trunc(m.swim/2);}
+  else if(m.swim<11){factor=1.75;m.frame=Math.trunc(m.swim/2);}
+  else if(m.swim<40){factor=1.5;m.frame=6;}
+  else if(m.swim<=50){factor=1.5;m.frame=Math.trunc(Math.abs(m.swim-50)/2);}
+  else{m.swim=0;m.frame=0;}
+ }
+ m.frame=clamp(m.frame,0,9);
+ if(factor!==1){
+  // Native UpdateAnimations changes mXD/mYD after Move. Apply that
+  // fractional correction in the same Web tick and clamp saved positions.
+  a.x=clamp(a.x+a.vx/m.speed*(factor-1),-10,490);
+  a.y=clamp(a.y+a.vy/m.speed*(factor-1),85,290);
+ }
+ return factor;
+}
+export function ordinaryAlienCel(a:MovingAlien,m:AlienMotion){
+ let row=m.turn?1:0,frame=m.frame,mirror=m.turn?m.turn>0:a.vx>=0;
+ if(a.kind==='psychosquid'){
+  if(m.transition){row=4;mirror=a.vx>=0;}else if(a.healing)row=m.turn?3:2;
+ }else if(a.kind==='ulysees'&&a.launchFlash){row=2;mirror=a.vx>=0;}
+ if(a.kind==='gus'&&a.hit){row=2;frame=Math.min(9,a.hit);mirror=a.vx>=0;}
+ return {row,frame,mirror};
+}
+// Same nine hit zones as Alien::Shot, with the original strict boundaries.
+export function alienKnockback(a:MovingAlien,m:AlienMotion,dx:number,dy:number){
+ if(groundAlien(a.kind)){
+  if(!a.launchFlash){if(dx<60)a.vx=m.speed*3;else if(dx>100)a.vx=-m.speed*3;}
+  return;
+ }
+ const corner=m.speed*(a.kind==='psychosquid'?3.5:2.5),side=m.speed*(a.kind==='psychosquid'?4:3);
+ if(dx<60){
+  if(dy<60){a.vx=corner;a.vy=corner;}
+  else if(dy<100)a.vx=side;
+  else{a.vx=corner;a.vy=-corner;}
+ }else if(dx<100&&dy<60)a.vy=side;
+ else if(dx>100){
+  if(dy>100){a.vx=-corner;a.vy=-corner;}
+  else if(dy<60){a.vx=-corner;a.vy=corner;}
+  else a.vx=-side;
+ }else if(dy>100)a.vy=-side;
+}

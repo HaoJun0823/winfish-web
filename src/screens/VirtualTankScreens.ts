@@ -1,3 +1,4 @@
+import {missileFrame} from '../gameplay/CombatGeometry.js';
 import {drawVirtualCombatEffects} from './VirtualCombatEffectsDrawing.js';
 import {interceptBallPosition} from '../gameplay/VirtualCombatEffects.js';
 import {ownedFishMirror,ownedFishGrowthScale,type VirtualFishAnimation} from '../gameplay/VirtualFishAnimation.js';
@@ -227,9 +228,15 @@ export class VirtualTankScreen extends VirtualScreen{
    if(target&&!p.reflected)g.DrawImageCel(im('CROSSHAIR'),Math.trunc(target.x)-40,Math.trunc(target.y)-40,Math.floor(d.tick/4)%5);
   }
   for(const p of d.combat.projectiles){
-   const art=im(p.kind==='energy'?'ENERGYBALL':'MISSILE'),frame=p.kind==='energy'?Math.floor(p.age/2)%5:((Math.round(Math.atan2(-p.vy,p.vx)*8/Math.PI)%16)+16)%16;
-   g.PushState();if(p.reflected){g.SetColorizeImages(true);g.SetColor(new Color(0xffdf88));}
-   g.DrawImageCel(art,Math.trunc(p.x-art.GetCelWidth()/2),Math.trunc(p.y-art.GetCelHeight()/2),frame);g.PopState();
+   const art=im(p.kind==='energy'?'ENERGYBALL':'MISSILE'),frame=p.kind==='energy'?(p.age+1)%5:missileFrame(p.vx,p.vy);
+   const x=Math.trunc(p.x-art.GetCelWidth()/2),y=Math.trunc(p.y-art.GetCelHeight()/2);
+   g.PushState();
+   if(p.kind==='energy'){
+    g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
+    g.SetColor(p.reflected?new Color(175,175,50,255):new Color(100,100,255,55));
+    g.DrawImageCel(art,x,y,frame);g.SetColor(new Color(100,100,255,255));g.DrawImageCel(art,x,y,5);
+   }else g.DrawImageCel(art,x,y,frame);
+   g.PopState();
    if(p.intercept){
     const t=p.intercept,b=interceptBallPosition(t,p.x,p.y);
     g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,t.age%10,t.variant);

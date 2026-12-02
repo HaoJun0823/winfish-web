@@ -137,11 +137,11 @@ test('With real Wadsworth and Presto-Wadsworth, last active provider is used; mo
  assert.equal(m.protectedGuppy(m.fish[0]),m.fish[0].size<2);
 });
 
-test('Motion migration diagnostic is deterministic and retains documented Psychosquid differences without modifying live gameplay',async()=>{
+test('Motion migration diagnostic matches fixed pursuit and preserves the documented shot compatibility boundary',async()=>{
  const {compareAlienMotion}=await import('../tools/compare-alien-motion.mjs');
  const a=compareAlienMotion(),b=compareAlienMotion();assert.deepEqual(a,b);
  assert.equal(a.cases.length,2);assert.ok(a.cases.every(c=>c.trace.length===40&&c.trace.every(t=>Number.isFinite(t.adventure.x)&&Number.isFinite(t.virtual.y))));
  assert.deepEqual(a.lowHealthShot.adventure,{health:91,vx:1.25,vy:1.25,speed:2,healing:true});
  assert.deepEqual(a.lowHealthShot.virtual,{health:91,vx:1.75,vy:1.75,speed:.5,healing:true});
- assert.ok(a.cases.some(c=>c.maxSeparation>0));
+ assert.ok(a.cases.every(c=>c.maxSeparation===0&&c.maxWorldSeparation===0&&c.poseMismatchTicks.length===0));
 });

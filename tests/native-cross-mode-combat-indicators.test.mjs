@@ -27,7 +27,7 @@ test('Laser damage keeps independent mode weapon levels, ground armor, two-head 
   assert.ok(a.shot(a.x+half,a.y+half,4));assert.equal(hp-a.health,a instanceof Sylv&&!(a instanceof Destructor)&&!(a instanceof Bilaterus)?12:10);
  }
 });
-test('Psychosquid Adventure adapter preserves old impulse and speed, while virtual mode retains its native special impulse',()=>{
+test('Psychosquid retains the classic shot compatibility boundary while VT follows the native special impulse',()=>{
  const a=new Psychosquid(200,180,1,()=>0);a.health=105;
  assert.ok(a.shot(220,200,4));assert.equal(a.health,93);assert.equal(a.speedMod,2);assert.equal(a.vx,1.25);
  const p={...newProfile('NativeVT'),shells:900000};

@@ -28,8 +28,8 @@ export function compareAlienMotion(){
   const poseMismatchTicks=trace.filter(t=>t.adventure.frame!==t.virtual.frame||t.adventure.turn!==t.virtual.turn).map(t=>t.tick);
   cases.push({kind,initialSpeed:classic.speedMod,maxSeparation:round(maxSeparation),maxWorldSeparation:round(maxWorldSeparation),poseMismatchTicks,last,trace});
  }
- // This fixture explicitly captures the previous release's deliberate
- // Adventure Psychosquid exception. It is not a native parity assertion.
+ // The shot compatibility boundary remains deliberate: compare it
+ // alongside the now shared normal pursuit and position integration.
  const a=new Psychosquid(200,180,1,()=>50);a.health=115;a.shot(220,200,8);
  const model=new VirtualTankModel({...newProfile('ShotComparison'),shells:900000},()=>{},()=>.5,()=>new Date(2026,0,15,12).getTime());
  const b=model.data.combat.alien=spawnVirtualAlien('psychosquid',1);

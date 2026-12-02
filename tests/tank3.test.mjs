@@ -67,7 +67,7 @@ test('Shrapnel drops $150 bombs; after 30 ticks contact is lethal, collection av
 test('Psychosquid alternates healing and attack, healing shots increase health',()=>{
  const a=new Psychosquid(200,150,1,()=>0);
  assert.equal(a.health,260);assert.equal(a.speedMod,.5);
- a.switchTicks=399;a.tick([]);assert.ok(a.healing);assert.equal(a.speedMod,2);
+ a.spawn=0;a.switchTicks=399;a.tick([]);assert.ok(a.healing);assert.equal(a.speedMod,2);
  assert.ok(a.shot(a.x+80,a.y+80,4));assert.equal(a.health,272);
  a.switchTicks=399;a.tick([]);assert.equal(a.healing,false);assert.equal(a.speedMod,.5);
  a.hitFlash=0;assert.ok(a.shot(a.x+80,a.y+80,4));assert.equal(a.health,260);

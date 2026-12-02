@@ -33,11 +33,12 @@ test('Shared native pose transition is independent of coordinates and returns th
 test('Ordinary Adventure swimmers share native ten-tick turning and pose sequence with class-specific position adapters',()=>{
  for(const a of [new Sylv(200,150,1),new Sylv(200,150,1,true,true),new Gus(200,150,1),new Psychosquid(200,150,1,()=>50)]){
   Object.assign(a,{spawn:0,age:200,vx:-2,vy:0,prev:1});
+  if(a instanceof Psychosquid){a.vx=-1.5;a.idleMotion={state:5,change:0,targetVX:-1.5,targetVY:0};}
   const x=a.x,step=a.vx/a.speedMod;a.tick([]);
-  assert.equal(a.turn,9);assert.equal(a.frame,0);assert.equal(a.x,a instanceof Psychosquid?x+step:Math.trunc(x+step));
+  assert.equal(a.turn,9);assert.equal(a.frame,0);assert.equal(a.x,Math.trunc(x+step));
   for(let i=0;i<9;i++)a.tick([]);
   assert.equal(a.turn,0);
-  assert.equal(a.prev,-2);
+  assert.equal(a.prev,a instanceof Psychosquid?-1.5:-2);
  }
 });
 test('With identical velocity and no turn, Sylv pose matches VT and defers the animation correction to the next Move',()=>{

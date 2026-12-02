@@ -49,3 +49,5 @@
 每日商店、护理、退款和 Starcatcher 的后续修复见 [v0.25.5 每日商店与护理复查](native-consistency-review-v0.25.5.zh-CN.md)。
 
 奖励关连击反馈、特殊掉落及永久鱼动作的后续实现见 [v0.25.6 奖励关与鱼类动作复查](native-consistency-review-v0.25.6.zh-CN.md)。
+
+虚拟鱼缸的宠物接触攻击、保护移动和 Stanley 飞行拦截见 [v0.25.7 宠物战斗与保护复查](native-consistency-review-v0.25.7.zh-CN.md)。

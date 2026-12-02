@@ -4,6 +4,8 @@ export interface VirtualPetRuntime{
  ampClicks:number; ampCool:number; brinkMeals:number; brinkRest:number; walterTicks:number; zorfDrops:number; x?:number;y?:number;right?:boolean;
  lastRight?:boolean;turn?:number;hide?:number;spit?:number;birthInterval?:number;
  nikoCollected?:boolean;gashBite?:number;noteX?:number;noteY?:number;
+ vx?:number;vy?:number;chaseTicks?:number;skillCooldown?:number;skillPose?:number;guardTicks?:number;guarding?:boolean;
+
 }
 export interface VirtualPreyCorpse{x:number;y:number;diet:'guppy'|'oscar'|'ultra';remaining:number;revive:number;}
 export const newVirtualPetRuntime=():VirtualPetRuntime=>({ampClicks:0,ampCool:0,brinkMeals:0,brinkRest:0,walterTicks:0,zorfDrops:0});
@@ -17,6 +19,10 @@ export function validateVirtualPetRuntime(value:unknown):VirtualPetRuntime[]{
   if((v.x!==undefined||v.y!==undefined||v.right!==undefined)&&(!number(v.x,10,550)||!number(v.y,65,370)||typeof v.right!=='boolean'))throw Error('Invalid virtual pet position');
   for(const [key,min,max] of [['turn',-20,20],['hide',0,9],['spit',0,10],['gashBite',0,10]] as const)
    if(v[key]!==undefined&&!integer(v[key],min,max))throw Error('Invalid virtual pet animation');
+  for(const [key,min,max] of [['chaseTicks',0,5],['skillCooldown',0,90],['skillPose',0,20],['guardTicks',0,120]] as const)
+   if(v[key]!==undefined&&!integer(v[key],min,max))throw Error('Invalid virtual pet skill timer');
+  if((v.vx!==undefined||v.vy!==undefined)&&(!number(v.vx,-12,12)||!number(v.vy,-12,12)))throw Error('Invalid virtual pet velocity');
+  if(v.guarding!==undefined&&typeof v.guarding!=='boolean')throw Error('Invalid virtual pet guard flag');
   if(v.birthInterval!==undefined&&![930,1230,2000].includes(v.birthInterval))throw Error('Invalid Prego interval');
   for(const key of ['lastRight','nikoCollected'])if(v[key]!==undefined&&typeof v[key]!=='boolean')throw Error('Invalid virtual pet flag');
   if((v.noteX!==undefined||v.noteY!==undefined)&&(!number(v.noteX,0,640)||!number(v.noteY,0,480)))throw Error('Invalid Meryl note origin');
@@ -24,7 +30,10 @@ export function validateVirtualPetRuntime(value:unknown):VirtualPetRuntime[]{
    ...(v.lastRight!==undefined?{lastRight:v.lastRight}:{}),...(v.turn!==undefined?{turn:v.turn}:{}),
    ...(v.hide!==undefined?{hide:v.hide}:{}),...(v.spit!==undefined?{spit:v.spit}:{}),
    ...(v.birthInterval!==undefined?{birthInterval:v.birthInterval}:{}),...(v.nikoCollected!==undefined?{nikoCollected:v.nikoCollected}:{}),
-   ...(v.gashBite!==undefined?{gashBite:v.gashBite}:{}),...(v.noteX!==undefined?{noteX:v.noteX,noteY:v.noteY}:{})};
+   ...(v.gashBite!==undefined?{gashBite:v.gashBite}:{}),
+   ...(v.vx!==undefined?{vx:v.vx,vy:v.vy}:{}),...(v.chaseTicks!==undefined?{chaseTicks:v.chaseTicks}:{}),
+   ...(v.skillCooldown!==undefined?{skillCooldown:v.skillCooldown}:{}),...(v.skillPose!==undefined?{skillPose:v.skillPose}:{}),
+   ...(v.guardTicks!==undefined?{guardTicks:v.guardTicks}:{}),...(v.guarding!==undefined?{guarding:v.guarding}:{}),...(v.noteX!==undefined?{noteX:v.noteX,noteY:v.noteY}:{})};
  });
 }
 export function validateVirtualPreyCorpses(value:unknown):VirtualPreyCorpse[]{

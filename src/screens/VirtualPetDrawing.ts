@@ -26,15 +26,22 @@ export function virtualPetPose(model:VirtualTankModel,slot:number){
  }else if(id===4&&!turn&&st?.spit){row=2;frame=10-st.spit;}
  else if(id===5){row=0;mirror=false;const a=d.tick%40;frame=a<7?Math.floor(a/2):a<16?4:Math.floor(a/4);}
  else if(id===6&&!turn){const a=d.tick%20;frame=a<10?a:19-a;}
- else if(id===7||id===14){row=0;mirror=false;}
+ else if(id===7){row=st?.vx===0||!battle?1:0;mirror=false;}
+ else if(id===14){row=st?.skillPose?1:0;mirror=false;if(st?.skillPose)frame=Math.floor(st.skillPose/2);}
  else if(id===8){row=turn?2:t>=1300?1:0;}
- else if(id===9&&d.food.some(f=>f.sheltered)){
-  row=2;frame=5;
+ else if(id===9&&st?.guardTicks){
+  const t=st.guardTicks;row=2;
+  frame=!st.guarding&&t>20?9-Math.trunc((29-t)/2):st.guarding&&t>110?9-Math.trunc((119-t)/2):t<11?9-Math.trunc((t-1)/2):5;
  }
  else if(id===10&&!turn)frame=Math.floor(d.tick/8)%10;
- else if(id===17&&!turn&&st?.gashBite){row=2;frame=9-Math.floor(st.gashBite/2);}
+ else if(id===17&&!turn&&st?.gashBite){row=2;frame=st.gashBite;}
  else if(id===20&&!turn){row=0;frame=Math.floor(d.tick/4)%10;}
- else if(id===22&&battle)row=turn?3:2;
+ else if(id===22){
+  const open=st?.guardTicks??(battle?10:0);
+  if(battle&&open<10||!battle&&open>0){row=5;frame=open;}
+  else if(battle&&st?.skillPose){row=4;frame=st.skillPose;}
+  else if(battle)row=turn?3:2;
+ }
  else if(id===23&&!turn&&st?.walterTicks){
   const a=st.walterTicks;row=2;frame=a>=30?9-Math.trunc((a-21)/2):a>=10?4:Math.floor(a/2);
  }

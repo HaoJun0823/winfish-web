@@ -116,7 +116,31 @@ else{
   const gfx=new Graphics(640,480);drawVirtualPrey(gfx,manager,{x:250,y:250,diet,age:50,prey:{vx:1,vy:0,hunger,delay:0,entry:0,turn:phase==='turn'?12:0,eat:phase==='eat'?8:0}});
   probe(gfx);preyFrames++;
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames};
+ let storeCareFrames=0;
+ const careProfile={...newProfile('StoreCareAtlasProbe'),shells:100000,unlockedPets:[13]};
+ const careModel=new VirtualTankModel(careProfile,()=>{},()=>.5,()=>new Date(2026,0,15,12).getTime());
+ for(const variant of [0,1]){
+  careModel.data.offers[5]={kind:'fish',species:'bi',color:'normal',tint:0xffffff,price:10000,biVariant:variant};
+  careModel.data.bought[5]=false;
+  const storeScreen=new VirtualStoreScreen(manager,careModel,()=>{},()=>{},()=>{}),gfx=new Graphics(640,480);
+  storeScreen.Draw(gfx);probe(gfx);
+  assert.ok(gfx.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BILATERUS')&&c.src.mY===(variant===0?400:160)));
+  storeCareFrames++;
+  assert.ok(careModel.purchase(5,'Bi '+variant));
+ }
+ assert.ok(careModel.purchase(0,'Guppy'));
+ careModel.setPets([13]);
+ const careFish=careModel.data.fish.at(-1);careFish.fedToday=3;careFish.hunger=200;
+ const tankScreen=new VirtualTankScreen(manager,careModel,()=>{},()=>{});
+ let gfx=new Graphics(640,480);tankScreen.Draw(gfx);probe(gfx);
+ assert.ok(!gfx.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_HUNGRYSWIM')));
+ storeCareFrames++;
+ const optionsScreen=new VirtualOptionsScreen(manager,careModel,()=>{},()=>{},()=>{});
+ optionsScreen.ButtonDepress(6);assert.equal(careModel.data.alwaysShowHungry,true);
+ gfx=new Graphics(640,480);tankScreen.Draw(gfx);probe(gfx);
+ assert.ok(gfx.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_HUNGRYSWIM')));
+ storeCareFrames++;
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

@@ -850,5 +850,8 @@
   "Get Insaniquarium Deluxe on Steam": "在 Steam 取得正版《怪怪水族館》",
   "SELECT": "選擇",
   "FOOD": "食物",
-  "CLOSE": "關閉"
+  "CLOSE": "關閉",
+  "Hungry indicator": "飢餓提示",
+  "Always show hunger": "始終顯示飢餓",
+  "Daily care only": "僅每日照護"
 }

@@ -67,8 +67,9 @@ function licensesIn(dir){
  }
 }
 licensesIn('poplib-web/LICENSES');
+licensesIn('LICENSES');
 const htmlEscape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const licenses=licensePaths.filter(p=>existsSync(join(repo,p))).map(p=>p+'\n'+read(p)).join('\n\n');
+const licenses=[...new Set(licensePaths)].filter(p=>existsSync(join(repo,p))).map(p=>p+'\n'+read(p)).join('\n\n');
 html=html.replace('</footer>',`</footer>\n<details><summary>Open-source licenses / 源码许可证</summary><pre style="white-space:pre-wrap">${htmlEscape(licenses)}</pre></details>`);
 const version=JSON.parse(read('package.json')).version;
 html=html.replace('</head>',`<meta name="winfish-version" content="${version}">\n</head>`);

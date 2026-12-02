@@ -852,7 +852,10 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Get Insaniquarium Deluxe on Steam": "Get Insaniquarium Deluxe on Steam",
     "SELECT": "SELECT",
     "FOOD": "FOOD",
-    "CLOSE": "CLOSE"
+    "CLOSE": "CLOSE",
+    "Hungry indicator": "Hungry indicator",
+    "Always show hunger": "Always show hunger",
+    "Daily care only": "Daily care only"
   },
   "zh-CN": {
     "Start Adventure": "开始冒险",
@@ -1706,7 +1709,10 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Get Insaniquarium Deluxe on Steam": "在 Steam 获取正版《怪怪水族馆》",
     "SELECT": "选择",
     "FOOD": "食物",
-    "CLOSE": "关闭"
+    "CLOSE": "关闭",
+    "Hungry indicator": "饥饿提示",
+    "Always show hunger": "始终显示饥饿",
+    "Daily care only": "仅每日护理"
   },
   "zh-TW": {
     "Start Adventure": "開始冒險",
@@ -2560,6 +2566,9 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Get Insaniquarium Deluxe on Steam": "在 Steam 取得正版《怪怪水族館》",
     "SELECT": "選擇",
     "FOOD": "食物",
-    "CLOSE": "關閉"
+    "CLOSE": "關閉",
+    "Hungry indicator": "飢餓提示",
+    "Always show hunger": "始終顯示飢餓",
+    "Daily care only": "僅每日照護"
   }
 };

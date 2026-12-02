@@ -20,3 +20,5 @@ This is an unofficial fan preservation and educational project. It aims
 to remain freely available and non-profit; this is a project goal, not an
 extra restriction on the AGPL. AGPL permits commercial distribution.
 No affiliation or endorsement is implied.
+
+The daily-shop MT19937 implementation follows the supplied SexyAppFramework MTRand.cpp, copyright (C) 1997–2002 Makoto Matsumoto and Takuji Nishimura. See [MT19937.txt](MT19937.txt) for its retained three-clause BSD notice. That notice is included in portable HTML and platform staging.

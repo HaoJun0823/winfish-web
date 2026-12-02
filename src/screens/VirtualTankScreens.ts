@@ -1,3 +1,4 @@
+import {ownedHungryVisible,hungryThreshold} from '../gameplay/VirtualCare.js';
 import {drawVirtualPrey} from './VirtualPreyDrawing.js';
 import {drawVirtualAlien} from './VirtualAlienDrawing.js';
 import {drawVirtualPet,drawVirtualPetNotes} from './VirtualPetDrawing.js';
@@ -17,11 +18,15 @@ import {fishVisibility,specialLabel,NAMED_DEFINITIONS} from '../gameplay/Virtual
 import {PET_ART} from '../gameplay/Tank1Model.js';
 const ART:Record<VirtualSpecies,[string,number,number]>={guppy:['SMALLSWIM',0,80],oscar:['SMALLSWIM',4,80],penta:['STARCATCHER',0,80],grubber:['GRUBBER',0,80],gekko:['GEKKO',0,80],breeder:['BREEDER',6,80],ultra:['ULTRA',0,160],bi:['BILATERUS',2,80],ball:['BALLS',0,50],sylvester:['MINISYLV',0,80]};
 const PET_NAMES=['Stinky','Niko','Itchy','Prego','Zorf','Clyde','Vert','Rufus','Meryl','Wadsworth','Seymour','Shrapnel','Gumbo','Blip','Rhubarb','Nimbus','Amp','Gash','Angie','Presto','Brinkley','Nostradamus','Stanley','Walter'];
-function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:number,color:VirtualColor,tint:number,frame:number,x:number,y:number,w:number,mirror=false,hungry=false,alpha=255,forceTint=false,palette?:readonly number[],phase=frame){
+function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:number,color:VirtualColor,tint:number,frame:number,x:number,y:number,w:number,mirror=false,hungry=false,alpha=255,forceTint=false,palette?:readonly number[],phase=frame,biVariant?:0|1){
  let [art,row,cell]=ART[species];
  if(species==='guppy'){row=size===3?3:size;if(hungry)art='HUNGRYSWIM';}
  else if(species==='oscar'&&hungry)art='HUNGRYSWIM';
  else if(species==='breeder'){row=Math.min(2,size)*3;if(hungry)art='HUNGRYBREEDER';}
+ else if(species==='penta'&&hungry)row=1;
+ else if(species==='grubber'&&hungry)row=2;
+ else if(species==='gekko'&&hungry)row=3;
+ else if(species==='bi'){row=biVariant===0?5:2;}
  else if(species==='ball')row=[0,2,1][Math.min(2,size)];
  else if(species==='sylvester'&&size>=2){art='SYLV';cell=160;}
 
@@ -37,7 +42,7 @@ function drawFish(g:Graphics,res:ResourceManager,species:VirtualSpecies,size:num
   else{layer('SIMCARNIVORE',3,0xffffff,false);layer('SIMCARNIVORE',1,colors[1],true);layer('SIMCARNIVORE',0,colors[0],true);layer('SIMCARNIVORE',2,colors[2],true);}
   g.PopState();return;
  }
- if(alpha!==255||forceTint||color!=='normal'&&!hungry){g.SetColorizeImages(true);g.SetColor(new Color(hungry&&!forceTint?0xffffff:color==='rainbow'?renderedFishPalette(species,color,tint,phase,palette)[0]:tint,alpha));}
+ if(alpha!==255||forceTint||color!=='normal'&&!hungry||species==='ultra'&&hungry){g.SetColorizeImages(true);g.SetColor(new Color(hungry&&species==='ultra'?0xfad75f:hungry&&!forceTint?0xffffff:color==='rainbow'?renderedFishPalette(species,color,tint,phase,palette)[0]:tint,alpha));}
  g.DrawImageMirror(image,new Rect(Math.trunc(x),Math.trunc(y),w,w),new Rect(frame*cell,row*cell,cell,cell),mirror);
  g.PopState();
 }
@@ -145,9 +150,10 @@ export class VirtualTankScreen extends VirtualScreen{
   drawDeadAliens(g,this.res,this.model,d.tick);
   drawVirtualPetNotes(g,this.res,this.model);
   drawWarps(g,this.res,this.model,d.tick);
-  const drawOwned=(f:VirtualFish)=>{const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),f.hunger<300,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13);
+  const drawOwned=(f:VirtualFish)=>{const w=f.species==='ultra'||f.species==='sylvester'&&f.size>=2?160:80;const alpha=fishVisibility(f),hungry=!this.observation&&ownedHungryVisible(f,d.alwaysShowHungry);drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,f.x,f.y,w,(f.vx>0)!==!!f.traits?.includes('backward'),hungry,alpha,f.specialId==='kilgore',f.palette,d.tick+f.id*13,f.biVariant);
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
-   if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',f.hunger<300?new Color(0xd6cf29):Color.White,'center',true);}
+   if(!this.observation&&this.model.petForms.includes(13)&&f.hunger<hungryThreshold(f.species)&&(f.fedToday<3||d.alwaysShowHungry))g.DrawImageCel(im('MISCITEMS'),Math.trunc(f.x+(w-80)/2),Math.trunc(f.y)-10,2);
+   if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',hungry?new Color(0xd6cf29):Color.White,'center',true);}
   const drawFood=(p:typeof d.food[number])=>{
    if(p.sheltered)return;
    g.PushState();if(p.fade!==undefined){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(p.fade*255/(p.diet==='star'?5:15))));}
@@ -253,7 +259,7 @@ export class VirtualStoreScreen extends VirtualScreen{
    const xx=x+w/2,yy=y+12;
    if(this.hover===i&&!sold){g.SetColor(new Color(255,240,140,110));g.DrawRect(x+2,y+2,w-4,h-4);}
    if(sold){this.label(g,'SOLD OUT',xx,y+h/2,'JUNGLEFEVER10OUTLINE',new Color(0xffb5a0));continue;}
-   if(o.kind==='fish'){drawFish(g,this.res,o.species,0,o.color,o.tint,Math.floor(this.mUpdateCnt/3)%10,xx-39,yy,78,false,false,o.traits?.includes('invisible')?35+Math.floor(Math.abs(Math.sin(this.mUpdateCnt/48))*65):255,o.specialId==='kilgore',o.palette,this.mUpdateCnt);}
+   if(o.kind==='fish'){drawFish(g,this.res,o.species,0,o.color,o.tint,Math.floor(this.mUpdateCnt/3)%10,xx-39,yy,78,false,false,o.traits?.includes('invisible')?35+Math.floor(Math.abs(Math.sin(this.mUpdateCnt/48))*65):255,o.specialId==='kilgore',o.palette,this.mUpdateCnt,o.biVariant);}
    else if(o.kind==='background')g.DrawImage(this.im('TANKBACKDROP'+o.background),new Rect(xx-49,yy,98,61),new Rect(0,0,this.im('TANKBACKDROP'+o.background).mWidth,this.im('TANKBACKDROP'+o.background).mHeight));
    else if(o.kind==='bubbulator'||o.kind==='attractor'){const art=this.im(o.kind==='bubbulator'?'BUBBULATOR_STORE':'AA_STORE');g.DrawImage(art,Math.trunc(xx-art.mWidth/2),yy);}
    else g.DrawImageCel(this.im('FOOD'),Math.trunc(xx-20),yy+16,0,2);
@@ -292,12 +298,12 @@ export class VirtualFishScreen extends VirtualScreen{
   for(let i=0;i<this.model.capacity;i++){
    const x=18+(i%4)*78,y=48+Math.floor(i/4)*80,f=this.model.data.fish[i];
    g.SetColor(new Color(10,45,83));g.FillRect(x,y,73,75);g.SetColor(new Color(f?.id===this.selected?0xffdc6b:0x5885ae));g.DrawRect(x,y,73,75);
-   if(f){drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,x+2,y,68,false,false,f.hidden?110:255,f.specialId==='kilgore',f.palette,this.mUpdateCnt);this.label(g,f.name,x+36,y+70,'TINY',f.hidden?new Color(0xff8888):Color.White,'center',true);}
+   if(f){drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,x+2,y,68,false,false,f.hidden?110:255,f.specialId==='kilgore',f.palette,this.mUpdateCnt,f.biVariant);this.label(g,f.name,x+36,y+70,'TINY',f.hidden?new Color(0xff8888):Color.White,'center',true);}
   }
   const f=this.model.data.fish.find(f=>f.id===this.selected);
   if(f){
    g.DrawImageBox(new Rect(344,48,280,337),this.im('FISHBOX'));
-   drawFish(g,this.res,f.species,f.size,f.color,f.tint,Math.floor(this.mUpdateCnt/3)%10,424,70,120,false,false,255,f.specialId==='kilgore',f.palette,this.mUpdateCnt);
+   drawFish(g,this.res,f.species,f.size,f.color,f.tint,Math.floor(this.mUpdateCnt/3)%10,424,70,120,false,false,255,f.specialId==='kilgore',f.palette,this.mUpdateCnt,f.biVariant);
    this.label(g,f.name,484,202,'JUNGLEFEVER15OUTLINE',new Color(0xffc800),'center',true);
 
    if(this.bioMode){
@@ -327,11 +333,12 @@ export class VirtualOptionsScreen extends VirtualScreen{
   this.button(3,'Sell backdrop',244,320,152).SetDisabled(model.data.backgrounds.length<=1);
   this.button(4,'Toggle fish names',225,365,190);
   this.button(5,'Toggle Alien Attractor',225,410,190).SetDisabled(!model.data.attractor);
+  this.button(6,'Hungry indicator',438,365,184);
  }
  ButtonDepress(id:number){const d=this.model.data;
   if(id===99)this.back();
   else if(id===1||id===2){const i=d.backgrounds.indexOf(d.background);this.model.setBackground(d.backgrounds[(i+(id===1?-1:1)+d.backgrounds.length)%d.backgrounds.length]);}
-  else if(id===3)this.confirmSell();else if(id===4)this.model.setShowNames(!d.showNames);else if(id===5)this.model.setAttractor(!d.attractorOn);
+  else if(id===3)this.confirmSell();else if(id===4)this.model.setShowNames(!d.showNames);else if(id===5)this.model.setAttractor(!d.attractorOn);else if(id===6)this.model.setAlwaysShowHungry(!d.alwaysShowHungry);
  }
  override Draw(g:Graphics){
   this.title(g,'Tank Options');const d=this.model.data,image=this.im('AQUARIUM'+d.background);
@@ -339,6 +346,7 @@ export class VirtualOptionsScreen extends VirtualScreen{
   this.label(g,`Backdrop ${d.background}  (${d.backgrounds.length}/6 owned)`,320,309);
   this.label(g,`Fish names: ${d.showNames?'ON':'OFF'}`,110,386,'TINY');
   this.label(g,`Attractor: ${d.attractor?d.attractorOn?'ON':'OFF':'Not owned'}`,110,431,'TINY');
+  this.label(g,d.alwaysShowHungry?'Always show hunger':'Daily care only',530,407,'TINY');
   this.label(g,'Owned fish are safe from invaders.',320,456,'TINY',new Color(0xffff88));
   this.label(g,`${this.model.profile.shells} shells`,580,468,'TINY');
  }

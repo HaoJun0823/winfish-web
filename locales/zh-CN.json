@@ -854,5 +854,14 @@
   "Hungry indicator": "饥饿提示",
   "Always show hunger": "始终显示饥饿",
   "Daily care only": "仅每日护理",
-  "+10 (MAX CHAIN!!)": "+10（最大连击！）"
+  "+10 (MAX CHAIN!!)": "+10（最大连击！）",
+  "Show Bubbulator": "显示增氧器",
+  "Allow shell drops": "允许掉落贝壳",
+  "Bubbulator: {0}": "增氧器：{0}",
+  "Fish names: {0}": "鱼名：{0}",
+  "Attractor: {0}": "怪物吸引器：{0}",
+  "Shell drops: {0}": "贝壳掉落：{0}",
+  "ON": "开启",
+  "OFF": "关闭",
+  "Not owned": "未购买"
 }

@@ -148,7 +148,7 @@ export class VirtualTankScreen extends VirtualScreen{
   g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);const wave=im('WAVE'),frame=wave.GetAnimCel(d.tick);
   if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
   drawFloorLighting(g,this.res,d.background,d.tick);
-  if(d.bubbulator)drawBubbulator(g,this.res,d.background,d.tick);
+  if(this.model.bubbulatorVisible)drawBubbulator(g,this.res,d.background,d.tick);
   drawAlienAttractor(g,this.res,d.background,d.attractorOn,d.combat);
   if(d.pets.includes(1))drawVirtualPet(g,this.res,this.model,1);
   const whaleSlot=d.combat.alien?[...d.pets].reverse().find(slot=>(slot===19?d.prestoForm:slot)===9):undefined;
@@ -255,7 +255,7 @@ export class VirtualTankScreen extends VirtualScreen{
    g.PopState();
   }
 
-  drawTankBubbles(g,this.res,this.model,d.tick,d.background,d.bubbulator);
+  drawTankBubbles(g,this.res,this.model,d.tick,d.background,this.model.bubbulatorVisible);
   if(this.observation){
    // Source screensaver dimensions retained. This Web preview is explicitly
    // isolated and never changes the player's real wallet or ownership.
@@ -372,20 +372,24 @@ export class VirtualOptionsScreen extends VirtualScreen{
   this.button(4,'Toggle fish names',225,365,190);
   this.button(5,'Toggle Alien Attractor',225,410,190).SetDisabled(!model.data.attractor);
   this.button(6,'Hungry indicator',438,365,184);
+  this.button(7,'Show Bubbulator',16,365,190).SetDisabled(!model.data.bubbulator);
+  this.button(8,'Allow shell drops',438,410,184);
  }
  ButtonDepress(id:number){const d=this.model.data;
   if(id===99)this.back();
   else if(id===1||id===2){const i=d.backgrounds.indexOf(d.background);this.model.setBackground(d.backgrounds[(i+(id===1?-1:1)+d.backgrounds.length)%d.backgrounds.length]);}
-  else if(id===3)this.confirmSell();else if(id===4)this.model.setShowNames(!d.showNames);else if(id===5)this.model.setAttractor(!d.attractorOn);else if(id===6)this.model.setAlwaysShowHungry(!d.alwaysShowHungry);
+  else if(id===3)this.confirmSell();else if(id===4)this.model.setShowNames(!d.showNames);else if(id===5)this.model.setAttractor(!d.attractorOn);else if(id===6)this.model.setAlwaysShowHungry(!d.alwaysShowHungry);else if(id===7)this.model.setBubbulatorShown(!this.model.bubbulatorVisible);else if(id===8)this.model.setAllowShellDrops(!this.model.shellDropsAllowed);
  }
  override Draw(g:Graphics){
   this.title(g,'Tank Options');const d=this.model.data,image=this.im('AQUARIUM'+d.background);
   g.DrawImage(image,new Rect(160,53,320,240),new Rect(0,0,image.mWidth,image.mHeight));
   this.label(g,`Backdrop ${d.background}  (${d.backgrounds.length}/6 owned)`,320,309);
-  this.label(g,`Fish names: ${d.showNames?'ON':'OFF'}`,110,386,'TINY');
-  this.label(g,`Attractor: ${d.attractor?d.attractorOn?'ON':'OFF':'Not owned'}`,110,431,'TINY');
-  this.label(g,d.alwaysShowHungry?'Always show hunger':'Daily care only',530,407,'TINY');
-  this.label(g,'Owned fish are safe from invaders.',320,456,'TINY',new Color(0xffff88));
+  this.label(g,d.bubbulator?tr(this.res,'Bubbulator: {0}',lt(this.res,this.model.bubbulatorVisible?'ON':'OFF')):lt(this.res,'Not owned'),111,404,'TINY',Color.White,'center',true);
+  this.label(g,tr(this.res,'Fish names: {0}',lt(this.res,d.showNames?'ON':'OFF')),320,404,'TINY',Color.White,'center',true);
+  this.label(g,tr(this.res,'Attractor: {0}',lt(this.res,d.attractor?d.attractorOn?'ON':'OFF':'Not owned')),320,449,'TINY',Color.White,'center',true);
+  this.label(g,d.alwaysShowHungry?'Always show hunger':'Daily care only',530,404,'TINY');
+  this.label(g,tr(this.res,'Shell drops: {0}',lt(this.res,this.model.shellDropsAllowed?'ON':'OFF')),530,449,'TINY',Color.White,'center',true);
+  this.label(g,'Owned fish are safe from invaders.',111,431,'TINY',new Color(0xffff88));
   this.label(g,`${this.model.profile.shells} shells`,580,468,'TINY');
  }
 }

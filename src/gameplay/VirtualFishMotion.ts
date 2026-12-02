@@ -2,7 +2,7 @@
 // Native feeding rectangles and movement-state subsets from WinFish C++.
 // Web velocities remain pixel displacements, not C++ raw velocity units.
 import {steerFeedingFish} from './FishSteering.js';
-import type {VirtualSpecies,VirtualFood} from './VirtualTank.js';
+import type {VirtualSpecies,VirtualFood,VirtualFish} from './VirtualTank.js';
 export interface SwimState{state:number;change:number;steer:number;right:boolean;lift?:number;}
 export interface MovingFish{vx:number;vy:number;hunger:number;motion?:SwimState;}
 const clamp=(x:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,x));
@@ -46,7 +46,7 @@ export function feedingBounds(species:VirtualSpecies,food:VirtualFood,dx:number,
   default:return within(-30,30,-30,30)?1:0;
  }
 }
-export function steerVirtualFeeding(f:MovingFish,species:VirtualSpecies,dx:number,dy:number){
+export function steerVirtualFeeding(f:MovingFish,species:VirtualSpecies,dx:number,dy:number,food?:VirtualFood,size=0){
  const m=motionState(f),bottom=species==='penta'||species==='grubber';
  if(m.steer<(bottom?5:3))return;
  m.steer=0;
@@ -61,6 +61,13 @@ export function steerVirtualFeeding(f:MovingFish,species:VirtualSpecies,dx:numbe
  }else if(species==='guppy'||species==='breeder'||species==='oscar'||species==='ultra'){
   steerFeedingFish(v,species==='breeder'?'guppy':species,dx,dy-(species==='breeder'?5:species==='oscar'?10:species==='ultra'?20:0));
  }else{
+  // BallFish/SylvesterFish share the short horizontal thresholds, but
+  // Sylvester targets the native prey top-left +36, and a large Sylvester
+  // uses a mouth center 30px above its sprite center.
+  if(species==='sylvester'){
+   const half=food?.diet==='ultra'?80:food&&['guppy','oscar'].includes(food.diet)?40:20;
+   dx+=36-half;dy+=36-half+(size>=2?30:0);
+  }
   const x=Math.sign(dx),y=Math.sign(dy),cap=very?4:3;
   if(x*v.vx<cap)v.vx+=x*(Math.abs(dx)>4?(very?1.3:1):Math.abs(dx)>2?(very?.2:.1):.05);
   if(y*v.vy<cap)v.vy+=y*(very?1.3:1);
@@ -106,4 +113,13 @@ export function finishFishLift(f:MovingFish,previousYVelocity:number){
  const m=f.motion;if(!m?.lift)return;
  f.vy=previousYVelocity*.9;
  if(--m.lift===0)delete m.lift;
+}
+
+/** Keep the legacy 80px cell origin for Ball Fish; its real sprite is
+ * centered at +15,+15. A native 160px Sylvester has separate bounds. */
+export function ownedFishBounds(f:Pick<VirtualFish,'species'|'size'>){
+ if(f.species==='ball')return {left:0,right:525,top:90,bottom:345};
+ if(f.species==='sylvester')return f.size>=2?{left:0,right:480,top:75,bottom:310}:{left:10,right:540,top:105,bottom:360};
+ const size=f.species==='ultra'?160:80;
+ return {left:10,right:630-size,top:90,bottom:450-size};
 }

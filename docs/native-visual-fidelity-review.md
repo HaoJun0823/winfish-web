@@ -53,3 +53,5 @@
 虚拟鱼缸的宠物接触攻击、保护移动和 Stanley 飞行拦截见 [v0.25.7 宠物战斗与保护复查](native-consistency-review-v0.25.7.zh-CN.md)。
 
 鱼类运动、进食碰撞和宠物随机产出周期见 [v0.25.8 鱼类运动与宠物周期复查](native-consistency-review-v0.25.8.zh-CN.md)。
+
+虚拟鱼缸设置、Ball Fish/Sylvester Fish 专门行为及 Presto 变形见 [v0.25.9 设置与特殊鱼复查](native-consistency-review-v0.25.9.zh-CN.md)。

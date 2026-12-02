@@ -45,6 +45,7 @@ export function updateOwnedHungerAnimation(f:VirtualFish,before:number,always=fa
 }
 export function advanceOwnedFishAnimation(f:VirtualFish){
  const a=fishAnimation(f),kind=f.species,right=f.vx===0?a.right:f.vx>0;
+ let displacement=1;
  if(kind!=='penta'&&kind!=='grubber'&&right!==a.right&&(kind!=='bi'||!a.turn)){
   const duration=kind==='ball'||kind==='sylvester'?10:20;
   a.turn=a.right?duration:-duration;
@@ -60,7 +61,7 @@ export function advanceOwnedFishAnimation(f:VirtualFish){
   else{a.swim=mod(a.swim+(right?1:-1),steps*10);f.frame=Math.floor(a.swim/steps);}
   if(kind==='grubber'&&(f.screamTicks??0)>100)f.frame=4;
  }else if(kind==='ball'){
-  const delay=f.size===1?12:6,rate=Math.abs(f.vx)>1?3:Math.abs(f.vx)>.5?2:1;
+  const delay=f.size===1?12:6,rate=Math.abs(f.vx*2)>1?3:Math.abs(f.vx*2)>.5?2:1;
   a.swim=mod(a.swim+(right?rate:-rate),delay*10);f.frame=Math.floor(a.swim/delay);
  }else if(a.turn){
   f.frame=kind==='sylvester'?a.turn<0?a.turn+10:9-a.turn:9-Math.trunc(Math.abs(a.turn)/2);
@@ -69,15 +70,20 @@ export function advanceOwnedFishAnimation(f:VirtualFish){
   f.frame=f.biVariant===0?Math.floor(a.swim/2):Math.abs(a.swim<10?a.swim-9:a.swim-10);
   if((f.screamTicks??0)>100)f.frame=f.biVariant===0?0:9;
  }else if(kind==='sylvester'){
-  // Visual lunge cadence only: the existing Web movement integrator remains.
-  if(Math.abs(f.vx)>1.6){
-   a.swim=mod(a.swim+1,51);f.frame=a.swim===0?0:a.swim<11?Math.floor(a.swim/2):6;
-  }else{a.swim=mod(a.swim+1,20);f.frame=Math.floor(a.swim/2);}
+  // FishUpdateAnimation modifies mXD/mYD before Fish::Update adds
+  // the normal velocity displacement: 0.75x, 1.75x, then 1.5x.
+  if(Math.abs(f.vx*2)>1.6){
+   if(++a.swim<7){f.frame=Math.floor(a.swim/2);displacement=.75;}
+   else if(a.swim<11){f.frame=Math.floor(a.swim/2);displacement=1.75;}
+   else if(a.swim<=50){if(a.swim<40)f.frame=6;displacement=1.5;}
+   else{a.swim=0;f.frame=0;}
+  }else{if(++a.swim>=20)a.swim=0;f.frame=Math.floor(a.swim/2);}
   if((f.screamTicks??0)>100)f.frame=0;
  }else if((f.screamTicks??0)>100){f.frame=4;}
  else if(a.eat){f.frame=9-Math.trunc(a.eat/2);}
  else{a.swim=mod(a.swim+(Math.abs(f.vx)>=2?2:1),20);f.frame=Math.floor(a.swim/2);}
  f.frame=Math.max(0,Math.min(9,f.frame));
+ return displacement;
 }
 export function ownedFishMirror(f:VirtualFish){
  if(f.species==='penta'||f.species==='grubber')return false;

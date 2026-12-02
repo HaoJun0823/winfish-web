@@ -69,6 +69,8 @@ else{
  const manager=makeManager(),renderer=new RecordingRenderer(640,480);
  const tracePath=process.env.WINFISH_CAMPAIGN_TRACE;
  const replayPath=process.env.WINFISH_BONUS_REPLAY;
+ const feedingPolicy=process.env.WINFISH_FEEDING_POLICY??'legacy';
+ if(!replayPath&&feedingPolicy!=='legacy')throw Error('Alternate feeding requires diagnostic replay');
  const replay=replayPath?JSON.parse(readFileSync(replayPath,'utf8')):null;
  if(replay&&(!replay.bonusEntry||replay.schema!==1))throw Error('Replay requires a captured campaign bonus entry');
  const trace=tracePath||replay?new CampaignRandomTrace(2026):null;
@@ -89,9 +91,10 @@ else{
   game.showSelector();
   seed=assertAuditState(replay.bonusEntry.selectorSeed);
   const wm=game.mWidgetManager,click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);};
-  const result=playPostgameEntry({game,manager,renderer,Board,PetsScreen,PrestoDialog,captureRun,click,mark,diagnostic:true,
+  const result=playPostgameEntry({game,manager,renderer,Board,PetsScreen,PrestoDialog,captureRun,click,mark,diagnostic:true,feedingPolicy,observeFeeding:true,
    beforeStart:()=>{seed=assertAuditState(process.env.WINFISH_BONUS_SEED===undefined?replay.bonusEntry.boardSeed:Number(process.env.WINFISH_BONUS_SEED));}});
-  evidence.replay={source:replayPath,boardSeed:assertAuditState(process.env.WINFISH_BONUS_SEED===undefined?replay.bonusEntry.boardSeed:Number(process.env.WINFISH_BONUS_SEED)),outcome:result.outcome,ticks:result.m.tickCount,drops:result.secondDrops};
+  evidence.replay={source:replayPath,boardSeed:assertAuditState(process.env.WINFISH_BONUS_SEED===undefined?replay.bonusEntry.boardSeed:Number(process.env.WINFISH_BONUS_SEED)),outcome:result.outcome,ticks:result.m.tickCount,drops:result.secondDrops,feedingPolicy};
+  evidence.feeding=result.feeding;
   flushTrace();console.log(JSON.stringify(evidence));
   process.exit(0); // Diagnostic outcomes are reported, not a full audit pass.
  }

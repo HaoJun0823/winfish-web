@@ -1,0 +1,156 @@
+{
+  "liveRunResult": {
+    "before": {
+      "fixture": "separate completed-profile fixture plus fresh player; terminal boundaries accelerated",
+      "freshTick": 250,
+      "autosaveTick": 180,
+      "modeSlots": [
+        "adventure",
+        "challenge",
+        "time-trial"
+      ],
+      "modeTicks": {
+        "adventure": 400,
+        "trial": 260,
+        "challenge": 260
+      },
+      "backupBytes": 11229,
+      "profileIsolation": "passed",
+      "rename": "passed",
+      "resume": "passed",
+      "discard": "passed",
+      "terminalClearing": "passed",
+      "bonusResume": "passed",
+      "bonusReward": 1
+    },
+    "after": {
+      "fixture": "separate completed-profile fixture plus fresh player; terminal boundaries accelerated",
+      "freshTick": 250,
+      "autosaveTick": 180,
+      "modeSlots": [
+        "adventure",
+        "challenge",
+        "time-trial"
+      ],
+      "modeTicks": {
+        "adventure": 400,
+        "trial": 260,
+        "challenge": 260
+      },
+      "backupBytes": 11227,
+      "profileIsolation": "passed",
+      "rename": "passed",
+      "resume": "passed",
+      "discard": "passed",
+      "terminalClearing": "passed",
+      "bonusResume": "passed",
+      "bonusReward": 1
+    }
+  },
+  "runProbes": {
+    "before": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69444,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "after": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    }
+  }
+}

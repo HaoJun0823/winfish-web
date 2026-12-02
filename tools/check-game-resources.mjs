@@ -1,3 +1,6 @@
+import {spawnVirtualDeath,spawnEscapeFlash} from '../dist/gameplay/VirtualCombatEffects.js';
+import {drawVirtualCombatEffects} from '../dist/screens/VirtualCombatEffectsDrawing.js';
+import {newLeader} from '../dist/gameplay/VirtualBilaterusMotion.js';
 import {virtualFishPrice} from '../dist/gameplay/VirtualTank.js';
 import {drawVirtualAlien} from '../dist/screens/VirtualAlienDrawing.js';
 import {drawVirtualPrey} from '../dist/screens/VirtualPreyDrawing.js';
@@ -226,7 +229,42 @@ else{
   assert.ok(glow);assert.equal(glow.src.mY,160);assert.equal(glow.src.mX,Math.floor((20-ticks)/2)*80);
   assert.equal(glow.mode,Graphics.DRAWMODE_ADDITIVE);prestoMorphFrames++;
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames};
+ let combatMotionFrames=0;
+ for(const head of [0,1])for(const turn of [12,-12]){
+  const a=spawnVirtualAlien('bilaterus',1);a.age=200;a.head=head;a.body.leader={...newLeader(1),turn};
+  const gfx=new Graphics(640,480);drawVirtualAlien(gfx,manager,a,false);probe(gfx);
+  const last=gfx.commands.filter(c=>c.kind==='image').at(-1);
+  assert.equal(last.src.mY,head===0?320:80);combatMotionFrames++;
+ }
+ for(const headCount of [2,1]){
+  const owner={},a=spawnVirtualAlien('bilaterus',1);a.age=200;a.heads=headCount;a.head=headCount===2?0:1;
+  if(headCount===1)a.body.passive=null;
+  spawnVirtualDeath(owner,100,a);
+  const gfx=new Graphics(640,480);drawVirtualCombatEffects(gfx,manager,owner,105);probe(gfx);
+  const c=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BILATERUS'));
+  assert.equal(c.length,headCount===2?1:7);
+  assert.equal(c[0].src.mY,headCount===2?320:80);combatMotionFrames++;
+ }
+ {
+  const owner={},a=spawnVirtualAlien('gus',1);spawnVirtualDeath(owner,100,a);
+  const gfx=new Graphics(640,480);drawVirtualCombatEffects(gfx,manager,owner,106);probe(gfx);
+  assert.ok(gfx.commands.some(c=>c.kind==='image'&&['IMAGE_SMOKETINY','IMAGE_SMOKESMALL'].some(id=>c.image===manager.GetImage(id))));
+  combatMotionFrames++;
+ }
+ for(const age of [1,8,14]){
+  const owner={},a=spawnVirtualAlien('bilaterus',1);spawnEscapeFlash(owner,100,a);
+  const gfx=new Graphics(640,480);drawVirtualCombatEffects(gfx,manager,owner,100+age);probe(gfx);
+  const c=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_LASERS'));
+  assert.equal(c.length,9);assert.equal(c[0].src.mX,Math.min(9,age-1)*80);
+  combatMotionFrames++;
+ }
+ {
+  setupModel.data.combat.alien=null;setupModel.data.combat.stanleyBall={x:220,y:200,vx:-1,vy:2,age:12,variant:3,bounced:true,spin:16};
+  const gfx=new Graphics(640,480);setupTank.Draw(gfx);probe(gfx);
+  const c=gfx.commands.find(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BALLS'));
+  assert.ok(c);assert.equal(c.src.mX,400);assert.equal(c.src.mY,150);combatMotionFrames++;
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

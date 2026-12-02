@@ -1,3 +1,4 @@
+import {spawnVirtualDeath,spawnEscapeFlash} from './VirtualCombatEffects.js';
 import {validateSwimState,advanceSwimState,feedingBounds,steerVirtualFeeding,wanderVirtualFish,integrateBottomFish,beginFishLift,finishFishLift,ownedFishBounds,type SwimState} from './VirtualFishMotion.js';
 import {contactPetDamage,moveCombatPet,chaseShelter,chooseStanleyIntercept} from './VirtualPetCombat.js';
 import {fishAnimation,validateFishAnimation,revealInvisible,prepareFishMeal,finishFishMeal,updateOwnedHungerAnimation,advanceOwnedFishAnimation,type VirtualFishAnimation} from './VirtualFishAnimation.js';
@@ -9,7 +10,7 @@ import {cleanDisplayName,validDisplayName} from './Names.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source-guided persistent virtual aquarium. This mode must not reuse Adventure
 // death, dollar economy, temporary fish ownership or three-egg victory rules.
-import {spawnWarpEffect,spawnChompEffect,spawnAlienDeath} from './ClassicEffects.js';
+import {spawnWarpEffect,spawnChompEffect} from './ClassicEffects.js';
 import {VT_ALIENS,VT_ALIEN_ART,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,whaleProtects,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData} from './VirtualCombat.js';
 import {NAMED_FISH,NAMED_DEFINITIONS,VT_TRAITS,namedFishOffer,specialPrice,traitAllowed,exoticDietAllowed,type FishSpecial} from './VirtualSpecialFish.js';
 import {type FishPalette} from './VirtualColors.js';
@@ -324,7 +325,7 @@ export class VirtualTankModel{
   }
   return false;
  }
- private combatHooks(){return {random:this.random,sound:this.sound,warp:(x:number,y:number,b:boolean)=>spawnWarpEffect(this,this.data.tick,x,y,b),chomp:(f:VirtualFood)=>this.chomp(f),death:(a:NonNullable<VirtualCombatData['alien']>)=>spawnAlienDeath(this,this.data.tick,VT_ALIEN_ART[a.kind],a.x,a.y,Math.floor(a.age/3)%10,a.vx>0,vtAlienSize(a)),reward:(x:number,y:number)=>{if(this.shellDropsAllowed)this.spawnShell(x,y,5);},changed:this.save};}
+ private combatHooks(){return {random:this.random,sound:this.sound,warp:(x:number,y:number,b:boolean)=>spawnWarpEffect(this,this.data.tick,x,y,b),chomp:(f:VirtualFood)=>this.chomp(f),death:(a:NonNullable<VirtualCombatData['alien']>)=>spawnVirtualDeath(this,this.data.tick,a),escape:(a:NonNullable<VirtualCombatData['alien']>)=>spawnEscapeFlash(this,this.data.tick,a),reward:(x:number,y:number)=>{if(this.shellDropsAllowed)this.spawnShell(x,y,5);},changed:this.save};}
  shoot(x:number,y:number){return virtualShot(this.data,x,y,this.combatHooks());}
  private breed(f:VirtualFish){
   const d=this.data;if(f.species!=='breeder'||f.size<1)return;

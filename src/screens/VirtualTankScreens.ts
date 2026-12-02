@@ -1,3 +1,5 @@
+import {drawVirtualCombatEffects} from './VirtualCombatEffectsDrawing.js';
+import {interceptBallPosition} from '../gameplay/VirtualCombatEffects.js';
 import {ownedFishMirror,ownedFishGrowthScale,type VirtualFishAnimation} from '../gameplay/VirtualFishAnimation.js';
 import {ownedHungryVisible} from '../gameplay/VirtualCare.js';
 import {drawVirtualPrey} from './VirtualPreyDrawing.js';
@@ -229,17 +231,18 @@ export class VirtualTankScreen extends VirtualScreen{
    g.PushState();if(p.reflected){g.SetColorizeImages(true);g.SetColor(new Color(0xffdf88));}
    g.DrawImageCel(art,Math.trunc(p.x-art.GetCelWidth()/2),Math.trunc(p.y-art.GetCelHeight()/2),frame);g.PopState();
    if(p.intercept){
-    const t=p.intercept,q=t.age/t.duration;
-    g.DrawImageCel(im('BALLS'),Math.trunc(t.x+(p.x-t.x)*q)-25,Math.trunc(t.y+(p.y-t.y)*q)-25,t.age%10,t.variant);
+    const t=p.intercept,b=interceptBallPosition(t,p.x,p.y);
+    g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,t.age%10,t.variant);
    }
   }
 
 
   if(d.combat.stanleyBall){
    const b=d.combat.stanleyBall;
-   g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,Math.floor(b.age/2)%10,b.variant);
+   g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,Math.floor((b.spin??b.age%20)/2),b.variant);
   }
   drawDeathBursts(g,this.res,this.model,d.tick);
+  drawVirtualCombatEffects(g,this.res,this.model,d.tick);
   drawChomps(g,this.res,this.model,d.tick);
   for(const p of d.food)if(p.diet==='star')drawFood(p);
   for(const c of d.shells){

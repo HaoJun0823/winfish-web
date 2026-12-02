@@ -22,3 +22,16 @@ export function classicGuppyGrowthOffset(growth:number,size:number){
  // Native computes an integer half-size delta, not rounded full width.
  return Math.trunc((factor-1)*40);
 }
+
+// Breeder.cpp::DrawBreeder uses the full 80px factor for its signed
+// offset, unlike Fish.cpp's 40px. Keep that actual source behavior.
+export function classicBreederGrowthOffset(growth:number){
+ if(growth<=0)return 0;
+ const factor=growth>3?(10-growth)*.5/7+.7:1+growth*.2/3;
+ return Math.trunc((factor-1)*80);
+}
+export function classicBreederRow(size:number,turn:number,eat:number,hungry:boolean){
+ if(turn)return size*3+1;
+ if(eat<=0)return size*3;
+ return hungry?size+9:size*3+2;
+}

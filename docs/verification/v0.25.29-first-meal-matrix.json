@@ -1,0 +1,1895 @@
+{
+  "schema": 1,
+  "revisions": {
+    "parent": {
+      "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033"
+    },
+    "full-pellet": {
+      "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+      "patch": "WinFish-Web-v0.25.24-pellet-birth-candidate.patch",
+      "patchSha256": "dc14e6a7bfe0837802b17e50989d99f2edea4682ad70d3d473af4cd9703ab6a0"
+    },
+    "integer-pursuit": {
+      "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+      "patch": "WinFish-Web-v0.25.24-breeder-pursuit-candidate.patch",
+      "patchSha256": "566f203ef7e8b083a9e30e410ed0c3c2e897b09068478e53c344e50aa6a6e32e"
+    },
+    "v0.25.28": {
+      "commit": "2eba9569c00fbae2f9fb83cd5c985a8239eca483"
+    },
+    "v0.25.29": {
+      "parent": "2eba9569c00fbae2f9fb83cd5c985a8239eca483",
+      "candidate": "Breeder visual pose changes"
+    },
+    "stable": {
+      "parent": "2eba9569c00fbae2f9fb83cd5c985a8239eca483",
+      "candidate": "Breeder visual pose changes"
+    }
+  },
+  "runs": [
+    {
+      "revision": "parent",
+      "seed": 17,
+      "policy": "legacy",
+      "firstMealTick": 105,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 387.5,
+            "y": 171.77777777777794
+          },
+          "nativeReference": {
+            "x": 387,
+            "y": 161,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 387.5,
+            "y": 161.77777777777794,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 17,
+      "policy": "legacy",
+      "firstMealTick": 124,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 387.5,
+            "y": 171.77777777777794
+          },
+          "nativeReference": {
+            "x": 387,
+            "y": 161,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 387.5,
+            "y": 161.77777777777794,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 17,
+      "policy": "legacy",
+      "firstMealTick": 112,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 387.5,
+            "y": 171.77777777777794
+          },
+          "nativeReference": {
+            "x": 387,
+            "y": 161,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 387.5,
+            "y": 161.77777777777794,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 17,
+      "policy": "legacy",
+      "firstMealTick": 105,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 387.5,
+            "y": 171.77777777777794
+          },
+          "nativeReference": {
+            "x": 387,
+            "y": 161,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 387.5,
+            "y": 161.77777777777794,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 17,
+      "policy": "above",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 148.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 138,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 138.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 17,
+      "policy": "above",
+      "firstMealTick": 21,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 148.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 138,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 138.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 17,
+      "policy": "above",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 148.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 138,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 138.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 17,
+      "policy": "above",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 148.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 138,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 138.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 17,
+      "policy": "forward",
+      "firstMealTick": 28,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 133.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 123,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 123.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 17,
+      "policy": "forward",
+      "firstMealTick": 27,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 133.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 123,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 123.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 17,
+      "policy": "forward",
+      "firstMealTick": 28,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 133.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 123,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 123.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 17,
+      "policy": "forward",
+      "firstMealTick": 28,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 13,
+          "click": {
+            "x": 392.5,
+            "y": 133.77777777777794
+          },
+          "nativeReference": {
+            "x": 392,
+            "y": 123,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 382.5,
+            "y": 123.77777777777794,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 17,
+      "policy": "earlyAbove",
+      "firstMealTick": 10,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 399,
+            "y": 156
+          },
+          "nativeReference": {
+            "x": 399,
+            "y": 146,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 389,
+            "y": 146,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 17,
+      "policy": "earlyAbove",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 399,
+            "y": 156
+          },
+          "nativeReference": {
+            "x": 399,
+            "y": 146,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 389,
+            "y": 146,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 17,
+      "policy": "earlyAbove",
+      "firstMealTick": 10,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 399,
+            "y": 156
+          },
+          "nativeReference": {
+            "x": 399,
+            "y": 146,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 389,
+            "y": 146,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 17,
+      "policy": "earlyAbove",
+      "firstMealTick": 10,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 399,
+            "y": 156
+          },
+          "nativeReference": {
+            "x": 399,
+            "y": 146,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 389,
+            "y": 146,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 101,
+      "policy": "legacy",
+      "firstMealTick": 126,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 481.555555555556,
+            "y": 148.555555555556
+          },
+          "nativeReference": {
+            "x": 481,
+            "y": 138,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 481.555555555556,
+            "y": 138.555555555556,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 101,
+      "policy": "legacy",
+      "firstMealTick": 128,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 481.555555555556,
+            "y": 148.555555555556
+          },
+          "nativeReference": {
+            "x": 481,
+            "y": 138,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 481.555555555556,
+            "y": 138.555555555556,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 101,
+      "policy": "legacy",
+      "firstMealTick": 126,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 481.555555555556,
+            "y": 148.555555555556
+          },
+          "nativeReference": {
+            "x": 481,
+            "y": 138,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 481.555555555556,
+            "y": 138.555555555556,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 101,
+      "policy": "legacy",
+      "firstMealTick": 126,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 481.555555555556,
+            "y": 148.555555555556
+          },
+          "nativeReference": {
+            "x": 481,
+            "y": 138,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 481.555555555556,
+            "y": 138.555555555556,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 101,
+      "policy": "above",
+      "firstMealTick": 45,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 125.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 115,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 115.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 101,
+      "policy": "above",
+      "firstMealTick": 43,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 125.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 115,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 115.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 101,
+      "policy": "above",
+      "firstMealTick": 45,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 125.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 115,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 115.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 101,
+      "policy": "above",
+      "firstMealTick": 45,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 125.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 115,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 115.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 101,
+      "policy": "forward",
+      "firstMealTick": 50,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 110.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 100,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 100.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 101,
+      "policy": "forward",
+      "firstMealTick": 49,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 110.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 100,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 100.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 101,
+      "policy": "forward",
+      "firstMealTick": 50,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 110.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 100,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 100.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 101,
+      "policy": "forward",
+      "firstMealTick": 50,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 35,
+          "click": {
+            "x": 486.555555555556,
+            "y": 110.555555555556
+          },
+          "nativeReference": {
+            "x": 486,
+            "y": 100,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 476.555555555556,
+            "y": 100.555555555556,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 101,
+      "policy": "earlyAbove",
+      "firstMealTick": 25,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 506,
+            "y": 145
+          },
+          "nativeReference": {
+            "x": 506,
+            "y": 135,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 496,
+            "y": 135,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 101,
+      "policy": "earlyAbove",
+      "firstMealTick": 38,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 506,
+            "y": 145
+          },
+          "nativeReference": {
+            "x": 506,
+            "y": 135,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 496,
+            "y": 135,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 101,
+      "policy": "earlyAbove",
+      "firstMealTick": 25,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 506,
+            "y": 145
+          },
+          "nativeReference": {
+            "x": 506,
+            "y": 135,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 496,
+            "y": 135,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 101,
+      "policy": "earlyAbove",
+      "firstMealTick": 25,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 506,
+            "y": 145
+          },
+          "nativeReference": {
+            "x": 506,
+            "y": 135,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 496,
+            "y": 135,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 2026,
+      "policy": "legacy",
+      "firstMealTick": 66,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 369,
+            "y": 325
+          },
+          "nativeReference": {
+            "x": 369,
+            "y": 315,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 369,
+            "y": 315,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 2026,
+      "policy": "legacy",
+      "firstMealTick": null,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 369,
+            "y": 325
+          },
+          "nativeReference": {
+            "x": 369,
+            "y": 315,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 369,
+            "y": 315,
+            "delay": 26
+          }
+        },
+        {
+          "tick": 79,
+          "click": {
+            "x": 357.625,
+            "y": 390.1875
+          },
+          "nativeReference": {
+            "x": 357,
+            "y": 380,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 357.625,
+            "y": 380.1875,
+            "delay": 26
+          }
+        },
+        {
+          "tick": 114,
+          "click": {
+            "x": 351.96875,
+            "y": 389.9375
+          },
+          "nativeReference": {
+            "x": 351,
+            "y": 379,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 351.96875,
+            "y": 379.9375,
+            "delay": 26
+          }
+        },
+        {
+          "tick": 150,
+          "click": {
+            "x": 395.96875,
+            "y": 386.8125
+          },
+          "nativeReference": {
+            "x": 395,
+            "y": 376,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 395.96875,
+            "y": 376.8125,
+            "delay": 26
+          }
+        },
+        {
+          "tick": 188,
+          "click": {
+            "x": 362.15625,
+            "y": 390.9375
+          },
+          "nativeReference": {
+            "x": 362,
+            "y": 380,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 362.15625,
+            "y": 380.9375,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 2026,
+      "policy": "legacy",
+      "firstMealTick": 66,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 369,
+            "y": 325
+          },
+          "nativeReference": {
+            "x": 369,
+            "y": 315,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 369,
+            "y": 315,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 2026,
+      "policy": "legacy",
+      "firstMealTick": 66,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 369,
+            "y": 325
+          },
+          "nativeReference": {
+            "x": 369,
+            "y": 315,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 369,
+            "y": 315,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 2026,
+      "policy": "above",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 2026,
+      "policy": "above",
+      "firstMealTick": 8,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 2026,
+      "policy": "above",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 2026,
+      "policy": "above",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 2026,
+      "policy": "forward",
+      "firstMealTick": 14,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 287
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 277,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 277,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 2026,
+      "policy": "forward",
+      "firstMealTick": 13,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 287
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 277,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 277,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 2026,
+      "policy": "forward",
+      "firstMealTick": 14,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 287
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 277,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 277,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 2026,
+      "policy": "forward",
+      "firstMealTick": 14,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 287
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 277,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 277,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 2026,
+      "policy": "earlyAbove",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 2026,
+      "policy": "earlyAbove",
+      "firstMealTick": 8,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 2026,
+      "policy": "earlyAbove",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 2026,
+      "policy": "earlyAbove",
+      "firstMealTick": 9,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 374,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 65537,
+      "policy": "legacy",
+      "firstMealTick": 97,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 176.33333333333292,
+            "y": 265.41666666666674
+          },
+          "nativeReference": {
+            "x": 176,
+            "y": 255,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 176.33333333333292,
+            "y": 255.41666666666674,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 65537,
+      "policy": "legacy",
+      "firstMealTick": 115,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 176.33333333333292,
+            "y": 265.41666666666674
+          },
+          "nativeReference": {
+            "x": 176,
+            "y": 255,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 176.33333333333292,
+            "y": 255.41666666666674,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 65537,
+      "policy": "legacy",
+      "firstMealTick": 103,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 176.33333333333292,
+            "y": 265.41666666666674
+          },
+          "nativeReference": {
+            "x": 176,
+            "y": 255,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 176.33333333333292,
+            "y": 255.41666666666674,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 65537,
+      "policy": "legacy",
+      "firstMealTick": 97,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 176.33333333333292,
+            "y": 265.41666666666674
+          },
+          "nativeReference": {
+            "x": 176,
+            "y": 255,
+            "delay": 26,
+            "allowed": true
+          },
+          "actual": {
+            "x": 176.33333333333292,
+            "y": 255.41666666666674,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 65537,
+      "policy": "above",
+      "firstMealTick": 43,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 242.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 232,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 232.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 65537,
+      "policy": "above",
+      "firstMealTick": 42,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 242.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 232,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 232.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 65537,
+      "policy": "above",
+      "firstMealTick": 43,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 242.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 232,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 232.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 65537,
+      "policy": "above",
+      "firstMealTick": 43,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 242.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 232,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 232.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 65537,
+      "policy": "forward",
+      "firstMealTick": 48,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 227.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 217,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 217.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 65537,
+      "policy": "forward",
+      "firstMealTick": 47,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 227.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 217,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 217.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 65537,
+      "policy": "forward",
+      "firstMealTick": 48,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 227.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 217,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 217.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 65537,
+      "policy": "forward",
+      "firstMealTick": 48,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 33,
+          "click": {
+            "x": 181.33333333333292,
+            "y": 227.41666666666677
+          },
+          "nativeReference": {
+            "x": 181,
+            "y": 217,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 171.33333333333292,
+            "y": 217.41666666666677,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "parent",
+      "seed": 65537,
+      "policy": "earlyAbove",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 163,
+            "y": 247
+          },
+          "nativeReference": {
+            "x": 163,
+            "y": 237,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 153,
+            "y": 237,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "full-pellet",
+      "seed": 65537,
+      "policy": "earlyAbove",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 163,
+            "y": 247
+          },
+          "nativeReference": {
+            "x": 163,
+            "y": 237,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 153,
+            "y": 237,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "integer-pursuit",
+      "seed": 65537,
+      "policy": "earlyAbove",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 163,
+            "y": 247
+          },
+          "nativeReference": {
+            "x": 163,
+            "y": 237,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 153,
+            "y": 237,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "revision": "stable",
+      "seed": 65537,
+      "policy": "earlyAbove",
+      "firstMealTick": 23,
+      "lastTick": 201,
+      "survivingBreeders": 1,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 163,
+            "y": 247
+          },
+          "nativeReference": {
+            "x": 163,
+            "y": 237,
+            "delay": 0,
+            "allowed": true
+          },
+          "actual": {
+            "x": 153,
+            "y": 237,
+            "delay": 0
+          }
+        }
+      ]
+    }
+  ]
+}

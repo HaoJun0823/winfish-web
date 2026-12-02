@@ -3,7 +3,7 @@
 // Stops at the original initial starvation boundary. Not a native oracle.
 import {resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+import {feedingPolicies,diagnosticFeedingPoint} from './bonus-adventure-replay.mjs';
 const trunc=Math.trunc;
 export function nativeWidgetFoodPlacement(x,y,fish){
  // Board::MouseDown versus Fish/Breeder::MouseDown: incoming board
@@ -15,9 +15,12 @@ export function nativeWidgetFoodPlacement(x,y,fish){
  return {x:trunc(wx),y:trunc(wy-10),delay:lx>=10&&lx<=70&&ly>=10&&ly<=70?trunc((70-ly)/2):0,allowed:wx>30&&wx<587&&wy>60&&wy<400};
 }
 function rng(seed=2026){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
-export async function traceFirstMeal(directory,limit=408){
+export async function traceFirstMeal(directory,limit=408,{seed=2026,feedingPolicy='legacy'}={}){
+ if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Expected a uint32 seed');
+ if(!Number.isInteger(limit)||limit<0||limit>10000)throw Error('Expected a tick limit in 0..10000');
+ if(!Object.hasOwn(feedingPolicies,feedingPolicy))throw Error('Unknown feeding policy');
  const {Tank1Model}=await import(pathToFileURL(resolve(directory,'dist/index.js')).href);
- const m=new Tank1Model(rng(),3,[3,13,16],4);
+ const m=new Tank1Model(rng(seed),3,[3,13,16],4);
  const rows=[],drops=[];
  let firstMealTick=null;
  for(let i=0;i<=limit;i++){
@@ -29,8 +32,8 @@ export async function traceFirstMeal(directory,limit=408){
   // rather than pretending this simplified player handles later play.
   m.drainEvents();
   if(m.fish.length||m.breeders.length!==1||m.breederUnlocked||m.oscarUnlocked)break;
-  if(m.food.length<m.foodLimit&&a.hunger<490){
-   const x=clamp(a.x+25,31,586),y=clamp(a.y+18,61,399);
+  if(m.food.length<m.foodLimit&&a.hunger<feedingPolicies[feedingPolicy].threshold){
+   const {x,y}=diagnosticFeedingPoint(a,feedingPolicy);
    const reference=nativeWidgetFoodPlacement(x,y,a);
    const actual=m.dropFood(x,y);
    if(actual){const p=m.food.at(-1);drops.push({tick:m.tickCount,click:{x,y},nativeReference:reference,actual:{x:p.x,y:p.y,delay:p.delay}});}
@@ -40,7 +43,15 @@ export async function traceFirstMeal(directory,limit=408){
  return {firstMealTick,lastTick:m.tickCount,survivingBreeders:m.breeders.length,drops,rows};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const dirs=process.argv.slice(2);if(!dirs.length)dirs.push(fileURLToPath(new URL('..',import.meta.url)));
- const runs=[];for(const dir of dirs)runs.push({directory:resolve(dir),...await traceFirstMeal(dir)});
- console.log(JSON.stringify({schema:1,seed:2026,runs},null,2));
+ const args=process.argv.slice(2),dirs=[];
+ let seed=2026,feedingPolicy='legacy';
+ for(let i=0;i<args.length;i++){
+  if(args[i]==='--seed')seed=Number(args[++i]);
+  else if(args[i]==='--feeding-policy')feedingPolicy=args[++i];
+  else if(args[i].startsWith('--'))throw Error('Unknown argument '+args[i]);
+  else dirs.push(args[i]);
+ }
+ if(!dirs.length)dirs.push(fileURLToPath(new URL('..',import.meta.url)));
+ const runs=[];for(const dir of dirs)runs.push({directory:resolve(dir),...await traceFirstMeal(dir,408,{seed,feedingPolicy})});
+ console.log(JSON.stringify({schema:1,seed,feedingPolicy,runs},null,2));
 }

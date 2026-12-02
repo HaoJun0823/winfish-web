@@ -1,4 +1,4 @@
-import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim} from './FishMotion.js';
+import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
 import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
 import {invasionPreviews} from './CombatIndicators.js';
@@ -833,15 +833,17 @@ export class Tank1Model{
     if(f.hunger>=500)return false;
     const prey=this.oscars.filter(g=>!g.dead);
     if(!prey.length)return false;
-    const d=(g:Fish)=>(f.x+80-g.x-40)**2+(f.y+80-g.y-40)**2;
-    const g=prey.reduce((a,b)=>d(a)<=d(b)?a:b);
+    const g=prey.reduce((a,b)=>ultraPreyDistance(f,a)<=ultraPreyDistance(f,b)?a:b);
     if(f.specialTimer>2){
-      f.specialTimer=0;steerFeedingFish(f,'ultra',g.x+40-f.x-80,g.y+40-f.y-100);
+      f.specialTimer=0;
+      const {dx,dy}=ultraPursuitDelta(f,g);
+      steerFeedingFish(f,'ultra',dx,dy);
     }
     for(const g of prey){
-      if(f.x+80>g.x-40&&f.x+80<g.x+120&&f.y+90>g.y&&f.y+90<g.y+80){
+      const p=fishDisplayPosition(g),contact=ultraFeedingContact(p.x+40-f.x-80,p.y+40-f.y-80);
+      if(contact===1){
         g.dead=true;this.chomp(g);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;this.sound('CHOMP');break;
-      }
+      }else if(contact===2&&!f.eat)f.eat=20;
     }
     return true;
   }
@@ -955,7 +957,7 @@ export class Tank1Model{
     else if(f.prevVX>0&&f.vx<0)f.turn=20;
     if(f.turn>0)f.turn--;else if(f.turn<0)f.turn++;
     if(f.eat>0)f.eat--;
-    if(f.turn)f.frame=9-Math.trunc(Math.abs(f.turn)/2);
+    if(f.turn){if(f instanceof Ultra)f.eat=0;f.frame=9-Math.trunc(Math.abs(f.turn)/2);}
     else if(f.eat>0)f.frame=9-Math.trunc(f.eat/2);
     else{f.swim=nextOrdinarySwim(f.swim,Math.abs(f.vx)>=2);f.frame=Math.floor(f.swim/2);}
     if(f.growth>0)f.growth--;

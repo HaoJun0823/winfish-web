@@ -1,3 +1,4 @@
+import {ultraFeedingContact} from './FishMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Native feeding rectangles and movement-state subsets from WinFish C++.
 // Web velocities remain pixel displacements, not C++ raw velocity units.
@@ -38,7 +39,7 @@ export function feedingBounds(species:VirtualSpecies,food:VirtualFood,dx:number,
   case 'guppy':return within(-15,15,-15,20)?1:within(-30,30,-20,25)?2:0;
   case 'breeder':return within(-20,20,-20,15)?1:within(-35,35,-25,20)?2:0;
   case 'oscar':return within(-30,30,-13,23)?1:within(-47,47,-25,35)?2:0;
-  case 'ultra':return within(-80,80,-30,50)?1:within(-110,110,-50,70)?2:0;
+  case 'ultra':return ultraFeedingContact(dx,dy);
   case 'penta':return within(-20,20,-30,20)?1:0;
   case 'grubber':return within(-40,40,-30,30)?1:within(-40,40,-120,60)?2:0;
   case 'gekko':return within(-18,18,-18,18)?1:within(-40,40,-30,42)?2:0;

@@ -1,6 +1,6 @@
 {
   "name": "winfish-web",
-  "version": "0.25.21",
+  "version": "0.25.22",
   "private": true,
   "type": "module",
   "description": "Faithful WinFish browser port, before InsaniquariumOverhaul",
@@ -24,6 +24,8 @@
     "build:html": "npm run build && node scripts/build-portable-html.mjs",
     "verify:battles": "npm run build && node tools/compare-battle-matrix.mjs",
     "verify:battles:stress": "npm run build && node tools/compare-battle-matrix.mjs --stress",
-    "verify:levels": "npm run build && node tools/compare-level-matrix.mjs"
+    "verify:levels": "npm run build && node tools/compare-level-matrix.mjs",
+    "verify:levels:ultra": "npm run build && node tools/compare-level-matrix.mjs --ultra",
+    "verify:levels:ground": "npm run build && node tools/compare-level-matrix.mjs --ground"
   }
 }

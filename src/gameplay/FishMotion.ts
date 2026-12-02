@@ -25,3 +25,26 @@ export function integrateSwimmingPosition(f:SwimmingPosition){
 export function nextOrdinarySwim(swim:number,fast:boolean){
  const next=swim+(fast?2:1);return next>=20?0:next;
 }
+
+// Ultra.cpp::FindNearestFood / HungryBehavior / CollideWithFood.
+// The consumer's world position is fractional; an already updated Oscar
+// exposes its published integer top-left position to the consumer.
+export function fishDisplayPosition(f:{x:number;y:number}){
+ return {x:Math.trunc(f.x),y:Math.trunc(f.y)};
+}
+export function ultraPreyDistance(f:{x:number;y:number},prey:{x:number;y:number}){
+ const p=fishDisplayPosition(prey);
+ const dx=Math.trunc(f.x+80-p.x-40),dy=Math.trunc(f.y+80-p.y-40);
+ return dx*dx+dy*dy;
+}
+export function ultraPursuitDelta(f:{x:number;y:number},prey:{x:number;y:number}){
+ const p=fishDisplayPosition(prey);
+ return {dx:p.x+40-Math.trunc(f.x+80),dy:p.y+40-Math.trunc(f.y+100)};
+}
+export function ultraFeedingContact(dx:number,dy:number):0|1|2{
+ // Delta is prey centre minus Ultra world centre. Native mouth y+90
+ // corresponds to the asymmetrical vertical contact rectangle below.
+ if(dx> -80&&dx<80&&dy> -30&&dy<50)return 1;
+ if(dx> -110&&dx<110&&dy> -50&&dy<70)return 2;
+ return 0;
+}

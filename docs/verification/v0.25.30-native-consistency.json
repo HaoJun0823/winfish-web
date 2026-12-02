@@ -1,0 +1,185 @@
+{
+  "baseline": "b4c9b8f5ad8f53d02616775b8e53503ea23b24d0",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 548,
+      "total": 548
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1435,
+      "kinds": {
+        "adventure": 1013,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "splitExperiments": {
+    "provenance": {
+      "parent": {
+        "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033"
+      },
+      "full": {
+        "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+        "patch": "WinFish-Web-v0.25.24-pellet-birth-candidate.patch",
+        "sha256": "dc14e6a7bfe0837802b17e50989d99f2edea4682ad70d3d473af4cd9703ab6a0"
+      },
+      "integer-food": {
+        "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+        "patch": "WinFish-Web-v0.25.30-integer-food-only.patch",
+        "sha256": "9b0447d98a302e1d4baa9d18ce72449c5f6fcda420e42b418b24e6b6cd86fd77"
+      },
+      "contact": {
+        "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+        "patch": "WinFish-Web-v0.25.30-contact-only.patch",
+        "sha256": "bd156d52eb133a0f9a2078be350e10d8a27fdd579efb06b3e2aadee64dcafbe1"
+      },
+      "birth": {
+        "commit": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+        "patch": "WinFish-Web-v0.25.30-birth-only.patch",
+        "sha256": "024ecc3da38b986108bd20694c72692d15509960511fa724a9e05f7f62590b45"
+      }
+    },
+    "trials": 48,
+    "wins": 37,
+    "checkpoints": 2232,
+    "allRemainUnmerged": true
+  },
+  "fixedFailureTrace": {
+    "seed": 17,
+    "policy": "above",
+    "case": "4-3-breeder",
+    "outcome": "gameover",
+    "tick": 6477,
+    "observerMatchesPriorResult": true,
+    "cliReproduced": true
+  },
+  "independentMatrices": {
+    "breeder": {
+      "runs": [
+        {
+          "trials": 16,
+          "wins": 14,
+          "checkpoints": 866,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 16,
+          "wins": 14,
+          "checkpoints": 866,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": []
+    },
+    "ultra": {
+      "runs": [
+        {
+          "trials": 4,
+          "wins": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 4,
+          "wins": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": []
+    },
+    "battle": {
+      "runs": [
+        {
+          "trials": 64,
+          "wins": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590
+        },
+        {
+          "trials": 64,
+          "wins": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590
+        }
+      ],
+      "changedFields": []
+    },
+    "stress": {
+      "runs": [
+        {
+          "trials": 64,
+          "wins": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717
+        },
+        {
+          "trials": 64,
+          "wins": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

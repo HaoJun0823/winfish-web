@@ -1,0 +1,18 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index d46a38d..5255584 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -800,10 +800,10 @@ export class Tank1Model{
+       f.specialTimer=0;
+       steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy);
+     }
+-    // Same collision rectangle as Fish::CollideWithFood.
++    const breeder=f instanceof Breeder, mouthY=breeder?Math.trunc(f.y+35):cy;
+     for(const food of available){
+-      if(cx>food.x+5&&cx<food.x+35&&cy>food.y&&cy<food.y+35){this.ate(f,food);break;}
+-      if(f.eat===0&&cx>food.x-10&&cx<food.x+50&&cy>food.y-5&&cy<food.y+40)f.eat=20;
++      if(cx>food.x+(breeder?0:5)&&cx<food.x+(breeder?40:35)&&mouthY>food.y&&mouthY<food.y+35){this.ate(f,food);break;}
++      if(f.eat===0&&cx>food.x-(breeder?15:10)&&cx<food.x+(breeder?55:50)&&mouthY>food.y-5&&mouthY<food.y+40)f.eat=20;
+     }
+     return true;
+   }

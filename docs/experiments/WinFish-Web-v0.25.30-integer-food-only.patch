@@ -1,0 +1,19 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index d46a38d..b371b11 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -793,12 +793,12 @@ export class Tank1Model{
+     const available=this.food.filter(p=>!p.removed&&!p.pickedUp&&p.delay===0&&(!p.snot||this.fish.includes(f)&&f.size<3&&f.hunger<108));
+     if(!available.length)return false;
+     const cx=Math.trunc(f.x+40),cy=Math.trunc(f.y+40);
+-    const dist=(p:Food)=>(cx-(p.x+20))**2+(cy-(p.y+20))**2;
++    const dist=(p:Food)=>(cx-(Math.trunc(p.x)+20))**2+(cy-(Math.trunc(p.y)+20))**2;
+     const p=available.reduce((a,b)=>dist(a)<=dist(b)?a:b);
+     if(dist(p)<10000)f.speedyTimer=100;
+     if(f.specialTimer>2){
+       f.specialTimer=0;
+-      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy);
++      steerFeedingFish(f,'guppy',Math.trunc(p.x)+20-cx,Math.trunc(p.y)+20-cy);
+     }
+     // Same collision rectangle as Fish::CollideWithFood.
+     for(const food of available){

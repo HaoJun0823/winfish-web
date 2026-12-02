@@ -83,3 +83,5 @@ Gash 捕食预备、特殊宠物资格与独立多种子对照见 [v0.25.20 复�
 Ultra 捕食坐标、追踪、动画与实际地面怪物关卡对照见 [v0.25.22 复查](native-consistency-review-v0.25.22.zh-CN.md)。
 
 Oscar 捕食坐标、图像选择及 Breeder 繁殖计时见 [v0.25.23 复查](native-consistency-review-v0.25.23.zh-CN.md)。
+
+Breeder 专属追踪中心与两份未合并摄食实验见 [v0.25.24 复查](native-consistency-review-v0.25.24.zh-CN.md)。

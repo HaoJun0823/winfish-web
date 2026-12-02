@@ -1,0 +1,67 @@
+diff --git a/src/gameplay/FishMotion.ts b/src/gameplay/FishMotion.ts
+index 4cb95b0..c39f1a0 100644
+--- a/src/gameplay/FishMotion.ts
++++ b/src/gameplay/FishMotion.ts
+@@ -75,3 +75,21 @@ export function advanceBreederBirth(f:{size:number;birthTicks:number;birthInterv
+  if(++f.birthTicks<f.birthInterval)return false;
+  f.birthTicks=0;return true;
+ }
++
++// Fish.cpp::FindNearestFood / HungryBehavior / CollideWithFood;
++// Breeder.cpp::HungryBehavior / FindNearestFood / CollideWithFood.
++// The ordinary pellet sprite is 40x40, the consumer 80x80.
++export function pelletPursuitDelta(f:{x:number;y:number},pellet:{x:number;y:number},breeder=false){
++ const p=fishDisplayPosition(pellet);
++ return {dx:p.x+20-Math.trunc(f.x+40),dy:p.y+20-Math.trunc(f.y+(breeder?45:40))};
++}
++export function pelletFeedingContact(dx:number,dy:number,breeder=false):0|1|2{
++ if(breeder){
++  if(dx> -20&&dx<20&&dy> -20&&dy<15)return 1;
++  if(dx> -35&&dx<35&&dy> -25&&dy<20)return 2;
++ }else{
++  if(dx> -15&&dx<15&&dy> -15&&dy<20)return 1;
++  if(dx> -30&&dx<30&&dy> -20&&dy<25)return 2;
++ }
++ return 0;
++}
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index d46a38d..dd9bb6f 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -1,4 +1,4 @@
+-import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
++import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth,pelletPursuitDelta} from './FishMotion.js';
+ import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
+ import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
+ import {invasionPreviews} from './CombatIndicators.js';
+@@ -798,7 +798,8 @@ export class Tank1Model{
+     if(dist(p)<10000)f.speedyTimer=100;
+     if(f.specialTimer>2){
+       f.specialTimer=0;
+-      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy);
++      const delta=f instanceof Breeder?pelletPursuitDelta(f,p,true):{dx:p.x+20-cx,dy:p.y+20-cy};
++      steerFeedingFish(f,'guppy',delta.dx,delta.dy);
+     }
+     // Same collision rectangle as Fish::CollideWithFood.
+     for(const food of available){
+diff --git a/src/gameplay/VirtualFishMotion.ts b/src/gameplay/VirtualFishMotion.ts
+index 5be4623..bb8844b 100644
+--- a/src/gameplay/VirtualFishMotion.ts
++++ b/src/gameplay/VirtualFishMotion.ts
+@@ -1,4 +1,4 @@
+-import {ultraFeedingContact,oscarFeedingContact} from './FishMotion.js';
++import {ultraFeedingContact,oscarFeedingContact,pelletFeedingContact} from './FishMotion.js';
+ // SPDX-License-Identifier: AGPL-3.0-only
+ // Native feeding rectangles and movement-state subsets from WinFish C++.
+ // Web velocities remain pixel displacements, not C++ raw velocity units.
+@@ -36,8 +36,8 @@ export function feedingBounds(species:VirtualSpecies,food:VirtualFood,dx:number,
+   return Math.abs(dx)<x&&Math.abs(yy)<y?1:Math.abs(dx)<x+20&&Math.abs(yy)<y+20?2:0;
+  }
+  switch(species){
+-  case 'guppy':return within(-15,15,-15,20)?1:within(-30,30,-20,25)?2:0;
+-  case 'breeder':return within(-20,20,-20,15)?1:within(-35,35,-25,20)?2:0;
++  case 'guppy':return pelletFeedingContact(dx,dy);
++  case 'breeder':return pelletFeedingContact(dx,dy,true);
+   case 'oscar':return oscarFeedingContact(dx,dy);
+   case 'ultra':return ultraFeedingContact(dx,dy);
+   case 'penta':return within(-20,20,-30,20)?1:0;

@@ -798,7 +798,7 @@ export class Tank1Model{
     if(dist(p)<10000)f.speedyTimer=100;
     if(f.specialTimer>2){
       f.specialTimer=0;
-      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy);
+      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy-(f instanceof Breeder?5:0));
     }
     // Same collision rectangle as Fish::CollideWithFood.
     for(const food of available){

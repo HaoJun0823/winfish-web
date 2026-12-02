@@ -1,0 +1,304 @@
+{
+  "baseline": "9d2fa8ecc8565d09f9c0ddae8102ab25ecd8a033",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 510,
+      "total": 510
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1271,
+      "kinds": {
+        "adventure": 849,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69444,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "postgameResult",
+      "runProbes",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "tank4Results",
+      "trialResults",
+      "virtualResult"
+    ],
+    "visualFeedbackIdentical": true
+  },
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "revision": "v0.25.23",
+          "trials": 16,
+          "wins": 15,
+          "checkpointCount": 194
+        },
+        {
+          "revision": "v0.25.24-offset-only",
+          "trials": 16,
+          "wins": 15,
+          "checkpointCount": 194
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "ultra": {
+      "runs": [
+        {
+          "revision": "v0.25.23",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 172
+        },
+        {
+          "revision": "v0.25.24-offset-only",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 167
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "ground": {
+      "runs": [
+        {
+          "revision": "v0.25.23",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 212
+        },
+        {
+          "revision": "v0.25.24-offset-only",
+          "trials": 4,
+          "wins": 4,
+          "checkpointCount": 232
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    }
+  },
+  "rejectedExperiments": {
+    "fullPelletBirth": {
+      "patch": "WinFish-Web-v0.25.24-pellet-birth-candidate.patch",
+      "sha256": "dc14e6a7bfe0837802b17e50989d99f2edea4682ad70d3d473af4cd9703ab6a0",
+      "unitPassed": 501,
+      "unitTotal": 505,
+      "failures": [
+        {
+          "level": "2-3",
+          "tick": 3181
+        },
+        {
+          "level": "4-3",
+          "tick": 408
+        },
+        {
+          "level": "4-4",
+          "tick": 408
+        },
+        {
+          "level": "4-5",
+          "tick": 408
+        }
+      ]
+    },
+    "integerPursuit": {
+      "patch": "WinFish-Web-v0.25.24-breeder-pursuit-candidate.patch",
+      "sha256": "566f203ef7e8b083a9e30e410ed0c3c2e897b09068478e53c344e50aa6a6e32e",
+      "unitPassed": 510,
+      "resourceAuditExitCode": 0,
+      "independentMatrices": {
+        "levels": {
+          "runs": [
+            {
+              "revision": "v0.25.23",
+              "trials": 16,
+              "wins": 15,
+              "checkpointCount": 194
+            },
+            {
+              "revision": "v0.25.24",
+              "trials": 16,
+              "wins": 15,
+              "checkpointCount": 194
+            }
+          ],
+          "changedFields": [
+            "checkpointCount",
+            "coverage",
+            "end",
+            "iterations",
+            "ticks",
+            "traceHash"
+          ]
+        },
+        "ultra": {
+          "runs": [
+            {
+              "revision": "v0.25.23",
+              "trials": 4,
+              "wins": 4,
+              "checkpointCount": 172
+            },
+            {
+              "revision": "v0.25.24",
+              "trials": 4,
+              "wins": 4,
+              "checkpointCount": 187
+            }
+          ],
+          "changedFields": [
+            "checkpointCount",
+            "coverage",
+            "end",
+            "iterations",
+            "ticks",
+            "traceHash"
+          ]
+        },
+        "ground": {
+          "runs": [
+            {
+              "revision": "v0.25.23",
+              "trials": 4,
+              "wins": 4,
+              "checkpointCount": 212
+            },
+            {
+              "revision": "v0.25.24",
+              "trials": 4,
+              "wins": 2,
+              "checkpointCount": 119
+            }
+          ],
+          "changedFields": [
+            "checkpointCount",
+            "coverage",
+            "end",
+            "iterations",
+            "outcome",
+            "ticks",
+            "traceHash"
+          ]
+        }
+      },
+      "groundFailures": [
+        {
+          "seed": 17,
+          "ticks": 912
+        },
+        {
+          "seed": 65537,
+          "ticks": 4885
+        }
+      ]
+    },
+    "birthOnly": {
+      "level": 3,
+      "ticks": 500000,
+      "money": 9999999,
+      "eggs": 0,
+      "births": 5414,
+      "treasures": 5385,
+      "kills": 231,
+      "heads": 0,
+      "discharges": 0,
+      "gusFood": 1351,
+      "oscarBought": true,
+      "ultraBought": true,
+      "eggUnlocked": true,
+      "breeders": 7,
+      "fish": 0,
+      "oscars": 10,
+      "ultras": 4,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ]
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

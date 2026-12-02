@@ -1,0 +1,119 @@
+{
+  "baseline": "a2e2bfb6233ee68aad7dccd21f126f6827e35027",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 489,
+      "total": 489
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1371,
+      "kinds": {
+        "adventure": 957,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 281
+      },
+      "maxBytes": 60527,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "liveRunResult",
+      "postgameResult",
+      "runProbes",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "tank4Results",
+      "trialResults",
+      "virtualResult"
+    ]
+  },
+  "standardBattle": {
+    "trials": 64,
+    "cleared": 64,
+    "checkpointCount": 323,
+    "continuationTicks": 17590,
+    "changedFields": [
+      "traceHash"
+    ]
+  },
+  "stressBattle": {
+    "trialsPerRevision": 64,
+    "clearedPerRevision": 64,
+    "checkpointCountPerRevision": 564,
+    "continuationTicksPerRevision": 31717,
+    "changedFields": [
+      "traceHash"
+    ]
+  },
+  "independentLevels": {
+    "trialsPerRevision": 16,
+    "winsPerRevision": 15,
+    "gameoverPerRevision": 1,
+    "checkpointCountPerRevision": 193,
+    "changedFields": [
+      "traceHash"
+    ],
+    "sharedFailure": {
+      "case": "bonus-1-1",
+      "seed": 2026,
+      "ticks": 1810
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

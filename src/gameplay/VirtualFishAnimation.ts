@@ -1,3 +1,4 @@
+import {nextOrdinarySwim} from './FishMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Fish.cpp::FishUpdateAnimation, Breeder.cpp::GetRowToDraw,
 // Penta/Grubber::UpdateAnimations, BiFish/BallFish/SylvesterFish animation.
@@ -81,7 +82,7 @@ export function advanceOwnedFishAnimation(f:VirtualFish){
   if((f.screamTicks??0)>100)f.frame=0;
  }else if((f.screamTicks??0)>100){f.frame=4;}
  else if(a.eat){f.frame=9-Math.trunc(a.eat/2);}
- else{a.swim=mod(a.swim+(Math.abs(f.vx)>=2?2:1),20);f.frame=Math.floor(a.swim/2);}
+ else{a.swim=nextOrdinarySwim(a.swim,Math.abs(f.vx)>=2);f.frame=Math.floor(a.swim/2);}
  f.frame=Math.max(0,Math.min(9,f.frame));
  return displacement;
 }

@@ -1,0 +1,207 @@
+{
+  "baselineCommit": "868a6ffcd753d215b9a70b7b8677acfa052b24db",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078",
+  "patch": "WinFish-Web-v0.25.31-birth-and-coin-candidate.patch",
+  "exitCode": 1,
+  "failure": {
+    "level": 3,
+    "ticks": 180001,
+    "money": 3373035,
+    "eggs": 0,
+    "oscarBought": true,
+    "ultraBought": true,
+    "treasures": 1632,
+    "discharges": 0
+  },
+  "unitTests": 556,
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 201,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ],
+      "failures": [
+        [
+          {
+            "case": "bonus-1-1",
+            "seed": 2026,
+            "outcome": "gameover",
+            "ticks": 1810
+          }
+        ],
+        [
+          {
+            "case": "bonus-1-1",
+            "seed": 2026,
+            "outcome": "gameover",
+            "ticks": 1810
+          }
+        ]
+      ]
+    },
+    "breeder": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 14,
+          "checkpoints": 866,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 16,
+          "successes": 14,
+          "checkpoints": 764,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "outcome",
+        "ticks",
+        "traceHash"
+      ],
+      "failures": [
+        [
+          {
+            "case": "4-3-breeder",
+            "seed": 17,
+            "outcome": "gameover",
+            "ticks": 18822
+          },
+          {
+            "case": "4-3-breeder",
+            "seed": 101,
+            "outcome": "gameover",
+            "ticks": 6399
+          }
+        ],
+        [
+          {
+            "case": "4-3-breeder",
+            "seed": 17,
+            "outcome": "gameover",
+            "ticks": 3222
+          },
+          {
+            "case": "4-3-breeder",
+            "seed": 65537,
+            "outcome": "gameover",
+            "ticks": 3282
+          }
+        ]
+      ]
+    },
+    "gekko": {
+      "runs": [
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    },
+    "ultra": {
+      "runs": [
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 168,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ],
+      "failures": [
+        [],
+        []
+      ]
+    },
+    "battle": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    },
+    "stress": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    }
+  }
+}

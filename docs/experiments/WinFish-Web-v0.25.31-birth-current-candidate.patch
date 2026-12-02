@@ -1,0 +1,13 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index 9e52ad8..9f6bcb6 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -965,7 +965,7 @@ export class Tank1Model{
+     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
+     if(f instanceof Breeder&&advanceBreederBirth(f,!!this.alien)){
+       // Keep the established birth coordinate adapter for this migration.
+-      this.fish.push(new Fish(f.x+5,f.y+10,n=>this.rand(n)));this.sound('BABY');
++      this.fish.push(new Fish(Math.trunc(f.x)+5,Math.trunc(f.y)+10,n=>this.rand(n)));this.sound('BABY');
+     }
+     if(!this.alien&&!(f instanceof Breeder)&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
+       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));

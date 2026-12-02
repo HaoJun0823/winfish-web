@@ -1,0 +1,94 @@
+diff --git a/src/gameplay/FishMotion.ts b/src/gameplay/FishMotion.ts
+index 0723634..6eb36a8 100644
+--- a/src/gameplay/FishMotion.ts
++++ b/src/gameplay/FishMotion.ts
+@@ -100,3 +100,9 @@ export function gekkoLarvaContact(dx:number,dy:number):0|1|2{
+  if(dx> -40&&dx<40&&dy> -30&&dy<42)return 2;
+  return 0;
+ }
++
++// Breeder.cpp::DropCoin -> Board::SpawnGuppy(int,int).
++export function breederBirthPosition(f:{x:number;y:number}){
++ const p=fishDisplayPosition(f);
++ return {x:p.x+5,y:p.y+10};
++}
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index 9e52ad8..f1b28ca 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -1,6 +1,6 @@
+ import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet} from './ClassicFishPose.js';
+ import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
+-import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
++import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth,breederBirthPosition} from './FishMotion.js';
+ import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
+ import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
+ import {invasionPreviews} from './CombatIndicators.js';
+@@ -661,19 +661,27 @@ export class Tank1Model{
+   pointerDown(x:number,y:number):void{
+     if(this.paused||this.won)return;
+     if(this.tank===5&&this.boss){this.bossShoot(x,y);return;}
++    // Board::SortGameObjects puts real coins above fish-type pets.
++    // Larvae are represented by Coin here but belong to the lower larva layer.
++    const coins=[...this.coins].reverse();
++    const front=coins.find(c=>c.kind!=='larva'&&c.hit(x,y));
++    if(front){this.collectPointerCoin(front);return;}
+     if(this.tank!==5){
+       for(const p of this.petCopies('amp'))if(p.click(x,y,name=>this.sound(name),()=>this.dischargeAmp()))return;
+       for(const p of this.petCopies('walter'))if(p.click(x,y)){this.sound('SFX');return;}
+       const f=this.food.find(f=>f.snot&&!f.pickedUp&&!f.removed&&x>=f.x&&x<f.x+40&&y>=f.y&&y<f.y+40);if(f){f.pickedUp=true;this.sound('POINTS');return;}
+     }
+-    const coin=[...this.coins].reverse().find(c=>c.hit(x,y));
+-    if(coin){coin.collected=true;coin.fade=0;
+-      if(coin.kind==='pearl'){const p=this.petCopies('niko').find(p=>Math.abs(p.x+1-coin.x)<2&&Math.abs(p.y-2-coin.y)<2);if(p)p.pearlTaken=true;}
+-      this.sound(coin.kind==='pearl'?'PEARL':coin.kind==='diamond'?'DIAMOND':'POINTS');return;}
++    const larva=coins.find(c=>c.kind==='larva'&&c.hit(x,y));
++    if(larva){this.collectPointerCoin(larva);return;}
+     if((this.alien||this.missiles.length)&&!(this.alien instanceof Gus)){this.shoot(x,y);if(this.weaponLevel>=12&&(this.alien||this.missiles.length))this.hold={x,y,since:this.tickCount};return;}
+     this.dropFood(x,y);
+     if(!this.paused&&x>30&&x<587&&y>60&&y<400)this.hold={x,y,since:this.tickCount};
+   }
++  private collectPointerCoin(coin:Coin):void{
++    coin.collected=true;coin.fade=0;
++    if(coin.kind==='pearl'){const p=this.petCopies('niko').find(p=>Math.abs(p.x+1-coin.x)<2&&Math.abs(p.y-2-coin.y)<2);if(p)p.pearlTaken=true;}
++    this.sound(coin.kind==='pearl'?'PEARL':coin.kind==='diamond'?'DIAMOND':'POINTS');
++  }
+   shoot(x:number,y:number):boolean{
+     if(this.tank===5)return this.bossShoot(x,y);
+     if(this.paused||(!this.alien&&!this.missiles.length)||this.alien instanceof Gus||y<=40)return false;
+@@ -964,8 +972,8 @@ export class Tank1Model{
+     }
+     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
+     if(f instanceof Breeder&&advanceBreederBirth(f,!!this.alien)){
+-      // Keep the established birth coordinate adapter for this migration.
+-      this.fish.push(new Fish(f.x+5,f.y+10,n=>this.rand(n)));this.sound('BABY');
++      const {x,y}=breederBirthPosition(f);
++      this.fish.push(new Fish(x,y,n=>this.rand(n)));this.sound('BABY');
+     }
+     if(!this.alien&&!(f instanceof Breeder)&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
+       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
+diff --git a/tests/native-breeder-pellet.test.mjs b/tests/native-breeder-pellet.test.mjs
+index 6570509..179b05b 100644
+--- a/tests/native-breeder-pellet.test.mjs
++++ b/tests/native-breeder-pellet.test.mjs
+@@ -28,17 +28,17 @@ test('Adventure Breeder retains continuous food coordinates but corrects its mou
+  const v={vx:0,vy:0,hunger:400,motion:{state:5,change:0,steer:3,right:true}};
+  steerVirtualFeeding(v,'breeder',0,0,{diet:'pellet'});close(v.vx,0);close(v.vy,-.15);
+ });
+-test('Adventure retains the compatible single-meal collision and fractional newborn origin pending full migration',()=>{
++test('Adventure retains the compatible single-meal collision but publishes the integer newborn origin',()=>{
+  const m=board(),a=new Breeder(200.25,150.25,()=>0);
+  a.hunger=400;a.eat=0;m.breeders=[a];m.fish=[];
+  // Native breeder mouth at y+35 would reject this contact; the
+  // current Adventure compatibility adapter intentionally still eats it.
+  const q=new Food(220,188,0,3);m.food=[q];
+  m.chase(a);assert.equal(q.removed,true);
+- // Birth position is deliberately not rounded in the stable build.
++ // The newborn receives the previously published integer parent origin.
+  Object.assign(a,{size:1,birthTicks:a.birthInterval-1,hunger:900});
+  m.aliens=[];m.wander=()=>{};m.updateFish(a);
+- assert.equal(m.fish.length,1);close(m.fish[0].x,205.25);close(m.fish[0].y,160.25);
++ assert.equal(m.fish.length,1);close(m.fish[0].x,205);close(m.fish[0].y,160);
+ });
+ test('Breeder pursuit ignores delayed or picked-up food and preserves preparation state on save restore',()=>{
+  const m=board(),a=new Breeder(200.9,150.8,()=>0);

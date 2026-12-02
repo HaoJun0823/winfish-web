@@ -661,18 +661,26 @@ export class Tank1Model{
   pointerDown(x:number,y:number):void{
     if(this.paused||this.won)return;
     if(this.tank===5&&this.boss){this.bossShoot(x,y);return;}
+    // Board::SortGameObjects puts real coins above fish-type pets.
+    // Larvae are represented by Coin here but belong to the lower larva layer.
+    const coins=[...this.coins].reverse();
+    const front=coins.find(c=>c.kind!=='larva'&&c.hit(x,y));
+    if(front){this.collectPointerCoin(front);return;}
     if(this.tank!==5){
       for(const p of this.petCopies('amp'))if(p.click(x,y,name=>this.sound(name),()=>this.dischargeAmp()))return;
       for(const p of this.petCopies('walter'))if(p.click(x,y)){this.sound('SFX');return;}
       const f=this.food.find(f=>f.snot&&!f.pickedUp&&!f.removed&&x>=f.x&&x<f.x+40&&y>=f.y&&y<f.y+40);if(f){f.pickedUp=true;this.sound('POINTS');return;}
     }
-    const coin=[...this.coins].reverse().find(c=>c.hit(x,y));
-    if(coin){coin.collected=true;coin.fade=0;
-      if(coin.kind==='pearl'){const p=this.petCopies('niko').find(p=>Math.abs(p.x+1-coin.x)<2&&Math.abs(p.y-2-coin.y)<2);if(p)p.pearlTaken=true;}
-      this.sound(coin.kind==='pearl'?'PEARL':coin.kind==='diamond'?'DIAMOND':'POINTS');return;}
+    const larva=coins.find(c=>c.kind==='larva'&&c.hit(x,y));
+    if(larva){this.collectPointerCoin(larva);return;}
     if((this.alien||this.missiles.length)&&!(this.alien instanceof Gus)){this.shoot(x,y);if(this.weaponLevel>=12&&(this.alien||this.missiles.length))this.hold={x,y,since:this.tickCount};return;}
     this.dropFood(x,y);
     if(!this.paused&&x>30&&x<587&&y>60&&y<400)this.hold={x,y,since:this.tickCount};
+  }
+  private collectPointerCoin(coin:Coin):void{
+    coin.collected=true;coin.fade=0;
+    if(coin.kind==='pearl'){const p=this.petCopies('niko').find(p=>Math.abs(p.x+1-coin.x)<2&&Math.abs(p.y-2-coin.y)<2);if(p)p.pearlTaken=true;}
+    this.sound(coin.kind==='pearl'?'PEARL':coin.kind==='diamond'?'DIAMOND':'POINTS');
   }
   shoot(x:number,y:number):boolean{
     if(this.tank===5)return this.bossShoot(x,y);

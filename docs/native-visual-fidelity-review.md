@@ -81,3 +81,5 @@ Gash 捕食预备、特殊宠物资格与独立多种子对照见 [v0.25.20 复�
 鱼类最终积分、Ultra 边界行为、普通游泳相位与独立多种子验证见 [v0.25.21 复查](native-consistency-review-v0.25.21.zh-CN.md)。
 
 Ultra 捕食坐标、追踪、动画与实际地面怪物关卡对照见 [v0.25.22 复查](native-consistency-review-v0.25.22.zh-CN.md)。
+
+Oscar 捕食坐标、图像选择及 Breeder 繁殖计时见 [v0.25.23 复查](native-consistency-review-v0.25.23.zh-CN.md)。

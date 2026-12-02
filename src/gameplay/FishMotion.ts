@@ -48,3 +48,30 @@ export function ultraFeedingContact(dx:number,dy:number):0|1|2{
  if(dx> -110&&dx<110&&dy> -50&&dy<70)return 2;
  return 0;
 }
+
+// Oscar.cpp::FindNearestFood / HungryBehavior / CollideWithFood.
+// Both fish have 80px sprites; the distance casts the difference,
+// whereas steering casts the consumer's mouth coordinate first.
+export function oscarPreyDistance(f:{x:number;y:number},prey:{x:number;y:number}){
+ const p=fishDisplayPosition(prey);
+ const dx=Math.trunc(f.x-p.x),dy=Math.trunc(f.y-p.y);
+ return dx*dx+dy*dy;
+}
+export function oscarPursuitDelta(f:{x:number;y:number},prey:{x:number;y:number}){
+ const p=fishDisplayPosition(prey);
+ return {dx:p.x+40-Math.trunc(f.x+40),dy:p.y+40-Math.trunc(f.y+50)};
+}
+export function oscarFeedingContact(dx:number,dy:number):0|1|2{
+ if(dx> -30&&dx<30&&dy> -13&&dy<23)return 1;
+ if(dx> -47&&dx<47&&dy> -25&&dy<35)return 2;
+ return 0;
+}
+
+// Breeder.cpp::DropCoin: age the reproductive timer only for a mature
+// breeder without an invasion. Growth sets the initial 900/500..699
+// timing separately; reset before spawning the child.
+export function advanceBreederBirth(f:{size:number;birthTicks:number;birthInterval:number},hasAlien:boolean){
+ if(hasAlien||f.size<1)return false;
+ if(++f.birthTicks<f.birthInterval)return false;
+ f.birthTicks=0;return true;
+}

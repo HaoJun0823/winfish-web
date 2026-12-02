@@ -1,0 +1,6386 @@
+{
+  "schema": 2,
+  "seeds": [
+    1,
+    17,
+    101,
+    2026,
+    65537,
+    90125,
+    314159,
+    4294967295
+  ],
+  "cases": [
+    {
+      "id": "destructor",
+      "kind": "destructor",
+      "weapon": 4,
+      "pets": []
+    },
+    {
+      "id": "ulysees",
+      "kind": "ulysees",
+      "weapon": 4,
+      "pets": []
+    },
+    {
+      "id": "ground-dual",
+      "kind": "destructor-ulysees",
+      "weapon": 4,
+      "pets": []
+    },
+    {
+      "id": "ground-whale",
+      "kind": "destructor-ulysees",
+      "weapon": 4,
+      "pets": [
+        9
+      ]
+    },
+    {
+      "id": "psycho",
+      "kind": "psychosquid",
+      "weapon": 4,
+      "pets": []
+    },
+    {
+      "id": "psycho-dual",
+      "kind": "psycho-balrog",
+      "weapon": 4,
+      "pets": []
+    },
+    {
+      "id": "gus",
+      "kind": "gus",
+      "weapon": 4,
+      "pets": []
+    },
+    {
+      "id": "ground-challenge",
+      "kind": "destructor-ulysees",
+      "weapon": 4,
+      "pets": [],
+      "mode": "challenge"
+    }
+  ],
+  "maxTicks": 1800,
+  "runs": [
+    {
+      "summary": [
+        {
+          "case": "destructor",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 141,
+          "checkpointCount": 24,
+          "continuationTicks": 1120
+        },
+        {
+          "case": "ulysees",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 190.75,
+          "checkpointCount": 29,
+          "continuationTicks": 1518
+        },
+        {
+          "case": "ground-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 197.38,
+          "checkpointCount": 30,
+          "continuationTicks": 1571
+        },
+        {
+          "case": "ground-whale",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 54,
+          "meanClearTicks": 194.25,
+          "checkpointCount": 29,
+          "continuationTicks": 1546
+        },
+        {
+          "case": "psycho",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 45,
+          "meanClearTicks": 568.63,
+          "checkpointCount": 79,
+          "continuationTicks": 4541
+        },
+        {
+          "case": "psycho-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 42,
+          "meanClearTicks": 564.88,
+          "checkpointCount": 78,
+          "continuationTicks": 4511
+        },
+        {
+          "case": "gus",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 53,
+          "meanClearTicks": 152.5,
+          "checkpointCount": 24,
+          "continuationTicks": 1212
+        },
+        {
+          "case": "ground-challenge",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 197.38,
+          "checkpointCount": 30,
+          "continuationTicks": 1571
+        }
+      ],
+      "results": [
+        {
+          "case": "destructor",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "7a2d6ca0fa4d625aef6fd59ce1aeeae007ae207c9933ab8c836a40c28c354410"
+        },
+        {
+          "case": "destructor",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "78a909be7842c8c4271d38ed161cb769170428e33066de09387030f135c589d8"
+        },
+        {
+          "case": "destructor",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "f5c7f377cc6e94a26953277045e17c3d505c8a1421188a02ffa052b442e8db8e"
+        },
+        {
+          "case": "destructor",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "67d86981d41311cd2e7e2edbe7e2729bd7d08e51bfc0df933c013175436f5850"
+        },
+        {
+          "case": "destructor",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "52ccbd5998596286719082dda2a7720d815d9c850bd55d3ec8c57eaf9507489d"
+        },
+        {
+          "case": "destructor",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "c152f9d13d40e58eef349099a06e4c5f6974e406812ad8d7b466650bdd45823a"
+        },
+        {
+          "case": "destructor",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "a635cc3a3b8a906c32d562102c472c2d10a6c46dee30d8db0a03d761ae791dba"
+        },
+        {
+          "case": "destructor",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "c35982899fee1f343c9ba77727d58f99a980af0ebfa40fa60d3a7e9e6da55b83"
+        },
+        {
+          "case": "ulysees",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "1bb12f298a5badbf32c82f4a1aff12b50f2054bbeb69498c06f69df15de8adf8"
+        },
+        {
+          "case": "ulysees",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 207,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 206,
+          "traceHash": "ca5bc49525a0ca45c0b5a367a93f4b1ea2764d052f1981b96f20cba16b96990f"
+        },
+        {
+          "case": "ulysees",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "773a03f6e3d3e73d593dfffddd912604be913e21dad8261c7848bc14e49a049b"
+        },
+        {
+          "case": "ulysees",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "a05e0c0862ca936cbd1d002c71ec2ff8fb54b09f2ce814a41a356af51ee92e08"
+        },
+        {
+          "case": "ulysees",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 163,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 162,
+          "traceHash": "e1e2f3767016fd4ac5173a86c85b65d1b8c630930505121b5c2f63fb9605c6bf"
+        },
+        {
+          "case": "ulysees",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "415910cebcb5fa34a4493a7055a067c500542f9f0ea2c96ebb1bf1c54cbb6165"
+        },
+        {
+          "case": "ulysees",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "e69728079294f093c895cd389fabd830c685d4f3c08eb7a05159a3d45f07a00f"
+        },
+        {
+          "case": "ulysees",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "d3fe7a1f161654f9b1255a2e1a1770aa0cfa6e97f6ae223dc1062008c793ecd1"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "5d16b056ff493651112719974b247abbffba23fd10ac3f82cb44f9024bed5781"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "3adcad1a49619521cc4adbca61513bab3394969447d98e4af64e6e04669cd7cd"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "e3acfafdc57ec65703ad5831c4fe39fa108ed4da49ccbd7a433ab706de3051a2"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "b34d0041fc653d36f19deb4bfeb35975b1a5026e1e46f3b2e5af5907f96609ee"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "0be34dda493fb0b4d0af958248f30f9c470017c8a9a1892d745734c70064a7f1"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "81192996c209e22843e3c6bacf1708d1b76c1e53677b928b47f28917de3615a8"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 158,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 157,
+          "traceHash": "d467243d03398188ca21ead7b883aabc8e02ba2daa3e179faf6ec31056529ad6"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "f9260f92fa5be6c6ac22f3d9bca4c61a0793769820c4dfbfe5c996a266c3a21e"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 238,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 33,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 237,
+          "traceHash": "6fe55fa61d0812c4f7850f934d4ba6e3cde1d9ad18930cc72524c7824f9310bb"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 160,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 159,
+          "traceHash": "c062a3aa6d84a1235bc0334a23060d82a073d7e27c1a98fcd8181ff20f404529"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "2f546ca8eb975794f0f5f4d25888b06883c4223e0585ec061b0cf63c1738232d"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "8b9c95a63018c675c43da6f56328be9a6157c9d6e8be87a2191b05be0f8db38a"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 23,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 2
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "ce035a00e1a474346c8be1f594d0848dc7722ef6a50e537af6243c621affecae"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "dcd87c26468027895a8c2829aa84e70cef4777350159029e57028c33bd9b5e65"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 2
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "2a2f784933e5698b55f629410abfb6b0941c4b6030ef4f8d49907402f3d8a3b2"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "a5290772ab0e5ffe1c4b1681cd2adefa07bd1b9edb4599e356c24986e73864a0"
+        },
+        {
+          "case": "psycho",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "af1f8d6861bd229b13aab05ffe6c212345a6efa943b814d33e4d7fb942ead1f4"
+        },
+        {
+          "case": "psycho",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cd00a8b0ac8aac92cbc5f98e3e9f5b56ceca51f05dc6ac645ab626aab572c74d"
+        },
+        {
+          "case": "psycho",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "e2d530ad0b489de4b63bf6a7fc5d041e4f2bba94ed47aeaed0e7218cdc9a79c9"
+        },
+        {
+          "case": "psycho",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 534,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 533,
+          "traceHash": "328c2c82530930b512387247a20d91f857fbdb49bfd6ad56a778635855b94b8a"
+        },
+        {
+          "case": "psycho",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 508,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 507,
+          "traceHash": "8726fbc7402593bcb6f57e5783643f819d7c6e06727c1af8725252e2e3769fe1"
+        },
+        {
+          "case": "psycho",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 517,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 516,
+          "traceHash": "42cc8c02909fe5b3965e6e7ae4c86f6dd1b4db35c429d9cdebbf68aef0cf29d9"
+        },
+        {
+          "case": "psycho",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 582,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 581,
+          "traceHash": "80141630afc2b027e7c3caeb92f08bf098b31fbc1296286432559d8f76694fad"
+        },
+        {
+          "case": "psycho",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "d16bd05a4a6f219053b0befbabf8d0e2f542e0cf52a3f3849264b2e64446e63b"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "074b1d2623e9ea0153b6a46db7b1bd96b978f8c4b7ecb08e0e90b864ab0527c0"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cb299935e754c09d90d0f9e2254572fd8eb99ff9e2db5ae1cb40e04132256149"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 539,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 538,
+          "traceHash": "457f6741e6b868ecb581dee4fe9370f7ed8a918db5129c9492b68277cd009207"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 536,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 535,
+          "traceHash": "b1ffcdefef45b26b447777a6eb4a24373b4c965365637bfd3fec030c3354c668"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 533,
+          "initial": 7,
+          "survivors": 4,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 532,
+          "traceHash": "30c6cec62abf878eb1bed51db6d785098824d2a0694611bf7c3e83cc4392702f"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 566,
+          "initial": 7,
+          "survivors": 3,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 565,
+          "traceHash": "5404ce083e689f330753c494621e0ca9f45a0a82d452c4b4913b91399414c754"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 553,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 552,
+          "traceHash": "5e12e0c6dbcc29c0b6bb00c7046ee102ca154e053e5202e50928f9e2590aa81c"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 588,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 587,
+          "traceHash": "b8c066c6de48da22b7231e7aea385ed6cec9e70013d9ce803a026dd967edce03"
+        },
+        {
+          "case": "gus",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "551b1dabe4187cf55ba337e172afac0d557f48d895e2c0cf5c542e1e794c9878"
+        },
+        {
+          "case": "gus",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "4a52e7190b37801fb98bb9286ab2676458bb85f44f9a5ebdd85387bbdf435768"
+        },
+        {
+          "case": "gus",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "831315dc4e164cee8518e3ca9bcc809beb030addf5e51626b4bbb328138ac9db"
+        },
+        {
+          "case": "gus",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "4eb53ad0c08cfc591a57067e3d0e21410180cbb3aa359a9c4d5ece93628bc409"
+        },
+        {
+          "case": "gus",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "0ebd08728524be723ae0be1fe8a3fb8ae46684e947e87e6c0e3f512878c2489d"
+        },
+        {
+          "case": "gus",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "b3e83bf95268c7f9edaf6790d9fe0f30337c0e9c5aaa258a36ec95e0031b7eea"
+        },
+        {
+          "case": "gus",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "1af5d310a0aa861b98c8ef2073ed43e35149d3f6be957cacbac020dba9f75e46"
+        },
+        {
+          "case": "gus",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "128ff5d95253fafaf9e1d2b9df634cf16b7d794cfbbcf1670b0693609547cfaa"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "30c5ecebd42e76108a53f69306d44be13ce19e8eca2603a1400a955b0aaa5275"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "1a1f95930f2bc6739e6d3d013f03ea8d135b83d464e21d4a429c736cd7b98059"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "103946ae62d4e92f5391ec20f6193d460f939c3f0c01bb57562dd1409da6bfb4"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "d41232491d442743d15d7a78844acbfc37a5cb762dd2aaa5f8bde9de3260804a"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "34f004defe41cd95ff434207dd69e169546e0a9fea05fd2c525ea5bae6b6cd7c"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "af1b335da56868564bd0454ff2b65e6ce5b228ae33cc45495ebe29163710fc92"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 158,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 157,
+          "traceHash": "7b1753975d1aff7435c0730a898370cc13c9c72a6c3e1e35a45207aa476c43a0"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "02d320a777c85c2125b44041e9254864849258fdbcade1572fc02bb282bbe726"
+        }
+      ],
+      "revision": "v0.25.19"
+    },
+    {
+      "summary": [
+        {
+          "case": "destructor",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 146,
+          "checkpointCount": 24,
+          "continuationTicks": 1160
+        },
+        {
+          "case": "ulysees",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 192.25,
+          "checkpointCount": 28,
+          "continuationTicks": 1530
+        },
+        {
+          "case": "ground-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 188.25,
+          "checkpointCount": 28,
+          "continuationTicks": 1498
+        },
+        {
+          "case": "ground-whale",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 211.5,
+          "checkpointCount": 31,
+          "continuationTicks": 1684
+        },
+        {
+          "case": "psycho",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 45,
+          "meanClearTicks": 568.63,
+          "checkpointCount": 79,
+          "continuationTicks": 4541
+        },
+        {
+          "case": "psycho-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 42,
+          "meanClearTicks": 564.88,
+          "checkpointCount": 78,
+          "continuationTicks": 4511
+        },
+        {
+          "case": "gus",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 53,
+          "meanClearTicks": 152.5,
+          "checkpointCount": 24,
+          "continuationTicks": 1212
+        },
+        {
+          "case": "ground-challenge",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 188.25,
+          "checkpointCount": 28,
+          "continuationTicks": 1498
+        }
+      ],
+      "results": [
+        {
+          "case": "destructor",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "bce506c4423495d638251dcfd978de445aebdb3258e6b3e7576f520f7ccb0321"
+        },
+        {
+          "case": "destructor",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "500de9d1a7316fd015099bb094c516aa89a97127de09902ba1e145674753ad7b"
+        },
+        {
+          "case": "destructor",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "3f4704cd868b355e7ae578343977c0d1efafb765887fa1dfb51481ec7c012e4b"
+        },
+        {
+          "case": "destructor",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "fdae56d843f3f3e596c2e43afa135bdb06ee5398e6aa3c3f39d39467ca14bdba"
+        },
+        {
+          "case": "destructor",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 14,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "9749d6e2440bfbb45fb238526df0d29fffbe285482f69134ef71ce38c113edaf"
+        },
+        {
+          "case": "destructor",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 14,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "cafc9b5248664229898b2f582ebdf55313e6468d7aae58874d01834f6079eae8"
+        },
+        {
+          "case": "destructor",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "81e41fbfea8df2f356989069ab03e818f572c5b9d2cf3d3c83f4d3a8ba0108d4"
+        },
+        {
+          "case": "destructor",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 14,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "59a02a2fb2b57c140603dfee3e2f59402b3684dfe37ff7495e1fa66b5bc9b9ad"
+        },
+        {
+          "case": "ulysees",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "cba1a572a5c7fdc89a19ebf6a89a86d335da208099126f896214c3733cce2abe"
+        },
+        {
+          "case": "ulysees",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "90e2b41f101f35bc6b98c9cadacb211b916b7979ff6edc625c06b3fb16d58e5c"
+        },
+        {
+          "case": "ulysees",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 175,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 17,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 174,
+          "traceHash": "0bde43524899080596e2d77505edc59bd2a25488115c9d02eeae27cd224a0020"
+        },
+        {
+          "case": "ulysees",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "f2733954c92db83159da42187b407a8bc034e976cfeadffba569a136382d6905"
+        },
+        {
+          "case": "ulysees",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 172,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 17,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 171,
+          "traceHash": "1cf1ecbc92fb379a9ed870200f014dac2e53cefaaeff922b3228cc0c92c5cf27"
+        },
+        {
+          "case": "ulysees",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 163,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 162,
+          "traceHash": "a6cb275a27991ee0f632de3c14eac0b859a8c3e762d289dfaa174ae5758a078a"
+        },
+        {
+          "case": "ulysees",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 164,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 163,
+          "traceHash": "38734cc8354889961b7c48a380f9fcd7b79817907cb965b3e4b712979f2a41dc"
+        },
+        {
+          "case": "ulysees",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "2a7306bb0321aa41f5914329746f35a477c94808185dcf7dc73cbbd9ff038463"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "58bfcf7bd52d55b92bdc733f40a42039801f43b8b8a913d11e71e1fe5ec5c2da"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "feaf65d0dbae35301004ebb936f50d98586c4e7a68d46a07c7bb65f57892c78b"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 175,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 174,
+          "traceHash": "0b89bd5fd963a3afd80679b56dbef480ea005f4abe54049a90b137b7f5032804"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "f8918cf0224f483a15066e6ad2c24850748cfd53f605db368d3c954b2715977c"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 163,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 17,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 162,
+          "traceHash": "68ec04f44a3e49e23599d10f32587e284d4e658039bada3786817026845b2ea8"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 165,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 164,
+          "traceHash": "a87794826da92c38c6a942dea6977cd0eee20617d728b03fa2747a53fc680109"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 195,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 24,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 194,
+          "traceHash": "9d6ec5311ebb1139865695f8bc69a8c8208c1595aa49caed12c5554808899222"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 160,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 159,
+          "traceHash": "55332c558bf126375cdd3ba5a199bb1fff944d7d98b442f5c08cf98231bfad25"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 33,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "cd8eefb1750417aba613b6a0a25d835951eca5b60ed6bb7ac031895409670839"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 34,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "c56586435a199e4dd6479a7b51220092223fb49543e42aa46cfd8839bdeea54b"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 234,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 233,
+          "traceHash": "fb9880d25e78c415d4f11c781f45ec83acdb84a0548105cd5edecac048fe1370"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "9ff7b603ce2210357ca401604c9e3f0f3142ff6b3f55b58e92283c7891317605"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "9c76f8bec5076ae2b6e200413a9ecbca51c7e1583cdb22a759737d393ca96973"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 214,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 213,
+          "traceHash": "4eeb88168a6f772d2145f82035db18eb8d192b197a37da80ccbad0661009ce40"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 164,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 163,
+          "traceHash": "5a633e1e3c91d71f1396a832b1a014fe1783cdad99fec8114121c6536ab072d5"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "d278fe13eeba02a6c0df2850ad5e2b2d590036b09c2bb63bd9f8573c8ecf39b6"
+        },
+        {
+          "case": "psycho",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "af1f8d6861bd229b13aab05ffe6c212345a6efa943b814d33e4d7fb942ead1f4"
+        },
+        {
+          "case": "psycho",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cd00a8b0ac8aac92cbc5f98e3e9f5b56ceca51f05dc6ac645ab626aab572c74d"
+        },
+        {
+          "case": "psycho",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "e2d530ad0b489de4b63bf6a7fc5d041e4f2bba94ed47aeaed0e7218cdc9a79c9"
+        },
+        {
+          "case": "psycho",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 534,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 533,
+          "traceHash": "328c2c82530930b512387247a20d91f857fbdb49bfd6ad56a778635855b94b8a"
+        },
+        {
+          "case": "psycho",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 508,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 507,
+          "traceHash": "8726fbc7402593bcb6f57e5783643f819d7c6e06727c1af8725252e2e3769fe1"
+        },
+        {
+          "case": "psycho",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 517,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 516,
+          "traceHash": "42cc8c02909fe5b3965e6e7ae4c86f6dd1b4db35c429d9cdebbf68aef0cf29d9"
+        },
+        {
+          "case": "psycho",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 582,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 581,
+          "traceHash": "80141630afc2b027e7c3caeb92f08bf098b31fbc1296286432559d8f76694fad"
+        },
+        {
+          "case": "psycho",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "d16bd05a4a6f219053b0befbabf8d0e2f542e0cf52a3f3849264b2e64446e63b"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "074b1d2623e9ea0153b6a46db7b1bd96b978f8c4b7ecb08e0e90b864ab0527c0"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cb299935e754c09d90d0f9e2254572fd8eb99ff9e2db5ae1cb40e04132256149"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 539,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 538,
+          "traceHash": "457f6741e6b868ecb581dee4fe9370f7ed8a918db5129c9492b68277cd009207"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 536,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 535,
+          "traceHash": "b1ffcdefef45b26b447777a6eb4a24373b4c965365637bfd3fec030c3354c668"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 533,
+          "initial": 7,
+          "survivors": 4,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 532,
+          "traceHash": "30c6cec62abf878eb1bed51db6d785098824d2a0694611bf7c3e83cc4392702f"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 566,
+          "initial": 7,
+          "survivors": 3,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 565,
+          "traceHash": "5404ce083e689f330753c494621e0ca9f45a0a82d452c4b4913b91399414c754"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 553,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 552,
+          "traceHash": "5e12e0c6dbcc29c0b6bb00c7046ee102ca154e053e5202e50928f9e2590aa81c"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 588,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 587,
+          "traceHash": "b8c066c6de48da22b7231e7aea385ed6cec9e70013d9ce803a026dd967edce03"
+        },
+        {
+          "case": "gus",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "551b1dabe4187cf55ba337e172afac0d557f48d895e2c0cf5c542e1e794c9878"
+        },
+        {
+          "case": "gus",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "4a52e7190b37801fb98bb9286ab2676458bb85f44f9a5ebdd85387bbdf435768"
+        },
+        {
+          "case": "gus",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "831315dc4e164cee8518e3ca9bcc809beb030addf5e51626b4bbb328138ac9db"
+        },
+        {
+          "case": "gus",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "4eb53ad0c08cfc591a57067e3d0e21410180cbb3aa359a9c4d5ece93628bc409"
+        },
+        {
+          "case": "gus",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "0ebd08728524be723ae0be1fe8a3fb8ae46684e947e87e6c0e3f512878c2489d"
+        },
+        {
+          "case": "gus",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "b3e83bf95268c7f9edaf6790d9fe0f30337c0e9c5aaa258a36ec95e0031b7eea"
+        },
+        {
+          "case": "gus",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "1af5d310a0aa861b98c8ef2073ed43e35149d3f6be957cacbac020dba9f75e46"
+        },
+        {
+          "case": "gus",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "128ff5d95253fafaf9e1d2b9df634cf16b7d794cfbbcf1670b0693609547cfaa"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "b05cdbc651bef3403faf320cb18391711a52b381b11ccf64bfe33a962ad18c3b"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "452a4319114e74e6acdd99b225f44dac2328206c83c93add8acc86910b807568"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 175,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 174,
+          "traceHash": "72879af9d1d206c793a534a3114e4cb0a3a616459343c3cda08a773468a18f8c"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 216,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 215,
+          "traceHash": "a13a089afa005a1b597d5944f689ea72e95d99e024074e0b0ff72ef57dc95595"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 163,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 17,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 162,
+          "traceHash": "1c744ff24fa6b9dc8ddd1f8b015c8f84cead0752aeec576a31dc9e6203a4ddc4"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 165,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 164,
+          "traceHash": "cb4e98489f0541aa7b67c91148f0b3af7b2874797245281d7ee588531d73ef39"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 195,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 24,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 194,
+          "traceHash": "bc5cdf61335c8bb50e56224b2e4c10bcf3e54852e162ffa7a3a7de584070bd9c"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 160,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 159,
+          "traceHash": "b96e8c6a5d24043dbb96ef17fc46e6127823fe99a9a158b6718631a9567201db"
+        }
+      ],
+      "revision": "full-ground-experiment"
+    },
+    {
+      "summary": [
+        {
+          "case": "destructor",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 146,
+          "checkpointCount": 24,
+          "continuationTicks": 1160
+        },
+        {
+          "case": "ulysees",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 190.75,
+          "checkpointCount": 29,
+          "continuationTicks": 1518
+        },
+        {
+          "case": "ground-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 191.63,
+          "checkpointCount": 29,
+          "continuationTicks": 1525
+        },
+        {
+          "case": "ground-whale",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 55,
+          "meanClearTicks": 192.88,
+          "checkpointCount": 29,
+          "continuationTicks": 1535
+        },
+        {
+          "case": "psycho",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 45,
+          "meanClearTicks": 568.63,
+          "checkpointCount": 79,
+          "continuationTicks": 4541
+        },
+        {
+          "case": "psycho-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 42,
+          "meanClearTicks": 564.88,
+          "checkpointCount": 78,
+          "continuationTicks": 4511
+        },
+        {
+          "case": "gus",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 53,
+          "meanClearTicks": 152.5,
+          "checkpointCount": 24,
+          "continuationTicks": 1212
+        },
+        {
+          "case": "ground-challenge",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 191.63,
+          "checkpointCount": 29,
+          "continuationTicks": 1525
+        }
+      ],
+      "results": [
+        {
+          "case": "destructor",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "d0384a8231525b409898922ec11c26c70163a81714004a008c861738f22340ab"
+        },
+        {
+          "case": "destructor",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "3d6b08734311c9cf475746b55330221904c5d66d1b2646ff9382bce03500c53b"
+        },
+        {
+          "case": "destructor",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "de929fc8ae2ca093c269b9858509825a46b4439e79d390fbe7e178a4a8c28049"
+        },
+        {
+          "case": "destructor",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "52e0b83e5ed58797e9825a93471881bf8331f09f1bb332b9ca29638bc6c17fea"
+        },
+        {
+          "case": "destructor",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 14,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "eb2e86eeca87a6b44642a52857c4bd6172b69ea87160715265f3ed944453e5b5"
+        },
+        {
+          "case": "destructor",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 14,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "99fa56580adb0f11f8739f5efd03c3b162fae1e3a2617432ef8407823638f9f2"
+        },
+        {
+          "case": "destructor",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "243280fefdebd5f5658a8e3a9dab2f14f3e088c729b3cd677498b847e51a4b1f"
+        },
+        {
+          "case": "destructor",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 146,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 14,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 145,
+          "traceHash": "f9fac815f1c65160f911ae5fc98173ef4347dcb391811d4090895f9be9722ef1"
+        },
+        {
+          "case": "ulysees",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "1bb12f298a5badbf32c82f4a1aff12b50f2054bbeb69498c06f69df15de8adf8"
+        },
+        {
+          "case": "ulysees",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 207,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 206,
+          "traceHash": "ca5bc49525a0ca45c0b5a367a93f4b1ea2764d052f1981b96f20cba16b96990f"
+        },
+        {
+          "case": "ulysees",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "773a03f6e3d3e73d593dfffddd912604be913e21dad8261c7848bc14e49a049b"
+        },
+        {
+          "case": "ulysees",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "a05e0c0862ca936cbd1d002c71ec2ff8fb54b09f2ce814a41a356af51ee92e08"
+        },
+        {
+          "case": "ulysees",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 163,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 162,
+          "traceHash": "e1e2f3767016fd4ac5173a86c85b65d1b8c630930505121b5c2f63fb9605c6bf"
+        },
+        {
+          "case": "ulysees",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "415910cebcb5fa34a4493a7055a067c500542f9f0ea2c96ebb1bf1c54cbb6165"
+        },
+        {
+          "case": "ulysees",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "e69728079294f093c895cd389fabd830c685d4f3c08eb7a05159a3d45f07a00f"
+        },
+        {
+          "case": "ulysees",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "d3fe7a1f161654f9b1255a2e1a1770aa0cfa6e97f6ae223dc1062008c793ecd1"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 37,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "ae7e0f59402fa20f8dc980d66b466bd033959902cb238bc45e25f2d10f72ad13"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 37,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "8eb62c213bef732ca41d730332ae50ab3a17e5fa5615d0a677d193dcdf789e81"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 167,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 166,
+          "traceHash": "cb2a871686d97012e1746f4ba7cf15a3ca787241162a273bb736822b6cb0cad8"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 37,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "127c6b1d35a65c6b970861074757fa44ad743c617a4cd06fb946f49a1ca2181c"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 154,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 30,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 153,
+          "traceHash": "760fe781a17390aaba871a7cca6f1238b1d11fab8953d91a4a9588a0198d53cd"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 36,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "c2c6a5b14bd933b717637630cf9c66a82e036c47a58617e61d8ecb078f0e4287"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "884a3680e384a1503e467480de8ac2cda3e7ed890aa63c7cc0440628ea75e4d1"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 36,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "040fc5a430009af06d367c7b603294eb24e88c50272fc41296590e46080d962e"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "c09f6f865dbc38a92e987568c0d2f2949c7a093cec657224c705a7c417d21eb8"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 36,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "d8d328b5babca6be22dd499f7c9c11451a960cdafdd63b2e1e21cac479b54a2c"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 36,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "f254e0d63deb426cb2cd0525c82342173f1be28618924119ef7517c70d643099"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "b43841f0aa5ab866aab23cbcc28286e6acde5cfaeb298380ab180136e36551f8"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 167,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 166,
+          "traceHash": "e91a6adadf1d247f655484f08ecf3af2a6659d28643ef203ac4e63e29a75e212"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 156,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 2
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 155,
+          "traceHash": "a518116272f01c92556efcd479323dc4db47a9aa1d90d9540a0fed74b022af29"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 218,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 33,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 217,
+          "traceHash": "7bbaf44a1396939c5ab791264434b20c7413cdb2f7867b3eccca9858fc5e9084"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 158,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 30,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 157,
+          "traceHash": "b76f65ac0f03904e1195eb3426d84408328107136f9531b6d55147a37652a5bd"
+        },
+        {
+          "case": "psycho",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "af1f8d6861bd229b13aab05ffe6c212345a6efa943b814d33e4d7fb942ead1f4"
+        },
+        {
+          "case": "psycho",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cd00a8b0ac8aac92cbc5f98e3e9f5b56ceca51f05dc6ac645ab626aab572c74d"
+        },
+        {
+          "case": "psycho",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "e2d530ad0b489de4b63bf6a7fc5d041e4f2bba94ed47aeaed0e7218cdc9a79c9"
+        },
+        {
+          "case": "psycho",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 534,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 533,
+          "traceHash": "328c2c82530930b512387247a20d91f857fbdb49bfd6ad56a778635855b94b8a"
+        },
+        {
+          "case": "psycho",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 508,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 507,
+          "traceHash": "8726fbc7402593bcb6f57e5783643f819d7c6e06727c1af8725252e2e3769fe1"
+        },
+        {
+          "case": "psycho",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 517,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 516,
+          "traceHash": "42cc8c02909fe5b3965e6e7ae4c86f6dd1b4db35c429d9cdebbf68aef0cf29d9"
+        },
+        {
+          "case": "psycho",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 582,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 581,
+          "traceHash": "80141630afc2b027e7c3caeb92f08bf098b31fbc1296286432559d8f76694fad"
+        },
+        {
+          "case": "psycho",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "d16bd05a4a6f219053b0befbabf8d0e2f542e0cf52a3f3849264b2e64446e63b"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "074b1d2623e9ea0153b6a46db7b1bd96b978f8c4b7ecb08e0e90b864ab0527c0"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cb299935e754c09d90d0f9e2254572fd8eb99ff9e2db5ae1cb40e04132256149"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 539,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 538,
+          "traceHash": "457f6741e6b868ecb581dee4fe9370f7ed8a918db5129c9492b68277cd009207"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 536,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 535,
+          "traceHash": "b1ffcdefef45b26b447777a6eb4a24373b4c965365637bfd3fec030c3354c668"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 533,
+          "initial": 7,
+          "survivors": 4,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 532,
+          "traceHash": "30c6cec62abf878eb1bed51db6d785098824d2a0694611bf7c3e83cc4392702f"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 566,
+          "initial": 7,
+          "survivors": 3,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 565,
+          "traceHash": "5404ce083e689f330753c494621e0ca9f45a0a82d452c4b4913b91399414c754"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 553,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 552,
+          "traceHash": "5e12e0c6dbcc29c0b6bb00c7046ee102ca154e053e5202e50928f9e2590aa81c"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 588,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 587,
+          "traceHash": "b8c066c6de48da22b7231e7aea385ed6cec9e70013d9ce803a026dd967edce03"
+        },
+        {
+          "case": "gus",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "551b1dabe4187cf55ba337e172afac0d557f48d895e2c0cf5c542e1e794c9878"
+        },
+        {
+          "case": "gus",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "4a52e7190b37801fb98bb9286ab2676458bb85f44f9a5ebdd85387bbdf435768"
+        },
+        {
+          "case": "gus",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "831315dc4e164cee8518e3ca9bcc809beb030addf5e51626b4bbb328138ac9db"
+        },
+        {
+          "case": "gus",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "4eb53ad0c08cfc591a57067e3d0e21410180cbb3aa359a9c4d5ece93628bc409"
+        },
+        {
+          "case": "gus",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "0ebd08728524be723ae0be1fe8a3fb8ae46684e947e87e6c0e3f512878c2489d"
+        },
+        {
+          "case": "gus",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "b3e83bf95268c7f9edaf6790d9fe0f30337c0e9c5aaa258a36ec95e0031b7eea"
+        },
+        {
+          "case": "gus",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "1af5d310a0aa861b98c8ef2073ed43e35149d3f6be957cacbac020dba9f75e46"
+        },
+        {
+          "case": "gus",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "128ff5d95253fafaf9e1d2b9df634cf16b7d794cfbbcf1670b0693609547cfaa"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 37,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "5a8876e5ae0daaadad88b3f17dd03c88f6b08e802ab88b871f21dcf995549dd3"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 37,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "6db735f1cd37398330bb60e63e73766123eea9fb0077ffa8367f8ecf8d7b33fc"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 167,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 166,
+          "traceHash": "25bf05f7b37452d8ed455697b88158cbdf4926acc8f43eaa6c237a0e8b5c31d7"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 37,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "523c9c1c2b591c8573b2297381953a90099a9f3235bce8baf225b719bf6b5b1e"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 154,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 30,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 153,
+          "traceHash": "171e684e85a1bb3693e060203fd39b515daaae55808f5da8837e1ef1e2be170f"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 36,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "8729013525eff728b3857d11967ad5a40f919aecbcd3007e6d4baf781eb81790"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "97da8ad8175576b59f5dcb7142e5218a330eb13b6252a6e327281f11d5e32f21"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 36,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "91dee76b2b4afaa0164cf6f3f94750b59012c58362d440d7334f8a00d81ede15"
+        }
+      ],
+      "revision": "destructor-only"
+    },
+    {
+      "summary": [
+        {
+          "case": "destructor",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 141,
+          "checkpointCount": 24,
+          "continuationTicks": 1120
+        },
+        {
+          "case": "ulysees",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 190.75,
+          "checkpointCount": 29,
+          "continuationTicks": 1518
+        },
+        {
+          "case": "ground-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 197.38,
+          "checkpointCount": 30,
+          "continuationTicks": 1571
+        },
+        {
+          "case": "ground-whale",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 54,
+          "meanClearTicks": 194.25,
+          "checkpointCount": 29,
+          "continuationTicks": 1546
+        },
+        {
+          "case": "psycho",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 45,
+          "meanClearTicks": 568.63,
+          "checkpointCount": 79,
+          "continuationTicks": 4541
+        },
+        {
+          "case": "psycho-dual",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 42,
+          "meanClearTicks": 564.88,
+          "checkpointCount": 78,
+          "continuationTicks": 4511
+        },
+        {
+          "case": "gus",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 53,
+          "meanClearTicks": 152.5,
+          "checkpointCount": 24,
+          "continuationTicks": 1212
+        },
+        {
+          "case": "ground-challenge",
+          "trials": 8,
+          "cleared": 8,
+          "gameover": 0,
+          "timeout": 0,
+          "terminal": 0,
+          "totalSurvivors": 56,
+          "meanClearTicks": 197.38,
+          "checkpointCount": 30,
+          "continuationTicks": 1571
+        }
+      ],
+      "results": [
+        {
+          "case": "destructor",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "7a2d6ca0fa4d625aef6fd59ce1aeeae007ae207c9933ab8c836a40c28c354410"
+        },
+        {
+          "case": "destructor",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "78a909be7842c8c4271d38ed161cb769170428e33066de09387030f135c589d8"
+        },
+        {
+          "case": "destructor",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "f5c7f377cc6e94a26953277045e17c3d505c8a1421188a02ffa052b442e8db8e"
+        },
+        {
+          "case": "destructor",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "67d86981d41311cd2e7e2edbe7e2729bd7d08e51bfc0df933c013175436f5850"
+        },
+        {
+          "case": "destructor",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "52ccbd5998596286719082dda2a7720d815d9c850bd55d3ec8c57eaf9507489d"
+        },
+        {
+          "case": "destructor",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "c152f9d13d40e58eef349099a06e4c5f6974e406812ad8d7b466650bdd45823a"
+        },
+        {
+          "case": "destructor",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "a635cc3a3b8a906c32d562102c472c2d10a6c46dee30d8db0a03d761ae791dba"
+        },
+        {
+          "case": "destructor",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 141,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 15,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 140,
+          "traceHash": "c35982899fee1f343c9ba77727d58f99a980af0ebfa40fa60d3a7e9e6da55b83"
+        },
+        {
+          "case": "ulysees",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "1bb12f298a5badbf32c82f4a1aff12b50f2054bbeb69498c06f69df15de8adf8"
+        },
+        {
+          "case": "ulysees",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 207,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 19,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 206,
+          "traceHash": "ca5bc49525a0ca45c0b5a367a93f4b1ea2764d052f1981b96f20cba16b96990f"
+        },
+        {
+          "case": "ulysees",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "773a03f6e3d3e73d593dfffddd912604be913e21dad8261c7848bc14e49a049b"
+        },
+        {
+          "case": "ulysees",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "a05e0c0862ca936cbd1d002c71ec2ff8fb54b09f2ce814a41a356af51ee92e08"
+        },
+        {
+          "case": "ulysees",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 163,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 162,
+          "traceHash": "e1e2f3767016fd4ac5173a86c85b65d1b8c630930505121b5c2f63fb9605c6bf"
+        },
+        {
+          "case": "ulysees",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "415910cebcb5fa34a4493a7055a067c500542f9f0ea2c96ebb1bf1c54cbb6165"
+        },
+        {
+          "case": "ulysees",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 2,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 16,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "e69728079294f093c895cd389fabd830c685d4f3c08eb7a05159a3d45f07a00f"
+        },
+        {
+          "case": "ulysees",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "d3fe7a1f161654f9b1255a2e1a1770aa0cfa6e97f6ae223dc1062008c793ecd1"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "5d16b056ff493651112719974b247abbffba23fd10ac3f82cb44f9024bed5781"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "3adcad1a49619521cc4adbca61513bab3394969447d98e4af64e6e04669cd7cd"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "e3acfafdc57ec65703ad5831c4fe39fa108ed4da49ccbd7a433ab706de3051a2"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "b34d0041fc653d36f19deb4bfeb35975b1a5026e1e46f3b2e5af5907f96609ee"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "0be34dda493fb0b4d0af958248f30f9c470017c8a9a1892d745734c70064a7f1"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "81192996c209e22843e3c6bacf1708d1b76c1e53677b928b47f28917de3615a8"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 158,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 157,
+          "traceHash": "d467243d03398188ca21ead7b883aabc8e02ba2daa3e179faf6ec31056529ad6"
+        },
+        {
+          "case": "ground-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "f9260f92fa5be6c6ac22f3d9bca4c61a0793769820c4dfbfe5c996a266c3a21e"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 238,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 33,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 237,
+          "traceHash": "6fe55fa61d0812c4f7850f934d4ba6e3cde1d9ad18930cc72524c7824f9310bb"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 160,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 159,
+          "traceHash": "c062a3aa6d84a1235bc0334a23060d82a073d7e27c1a98fcd8181ff20f404529"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "2f546ca8eb975794f0f5f4d25888b06883c4223e0585ec061b0cf63c1738232d"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 35,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "8b9c95a63018c675c43da6f56328be9a6157c9d6e8be87a2191b05be0f8db38a"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 157,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 23,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 2
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 156,
+          "traceHash": "ce035a00e1a474346c8be1f594d0848dc7722ef6a50e537af6243c621affecae"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "dcd87c26468027895a8c2829aa84e70cef4777350159029e57028c33bd9b5e65"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 2
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "2a2f784933e5698b55f629410abfb6b0941c4b6030ef4f8d49907402f3d8a3b2"
+        },
+        {
+          "case": "ground-whale",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "a5290772ab0e5ffe1c4b1681cd2adefa07bd1b9edb4599e356c24986e73864a0"
+        },
+        {
+          "case": "psycho",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "af1f8d6861bd229b13aab05ffe6c212345a6efa943b814d33e4d7fb942ead1f4"
+        },
+        {
+          "case": "psycho",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cd00a8b0ac8aac92cbc5f98e3e9f5b56ceca51f05dc6ac645ab626aab572c74d"
+        },
+        {
+          "case": "psycho",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "e2d530ad0b489de4b63bf6a7fc5d041e4f2bba94ed47aeaed0e7218cdc9a79c9"
+        },
+        {
+          "case": "psycho",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 534,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 533,
+          "traceHash": "328c2c82530930b512387247a20d91f857fbdb49bfd6ad56a778635855b94b8a"
+        },
+        {
+          "case": "psycho",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 508,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 507,
+          "traceHash": "8726fbc7402593bcb6f57e5783643f819d7c6e06727c1af8725252e2e3769fe1"
+        },
+        {
+          "case": "psycho",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 517,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 516,
+          "traceHash": "42cc8c02909fe5b3965e6e7ae4c86f6dd1b4db35c429d9cdebbf68aef0cf29d9"
+        },
+        {
+          "case": "psycho",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 582,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 581,
+          "traceHash": "80141630afc2b027e7c3caeb92f08bf098b31fbc1296286432559d8f76694fad"
+        },
+        {
+          "case": "psycho",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 22,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "d16bd05a4a6f219053b0befbabf8d0e2f542e0cf52a3f3849264b2e64446e63b"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 606,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 11,
+          "continuationTicks": 605,
+          "traceHash": "074b1d2623e9ea0153b6a46db7b1bd96b978f8c4b7ecb08e0e90b864ab0527c0"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 598,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 597,
+          "traceHash": "cb299935e754c09d90d0f9e2254572fd8eb99ff9e2db5ae1cb40e04132256149"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 539,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 538,
+          "traceHash": "457f6741e6b868ecb581dee4fe9370f7ed8a918db5129c9492b68277cd009207"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 536,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 29,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 535,
+          "traceHash": "b1ffcdefef45b26b447777a6eb4a24373b4c965365637bfd3fec030c3354c668"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 533,
+          "initial": 7,
+          "survivors": 4,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 9,
+          "continuationTicks": 532,
+          "traceHash": "30c6cec62abf878eb1bed51db6d785098824d2a0694611bf7c3e83cc4392702f"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 566,
+          "initial": 7,
+          "survivors": 3,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 565,
+          "traceHash": "5404ce083e689f330753c494621e0ca9f45a0a82d452c4b4913b91399414c754"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 553,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 31,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 552,
+          "traceHash": "5e12e0c6dbcc29c0b6bb00c7046ee102ca154e053e5202e50928f9e2590aa81c"
+        },
+        {
+          "case": "psycho-dual",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 588,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 32,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 10,
+          "continuationTicks": 587,
+          "traceHash": "b8c066c6de48da22b7231e7aea385ed6cec9e70013d9ce803a026dd967edce03"
+        },
+        {
+          "case": "gus",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "551b1dabe4187cf55ba337e172afac0d557f48d895e2c0cf5c542e1e794c9878"
+        },
+        {
+          "case": "gus",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "4a52e7190b37801fb98bb9286ab2676458bb85f44f9a5ebdd85387bbdf435768"
+        },
+        {
+          "case": "gus",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "831315dc4e164cee8518e3ca9bcc809beb030addf5e51626b4bbb328138ac9db"
+        },
+        {
+          "case": "gus",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "4eb53ad0c08cfc591a57067e3d0e21410180cbb3aa359a9c4d5ece93628bc409"
+        },
+        {
+          "case": "gus",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 147,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 146,
+          "traceHash": "0ebd08728524be723ae0be1fe8a3fb8ae46684e947e87e6c0e3f512878c2489d"
+        },
+        {
+          "case": "gus",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 5,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "b3e83bf95268c7f9edaf6790d9fe0f30337c0e9c5aaa258a36ec95e0031b7eea"
+        },
+        {
+          "case": "gus",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 159,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 17,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 158,
+          "traceHash": "1af5d310a0aa861b98c8ef2073ed43e35149d3f6be957cacbac020dba9f75e46"
+        },
+        {
+          "case": "gus",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 151,
+          "initial": 7,
+          "survivors": 6,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 0,
+            "aliens": 1
+          },
+          "stats": {
+            "shots": 0,
+            "food": 15,
+            "reflections": 0,
+            "interceptions": 0
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 150,
+          "traceHash": "128ff5d95253fafaf9e1d2b9df634cf16b7d794cfbbcf1670b0693609547cfaa"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 1,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 27,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "30c5ecebd42e76108a53f69306d44be13ce19e8eca2603a1400a955b0aaa5275"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 17,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "1a1f95930f2bc6739e6d3d013f03ea8d135b83d464e21d4a429c736cd7b98059"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 101,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "103946ae62d4e92f5391ec20f6193d460f939c3f0c01bb57562dd1409da6bfb4"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 2026,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "d41232491d442743d15d7a78844acbfc37a5cb762dd2aaa5f8bde9de3260804a"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 65537,
+          "outcome": "clear",
+          "ticks": 155,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 154,
+          "traceHash": "34f004defe41cd95ff434207dd69e169546e0a9fea05fd2c525ea5bae6b6cd7c"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 90125,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 26,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "af1b335da56868564bd0454ff2b65e6ce5b228ae33cc45495ebe29163710fc92"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 314159,
+          "outcome": "clear",
+          "ticks": 158,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 21,
+            "food": 0,
+            "reflections": 2,
+            "interceptions": 3
+          },
+          "checkpointCount": 3,
+          "continuationTicks": 157,
+          "traceHash": "7b1753975d1aff7435c0730a898370cc13c9c72a6c3e1e35a45207aa476c43a0"
+        },
+        {
+          "case": "ground-challenge",
+          "seed": 4294967295,
+          "outcome": "clear",
+          "ticks": 211,
+          "initial": 7,
+          "survivors": 7,
+          "remainingAliens": 0,
+          "remainingMissiles": 0,
+          "peak": {
+            "missiles": 3,
+            "aliens": 2
+          },
+          "stats": {
+            "shots": 25,
+            "food": 0,
+            "reflections": 0,
+            "interceptions": 3
+          },
+          "checkpointCount": 4,
+          "continuationTicks": 210,
+          "traceHash": "02d320a777c85c2125b44041e9254864849258fdbcade1572fc02bb282bbe726"
+        }
+      ],
+      "revision": "v0.25.20"
+    }
+  ],
+  "baselineCommit": "0e0f118afac41c1a6f721d576d2b9364f067551c",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078",
+  "provenance": {
+    "full-ground-experiment": {
+      "base": "84587a66cc52b4e281289e8ef11971c02fec9a21",
+      "patch": "WinFish-Web-v0.25.19-ground-motion-candidate.patch",
+      "sha256": "bc51432c3b07217ec69858f053427c8ed7330c9ddf91a17c81484f6d5f248f05"
+    },
+    "destructor-only": {
+      "base": "0e0f118afac41c1a6f721d576d2b9364f067551c",
+      "patch": "WinFish-Web-v0.25.20-destructor-motion-candidate.patch",
+      "sha256": "bc5f7231e0a14ff9e254f4362f709bbe10d39a531e238d0cf9bb5f4f489b201a"
+    },
+    "release": {
+      "gameplay": "v0.25.19 plus Virtual Tank Gash contact handling"
+    }
+  }
+}

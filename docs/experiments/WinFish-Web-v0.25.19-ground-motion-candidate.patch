@@ -1,0 +1,499 @@
+diff --git a/src/gameplay/AlienMotion.ts b/src/gameplay/AlienMotion.ts
+index fc68728..88cc9ed 100644
+--- a/src/gameplay/AlienMotion.ts
++++ b/src/gameplay/AlienMotion.ts
+@@ -63,14 +63,15 @@ export function applyAlienGravity(a:MovingAlien,m:AlienMotion){
+   a.vy=0;
+  }else a.vy+=m.speed*.4;
+ }
++export function advanceUlyseesStep(a:{vx:number},frame:number,special:number){
++ if(!special){
++  const phase=frame%5;
++  if(phase===1||phase===2){if(a.vx<0)a.vx-=.55;else if(a.vx>0)a.vx+=.55;}
++  else if(phase===0||phase===4){if(a.vx<-.9)a.vx+=.8;else if(a.vx>.9)a.vx-=.8;}
++ }else a.vx=clamp(a.vx,-.1,.1);
++}
+ export function integrateAlien(a:MovingAlien,m:AlienMotion,spawnPush=a.age>=7&&a.age<=15?(a.vx<0?-3:3):0){
+- if(a.kind==='ulysees'){
+-  if(!a.launchFlash){
+-   const phase=m.frame%5;
+-   if(phase===1||phase===2){if(a.vx<0)a.vx-=.55;else if(a.vx>0)a.vx+=.55;}
+-   else if(phase===0||phase===4){if(a.vx<-.9)a.vx+=.8;else if(a.vx>.9)a.vx-=.8;}
+-  }else a.vx=clamp(a.vx,-.1,.1);
+- }
++ if(a.kind==='ulysees')advanceUlyseesStep(a,m.frame,a.launchFlash??0);
+  a.vx=clamp(a.vx,-12,12);a.vy=clamp(a.vy,-12,12);
+  integrateSwimmerPosition(a,a.vx,a.vy,m.speed,spawnPush);
+ }
+diff --git a/src/gameplay/AlienTargets.ts b/src/gameplay/AlienTargets.ts
+index 5b6c23f..f2701c5 100644
+--- a/src/gameplay/AlienTargets.ts
++++ b/src/gameplay/AlienTargets.ts
+@@ -24,3 +24,21 @@ export function gusFoodContact(a:{x:number;y:number;worldX?:number;worldY?:numbe
+  const x=(a.worldX??a.x)+80-Math.trunc(p.x),y=(a.worldY??a.y)+80-Math.trunc(p.y);
+  return x> -25&&x<65&&y> -25&&y<65;
+ }
++
++export function groundLaunchTargets<T>(origin:{x:number;y:number},items:readonly T[],point:(f:T)=>AlienTargetPoint,limit:number){
++ return items.map(f=>({f,dist:targetDistance(origin,point(f))})).filter(p=>p.dist>0)
++  .sort((a,b)=>b.dist-a.dist).slice(0,limit).map(p=>p.f);
++}
++export function groundLaunchOffset(energy:boolean,right:boolean,i:number){
++ return {x:energy?(right?70+i*8:10-i*8):(right?90+i*15:-10-i*15),
++  y:energy?-24+i*8:-35+i*5};
++}
++export interface GroundLaunchState{timer:number;reload:number;special:number;}
++/** Evaluate before Move/animation. An empty eligible target list still
++ * resets an expired reload, but Ulysees cancels an empty preparation. */
++export function advanceGroundLaunch(s:GroundLaunchState,energy:boolean,hasFish:boolean,turn:number,count:number,rand:(n:number)=>number){
++ if(!hasFish)return false;
++ if(++s.timer>s.reload){s.timer=0;s.reload=150+rand(50);if(count&&!energy)s.special=10;return count>0;}
++ if(energy&&s.timer===s.reload-15){if(turn)s.timer-=2;else if(!count)s.timer=0;else s.special=40;}
++ return false;
++}
+diff --git a/src/gameplay/Destructor.ts b/src/gameplay/Destructor.ts
+index ab3448a..d3c164e 100644
+--- a/src/gameplay/Destructor.ts
++++ b/src/gameplay/Destructor.ts
+@@ -1,4 +1,5 @@
+-import {applyAlienHitImpulse,alienLaserDamage,type OrdinaryAlienKind} from './AlienMotion.js';
++import {groundLaunchTargets,groundLaunchOffset,advanceGroundLaunch} from './AlienTargets.js';
++import {applyAlienHitImpulse,alienLaserDamage,advanceAlienWander,advanceUlyseesStep,integrateSwimmerPosition,type AlienWanderState,type OrdinaryAlienKind} from './AlienMotion.js';
+ import {missileSteer,missileFrame} from './CombatGeometry.js';
+ // SPDX-License-Identifier: AGPL-3.0-only
+ import {Bilaterus} from './Bilaterus.js';
+@@ -31,29 +32,45 @@ export class HomingMissile{
+ // attacks with missiles, never kills by the ordinary Sylv contact rule.
+ export class Destructor extends Sylv{
+   protected override get motionKind():OrdinaryAlienKind{return 'destructor';}
+-  protected override get poseSpecial(){return Math.max(0,this.launchFlash-1);}
+-  protected override get resetPoseSwim(){return this.launchFlash===1;}
++  protected override get poseSpecial(){return this.launchFlash;}
+   launchTimer=0;reload=75;launchFlash=0;
+-  constructor(x:number,dir:number){super(x,280,dir,false,true);this.health=150;}
++  idleMotion?:AlienWanderState;
++  constructor(x:number,dir:number,rand?:(n:number)=>number){
++    super(x,280,dir,false,true);this.health=150;
++    this.idleMotion={state:rand?rand(10):5,change:20,targetVX:0,targetVY:0};
++  }
+   override shot(x:number,y:number,weaponLevel=2):boolean{
+-    if(this.hitFlash||x<=this.x||x>=this.x+160||y<=this.y||y>=this.y+160)return false;
++    const ax=this.worldX??this.x,ay=this.worldY??this.y;
++    if(this.hitFlash||x<=ax||x>=ax+160||y<=ay||y>=ay+160)return false;
+     this.health-=alienLaserDamage('destructor',weaponLevel);this.hitFlash=10;
+-    applyAlienHitImpulse(this,'ground',this.speedMod,x-this.x,y-this.y,!!this.launchFlash);
++    applyAlienHitImpulse(this,'ground',this.speedMod,x-ax,y-ay,!!this.launchFlash);
+     return true;
+   }
+-  tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void):void{
+-    this.vy=0;
+-    if(this.x<10)this.vx=Math.abs(this.vx)||1;
+-    if(this.x>480)this.vx=-Math.abs(this.vx)||-1;
+-    super.tick([]);this.y=280;this.vy=0;
+-    if(this.launchFlash)this.launchFlash--;
+-    if(this.spawn||!fish.some(f=>!f.dead))return;
+-    if(++this.launchTimer<=this.reload)return;
+-    const targeted=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
+-    const d=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
+-    const targets=fish.filter(f=>!f.dead&&!targeted.has(f)).sort((a,b)=>d(b)-d(a)).slice(0,3);
+-    targets.forEach((f,i)=>launch(new HomingMissile(this.x+(this.vx>=0?90+i*15:-10-i*15),this.y-35+i*5,f)));
+-    this.launchTimer=0;this.reload=150+rand(50);if(targets.length)this.launchFlash=10;
++  tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void,hasFish=fish.some(f=>!f.dead)):void{
++    this.age++;
++    const push=this.spawn>0&&this.spawn<=10?(this.vx>=0?3:-3):0;
++    if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
++    const energy=this.motionKind==='ulysees',origin={x:Math.trunc(this.x),y:Math.trunc(this.y)};
++    const idle=this.idleMotion??={state:5,change:20,targetVX:0,targetVY:0};
++    advanceAlienWander(this,this.motionKind,idle,rand,this.launchFlash);
++    if(energy)advanceUlyseesStep(this,this.frame,this.launchFlash);
++    this.vx=clamp(this.vx,-12,12);this.vy=0;this.worldY=280;
++    integrateSwimmerPosition(this,this.vx,0,this.speedMod,push);
++    if(this.hitFlash)this.hitFlash--;
++    const used=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
++    const targets=groundLaunchTargets(origin,fish.filter(f=>!f.dead&&!used.has(f)),f=>f,energy?2:3);
++    const s={timer:this.launchTimer,reload:this.reload,special:this.launchFlash};
++    if(advanceGroundLaunch(s,energy,hasFish,this.turn,targets.length,rand)){
++      targets.forEach((f,i)=>{
++        const o=groundLaunchOffset(energy,this.vx>=0,i);
++        launch(energy?new EnergyBall(origin.x+o.x,origin.y+o.y,f):new HomingMissile(origin.x+o.x,origin.y+o.y,f));
++      });
++    }
++    this.launchTimer=s.timer;this.reload=s.reload;this.launchFlash=s.special;
++    if(this.launchFlash&&!--this.launchFlash)this.swim=0;
++    // Old Ulysees saves have a native-width 20-tick turn but no swim.
++    if(energy&&this.swim===undefined)this.swim=this.age%80;
++    this.advancePose();
+   }
+ }
+ 
+@@ -84,40 +101,5 @@ export class EnergyBall extends HomingMissile{
+ // Alien.cpp:108–117,270–294,353–400,539–567.
+ export class Ulysees extends Destructor{
+   protected override get motionKind():OrdinaryAlienKind{return 'ulysees';}
+-  constructor(x:number,dir:number){super(x,dir);this.health=220;this.speedMod=3.5;}
+-  override tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void):void{
+-    this.age++;if(this.hitFlash)this.hitFlash--;
+-    if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
+-    if(this.launchFlash>0){this.launchFlash--;this.vx=Math.max(-.1,Math.min(.1,this.vx));}
+-    else{
+-      if(this.x<=10)this.vx=Math.abs(this.vx)||1;
+-      else if(this.x>=480)this.vx=-Math.abs(this.vx)||-1;
+-      const phase=this.frame%5;
+-      if(phase===1||phase===2)this.vx+=(this.vx<0?-.55:.55);
+-      else if(phase===0||phase===4){
+-        if(this.vx<-.9)this.vx+=.8;else if(this.vx>.9)this.vx-=.8;
+-      }
+-      if(Math.abs(this.vx)<.2)this.vx=(this.prev<0?-1:1);
+-    }
+-    this.x=clamp(this.x+this.vx/this.speedMod,-10,490);this.y=280;this.vy=0;
+-    if(this.prev<0&&this.vx>0)this.turn=-20;else if(this.prev>0&&this.vx<0)this.turn=20;
+-    if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
+-    if(this.vx!==0)this.prev=this.vx;
+-    const targeted=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
+-    const d=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
+-    const targets=fish.filter(f=>!f.dead&&!targeted.has(f)).sort((a,b)=>d(b)-d(a)).slice(0,2);
+-    if(!this.spawn&&fish.some(f=>!f.dead)){
+-      this.launchTimer++;
+-      if(this.launchTimer===this.reload-15){
+-        if(this.turn)this.launchTimer-=2;
+-        else if(!targets.length)this.launchTimer=0;
+-        else this.launchFlash=40;
+-      }else if(this.launchTimer>this.reload){
+-        targets.forEach((f,i)=>launch(new EnergyBall(this.x+(this.vx>=0?70+i*8:10-i*8),this.y-24+i*8,f)));
+-        this.launchTimer=0;this.reload=150+rand(50);
+-      }
+-    }
+-    this.frame=this.launchFlash>20?9-Math.floor((this.launchFlash-20)/2):this.launchFlash>0?Math.floor((this.launchFlash-1)/2):this.turn?9-Math.floor(Math.abs(this.turn)/2):Math.floor(this.age/8)%10;
+-    this.frame=clamp(this.frame,0,9);
+-  }
++  constructor(x:number,dir:number,rand?:(n:number)=>number){super(x,dir,rand);this.health=220;this.speedMod=3.5;this.frame=1;}
+ }
+diff --git a/src/gameplay/RunSnapshot.ts b/src/gameplay/RunSnapshot.ts
+index 1734cb9..1a2fb80 100644
+--- a/src/gameplay/RunSnapshot.ts
++++ b/src/gameplay/RunSnapshot.ts
+@@ -47,8 +47,8 @@ const specs:Record<string,Fields>={
+  Sylv:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num),worldX:optional(num),worldY:optional(num)},
+  Gus:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,swim:optional(num),worldX:optional(num),worldY:optional(num)},
+  Psychosquid:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,healing:bool,hasHealed:bool,switchTicks:num,transition:num,swim:optional(num),worldX:optional(num),worldY:optional(num),idleMotion:optional(record({state:num,change:num,targetVX:num,targetVY:num}))},
+- Destructor:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num,swim:optional(num)},
+- Ulysees:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num},
++ Destructor:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num,swim:optional(num),worldX:optional(num),worldY:optional(num),idleMotion:optional(record({state:num,change:num,targetVX:num,targetVY:num}))},
++ Ulysees:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,launchTimer:num,reload:num,launchFlash:num,swim:optional(num),worldX:optional(num),worldY:optional(num),idleMotion:optional(record({state:num,change:num,targetVX:num,targetVY:num}))},
+  Bilaterus:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,active:head,passive:nullable(head),bones:list(point,6),switchTicks:num,firstHeadDefeated:bool},
+  Cyrax:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num,maxHealth:num,reinforcementTicks:num,miniTicks:num,movementTicks:num,movementState:num,targetVX:num,targetVY:num},
+  MiniSylv:{x:num,y:num,strong:bool,balrog:bool,health:num,speedMod:num,vx:num,vy:num,age:num,hitFlash:num,spawn:num,turn:num,prev:num,frame:num},
+@@ -164,7 +164,7 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
+   
+   const state=fields(node.state,specs[node.tag],decodeRef,true);
+   if(node.tag==='BonusShell'&&(!integer(state.kind,0,4)||!integer(state.combo,1,25)||!integer(state.fade,0,5)||!integer(state.flight,0,15)||!integer(state.duration,5,15)))return fail('bonus shell');
+-  if(['Sylv','Gus','Psychosquid'].includes(node.tag)&&((state.worldX===undefined)!==(state.worldY===undefined)||
++  if(['Sylv','Gus','Psychosquid','Destructor','Ulysees'].includes(node.tag)&&((state.worldX===undefined)!==(state.worldY===undefined)||
+      state.worldX!==undefined&&(Math.abs(state.worldX-state.x)>16||Math.abs(state.worldY-state.y)>16||
+        state.worldX< -30||state.worldX>510||state.worldY<65||state.worldY>310)))return fail('alien world position');
+   if(node.tag==='Psychosquid'){
+@@ -175,8 +175,15 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
+        Math.abs(m.targetVX)>1.5||Math.abs(m.targetVY)>1.5)||
+       state.worldX!==undefined&&(!Number.isInteger(state.x)||!Number.isInteger(state.y)))return fail('Psychosquid form');
+   }
+-  if(['Sylv','Gus','Psychosquid','Destructor'].includes(node.tag)&&state.swim!==undefined&&
+-     (!integer(state.swim,0,node.tag==='Sylv'||node.tag==='Gus'?50:19)||!integer(state.turn,-10,10)))return fail('alien pose');
++  if(['Destructor','Ulysees'].includes(node.tag)){
++   const m=state.idleMotion;
++   if(m!==undefined&&(!integer(m.state,0,9)||!integer(m.change,0,20)||Math.abs(m.targetVX)>1||m.targetVY!==0)||
++      state.worldX!==undefined&&(!Number.isInteger(state.x)||state.y!==280||state.worldY!==280)||
++      !integer(state.launchTimer,0,199)||!integer(state.reload,75,199)||
++      !integer(state.launchFlash,0,node.tag==='Ulysees'?40:10))return fail('ground motion');
++  }
++  if(['Sylv','Gus','Psychosquid','Destructor','Ulysees'].includes(node.tag)&&state.swim!==undefined&&
++     (!integer(state.swim,0,node.tag==='Ulysees'?79:node.tag==='Sylv'||node.tag==='Gus'?50:19)||!integer(state.turn,node.tag==='Ulysees'?-20:-10,node.tag==='Ulysees'?20:10)))return fail('alien pose');
+   if(node.tag==='Food'&&(!integer(state.type,0,3)||!integer(state.frameDelay,1,100)))return fail('food');
+   if(node.tag==='Bilaterus'&&(state.bones.length!==6||!integer(state.active.kind,0,1)||state.passive&&!integer(state.passive.kind,0,1)))return fail('Bilaterus');
+   if(node.tag==='HomingMissile'||node.tag==='EnergyBall'){if(!integer(state.frame,0,15)||!integer(state.shield,0,15))return fail('missile');}
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index 6f55bb0..781dedc 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -204,7 +204,7 @@ export class Tank1Model{
+     for(let n=0;n<extra;n++)for(const a of group){
+       const x=this.rand(450)+20,y=this.rand(195)+105,dir=this.rand(2)?1:-1;
+       this.aliens.push(a instanceof Bilaterus?new Bilaterus(x,y,dir):
+-        a instanceof Ulysees?new Ulysees(x,dir):a instanceof Destructor?new Destructor(x,dir):
++        a instanceof Ulysees?new Ulysees(x,dir,n=>this.rand(n)):a instanceof Destructor?new Destructor(x,dir,n=>this.rand(n)):
+         a instanceof Gus?new Gus(x,y,dir):a instanceof Psychosquid?new Psychosquid(x,y,dir,r=>this.rand(r)):
+         new Sylv(x,y,dir,a.strong,a.balrog));
+     }
+@@ -375,8 +375,8 @@ export class Tank1Model{
+     const before=this.aliens.length;
+     const x=this.rand(450)+20,y=this.rand(195)+105,dir=()=>this.rand(2)?1:-1;
+     if(type===4)this.aliens.push(new Gus(x,y,dir()));
+-    else if(type===5)this.aliens.push(new Destructor(x,dir()));
+-    else if(type===6)this.aliens.push(new Ulysees(x,dir()));
++    else if(type===5)this.aliens.push(new Destructor(x,dir(),n=>this.rand(n)));
++    else if(type===6)this.aliens.push(new Ulysees(x,dir(),n=>this.rand(n)));
+     else if(type===7)this.aliens.push(new Psychosquid(x,y,dir(),n=>this.rand(n)));
+     else if(type===8)this.aliens.push(new Bilaterus(x,y,dir()));
+     else if(type===9)this.aliens.push(new Sylv(x,y,dir()),new Sylv(this.rand(450)+20,this.rand(195)+105,dir(),false,true));
+@@ -435,7 +435,7 @@ export class Tank1Model{
+         const a=this.boss!;this.miniAliens.push(new MiniSylv(a.x+40,a.y+40,r(2)?1:-1,r));
+       });
+       for(const a of [...this.miniAliens,...this.aliens]){
+-        if(a instanceof Destructor){const n=this.missiles.length;a.tickWithMissiles(this.bossTargets(),this.missiles,r,m=>this.missiles.push(m));if(n!==this.missiles.length)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');continue;}
++        if(a instanceof Destructor){const n=this.missiles.length;a.tickWithMissiles(this.bossTargets(),this.missiles,r,m=>this.missiles.push(m),true);if(n!==this.missiles.length)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');continue;}
+         const victim=a instanceof Gus?a.tickWithFood(this.bossTargets(),this.food,s=>this.sound(s)):
+           a instanceof Psychosquid?a.tick(this.bossTargets(),s=>{this.sound(s);this.messageTicks=0;}):a.tick(this.bossTargets());
+         if(victim){victim.dead=true;this.chomp(victim);this.sound('CHOMP');}
+@@ -1025,12 +1025,12 @@ export class Tank1Model{
+         const dir=()=>this.rand(2)?1:-1;
+         if(this.nextInvader==='mixed'||this.tank===1&&this.level===5&&this.nextDouble)this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir()),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
+         else if(this.nextInvader==='psycho-balrog')this.aliens=[new Psychosquid(this.alienSpawnX,this.alienSpawnY,dir(),n=>this.rand(n)),new Sylv(this.alienSpawnX2,this.alienSpawnY2,dir(),false,true)];
+-        else if(this.nextInvader==='destructor-ulysees')this.aliens=[new Destructor(this.alienSpawnX,dir()),new Ulysees(this.alienSpawnX2,dir())];
++        else if(this.nextInvader==='destructor-ulysees')this.aliens=[new Destructor(this.alienSpawnX,dir(),n=>this.rand(n)),new Ulysees(this.alienSpawnX2,dir(),n=>this.rand(n))];
+         else if(this.nextInvader==='balrog-bilaterus')this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),false,true),new Bilaterus(this.alienSpawnX2,this.alienSpawnY2,dir())];
+         else if(this.nextInvader==='gus')this.aliens=[new Gus(this.alienSpawnX,this.alienSpawnY,dir())];
+-        else if(this.nextInvader==='destructor')this.aliens=[new Destructor(this.alienSpawnX,dir())];
++        else if(this.nextInvader==='destructor')this.aliens=[new Destructor(this.alienSpawnX,dir(),n=>this.rand(n))];
+         else if(this.nextInvader==='bilaterus')this.aliens=[new Bilaterus(this.alienSpawnX,this.alienSpawnY,dir())];
+-        else if(this.nextInvader==='ulysees')this.aliens=[new Ulysees(this.alienSpawnX,dir())];
++        else if(this.nextInvader==='ulysees')this.aliens=[new Ulysees(this.alienSpawnX,dir(),n=>this.rand(n))];
+         else if(this.nextInvader==='psychosquid')this.aliens=[new Psychosquid(this.alienSpawnX,this.alienSpawnY,dir(),n=>this.rand(n))];
+         else this.aliens=[new Sylv(this.alienSpawnX,this.alienSpawnY,dir(),this.nextInvader==='strong-sylv',this.nextInvader==='balrog')];
+         if(this.challenge)this.addChallengeWave();
+@@ -1132,7 +1132,7 @@ export class Tank1Model{
+       const fish=this.alienTargets;
+       if(a instanceof Destructor){
+         const before=this.missiles.length;
+-        a.tickWithMissiles(fish,this.missiles,n=>this.rand(n),m=>this.missiles.push(m));
++        a.tickWithMissiles(fish,this.missiles,n=>this.rand(n),m=>this.missiles.push(m),this.livestock.some(f=>!f.dead));
+         if(this.missiles.length>before)this.sound(a instanceof Ulysees?'UNLEASH':'MISSLE');
+         continue;
+       }
+diff --git a/src/gameplay/VirtualCombat.ts b/src/gameplay/VirtualCombat.ts
+index 005546e..c60b0e5 100644
+--- a/src/gameplay/VirtualCombat.ts
++++ b/src/gameplay/VirtualCombat.ts
+@@ -1,4 +1,4 @@
+-import {selectAlienTarget,gusFoodContact,targetDistance} from './AlienTargets.js';
++import {selectAlienTarget,gusFoodContact,groundLaunchTargets,groundLaunchOffset,advanceGroundLaunch} from './AlienTargets.js';
+ import {advanceStanleyFlight,type StanleyFlight,type StanleyInterceptPose} from './StanleyMotion.js';
+ // SPDX-License-Identifier: AGPL-3.0-only
+ // Virtual Tank combat uses its own serializable, reduced encounter state.
+@@ -265,18 +265,19 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
+   integrateAlien(actor,m,push);if(a.hit)a.hit--;
+  }
+  if(c.alien!==a)return;
+- if(ground&&(d.fish.some(f=>!f.hidden)||d.food.some(isTemporaryPrey))){
+-  const reload=a.reload??75;a.launch++;
+-  if(a.kind==='ulysees'&&a.launch===reload-15){if(a.motion?.turn)a.launch-=2;else if(availableTargets(d).some(f=>targetDistance(launchOrigin,alienFoodPoint(f))>0))a.launchFlash=40;else a.launch=0;}
+-  if(a.launch>reload){
+-   a.launch=0;a.reload=150+Math.floor(h.random()*50);
+-   const targets=availableTargets(d).map(f=>({f,dist:targetDistance(launchOrigin,alienFoodPoint(f))})).filter(p=>p.dist>0).sort((f,q)=>q.dist-f.dist).slice(0,a.kind==='ulysees'?2:3).map(p=>p.f);
++ if(ground){
++  const energy=a.kind==='ulysees',targets=groundLaunchTargets(launchOrigin,availableTargets(d),alienFoodPoint,energy?2:3);
++  const state={timer:a.launch,reload:a.reload??75,special:a.launchFlash??0};
++  const fire=advanceGroundLaunch(state,energy,d.fish.some(f=>!f.hidden)||d.food.some(isTemporaryPrey),a.motion?.turn??0,targets.length,n=>Math.floor(h.random()*n));
++  a.launch=state.timer;a.reload=state.reload;
++  if(state.special)a.launchFlash=state.special;
++  if(fire){
+    for(const [i,prey] of targets.entries()){
+     if(c.projectiles.length>=12)break;
+-    const right=a.vx>=0,energy=a.kind==='ulysees',x=launchOrigin.x+40+(energy?(right?70+i*8:10-i*8):(right?90+i*15:-10-i*15)),y=launchOrigin.y+40+(energy?-24+i*8:-35+i*5);
+-    c.projectiles.push({kind:energy?'energy':'missile',x,y,vx:0,vy:0,age:0,reflected:false,targetId:identifyPrey(d,prey)});
++    const o=groundLaunchOffset(energy,a.vx>=0,i);
++    c.projectiles.push({kind:energy?'energy':'missile',x:launchOrigin.x+40+o.x,y:launchOrigin.y+40+o.y,vx:0,vy:0,age:0,reflected:false,targetId:identifyPrey(d,prey)});
+    }
+-   if(targets.length){h.sound(a.kind==='ulysees'?'UNLEASH':'MISSLE');if(a.kind==='destructor')a.launchFlash=10;}
++   h.sound(energy?'UNLEASH':'MISSLE');
+   }
+  }
+  if(a.kind!=='bilaterus'&&a.motion)advanceAlienAnimation(a as MovingAlien,a.motion);
+diff --git a/src/gameplay/VirtualTank.ts b/src/gameplay/VirtualTank.ts
+index 72d2955..7e4d1f0 100644
+--- a/src/gameplay/VirtualTank.ts
++++ b/src/gameplay/VirtualTank.ts
+@@ -160,7 +160,7 @@ export function validateVirtualTank(value:unknown,p:ClassicProfile):VirtualTankD
+    if(!isLivePrey(f)||!integer(f.preyId,1,64)||preyIds.has(f.preyId))fail();
+    preyIds.add(f.preyId);
+   }
+-  if(f.prey!==undefined&&(!isLivePrey(f)||!f.prey||!number(f.prey.vx,-8,8)||!number(f.prey.vy,-16,16)||!integer(f.prey.hunger,0,1400)||!integer(f.prey.delay,0,40)||!integer(f.prey.entry,0,45)))fail();
++  if(f.prey!==undefined&&(!isLivePrey(f)||!f.prey||!number(f.prey.vx,-8,8)||!number(f.prey.vy,-16,16)||!integer(f.prey.hunger,0,1400)||!integer(f.prey.delay,0,f.diet==='guppy'?150:40)||!integer(f.prey.entry,0,45)))fail();
+   if(f.prey?.motion!==undefined)validateSwimState(f.prey.motion);
+   if(f.prey&&(f.prey.turn!==undefined&&!integer(f.prey.turn,-20,20)||f.prey.eat!==undefined&&!integer(f.prey.eat,0,20)||f.prey.lastRight!==undefined&&typeof f.prey.lastRight!=='boolean'))fail();
+   if(f.fade!==undefined&&(isLivePrey(f)||!integer(f.fade,0,f.diet==='star'?5:15)))fail();
+@@ -343,7 +343,16 @@ export class VirtualTankModel{
+    f.births=1;this.sound('SPLASH');this.save();return;
+   }
+   f.birthInterval=2160;
+-  if(f.size===2&&this.activeFish.some(g=>g.diet==='guppy')&&!d.food.some(g=>g.diet==='guppy'))this.dropFood(f.x+40,f.y+40,'guppy');
++  // Breeder::DropCoin: when GiveBirth cannot create an owned child,
++  // a large breeder can produce one surplus temporary guppy. The
++  // reference protects pellet-fed offspring for 150 ticks, exotic-fed
++  // offspring for 40. This is separate from the purchase-entry timer.
++  const need=this.foodNeeds.find(n=>n.diet==='guppy')!;
++  if(f.size===2&&d.food.length<32&&need.present<=need.required){
++   const x=clamp(f.x+45,50,590),y=clamp(f.y+50,130,410);
++   d.food.push({x,y,diet:'guppy',age:0,prey:{...newPreyMotion(x),delay:f.exoticDiet?40:150}});
++   this.sound('BABY');this.save();
++  }
+  }
+  setBackground(id:number){if(!this.data.backgrounds.includes(id))return false;this.data.background=id;this.save();return true;}
+  sellBackground(){
+diff --git a/tests/native-ground-motion-birth-protection.test.mjs b/tests/native-ground-motion-birth-protection.test.mjs
+new file mode 100644
+index 0000000..5ddc2ef
+--- /dev/null
++++ b/tests/native-ground-motion-birth-protection.test.mjs
+@@ -0,0 +1,140 @@
++// SPDX-License-Identifier: AGPL-3.0-only
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {Destructor,Ulysees,EnergyBall,HomingMissile,Fish,Tank1Model,makeRunRandom,captureRun,restoreRun,VirtualTankModel,newProfile,spawnVirtualAlien,saveProfile,loadProfile,exportBackup,importBackup,validateVirtualTank} from '../dist/index.js';
++import {advanceGroundLaunch,groundLaunchTargets,groundLaunchOffset} from '../dist/gameplay/AlienTargets.js';
++import {advanceUlyseesStep,newAlienMotion} from '../dist/gameplay/AlienMotion.js';
++import {tickVirtualCombat,preyReady} from '../dist/gameplay/VirtualCombat.js';
++const now=()=>new Date(2026,0,15,12).getTime();
++const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
++const board=()=>new Tank1Model(makeRunRandom(2026),5,[],3);
++function vt(kind='destructor'){
++ const p={...newProfile('GroundBirth'),shells:900000};
++ const m=new VirtualTankModel(p,()=>{},()=>.5,now);
++ const d=m.data,a=d.combat.alien=spawnVirtualAlien(kind,1);
++ Object.assign(a,{x:200,y:280,age:200,vx:3,vy:0});a.motion=newAlienMotion(a,5);a.motion.frame=1;
++ const h={random:()=>.5,sound:()=>{},reward:()=>{},changed:()=>{}};
++ return {p,m,d,a,h};
++}
++function breeder(exotic=false){
++ const p={...newProfile('GroundBirth'),shells:900000},sounds=[];
++ const m=new VirtualTankModel(p,()=>{},()=>.5,now,s=>sounds.push(s));
++ m.data.offers[5]={kind:'fish',species:'breeder',color:'normal',price:5000,tint:0xffffff};
++ assert.ok(m.purchase(5,'Mama'));const mom=m.data.fish[0];
++ Object.assign(mom,{size:2,births:1,birthTicks:599,birthInterval:600,hunger:500});
++ if(exotic){mom.exoticDiet=true;mom.diet='chicken';}
++ return {p,m,d:m.data,mom,sounds};
++}
++function backup(p){
++ const store=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
++ const a=store(),b=store();saveProfile(p,a);const raw=exportBackup(p.name,a);importBackup(JSON.stringify(raw),b);
++ assert.deepEqual(exportBackup(p.name,b),raw);return loadProfile(p.name,b);
++}
++test('Ground movement, animation and random state agree across Adventure and VT through 800 idle ticks per species',()=>{
++ for(const [kind,Class] of [['destructor',Destructor],['ulysees',Ulysees]]){
++  const a=new Class(200,1),{d,a:b,h}=vt(kind);
++  Object.assign(a,{spawn:0,age:200,frame:1});const ra=makeRunRandom(2026),rb=makeRunRandom(2026);h.random=rb;
++  for(let i=0;i<800;i++){
++   a.tickWithMissiles([],[],n=>Math.floor(ra()*n),()=>assert.fail('unexpected missile'));
++   tickVirtualCombat(d,h,[]);
++   for(const k of ['x','y','worldX','worldY','vx','vy'])close(a[k],b[k]);
++   assert.equal(a.frame,b.motion.frame);assert.equal(a.turn,b.motion.turn);assert.equal(a.swim,b.motion.swim);
++   assert.equal(a.launchTimer,b.launch);assert.equal(ra.snapshotState(),rb.snapshotState());
++  }
++ }
++});
++test('Ground launch helper uses strict reload, preexisting turn, and empty target cancellation without extra random draws',()=>{
++ let calls=0;const rand=n=>{calls++;assert.equal(n,50);return 49;};
++ const s={timer:59,reload:75,special:0};
++ assert.equal(advanceGroundLaunch(s,true,true,1,2,rand),false);assert.equal(s.timer,58);
++ s.timer=59;assert.equal(advanceGroundLaunch(s,true,true,0,0,rand),false);assert.equal(s.timer,0);
++ s.timer=59;advanceGroundLaunch(s,true,true,0,2,rand);assert.equal(s.special,40);
++ s.timer=75;assert.ok(advanceGroundLaunch(s,true,true,0,2,rand));assert.equal(s.timer,0);assert.equal(s.reload,199);assert.equal(calls,1);
++ s.timer=199;assert.equal(advanceGroundLaunch(s,false,true,0,0,rand),false);assert.equal(s.reload,199);assert.equal(s.timer,0);assert.equal(calls,2);
++ assert.equal(advanceGroundLaunch(s,false,false,0,2,rand),false);assert.equal(s.timer,0);assert.equal(calls,2);
++});
++test('Ground target selection preserves stable farthest ties, excludes zero distance, and offsets mirror exactly',()=>{
++ const o={x:200,y:280},left={x:140,y:320,halfSize:40},right={x:340,y:320,halfSize:40},center={x:240,y:320,halfSize:40};
++ assert.deepEqual(groundLaunchTargets(o,[left,center,right],f=>f,3),[left,right]);
++ assert.deepEqual(groundLaunchOffset(false,true,2),{x:120,y:-25});
++ assert.deepEqual(groundLaunchOffset(false,false,2),{x:-40,y:-25});
++ assert.deepEqual(groundLaunchOffset(true,true,1),{x:78,y:-16});
++ assert.deepEqual(groundLaunchOffset(true,false,1),{x:2,y:-16});
++});
++test('Adventure Destructor launches from pre-Move display position, ignores locked target and does not select a zero-distance fish',()=>{
++ const a=new Destructor(200,1);Object.assign(a,{spawn:0,age:200,launchTimer:75,worldX:200.75,worldY:280});
++ const left=new Fish(140,320,()=>0),right=new Fish(342,320,()=>0),center=new Fish(240,320,()=>0),locked=new Fish(500,100,()=>0);
++ const existing=new HomingMissile(80,80,locked),missiles=[existing];
++ a.tickWithMissiles([left,right,center,locked],missiles,()=>0,m=>missiles.push(m));
++ assert.ok(a.x>200);assert.deepEqual(missiles.slice(1).map(m=>m.target),[right,left]);
++ assert.deepEqual(missiles.slice(1).map(m=>[m.x,m.y]),[[290,245],[305,250]]);
++ assert.equal(a.launchFlash,9);assert.equal(a.frame,9);assert.equal(a.reload,150);
++});
++test('Ulysees step uses old pose and only clamps velocity while charging',()=>{
++ const a={vx:2};advanceUlyseesStep(a,1,0);close(a.vx,2.55);advanceUlyseesStep(a,4,0);close(a.vx,1.75);advanceUlyseesStep(a,2,10);close(a.vx,.1);
++ a.vx=0;advanceUlyseesStep(a,1,0);assert.equal(a.vx,0);
++ const b=new Ulysees(200,1);Object.assign(b,{spawn:0,age:200,launchTimer:59});
++ const f=new Fish(460,300,()=>0),ms=[];
++ b.tickWithMissiles([f],ms,()=>0,m=>ms.push(m));assert.equal(b.launchFlash,39);assert.equal(b.frame,0);
++ b.launchTimer=75;const oldX=b.x;b.tickWithMissiles([f],ms,()=>0,m=>ms.push(m));
++ assert.equal(ms.length,1);assert.ok(ms[0] instanceof EnergyBall);assert.equal(ms[0].x,oldX+70);assert.equal(b.launchFlash,38);assert.equal(b.reload,150);
++});
++test('Both ground actors keep hidden spawn counters frozen and apply source push on seventh update',()=>{
++ for(const Class of [Destructor,Ulysees]){
++  const a=new Class(200,-1);a.hitFlash=10;
++  const f=new Fish(400,150,()=>0),ms=[];
++  for(let i=0;i<6;i++){a.tickWithMissiles([f],ms,()=>0,m=>ms.push(m));assert.equal(a.x,200);assert.equal(a.hitFlash,10);assert.equal(a.launchTimer,0);}
++  a.tickWithMissiles([f],ms,()=>0,m=>ms.push(m));assert.equal(a.spawn,8);assert.equal(a.hitFlash,9);assert.equal(a.launchTimer,1);assert.ok(a.x<197);assert.equal(a.y,280);
++ }
++});
++test('Ground timers count with protected or already locked fish but no eligible target',()=>{
++ const a=new Destructor(200,1);a.spawn=0;a.launchTimer=75;let count=0;
++ a.tickWithMissiles([],[],()=>0,()=>count++,true);assert.equal(count,0);assert.equal(a.launchTimer,0);assert.equal(a.reload,150);assert.equal(a.launchFlash,0);
++ const u=new Ulysees(200,1);u.spawn=0;u.launchTimer=59;
++ u.tickWithMissiles([],[],()=>0,()=>count++,true);assert.equal(u.launchTimer,0);assert.equal(u.launchFlash,0);
++});
++test('Adventure ground checkpoint preserves motion and launch state; old fields initialize without constructor draws',()=>{
++ for(const Class of [Destructor,Ulysees]){
++  const m=board(),a=new Class(200,1);a.spawn=0;m.aliens=[a];
++  for(let i=0;i<70;i++)a.tickWithMissiles([],[],n=>m.rand(n),()=>{});
++  const snap=captureRun(m),copy=restoreRun(snap);assert.deepEqual(captureRun(copy),snap);
++  for(let i=0;i<300;i++){
++   a.tickWithMissiles([],[],n=>m.rand(n),()=>{});
++   copy.aliens[0].tickWithMissiles([],[],n=>copy.rand(n),()=>{});assert.deepEqual(captureRun(copy),captureRun(m));
++  }
++  const old=structuredClone(snap),node=old.entities.find(e=>e.tag===Class.name);
++  delete node.state.worldX;delete node.state.worldY;delete node.state.idleMotion;delete node.state.swim;
++  const legacy=restoreRun(old);legacy.aliens[0].tickWithMissiles([],[],n=>legacy.rand(n),()=>{});
++  assert.equal(legacy.aliens[0].worldY,280);
++  for(const mutate of [s=>delete s.worldY,s=>{s.worldY=281;},s=>{s.idleMotion.state=10;},s=>{s.launchFlash=41;},s=>{s.reload=200;},s=>{s.swim=80;}]){
++   const bad=structuredClone(snap);mutate(bad.entities.find(e=>e.tag===Class.name).state);assert.throws(()=>restoreRun(bad));
++  }
++ }
++});
++test('Temporary breeder fallback uses 150 or 40 ticks protection, independent from purchase entry',()=>{
++ for(const exotic of [false,true]){
++  const {m,d,mom,sounds}=breeder(exotic);
++  m.tick();assert.equal(d.fish.length,1);assert.equal(mom.birthInterval,2160);
++  const f=d.food.find(f=>f.diet==='guppy');assert.ok(f);
++  // Food stage occurs later in the same model tick, decrementing once.
++  assert.equal(f.prey.delay,exotic?39:149);assert.equal(f.prey.entry,0);assert.equal(preyReady(f),false);
++  assert.ok(sounds.includes('BABY'));
++  const delay=f.prey.delay;for(let i=0;i<delay-1;i++){m.tick();assert.equal(preyReady(f),false);}
++  m.tick();assert.equal(f.prey.delay,0);assert.ok(preyReady(f));
++ }
++});
++test('Breeder fallback allows one surplus guppy but no second beyond demand plus one',()=>{
++ const {m,d,mom}=breeder();m.tick();assert.equal(d.food.filter(f=>f.diet==='guppy').length,1);
++ mom.birthTicks=2159;mom.hunger=500;m.tick();assert.equal(d.food.filter(f=>f.diet==='guppy').length,1);
++});
++test('Protected breeder offspring remain unselectable for aliens and missiles; backup preserves remaining countdown',()=>{
++ const {p,m,d}=breeder();m.tick();const f=d.food.find(f=>f.diet==='guppy');assert.ok(f.prey.delay>40);
++ const copy=new VirtualTankModel(backup(p),()=>{},()=>.5,now);
++ assert.deepEqual(copy.data.food,d.food);
++ for(let i=0;i<50;i++){m.tick();copy.tick();assert.deepEqual(copy.data.food,d.food);}
++ d.combat.alien=spawnVirtualAlien('destructor',1);Object.assign(d.combat.alien,{x:200,y:280,age:200,launch:75});
++ const h={random:()=>.5,sound:()=>{},reward:()=>{},changed:()=>{}};
++ tickVirtualCombat(d,h,[]);assert.equal(d.combat.projectiles.length,0);
++ d.combat.alien.launch=199;f.prey.delay=0;tickVirtualCombat(d,h,[]);assert.equal(d.combat.projectiles.length,1);
++ const bad=structuredClone(d);bad.food[0].prey.delay=151;assert.throws(()=>validateVirtualTank(bad,p));
++});
+diff --git a/tests/tank3-final.test.mjs b/tests/tank3-final.test.mjs
+index 1926cb3..64b6072 100644
+--- a/tests/tank3-final.test.mjs
++++ b/tests/tank3-final.test.mjs
+@@ -8,7 +8,7 @@ test('Ulysees starts with native health, speed and ground position; launches at
+  assert.equal(a.health,220);assert.equal(a.speedMod,3.5);assert.equal(a.y,280);assert.equal(a.reload,75);
+  const fish=[new Fish(40,100,()=>0),new Fish(500,100,()=>0),new Fish(280,250,()=>0)];
+  const missiles=[];a.spawn=0;a.launchTimer=59;
+- a.tickWithMissiles(fish,missiles,()=>0,m=>missiles.push(m));assert.equal(a.launchFlash,40);
++ a.tickWithMissiles(fish,missiles,()=>0,m=>missiles.push(m));assert.equal(a.launchFlash,39);
+  a.launchTimer=75;a.tickWithMissiles(fish,missiles,()=>0,m=>missiles.push(m));
+  assert.equal(missiles.length,2);assert.ok(missiles.every(m=>m instanceof EnergyBall));
+  assert.equal(new Set(missiles.map(m=>m.target)).size,2);assert.ok(!missiles.some(m=>m.target===fish[2]));

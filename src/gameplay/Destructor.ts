@@ -1,4 +1,4 @@
-import {missileSteer} from './CombatGeometry.js';
+import {missileSteer,missileFrame} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Bilaterus} from './Bilaterus.js';
 import {Sylv,Psychosquid} from './Level2Entities.js';
@@ -23,13 +23,7 @@ export class HomingMissile{
     }
     this.x=clamp(this.x,10,550)+this.vx/.8;this.y=clamp(this.y,95,370)+this.vy/.8;
     if(this.shield)this.shield--;
-    if(Math.abs(this.vx)<.8)this.frame=this.vy<=0?4:12;
-    else if(this.vy<=-2.5)this.frame=4;
-    else if(this.vy>2.5)this.frame=12;
-    else{
-      const abs=Math.abs(this.vy),off=abs>2?3:abs>1.5?2:abs>1?1:0;
-      this.frame=this.vx<0?8+(this.vy>=0?off:-off):(this.vy>=0?(16-off)%16:off);
-    }
+    this.frame=missileFrame(this.vx,this.vy);
   }
 }
 // Alien.cpp:98-107,304-350,FindObjectToShoot. Ground-based opponent,

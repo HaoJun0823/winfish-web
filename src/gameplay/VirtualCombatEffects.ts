@@ -2,10 +2,10 @@
 // Native special removal paths: Missle::IsTargetless, BilaterusHead::Die,
 // Bilaterus::Remove, Alien::Remove, Shot::Update and Draw.
 import {cosmeticRand,spawnAlienDeath} from './ClassicEffects.js';
-import {VT_ALIEN_ART,vtAlienSize,virtualAlienCel,type VirtualAlien,type StanleyIntercept} from './VirtualCombat.js';
+import {VT_ALIEN_ART,vtAlienSize,virtualAlienCel,type VirtualAlien,type StanleyIntercept,type VirtualProjectile} from './VirtualCombat.js';
 export interface Debris {x:number;y:number;vx:number;vy:number;start:number;row:1|4|6;}
 export interface EscapeFlash {x:number;y:number;start:number;}
-export interface Burst {x:number;y:number;start:number;kind:3|4|5|6|7;delay:number;alpha:number;}
+export interface Burst {x:number;y:number;start:number;kind:3|4|5|6|7|8;delay:number;alpha:number;}
 interface Effects{debris:Debris[];flashes:EscapeFlash[];bursts:Burst[];bubbles:EscapeFlash[];}
 const map=new WeakMap<object,Effects>();
 const velocities=[-6,-5,-4,4,5,6],vertical=[-6,-5,-4,4,4,4];
@@ -15,7 +15,7 @@ export function debrisPose(d:Debris,age:number){
  return {x,y,frame:age%10,mirror:d.row!==6&&Math.floor(age/10)%2===0};
 }
 export function burstPose(b:Burst,age:number){
- const t=age-b.delay,smoke=b.kind>=6;
+ const t=age-b.delay,smoke=b.kind===6||b.kind===7;
  if(t<=0)return null;
  const counter=t*(smoke||b.alpha<=150?1:2),max=smoke?39:19;
  if(counter>max)return null;
@@ -59,7 +59,7 @@ function spawnSpecialBursts(owner:object,tick:number,x:number,y:number,cell:numb
  for(let i=0;i<count*2;i++)add((3+r(i+10,3)) as 3|4|5,i%2===1,i);
  if(smoke)for(let i=0;i<(2+r(11,2))*2;i++)add((6+r(i+60,2)) as 6|7,i%2===1,i+20);
  // Native Board caps the shot list. Bound this separate cosmetic queue too.
- if(s.bursts.length>20)s.bursts.splice(0,s.bursts.length-20);
+ if(s.bursts.length>96)s.bursts.splice(0,s.bursts.length-96);
 }
 export function spawnEscapeFlash(owner:object,tick:number,a:VirtualAlien){
  const s=combatEffects(owner,tick),half=vtAlienSize(a)/2;
@@ -76,4 +76,22 @@ export function interceptBallPosition(t:StanleyIntercept,x:number,y:number){
  const dx=x-ix,dy=y-iy,len=Math.hypot(dx,dy);
  if(len<=50)return {x,y};
  return {x:ix+dx/len*50-Math.trunc(dy/len*3),y:iy+dy/len*50};
+}
+
+/** Missile removal (not silent encounter cleanup) emits 2–4 explosions. */
+export function spawnProjectileBurst(owner:object,tick:number,p:VirtualProjectile){
+ const s=combatEffects(owner,tick),salt=Math.trunc(p.x)*31+Math.trunc(p.y);
+ for(let i=0;i<2+cosmeticRand(tick,salt,3);i++){
+  s.bursts.push({x:p.x-50+cosmeticRand(tick,salt+i*9+1,30),y:p.y-50+cosmeticRand(tick,salt+i*9+2,30),
+   start:tick,kind:(3+cosmeticRand(tick,salt+i*9+3,3)) as 3|4|5,delay:cosmeticRand(tick,salt+i*9+4,3),alpha:50+cosmeticRand(tick,salt+i*9+5,200)});
+ }
+ if(s.bursts.length>96)s.bursts.splice(0,s.bursts.length-96);
+}
+export function spawnProjectileTrail(owner:object,tick:number,p:VirtualProjectile){
+ const salt=Math.trunc(p.x)*31+Math.trunc(p.y);
+ if(p.kind!=='missile'||cosmeticRand(tick,salt,3)!==0)return;
+ const s=combatEffects(owner,tick);
+ s.bursts.push({x:p.x-23-p.vx*20+cosmeticRand(tick,salt+1,5),y:p.y-23-p.vy*16+cosmeticRand(tick,salt+2,5),
+  start:tick,kind:8,delay:cosmeticRand(tick,salt+3,3),alpha:50+cosmeticRand(tick,salt+4,200)});
+ if(s.bursts.length>96)s.bursts.splice(0,s.bursts.length-96);
 }

@@ -1,3 +1,5 @@
+import {newAlienMotion} from '../dist/gameplay/AlienMotion.js';
+import {spawnProjectileTrail,spawnProjectileBurst} from '../dist/gameplay/VirtualCombatEffects.js';
 import {spawnVirtualDeath,spawnEscapeFlash} from '../dist/gameplay/VirtualCombatEffects.js';
 import {drawVirtualCombatEffects} from '../dist/screens/VirtualCombatEffectsDrawing.js';
 import {newLeader} from '../dist/gameplay/VirtualBilaterusMotion.js';
@@ -264,7 +266,48 @@ else{
   const c=gfx.commands.find(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_BALLS'));
   assert.ok(c);assert.equal(c.src.mX,400);assert.equal(c.src.mY,150);combatMotionFrames++;
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames};
+ let ordinaryMotionFrames=0,projectileEffectFrames=0;
+ for(const kind of ['sylv','balrog','gus','destructor','ulysees','psychosquid']){
+  const a=spawnVirtualAlien(kind,1);a.age=100;a.motion=newAlienMotion(a);
+  for(const turn of [kind==='ulysees'?12:6,kind==='ulysees'?-12:-6]){
+   a.motion.turn=turn;a.motion.frame=3;
+   const gfx=new Graphics(640,480);drawVirtualAlien(gfx,manager,a,false);probe(gfx);
+   assert.equal(gfx.commands[0].src.mY,160);ordinaryMotionFrames++;
+  }
+  a.age=10;a.motion.turn=0;
+  const gfx=new Graphics(640,480);drawVirtualAlien(gfx,manager,a,false);probe(gfx);
+  assert.equal(gfx.commands[0].dest.mWidth,80);ordinaryMotionFrames++;
+ }
+ for(const [transition,healing,turn,row] of [[9,true,0,4],[0,true,0,2],[0,true,6,3],[9,false,0,4]]){
+  const a=spawnVirtualAlien('psychosquid',1);a.age=100;a.healing=healing;a.hit=healing?8:0;
+  a.motion={...newAlienMotion(a),transition,turn,frame:3};
+  const gfx=new Graphics(640,480);drawVirtualAlien(gfx,manager,a,false);probe(gfx);
+  assert.equal(gfx.commands[0].src.mY,row*160);assert.equal(gfx.commands.filter(c=>c.kind==='image').length,1);ordinaryMotionFrames++;
+ }
+ {
+  const a=spawnVirtualAlien('gus',1);a.age=100;a.hit=10;a.motion=newAlienMotion(a);
+  const gfx=new Graphics(640,480);drawVirtualAlien(gfx,manager,a,false);probe(gfx);
+  assert.equal(gfx.commands[0].src.mY,320);assert.equal(gfx.commands[0].src.mX,1440);assert.equal(gfx.commands.filter(c=>c.kind==='image').length,1);
+  ordinaryMotionFrames++;
+ }
+ for(const reflected of [false,true]){
+  setupModel.data.combat.alien=spawnVirtualAlien('ulysees',1);setupModel.data.combat.alien.age=100;
+  setupModel.data.combat.stanleyBall=undefined;
+  setupModel.data.combat.projectiles=[{kind:'energy',x:300,y:220,vx:1,vy:1,age:20,reflected}];
+  const gfx=new Graphics(640,480);setupTank.Draw(gfx);probe(gfx);
+  const c=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_ENERGYBALL'));
+  assert.equal(c.length,2);assert.equal(c[1].src.mX,400);assert.ok(c.every(c=>c.mode===Graphics.DRAWMODE_ADDITIVE));projectileEffectFrames++;
+ }
+ {
+  const owner={},p={kind:'missile',x:300,y:220,vx:1,vy:1,age:20,reflected:false};
+  for(let t=1;t<=20;t++)spawnProjectileTrail(owner,t,p);
+  spawnProjectileBurst(owner,20,p);
+  const gfx=new Graphics(640,480);drawVirtualCombatEffects(gfx,manager,owner,25);probe(gfx);
+  assert.ok(gfx.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_SMOKEMISSILE')));
+  assert.ok(gfx.commands.some(c=>c.kind==='image'&&['IMAGE_EXPLOSION','IMAGE_EXPLOSIONSMALL','IMAGE_EXPLOSIONTINY'].some(id=>c.image===manager.GetImage(id))));
+  projectileEffectFrames++;
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;
@@ -1226,7 +1269,8 @@ else{
        vc(x,65+27);assert.equal(m.data.food.length,before+1);assert.ok(m.data.food.some(f=>f.diet==='guppy'));
        vc(580,90);assert.ok(!vw.mWidgets[0].mWidgets.includes(selector));selectorUsed=true;
      }
-     step();projectiles||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_MISSILE'));
+     step();art||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+VT_ALIEN_ART[kind]));
+      projectiles||=rr.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_MISSILE'));
    }
    assert.ok(selectorUsed);
    assert.ok(art&&projectiles);

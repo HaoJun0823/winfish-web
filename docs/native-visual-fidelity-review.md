@@ -57,3 +57,5 @@
 虚拟鱼缸设置、Ball Fish/Sylvester Fish 专门行为及 Presto 变形见 [v0.25.9 设置与特殊鱼复查](native-consistency-review-v0.25.9.zh-CN.md)。
 
 虚拟战斗骨节跟随、Stanley 反弹、特殊死亡及超时退场见 [v0.25.10 战斗运动与特效复查](native-consistency-review-v0.25.10.zh-CN.md)。
+
+普通怪物运动、Psychosquid 治疗及导弹视觉反馈见 [v0.25.11 普通怪物运动复查](native-consistency-review-v0.25.11.zh-CN.md)。

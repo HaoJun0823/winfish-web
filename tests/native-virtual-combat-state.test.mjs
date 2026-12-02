@@ -67,7 +67,7 @@ test('Destructor chooses up to three distinct farthest eligible prey, respects b
 test('Ulysees begins launch pose fifteen ticks before reload and fires at most two independent energy balls',()=>{
  const {d,a,tick}=fixture('ulysees');a.age=50;a.x=150;a.y=280;a.launch=59;
  d.food=[prey(80,160),prey(480,180),prey(560,220)];
- tick();assert.equal(a.launchFlash,40);assert.equal(d.combat.projectiles.length,0);
+ tick();assert.equal(a.launchFlash,39);assert.equal(d.combat.projectiles.length,0);
  for(let i=0;i<16;i++)tick();
  assert.equal(d.combat.projectiles.length,2);assert.ok(d.combat.projectiles.every(p=>p.kind==='energy'));
  assert.equal(new Set(d.combat.projectiles.map(p=>p.targetId)).size,2);

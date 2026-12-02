@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Graphics,Color,Rect,type ResourceManager} from 'poplib-web';
 import {combatEffects,debrisPose,burstPose} from '../gameplay/VirtualCombatEffects.js';
-const art={3:'EXPLOSION',4:'EXPLOSIONSMALL',5:'EXPLOSIONTINY',6:'SMOKETINY',7:'SMOKESMALL'} as const;
+const art={3:'EXPLOSION',4:'EXPLOSIONSMALL',5:'EXPLOSIONTINY',6:'SMOKETINY',7:'SMOKESMALL',8:'SMOKEMISSILE'} as const;
 export function drawVirtualCombatEffects(g:Graphics,res:ResourceManager,owner:object,tick:number){
  const e=combatEffects(owner,tick),im=(s:string)=>res.GetImageThrow('IMAGE_'+s);
  for(const d of e.debris){

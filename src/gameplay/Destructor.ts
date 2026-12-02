@@ -1,4 +1,4 @@
-import {applyAlienHitImpulse,alienLaserDamage} from './AlienMotion.js';
+import {applyAlienHitImpulse,alienLaserDamage,type OrdinaryAlienKind} from './AlienMotion.js';
 import {missileSteer,missileFrame} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Bilaterus} from './Bilaterus.js';
@@ -30,6 +30,9 @@ export class HomingMissile{
 // Alien.cpp:98-107,304-350,FindObjectToShoot. Ground-based opponent,
 // attacks with missiles, never kills by the ordinary Sylv contact rule.
 export class Destructor extends Sylv{
+  protected override get motionKind():OrdinaryAlienKind{return 'destructor';}
+  protected override get poseSpecial(){return Math.max(0,this.launchFlash-1);}
+  protected override get resetPoseSwim(){return this.launchFlash===1;}
   launchTimer=0;reload=75;launchFlash=0;
   constructor(x:number,dir:number){super(x,280,dir,false,true);this.health=150;}
   override shot(x:number,y:number,weaponLevel=2):boolean{
@@ -80,6 +83,7 @@ export class EnergyBall extends HomingMissile{
 }
 // Alien.cpp:108–117,270–294,353–400,539–567.
 export class Ulysees extends Destructor{
+  protected override get motionKind():OrdinaryAlienKind{return 'ulysees';}
   constructor(x:number,dir:number){super(x,dir);this.health=220;this.speedMod=3.5;}
   override tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void):void{
     this.age++;if(this.hitFlash)this.hitFlash--;

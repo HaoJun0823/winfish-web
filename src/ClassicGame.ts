@@ -1,3 +1,4 @@
+import {hasVirtualThreat} from './gameplay/VirtualCombat.js';
 import {recordAdventureResult,loadAdventureRecords,saveAdventureRecords,type AdventureRecords} from './gameplay/AdventureRecords.js';
 import {HelpScreen} from './screens/HelpScreen.js';
 import {bindLocale,localizer,resolveLocale,lt,tr,type Locale} from './i18n/Localizer.js';
@@ -127,7 +128,7 @@ export class ClassicGame extends WinFishApp{
     else if(current instanceof Board){
       const m=current.model;cue=boardMusic(m.tank,m.alienTimer<=275&&m.alienTimer>0&&!m.bossDefeated,!!(m.alien||m.boss||m.missiles.length));
     }else if(current instanceof VirtualTankScreen&&!this.observing){
-      const d=current.model.data;cue=boardMusic(0,d.attractorOn&&d.combat.timer<=275,!!d.combat.alien,true);
+      const d=current.model.data;cue=boardMusic(0,d.attractorOn&&d.combat.timer<=275,hasVirtualThreat(d.combat),true);
     }else if(current instanceof BonusRoundScreen)cue='bonus';
     else if(current instanceof HatchScreen||current instanceof BonusResultsScreen)cue='hatch';
     else if(current instanceof StoryScreen)cue='story';
@@ -267,7 +268,7 @@ export class ClassicGame extends WinFishApp{
     let seed=(clone.virtualTank?.tick??0)>>>0;
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
     const preview=new VirtualTankModel(clone,()=>{},random,()=>frozenTime,name=>{if(options.sound)this.playSound(name);},this.virtualSongAudio(options.sound));
-    preview.data.attractorOn=false;preview.data.combat.alien=null;preview.data.combat.projectiles=[];preview.data.food=preview.data.food.filter(f=>f.diet!=='snot');
+    preview.data.attractorOn=false;preview.data.combat.alien=null;preview.data.combat.projectiles=[];delete preview.data.combat.stanleyBall;preview.data.food=preview.data.food.filter(f=>f.diet!=='snot');
     this.observationSound=options.sound;this.observing=true;this.setScreen(new VirtualTankScreen(this.resources,preview,()=>{},()=>{},options,()=>this.EndObservation()));
     this.options.onScreen?.('virtual-observe');this.status('Observation preview - save and wallet unchanged. Click or press Escape to return.');return true;
   }

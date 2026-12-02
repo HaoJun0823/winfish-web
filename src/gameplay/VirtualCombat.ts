@@ -26,6 +26,7 @@ export interface VirtualCombatData{timer:number;next:VirtualAlienKind;alien:Virt
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n));
 const int=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
 const num=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+export const hasVirtualThreat=(c:VirtualCombatData)=>!!c.alien||c.projectiles.length>0;
 export function newVirtualCombat():VirtualCombatData{return {timer:3000,next:'sylv',alien:null,projectiles:[],wins:0,escaped:0};}
 export function validateVirtualCombat(raw:unknown):VirtualCombatData{
  const v=raw as VirtualCombatData,fail=()=>{throw Error('Invalid Virtual Tank combat state');};
@@ -60,7 +61,7 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
   if(t!==undefined&&(!t||!num(t.x,0,640)||!num(t.y,0,480)||!int(t.duration,1,60)||!int(t.age,0,t.duration-1)||!int(t.variant,0,3)))fail();
   return {kind:p.kind,x:p.x,y:p.y,vx:p.vx,vy:p.vy,age:p.age,reflected:p.reflected,...(t?{intercept:{x:t.x,y:t.y,age:t.age,duration:t.duration,variant:t.variant}}:{}),...(p.targetId!==undefined?{targetId:p.targetId}:{})};
  });
- if(!a&&projectiles.length||new Set(projectiles.filter(p=>p.targetId!==undefined).map(p=>p.targetId)).size!==projectiles.filter(p=>p.targetId!==undefined).length)fail();
+ if(new Set(projectiles.filter(p=>p.targetId!==undefined).map(p=>p.targetId)).size!==projectiles.filter(p=>p.targetId!==undefined).length)fail();
  const b=v.stanleyBall;
  if(b!==undefined&&(!b||!a&&!b.bounced||b.bounced!==undefined&&b.bounced!==true||!num(b.x,-50,690)||!num(b.y,0,480)||!num(b.vx,-8,8)||!num(b.vy,-20,20)||!int(b.age,0,600)||!int(b.variant,0,3)||b.spin!==undefined&&!int(b.spin,0,19)))fail();
  return {timer:v.timer,next:v.next,alien:a,projectiles,wins:v.wins,escaped:v.escaped,...(b?{stanleyBall:{x:b.x,y:b.y,vx:b.vx,vy:b.vy,age:b.age,variant:b.variant,...(b.bounced?{bounced:true as const}:{}),...(b.spin!==undefined?{spin:b.spin}:{})}}:{})};
@@ -124,7 +125,7 @@ function damage(d:VirtualTankData,n:number,h:Hooks,flash=true,laser=false){
  a.health-=n;if(flash)a.hit=10;
  if(a.health<=0){
   if(a.kind==='bilaterus'&&a.heads===2){h.death?.(a);switchHead(a,h,true);h.sound('EXPLODE');h.sound('EXPLOSION1');}
-  else{h.death?.(a);d.combat.wins=Math.min(9999999,d.combat.wins+1);d.combat.alien=null;d.combat.projectiles=[];if(!d.combat.stanleyBall?.bounced)delete d.combat.stanleyBall;d.combat.timer=3000;h.reward(a.x+vtAlienSize(a)/2,a.y+vtAlienSize(a)/2);h.sound('EXPLODE');h.sound('EXPLOSION1');h.changed();return;}
+  else{h.death?.(a);d.combat.wins=Math.min(9999999,d.combat.wins+1);d.combat.alien=null;if(!d.combat.stanleyBall?.bounced)delete d.combat.stanleyBall;d.combat.timer=3000;h.reward(a.x+vtAlienSize(a)/2,a.y+vtAlienSize(a)/2);h.sound('EXPLODE');h.sound('EXPLOSION1');h.changed();return;}
  }
  if(laser&&a.kind==='psychosquid'&&!a.healed&&a.health<100){
   const motion=a.motion??=newAlienMotion(a as MovingAlien);
@@ -133,7 +134,7 @@ function damage(d:VirtualTankData,n:number,h:Hooks,flash=true,laser=false){
 }
 export function virtualPetAttack(d:VirtualTankData,power:number,h:Hooks){const a=d.combat.alien;if(a&&!a.healing&&power>0){damage(d,power,h,false);return true;}return false;}
 export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean{
- const a=d.combat.alien;if(!a)return false;
+ const a=d.combat.alien;
  for(const p of [...d.combat.projectiles].reverse()){
   if(Math.abs(x-p.x)<30&&Math.abs(y-p.y)<30){
    if(p.kind==='missile'&&p.age<15)continue;
@@ -142,6 +143,7 @@ export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean
    h.sound('ZAP');return true;
   }
  }
+ if(!a){if(d.combat.projectiles.length){h.sound('ZAP');return true;}return false;}
  if(a.kind==='gus')return false; // Gus is hurt by food, not by the laser.
  const w=vtAlienSize(a);
  if(a.hit||x<=a.x||x>=a.x+w||y<=a.y||y>=a.y+w)return true;
@@ -202,6 +204,7 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
  const c=d.combat;
  if(!c.alien){
   tickStanleyBall(d,h);
+  if(c.projectiles.length){tickVirtualProjectiles(d,h);return;}
   if(!d.attractorOn)return;
   if(c.timer>0)c.timer--;
   if(c.timer===275)h.sound('AWOOGA');
@@ -211,7 +214,7 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
  }
  const a=c.alien,w=vtAlienSize(a);
  a.age++;if(a.kind==='bilaterus'&&a.hit)a.hit--;
- if(a.age>4320){h.escape?.(a);h.sound('SFX');c.alien=null;c.projectiles=[];if(!c.stanleyBall?.bounced)delete c.stanleyBall;c.escaped=Math.min(9999999,c.escaped+1);c.timer=3000;h.changed();return;}
+ if(a.age>4320){h.escape?.(a);h.sound('SFX');c.alien=null;if(!c.stanleyBall?.bounced)delete c.stanleyBall;c.escaped=Math.min(9999999,c.escaped+1);c.timer=3000;h.changed();tickVirtualProjectiles(d,h);tickStanleyBall(d,h);return;}
  const ground=a.kind==='destructor'||a.kind==='ulysees';
  if(a.kind==='bilaterus')tickBilaterus(d,a,h);
  else{
@@ -268,6 +271,11 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   }
  }
  if(a.kind!=='bilaterus'&&a.motion)advanceAlienAnimation(a as MovingAlien,a.motion);
+ tickVirtualProjectiles(d,h);
+ tickStanleyBall(d,h);
+}
+export function tickVirtualProjectiles(d:VirtualTankData,h:Hooks){
+ const c=d.combat;
  for(const p of [...c.projectiles]){
   p.age++;
   // A legacy projectile lacked identity. Bind once, then preserve that
@@ -288,14 +296,15 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   }else{
    p.x+=p.vx/.8;p.y+=p.vy/.8;
    if(p.x<20||p.x>620||p.y<85||p.y>420){remove();continue;}
-   if(!a.healing&&p.x>a.x+(a.kind==='bilaterus'?10:30)&&p.x<a.x+w-10-(a.kind==='bilaterus'?0:10)&&p.y>a.y+10&&p.y<a.y+w-10){
-    remove();damage(d,30,h);if(c.alien!==a)return;
+   const a=c.alien,w=a?vtAlienSize(a):0;
+   if(a&&!a.healing&&p.x>a.x+(a.kind==='bilaterus'?10:30)&&p.x<a.x+w-10-(a.kind==='bilaterus'?0:10)&&p.y>a.y+10&&p.y<a.y+w-10){
+    remove();damage(d,30,h);
    }
   }
   if(p.kind==='missile'&&c.projectiles.includes(p))h.trail?.(p);
  }
- tickStanleyBall(d,h);
 }
+
 
 // Shared center-coordinate flight. A fatal hit leaves a targetless
 // rebound in the existing VT slot until it exits the tank.

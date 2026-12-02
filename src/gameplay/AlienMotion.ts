@@ -63,23 +63,24 @@ export function integrateAlien(a:MovingAlien,m:AlienMotion){
  a.y=clamp(clamp(a.y,85,290)+a.vy/m.speed,85,groundAlien(a.kind)?280:290);
  if(groundAlien(a.kind)&&a.y===280)a.vy=0;
 }
-export function advanceAlienAnimation(a:MovingAlien,m:AlienMotion){
- if(a.vx!==0&&(a.vx>0)!==m.right)m.turn=(m.right?1:-1)*(a.kind==='ulysees'?20:10);
- if(a.vx!==0)m.right=a.vx>0;
+export type AlienPoseState=Pick<AlienMotion,'turn'|'swim'|'frame'|'right'>;
+/** Pure pose transition: no position, random source or game objects.
+ * The returned displacement multiplier belongs to the motion adapter. */
+export function advanceAlienPose(kind:OrdinaryAlienKind,vx:number,m:AlienPoseState,special=0,healing=false){
+ if(vx!==0&&(vx>0)!==m.right)m.turn=(m.right?1:-1)*(kind==='ulysees'?20:10);
+ if(vx!==0)m.right=vx>0;
  if(m.turn)m.turn-=Math.sign(m.turn);
- if(m.transition&&!--m.transition)m.swim=0;
- if(a.launchFlash&&!--a.launchFlash)m.swim=0;
  let factor=1;
- const special=a.kind==='psychosquid'?m.transition:a.launchFlash??0;
+
  if(special){
-  if(a.kind==='destructor')m.frame=special;
-  else if(a.kind==='ulysees')m.frame=special>20?9-Math.trunc((special-20)/2):Math.trunc((special-1)/2);
-  else if(a.kind==='psychosquid'&&a.healing)m.frame=10-special;
+  if(kind==='destructor')m.frame=special;
+  else if(kind==='ulysees')m.frame=special>20?9-Math.trunc((special-20)/2):Math.trunc((special-1)/2);
+  else if(kind==='psychosquid'&&healing)m.frame=10-special;
  }else if(m.turn){
-  m.frame=a.kind==='ulysees'?9-Math.trunc(Math.abs(m.turn)/2):m.turn>0?9-m.turn:10+m.turn;
- }else if(a.kind==='ulysees'){
-  m.swim=(m.swim+(Math.abs(a.vx)>8?2:1))%80;m.frame=Math.trunc(m.swim/8);
- }else if(a.kind==='destructor'||a.kind==='psychosquid'||Math.abs(a.vx)<=1.6){
+  m.frame=kind==='ulysees'?9-Math.trunc(Math.abs(m.turn)/2):m.turn>0?9-m.turn:10+m.turn;
+ }else if(kind==='ulysees'){
+  m.swim=(m.swim+(Math.abs(vx)>8?2:1))%80;m.frame=Math.trunc(m.swim/8);
+ }else if(kind==='destructor'||kind==='psychosquid'||Math.abs(vx)<=1.6){
   if(++m.swim>19)m.swim=0;m.frame=Math.trunc(m.swim/2);
  }else{
   if(++m.swim<7){factor=.75;m.frame=Math.trunc(m.swim/2);}
@@ -89,6 +90,12 @@ export function advanceAlienAnimation(a:MovingAlien,m:AlienMotion){
   else{m.swim=0;m.frame=0;}
  }
  m.frame=clamp(m.frame,0,9);
+ return factor;
+}
+export function advanceAlienAnimation(a:MovingAlien,m:AlienMotion){
+ if(m.transition&&!--m.transition)m.swim=0;
+ if(a.launchFlash&&!--a.launchFlash)m.swim=0;
+ const factor=advanceAlienPose(a.kind,a.vx,m,a.kind==='psychosquid'?m.transition:a.launchFlash??0,a.healing);
  if(factor!==1){
   // Native UpdateAnimations changes mXD/mYD after Move. Apply that
   // fractional correction in the same Web tick and clamp saved positions.

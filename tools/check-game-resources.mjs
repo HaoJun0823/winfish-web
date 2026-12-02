@@ -1,3 +1,4 @@
+import {Sylv} from '../dist/gameplay/Level2Entities.js';
 import {interceptBallPosition} from '../dist/gameplay/StanleyMotion.js';
 import {newAlienMotion} from '../dist/gameplay/AlienMotion.js';
 import {spawnProjectileTrail,spawnProjectileBurst} from '../dist/gameplay/VirtualCombatEffects.js';
@@ -394,7 +395,35 @@ else{
    assert.deepEqual(captureRun(m),before);stanleyCrossModeFrames++;
   }
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames,combatIndicatorFrames,sharedAlienFrames,stanleyCrossModeFrames};
+ let migratedPoseFrames=0,missileOnlyFrames=0;
+ {
+  const board=new Board(manager,()=>{},()=>{},makeRunRandom(2026),5,[],3);
+  const m=board.model;
+  for(const [a,id] of [[new Sylv(240,180,1,true),'SYLV'],[new Sylv(240,180,1,true,true),'BALROG'],
+    [new Gus(240,180,1),'GUS'],[new Psychosquid(240,180,1,()=>50),'PSYCHOSQUID']]){
+   Object.assign(a,{spawn:0,age:200,vx:-2,vy:0,prev:1,swim:0});m.aliens=[a];
+   a.tick([]);assert.equal(a.turn,9);assert.equal(a.frame,0);
+   const before=captureRun(m),gfx=new Graphics(640,480);board.Draw(gfx);probe(gfx);
+   const cells=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+id));
+   assert.equal(cells.length,1);assert.equal(cells[0].src.mY,160);assert.equal(cells[0].src.mX,0);
+   assert.deepEqual(captureRun(m),before);migratedPoseFrames++;
+  }
+ }
+ {
+  const d=setupModel.data;
+  setupModel.setPets([]);d.attractor=true;d.attractorOn=true;d.combat.alien=null;
+  d.combat.timer=275;delete d.combat.stanleyBall;
+  d.food=[{x:470,y:220,diet:'guppy',age:100,preyId:1,prey:{vx:0,vy:0,hunger:700,entry:0,delay:0}}];
+  for(const kind of ['missile','energy']){
+   d.combat.projectiles=[{x:300,y:220,kind,vx:1,vy:0,age:20,reflected:false,targetId:1}];
+   const before=JSON.stringify(d.combat),gfx=new Graphics(640,480);setupTank.Draw(gfx);probe(gfx);
+   const locks=gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_CROSSHAIR'));
+   assert.equal(locks.length,1);assert.deepEqual([locks[0].dest.mX,locks[0].dest.mY],[430,180]);
+   assert.equal(gfx.commands.filter(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+(kind==='energy'?'ENERGYBALL':'MISSILE'))).length,kind==='energy'?2:1);
+   assert.equal(JSON.stringify(d.combat),before);missileOnlyFrames++;
+  }
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames,combatIndicatorFrames,sharedAlienFrames,stanleyCrossModeFrames,migratedPoseFrames,missileOnlyFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

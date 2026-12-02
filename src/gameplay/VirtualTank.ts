@@ -13,7 +13,7 @@ import {cleanDisplayName,validDisplayName} from './Names.js';
 // Source-guided persistent virtual aquarium. This mode must not reuse Adventure
 // death, dollar economy, temporary fish ownership or three-egg victory rules.
 import {spawnWarpEffect,spawnChompEffect} from './ClassicEffects.js';
-import {VT_ALIENS,VT_ALIEN_ART,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,whaleProtects,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData,type VirtualProjectile} from './VirtualCombat.js';
+import {hasVirtualThreat,VT_ALIENS,VT_ALIEN_ART,newVirtualCombat,validateVirtualCombat,tickVirtualCombat,virtualShot,vtAlienSize,whaleProtects,isTemporaryPrey,isLivePrey,preyReady,virtualPetAttack,type VirtualCombatData,type VirtualProjectile} from './VirtualCombat.js';
 import {NAMED_FISH,NAMED_DEFINITIONS,VT_TRAITS,namedFishOffer,specialPrice,traitAllowed,exoticDietAllowed,type FishSpecial} from './VirtualSpecialFish.js';
 import {type FishPalette} from './VirtualColors.js';
 import {makeFishBiographySeed,validateFishBiographySeed,type FishBiographySeed} from './VirtualBiography.js';
@@ -475,7 +475,7 @@ export class VirtualTankModel{
   const c=[...this.data.shells].reverse().find(c=>!c.pickedUp&&x>=c.x-36&&x<c.x+36&&y>=c.y-36&&y<c.y+36);
   if(c){
    c.pickedUp=true;delete c.fade;delete c.rising;
-   if(this.data.combat.alien)this.shoot(x,y);
+   if(hasVirtualThreat(this.data.combat))this.shoot(x,y);
    if(c.nikoSlot!==undefined)this.petState(c.nikoSlot).nikoCollected=true;
    this.shellSound(c);this.save();return true;
   }
@@ -835,7 +835,7 @@ export class VirtualTankModel{
     // marks an individual missile, not an instant global removal.
     const a=d.combat.alien;
     pose.guardTicks=clamp((pose.guardTicks??0)+(a?1:-1),0,10);
-    if(a&&!pose.skillCooldown){
+    if(hasVirtualThreat(d.combat)&&!pose.skillCooldown){
      const p=chooseStanleyIntercept(d.combat,d.food);
      if(p){
       const roll=this.rand(100);pose.skillCooldown=roll<10?30:roll>59?90:60;

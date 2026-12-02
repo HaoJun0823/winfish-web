@@ -97,3 +97,5 @@ Widget 调度实验、Gekko 饥饿图像及独立经营验证见 [v0.25.26 复�
 Breeder 成长与饥饿图像、首餐策略及独立完整关卡实验见 [v0.25.29 复查](native-consistency-review-v0.25.29.zh-CN.md)。
 
 Breeder 摄食拆分、固定失败轨迹及 Ultra 饥饿颜色过渡见 [v0.25.30 复查](native-consistency-review-v0.25.30.zh-CN.md)。
+
+金币点击层级、Amp误触与整数出生组合实验见 [v0.25.31 复查](native-consistency-review-v0.25.31.zh-CN.md)。

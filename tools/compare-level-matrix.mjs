@@ -18,6 +18,10 @@ export const ultraLevelCases=[
 export const groundLevelCases=[
  {id:'4-4-ground',tank:4,level:4,pets:[3,13,17],limit:180000,ultra:true,ground:true}
 ];
+export const gekkoLevelCases=[
+ {id:'3-2-gekko',tank:3,level:2,pets:[1,3,10],limit:240000,gekko:true},
+ {id:'3-3-gekko',tank:3,level:3,pets:[1,3,9],limit:240000,gekko:true}
+];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds){
@@ -28,6 +32,7 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
    spec.bonus?Array.from({length:24},(_,i)=>i):undefined);
   const coverage={births:0,oscarBought:false,breederAndGuppy:false,coins:0,shots:0,food:0,kills:0,warnings:0,loans:0,rescues:0};
   if(spec.ultra)Object.assign(coverage,{ultraBought:false,treasures:0,ultraMeals:0});
+  if(spec.gekko)Object.assign(coverage,{grubberBought:false,gekkoBought:false,larvaeSold:0,gekkoMeals:0,pearls:0});
   const start={money:m.money,fish:m.fish.length,breeders:m.breeders.length,weapon:m.weaponLevel};
   const trace=[],seen=new Set();
   let outcome='timeout',checkpointCount=0,iterations=0;
@@ -61,7 +66,15 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
      if(m.shoot(x,y))coverage.shots++;
     }
    }
-   for(const c of [...m.coins])if(!c.collected&&!c.removed){m.pointerDown(c.x+36,c.y+36);m.pointerUp();if(c.collected){coverage.coins++;if(spec.ultra&&c.kind==='treasure')coverage.treasures++;}}
+   for(const c of [...m.coins])if(!c.collected&&!c.removed){
+    if(spec.gekko&&c.kind==='larva'&&m.gekkos.length)continue;
+    m.pointerDown(c.x+36,c.y+36);m.pointerUp();
+    if(c.collected){
+     coverage.coins++;if(spec.ultra&&c.kind==='treasure')coverage.treasures++;
+     if(spec.gekko&&c.kind==='larva')coverage.larvaeSold++;
+     if(spec.gekko&&c.kind==='gekko-pearl')coverage.pearls++;
+    }
+   }
    if(spec.tank===4){
     if(m.breederUnlocked&&m.breeders.length<(spec.ultra?6:3)&&m.money>=350)m.buyBreeder();
     if(m.foodQualityUnlocked&&m.foodType<2&&m.money>=400)m.buyFoodQuality();
@@ -70,18 +83,28 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
     if(spec.ultra&&m.ultraUnlocked&&m.money>=12500&&m.ultras.length<3&&m.oscars.length>=2)coverage.ultraBought=m.buyUltra()||coverage.ultraBought;
     if(m.weaponUnlocked&&m.weaponLevel<8&&m.money>=6500)m.buyWeapon();
     if(m.eggUnlocked&&m.money>=m.eggPrice+1000&&coverage.oscarBought&&(!spec.ultra||coverage.ultraBought&&coverage.treasures>0))m.buyEgg();
+   }else if(spec.gekko){
+    if(m.foodQualityUnlocked&&m.foodType<2&&m.money>=400)m.buyFoodQuality();
+    if(m.foodQuantityUnlocked&&m.foodLimit<5&&m.money>=550)m.buyFoodQuantity();
+    if(m.guppyUnlocked&&m.money>=250&&(m.fish.length<3||m.grubbers.length&&m.fish.length<6&&m.fish.filter(f=>f.size===0).length<2))m.buyGuppy();
+    if(m.grubberUnlocked&&!m.grubbers.length&&m.money>=1000)coverage.grubberBought=m.buyGrubber()||coverage.grubberBought;
+    if(m.gekkoUnlocked&&!m.gekkos.length&&m.money>=2300&&m.grubbers.length)coverage.gekkoBought=m.buyGekko()||coverage.gekkoBought;
+    if(m.weaponUnlocked&&m.weaponLevel<7&&m.money>=2500)m.buyWeapon();
+    if(m.eggUnlocked&&m.money>=m.eggPrice+500&&coverage.grubberBought&&coverage.gekkoBought&&coverage.larvaeSold&&coverage.pearls&&coverage.gekkoMeals)m.buyEgg();
    }else{
     if(m.foodQualityUnlocked&&m.foodType===0&&m.money>=205)m.buyFoodQuality();
     if(m.foodQuantityUnlocked&&m.foodLimit===1&&m.money>=305)m.buyFoodQuantity();
     if(m.eggUnlocked&&m.money>=m.eggPrice+(spec.level===1?0:10))m.buyEgg();
    }
    if(!m.alien&&!m.missiles.length&&!m.won&&m.food.length<m.foodLimit){
-    const pool=spec.tank===4?[...m.breeders,...m.fish.filter(f=>f.size>0||m.fish.filter(g=>g.size>=1).length<Math.min(5,m.breeders.length+1)||m.fish.filter(g=>g.size===0).length>8)]:m.fish;
+    const pool=spec.tank===4?[...m.breeders,...m.fish.filter(f=>f.size>0||m.fish.filter(g=>g.size>=1).length<Math.min(5,m.breeders.length+1)||m.fish.filter(g=>g.size===0).length>8)]:spec.gekko?m.fish.filter(f=>f.size>0||!m.grubbers.length||m.fish.length<=2):m.fish;
     const f=[...pool].sort((a,b)=>a.hunger-b.hunger)[0];
     if(f&&f.hunger<(spec.level===1&&spec.tank===1?480:490)&&m.dropFood(clamp(f.x+25,31,586),clamp(f.y+18,61,399)))coverage.food++;
    }
    const meals=spec.ultra?m.ultras.map(f=>[f,f.timesFed]):[];
+   const gekkoMeals=spec.gekko?m.gekkos.map(f=>[f,f.timesFed]):[];
    m.tick();
+   if(spec.gekko)for(const [f,before] of gekkoMeals)coverage.gekkoMeals+=Math.max(0,f.timesFed-before);
    if(spec.ultra)for(const [f,before] of meals)coverage.ultraMeals+=Math.max(0,f.timesFed-before);
    coverage.breederAndGuppy||=m.breeders.some(f=>f.size>=1)&&m.fish.length>0;
    if(iterations%600===0){
@@ -104,8 +127,8 @@ export function summarizeLevels(rows){
  });
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const args=process.argv.slice(2),selected=args.includes('--ground')?groundLevelCases:args.includes('--ultra')?ultraLevelCases:levelCases;
- const dirs=args.filter(a=>a!=='--ultra'&&a!=='--ground');if(!dirs.length)dirs.push(fileURLToPath(new URL('..',import.meta.url)));
+ const args=process.argv.slice(2),selected=args.includes('--gekko')?gekkoLevelCases:args.includes('--ground')?groundLevelCases:args.includes('--ultra')?ultraLevelCases:levelCases;
+ const dirs=args.filter(a=>a!=='--ultra'&&a!=='--ground'&&a!=='--gekko');if(!dirs.length)dirs.push(fileURLToPath(new URL('..',import.meta.url)));
  const runs=[];
  for(const dir of dirs){const results=await runLevelMatrix(dir,selected);runs.push({directory:resolve(dir),summary:summarizeLevels(results),results});}
  console.log(JSON.stringify({schema:1,seeds:levelSeeds,cases:selected,runs},null,2));

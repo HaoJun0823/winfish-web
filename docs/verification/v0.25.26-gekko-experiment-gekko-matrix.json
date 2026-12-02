@@ -1,0 +1,721 @@
+{
+  "schema": 1,
+  "seeds": [
+    17,
+    101,
+    2026,
+    65537
+  ],
+  "cases": [
+    {
+      "id": "3-2-gekko",
+      "tank": 3,
+      "level": 2,
+      "pets": [
+        1,
+        3,
+        10
+      ],
+      "limit": 240000,
+      "gekko": true
+    },
+    {
+      "id": "3-3-gekko",
+      "tank": 3,
+      "level": 3,
+      "pets": [
+        1,
+        3,
+        9
+      ],
+      "limit": 240000,
+      "gekko": true
+    }
+  ],
+  "runs": [
+    {
+      "summary": [
+        {
+          "case": "3-2-gekko",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 0,
+          "checkpointCount": 159
+        },
+        {
+          "case": "3-3-gekko",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 0,
+          "checkpointCount": 202
+        }
+      ],
+      "results": [
+        {
+          "case": "3-2-gekko",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 26600,
+          "ticks": 26599,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 645,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 22,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 566,
+            "shots": 0,
+            "food": 777,
+            "kills": 8,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 10,
+            "gekkoMeals": 17,
+            "pearls": 35
+          },
+          "checkpointCount": 45,
+          "traceHash": "053a9dd12ef97450c949e257c114c8c88cfc6ac2ebd91bc33d5e285ada8cf96b"
+        },
+        {
+          "case": "3-2-gekko",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 22490,
+          "ticks": 22489,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 635,
+            "fish": 7,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 18,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 572,
+            "shots": 20,
+            "food": 496,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 7,
+            "gekkoMeals": 19,
+            "pearls": 28
+          },
+          "checkpointCount": 38,
+          "traceHash": "344dfb971c29162f0bd25cbdc9e1e59e9011fd32ea0b00cf38274623b6361d71"
+        },
+        {
+          "case": "3-2-gekko",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 21837,
+          "ticks": 21836,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 545,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 18,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 470,
+            "shots": 0,
+            "food": 615,
+            "kills": 6,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 9,
+            "gekkoMeals": 17,
+            "pearls": 35
+          },
+          "checkpointCount": 37,
+          "traceHash": "c096ead46e7d26351e799e8d9096296e59b593e163b0818e3f7db1b012af32a9"
+        },
+        {
+          "case": "3-2-gekko",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 23075,
+          "ticks": 23074,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 740,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 19,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 466,
+            "shots": 0,
+            "food": 578,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 4,
+            "gekkoMeals": 20,
+            "pearls": 36
+          },
+          "checkpointCount": 39,
+          "traceHash": "b013605a72ec3b3256e723bf7b22e8f2e978eb786fd863f17d4aa934b013423e"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 29444,
+          "ticks": 29443,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 785,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 21,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 491,
+            "shots": 197,
+            "food": 653,
+            "kills": 8,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 9,
+            "gekkoMeals": 23,
+            "pearls": 50
+          },
+          "checkpointCount": 50,
+          "traceHash": "ba577e739ae1de38275e5d22fd131a1e307b69493d48f9b8a4f3623b6d126fd7"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 24009,
+          "ticks": 24008,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 600,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 17,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 549,
+            "shots": 158,
+            "food": 504,
+            "kills": 6,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 3,
+            "gekkoMeals": 20,
+            "pearls": 51
+          },
+          "checkpointCount": 41,
+          "traceHash": "72789e77d603df79c060b177388359702fe3601d484bc6d3353257f2fd4247ef"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 29775,
+          "ticks": 29774,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 695,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 21,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 573,
+            "shots": 202,
+            "food": 468,
+            "kills": 8,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 6,
+            "gekkoMeals": 26,
+            "pearls": 52
+          },
+          "checkpointCount": 50,
+          "traceHash": "628391a8b04dcbe0f523e09ddae8e7fab281a2580ecdfe77eaee138aea262ada"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 36162,
+          "ticks": 36161,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 925,
+            "fish": 7,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 25,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 650,
+            "shots": 234,
+            "food": 601,
+            "kills": 10,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 5,
+            "gekkoMeals": 36,
+            "pearls": 49
+          },
+          "checkpointCount": 61,
+          "traceHash": "b8ec817111b277c04c59d86bba01ab41fa7d4bafce2b2d3ace6ab835fc99f77d"
+        }
+      ],
+      "revision": "v0.25.25"
+    },
+    {
+      "summary": [
+        {
+          "case": "3-2-gekko",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 0,
+          "checkpointCount": 166
+        },
+        {
+          "case": "3-3-gekko",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 0,
+          "checkpointCount": 190
+        }
+      ],
+      "results": [
+        {
+          "case": "3-2-gekko",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 29048,
+          "ticks": 29047,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 515,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 24,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 607,
+            "shots": 0,
+            "food": 933,
+            "kills": 9,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 10,
+            "gekkoMeals": 22,
+            "pearls": 37
+          },
+          "checkpointCount": 49,
+          "traceHash": "c6ffe7f3606c4c77c2bfefa32fd0f9427f35770828dfb503c69943822faf0fb1"
+        },
+        {
+          "case": "3-2-gekko",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 22490,
+          "ticks": 22489,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 635,
+            "fish": 7,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 18,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 572,
+            "shots": 20,
+            "food": 496,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 7,
+            "gekkoMeals": 19,
+            "pearls": 28
+          },
+          "checkpointCount": 38,
+          "traceHash": "47b7ab583afbc8e9d1cf514017ef352b49ec9b31e08a60feedc5d576e75dc855"
+        },
+        {
+          "case": "3-2-gekko",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 21838,
+          "ticks": 21837,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 545,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 18,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 471,
+            "shots": 0,
+            "food": 615,
+            "kills": 6,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 9,
+            "gekkoMeals": 16,
+            "pearls": 36
+          },
+          "checkpointCount": 37,
+          "traceHash": "17cd066ed343cd23a7b68811a71348f1dc4d01ea491adb2e437c3007eb26e08f"
+        },
+        {
+          "case": "3-2-gekko",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 25169,
+          "ticks": 25168,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 515,
+            "fish": 8,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 20,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 542,
+            "shots": 0,
+            "food": 643,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 8,
+            "gekkoMeals": 21,
+            "pearls": 37
+          },
+          "checkpointCount": 42,
+          "traceHash": "3e1ed222e1d4fae8f67592b107a360149114f6a0fcee8473ac2acdecdb1afc82"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 22658,
+          "ticks": 22657,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 510,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 16,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 412,
+            "shots": 171,
+            "food": 497,
+            "kills": 6,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 5,
+            "gekkoMeals": 16,
+            "pearls": 49
+          },
+          "checkpointCount": 38,
+          "traceHash": "6695c1e29178ad7a996dafc9aa140d9d244cd8809ec22e3a293616b8c0ab1c14"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 24012,
+          "ticks": 24011,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 600,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 17,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 549,
+            "shots": 158,
+            "food": 504,
+            "kills": 6,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 3,
+            "gekkoMeals": 20,
+            "pearls": 51
+          },
+          "checkpointCount": 41,
+          "traceHash": "06af30017baa0d5738807aa6616a63584093387647490256c73bf686d8786cb7"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 31619,
+          "ticks": 31618,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 505,
+            "fish": 7,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 23,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 618,
+            "shots": 202,
+            "food": 595,
+            "kills": 8,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 6,
+            "gekkoMeals": 28,
+            "pearls": 48
+          },
+          "checkpointCount": 53,
+          "traceHash": "9d11875c25f20534c8ed5a14a92694b21b50a7f89ebea1eb9e11892552a2def6"
+        },
+        {
+          "case": "3-3-gekko",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 34556,
+          "ticks": 34555,
+          "start": {
+            "money": 200,
+            "fish": 2,
+            "breeders": 0,
+            "weapon": 2
+          },
+          "end": {
+            "money": 505,
+            "fish": 6,
+            "breeders": 0,
+            "eggs": 3,
+            "weapon": 7
+          },
+          "coverage": {
+            "births": 24,
+            "oscarBought": false,
+            "breederAndGuppy": false,
+            "coins": 660,
+            "shots": 231,
+            "food": 620,
+            "kills": 9,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "grubberBought": true,
+            "gekkoBought": true,
+            "larvaeSold": 9,
+            "gekkoMeals": 30,
+            "pearls": 45
+          },
+          "checkpointCount": 58,
+          "traceHash": "fdf33700a1bfc7871cc13566a8e7339ef8fe9d038fc05fede3f533dbb7a1be9b"
+        }
+      ],
+      "revision": "full-gekko-experiment"
+    }
+  ],
+  "baselineCommit": "884f7e1d137addf6dae50e9ab28adee6dc7cdc05",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078"
+}

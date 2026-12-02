@@ -87,3 +87,5 @@ Oscar 捕食坐标、图像选择及 Breeder 繁殖计时见 [v0.25.23 复查](n
 Breeder 专属追踪中心与两份未合并摄食实验见 [v0.25.24 复查](native-consistency-review-v0.25.24.zh-CN.md)。
 
 Food 上升、snot 收集、药水落底及 Breeder 首餐复现见 [v0.25.25 复查](native-consistency-review-v0.25.25.zh-CN.md)。
+
+Widget 调度实验、Gekko 饥饿图像及独立经营验证见 [v0.25.26 复查](native-consistency-review-v0.25.26.zh-CN.md)。

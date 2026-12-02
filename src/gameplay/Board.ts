@@ -4,7 +4,7 @@ import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/Com
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {bilaterusBoneFrame} from './CombatGeometry.js';
 import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
-import {drawWarps,drawChomps} from '../screens/ClassicEffectDrawing.js';
+import {drawWarps,drawChomps,drawClassicGekko} from '../screens/ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
@@ -171,7 +171,7 @@ export class Board extends Widget implements ButtonListener{
       }else g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.row);g.PopState();
     }
     for(const coin of m.coins)if(coin.kind==='larva')drawCoin(coin);
-    for(const f of m.gekkos)g.DrawImageMirror(im('GEKKO'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*80,f.row*80,80,80),f.mirror);
+    for(const f of m.gekkos)drawClassicGekko(g,this.resources,f);
     for(const f of m.ultras){
       g.PushState();if(f.hungryVisible){g.SetColorizeImages(true);g.SetColor(new Color(0xfad75f));}
       g.DrawImageMirror(im('ULTRA'),Math.trunc(f.x),Math.trunc(f.y),new Rect(f.frame*160,f.row*160,160,160),f.mirror);g.PopState();

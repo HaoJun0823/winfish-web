@@ -864,7 +864,10 @@ export class Tank1Model{
     }
     for(const c of food){
       if(f.x+40>c.x+18&&f.x+40<c.x+54&&f.y+40>c.y+18&&f.y+40<c.y+54){
-        c.removed=true;f.timesFed++;f.hunger=Math.min(1000,f.hunger+700);f.eat=f.eat||8;this.sound('CHOMP');break;
+        const wasHungry=f.hungryVisible;
+        c.removed=true;f.timesFed++;f.hunger=Math.min(1000,f.hunger+700);
+        if(wasHungry&&!f.hungryVisible)f.hungerFade=5;
+        f.eat=f.eat||8;this.sound('CHOMP');break;
       }else if(!f.eat&&f.x+40>c.x-4&&f.x+40<c.x+76&&f.y+40>c.y-6&&f.y+40<c.y+66)f.eat=20;
     }
     return true;
@@ -925,6 +928,7 @@ export class Tank1Model{
     }
   }
   private updateFish(f:Fish):void{
+    if(f instanceof Gekko&&f.hungerFade>0)f.hungerFade--;
     f.age++;if(!this.alien)f.hunger--;if(f.speedyTimer>0)f.speedyTimer--;
     if(f.hunger===-1)this.say('Fish are hungry! Click to drop food!','hungry',true);
     if(f.hunger===-200){this.say('Fish are REALLY hungry! Click to feed!','really-hungry',true);this.sound('AWOOGA');}
@@ -967,7 +971,7 @@ export class Tank1Model{
     else{f.swim=nextOrdinarySwim(f.swim,Math.abs(f.vx)>=2);f.frame=Math.floor(f.swim/2);}
     if(f.growth>0)f.growth--;
     if(f.vx!==0)f.prevVX=f.vx;
-    if(f.hungerFade>0)f.hungerFade--;
+    if(!(f instanceof Gekko)&&f.hungerFade>0)f.hungerFade--;
     integrateSwimmingPosition(f);
   }
 

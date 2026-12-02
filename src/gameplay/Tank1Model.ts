@@ -1,4 +1,4 @@
-import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact} from './FishMotion.js';
+import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
 import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
 import {invasionPreviews} from './CombatIndicators.js';
@@ -52,6 +52,7 @@ export class Oscar extends Fish{
     super(x,y,r);this.hunger=r(200)+600;
   }
   override get row(){return 4;}
+  override get sheet(){return this.turn?'TURN':this.eat>0?'EAT':'SWIM';}
 }
 
 // Penta.cpp:244-273,275-349,421-519. Ground starcatcher.
@@ -811,19 +812,20 @@ export class Tank1Model{
     if(f.hunger>=500)return false;
     const prey=this.fish.filter(g=>!g.dead&&g.size===0);
     if(!prey.length)return false;
-    const dist=(g:Fish)=>(f.x-g.x)**2+(f.y-g.y)**2;
-    const g=prey.reduce((a,b)=>dist(a)<=dist(b)?a:b);
-    if(dist(g)<10000)f.speedyTimer=100;
+    const g=prey.reduce((a,b)=>oscarPreyDistance(f,a)<=oscarPreyDistance(f,b)?a:b);
+    if(oscarPreyDistance(f,g)<10000)f.speedyTimer=100;
     if(f.specialTimer>2){
       f.specialTimer=0;
-      steerFeedingFish(f,'oscar',g.x-f.x,g.y+40-(f.y+50));
+      const {dx,dy}=oscarPursuitDelta(f,g);
+      steerFeedingFish(f,'oscar',dx,dy);
     }
     for(const preyFish of prey){
-      const dx=f.x+40-preyFish.x,dy=f.y+45-preyFish.y;
-      if(dx>10&&dx<70&&dy>22&&dy<58){
+      const p=fishDisplayPosition(preyFish);
+      const contact=oscarFeedingContact(p.x-f.x,p.y-f.y);
+      if(contact===1){
         preyFish.dead=true;this.chomp(preyFish);f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);f.eat=f.eat||8;
         this.sound('CHOMP');break;
-      }else if(!f.eat&&dx>-7&&dx<87&&dy>10&&dy<70)f.eat=20;
+      }else if(contact===2&&!f.eat)f.eat=20;
     }
     return true;
   }
@@ -944,8 +946,9 @@ export class Tank1Model{
       }else this.wander(f);
     }
     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
-    if(!this.alien&&f instanceof Breeder&&f.size>=1&&++f.birthTicks>=f.birthInterval){
-      f.birthTicks=0;this.fish.push(new Fish(f.x+5,f.y+10,n=>this.rand(n)));this.sound('BABY');
+    if(f instanceof Breeder&&advanceBreederBirth(f,!!this.alien)){
+      // Keep the established birth coordinate adapter for this migration.
+      this.fish.push(new Fish(f.x+5,f.y+10,n=>this.rand(n)));this.sound('BABY');
     }
     if(!this.alien&&!(f instanceof Breeder)&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));

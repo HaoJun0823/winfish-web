@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "firstMismatch": {
+    "label": "board.entry:3-3",
+    "occurrence": 0,
+    "matched": true,
+    "before": 3688414931,
+    "after": 197264729,
+    "stateEqual": false,
+    "drawDelta": 30,
+    "phaseDrawDelta": 30
+  },
+  "boundaries": [
+    {
+      "label": "boot",
+      "occurrence": 0,
+      "matched": true,
+      "before": 2026,
+      "after": 2026,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:1-1",
+      "occurrence": 0,
+      "matched": true,
+      "before": 461736444,
+      "after": 461736444,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:1-2",
+      "occurrence": 0,
+      "matched": true,
+      "before": 2275429079,
+      "after": 2275429079,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:1-3",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3073437447,
+      "after": 3073437447,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:1-4",
+      "occurrence": 0,
+      "matched": true,
+      "before": 166120572,
+      "after": 166120572,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:1-5",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3086224329,
+      "after": 3086224329,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:2-1",
+      "occurrence": 0,
+      "matched": true,
+      "before": 545369609,
+      "after": 545369609,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:2-2",
+      "occurrence": 0,
+      "matched": true,
+      "before": 2066173347,
+      "after": 2066173347,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:2-3",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3807045407,
+      "after": 3807045407,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:2-4",
+      "occurrence": 0,
+      "matched": true,
+      "before": 4200404905,
+      "after": 4200404905,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:2-5",
+      "occurrence": 0,
+      "matched": true,
+      "before": 854042944,
+      "after": 854042944,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:3-1",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3697123466,
+      "after": 3697123466,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:3-2",
+      "occurrence": 0,
+      "matched": true,
+      "before": 1919677554,
+      "after": 1919677554,
+      "stateEqual": true,
+      "drawDelta": 0,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "board.entry:3-3",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3688414931,
+      "after": 197264729,
+      "stateEqual": false,
+      "drawDelta": 30,
+      "phaseDrawDelta": 30
+    },
+    {
+      "label": "board.entry:3-4",
+      "occurrence": 0,
+      "matched": true,
+      "before": 302267449,
+      "after": 2694294308,
+      "stateEqual": false,
+      "drawDelta": 2913,
+      "phaseDrawDelta": 2883
+    },
+    {
+      "label": "board.entry:3-5",
+      "occurrence": 0,
+      "matched": true,
+      "before": 1699932109,
+      "after": 861716987,
+      "stateEqual": false,
+      "drawDelta": -2218,
+      "phaseDrawDelta": -5131
+    },
+    {
+      "label": "board.entry:4-1",
+      "occurrence": 0,
+      "matched": true,
+      "before": 2096233249,
+      "after": 4038845161,
+      "stateEqual": false,
+      "drawDelta": 1032,
+      "phaseDrawDelta": 3250
+    },
+    {
+      "label": "board.entry:4-2",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3684917764,
+      "after": 1975682366,
+      "stateEqual": false,
+      "drawDelta": 266,
+      "phaseDrawDelta": -766
+    },
+    {
+      "label": "board.entry:4-3",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3661584054,
+      "after": 2387495786,
+      "stateEqual": false,
+      "drawDelta": 3492,
+      "phaseDrawDelta": 3226
+    },
+    {
+      "label": "board.entry:4-4",
+      "occurrence": 0,
+      "matched": true,
+      "before": 4258432875,
+      "after": 3005027056,
+      "stateEqual": false,
+      "drawDelta": -188989,
+      "phaseDrawDelta": -192481
+    },
+    {
+      "label": "board.entry:4-5",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3024744248,
+      "after": 2805174427,
+      "stateEqual": false,
+      "drawDelta": -192443,
+      "phaseDrawDelta": -3454
+    },
+    {
+      "label": "board.entry:5-1",
+      "occurrence": 0,
+      "matched": true,
+      "before": 2615862805,
+      "after": 2083543601,
+      "stateEqual": false,
+      "drawDelta": -184100,
+      "phaseDrawDelta": 8343
+    },
+    {
+      "label": "bonus.selector-entry",
+      "occurrence": 0,
+      "matched": true,
+      "before": 917740712,
+      "after": 2417801937,
+      "stateEqual": false,
+      "drawDelta": -184029,
+      "phaseDrawDelta": 71
+    },
+    {
+      "label": "bonus.before-board",
+      "occurrence": 0,
+      "matched": true,
+      "before": 917740712,
+      "after": 2417801937,
+      "stateEqual": false,
+      "drawDelta": -184029,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "bonus.board-created",
+      "occurrence": 0,
+      "matched": true,
+      "before": 1048207788,
+      "after": 968124453,
+      "stateEqual": false,
+      "drawDelta": -184029,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "bonus.after-morph",
+      "occurrence": 0,
+      "matched": true,
+      "before": 1048207788,
+      "after": 968124453,
+      "stateEqual": false,
+      "drawDelta": -184029,
+      "phaseDrawDelta": 0
+    },
+    {
+      "label": "bonus.progress",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3747548204,
+      "after": 3823193536,
+      "stateEqual": false,
+      "drawDelta": -184028,
+      "phaseDrawDelta": 1
+    },
+    {
+      "label": "bonus.progress",
+      "occurrence": 1,
+      "matched": true,
+      "before": 267388966,
+      "after": 3225474932,
+      "stateEqual": false,
+      "drawDelta": -184034,
+      "phaseDrawDelta": -6
+    },
+    {
+      "label": "bonus.progress",
+      "occurrence": 2,
+      "matched": true,
+      "before": 160194385,
+      "after": 2788338280,
+      "stateEqual": false,
+      "drawDelta": -184035,
+      "phaseDrawDelta": -1
+    },
+    {
+      "label": "bonus.progress",
+      "occurrence": 3,
+      "matched": false
+    },
+    {
+      "label": "bonus.outcome",
+      "occurrence": 0,
+      "matched": true,
+      "before": 3792432195,
+      "after": 3032040081,
+      "stateEqual": false,
+      "drawDelta": -184154,
+      "phaseDrawDelta": 19
+    }
+  ]
+}

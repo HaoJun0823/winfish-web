@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "case": "stable-good",
+      "source": "baseline",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 2480,
+      "drops": 49,
+      "revision": "v0.25.26",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "stable-bad",
+      "source": "baseline",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "revision": "v0.25.26",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "candidate-good",
+      "source": "baseline",
+      "boardSeed": 917740712,
+      "outcome": "win",
+      "ticks": 2480,
+      "drops": 49,
+      "revision": "v0.25.25+gekko-motion-candidate",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "candidate-bad",
+      "source": "baseline",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "revision": "v0.25.25+gekko-motion-candidate",
+      "traceMatchesOriginal": true
+    },
+    {
+      "case": "candidate-original",
+      "source": "gekko-experiment",
+      "boardSeed": 2417801937,
+      "outcome": "gameover-or-pause",
+      "ticks": 1992,
+      "drops": 33,
+      "revision": "v0.25.25+gekko-motion-candidate",
+      "traceMatchesOriginal": true
+    }
+  ],
+  "cliReplayVerified": true
+}

@@ -17,6 +17,9 @@ import {drawHelpArt} from '../dist/screens/HelpArt.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // CPU smoke test over decoded files produced from the caller's own game ZIP.
 import {readFile} from 'node:fs/promises';
+import {readFileSync,writeFileSync,renameSync} from 'node:fs';
+import {CampaignRandomTrace,nextAuditState,assertAuditState} from './campaign-random-trace.mjs';
+import {playPostgameEntry} from './bonus-adventure-replay.mjs';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,Graphics,auToWav,UnicodeFallbackFont} from 'poplib-web';
 import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model,bindLocale,Localizer,lt,localizer,HelpScreen,HELP_TOPICS,earnedTrophy,trophyPreview,loadAdventureRecords,recordAdventureResult,defaultAdventureRecords,unlockChallengeStory,PROJECT_VERSION,storeDescription} from '../dist/index.js';
@@ -64,13 +67,35 @@ rm.Dispose();
 if(errors.length)process.exitCode=1;
 else{
  const manager=makeManager(),renderer=new RecordingRenderer(640,480);
- let seed=2026;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const checkpoints=new Map(),storage={getItem:k=>checkpoints.get(k)??null,setItem:(k,v)=>checkpoints.set(k,v)};
+ const tracePath=process.env.WINFISH_CAMPAIGN_TRACE;
+ const replayPath=process.env.WINFISH_BONUS_REPLAY;
+ const replay=replayPath?JSON.parse(readFileSync(replayPath,'utf8')):null;
+ if(replay&&(!replay.bonusEntry||replay.schema!==1))throw Error('Replay requires a captured campaign bonus entry');
+ const trace=tracePath||replay?new CampaignRandomTrace(2026):null;
+ const evidence={schema:1,kind:replay?'bonus-replay':'campaign',records:trace?.records??[]};
+ let seed=2026;const random=()=>{const before=seed;seed=nextAuditState(seed);trace?.record(before,seed);return seed/4294967296;};
+ const checkpoints=new Map(replay?.bonusEntry.storage??[]),storage={getItem:k=>checkpoints.get(k)??null,setItem:(k,v)=>checkpoints.set(k,v)};
+ const flushTrace=()=>{if(tracePath){const tmp=tracePath+'.tmp';writeFileSync(tmp,JSON.stringify(evidence,null,2)+'\n');renameSync(tmp,tracePath);}};
+ const mark=(label,details={})=>{if(trace){trace.mark(label,seed,details);flushTrace();}};
  const storyText=process.argv[3]?parseStoryText(await readFile(process.argv[3],'utf8')):undefined;
  let virtualNow=new Date(2026,0,15,12).getTime(),nextFishName=null;
  const game=new ClassicGame(renderer,manager,{random,storage,storyText,now:()=>virtualNow,requestFishName:(initial,done)=>{done(nextFishName??initial);nextFishName=null;}});
 
  await game.Boot();
+ if(replay){
+  // Diagnostic-only path: rebuild a selector from the captured profile,
+  // then replay the exact postgame UI prefix. Restore the recorded seed
+  // after constructing the selector (the selector can consume draws).
+  game.showSelector();
+  seed=assertAuditState(replay.bonusEntry.selectorSeed);
+  const wm=game.mWidgetManager,click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);};
+  const result=playPostgameEntry({game,manager,renderer,Board,PetsScreen,PrestoDialog,captureRun,click,mark,diagnostic:true,
+   beforeStart:()=>{seed=assertAuditState(process.env.WINFISH_BONUS_SEED===undefined?replay.bonusEntry.boardSeed:Number(process.env.WINFISH_BONUS_SEED));}});
+  evidence.replay={source:replayPath,boardSeed:assertAuditState(process.env.WINFISH_BONUS_SEED===undefined?replay.bonusEntry.boardSeed:Number(process.env.WINFISH_BONUS_SEED)),outcome:result.outcome,ticks:result.m.tickCount,drops:result.secondDrops};
+  flushTrace();console.log(JSON.stringify(evidence));
+  process.exit(0); // Diagnostic outcomes are reported, not a full audit pass.
+ }
+ mark('boot');
  const maskResults=[];
  for(const [maskId,bgId,x,y] of maskPairs){
   const mask=manager.GetImageThrow('IMAGE_'+maskId).source,bg=manager.GetImageThrow('IMAGE_'+bgId).source;
@@ -461,6 +486,7 @@ else{
  assert.equal(board.model.money,200);assert.equal(board.model.fish.length,2);
  assert.equal(renderer.commands[0].image,manager.GetImage('IMAGE_AQUARIUM1'));
  assert.ok(renderer.commands.some(c=>c.kind==='image'&&['SMALLSWIM','SMALLTURN','SMALLEAT'].some(name=>c.image===manager.GetImage('IMAGE_'+name))));
+ mark('board.entry:1-1',{tank:1,level:1,tick:board.model.tickCount,mode:board.model.mode});
  const boardCommands=renderer.commands.length;
  wm.MouseDown(300,180);wm.MouseUp(300,180);game.Step(28);
  assert.equal(board.model.food.length,1);assert.equal(board.model.money,195);
@@ -495,6 +521,7 @@ else{
  click(320,458);game.Step(28);
  const second=wm.mWidgets[0];assert.ok(second instanceof Board);assert.equal(second.model.level,2);
  assert.ok(second.model.stinky);assert.equal(second.model.money,200);
+ mark('board.entry:1-2',{tank:1,level:2,tick:second.model.tickCount,mode:second.model.mode});
  let alienCount=0,shotCount=0,previousAlien=null,renderedAlien=false;
  for(let i=0;i<48000&&!second.model.won;i++){
   if(second.model.paused){
@@ -534,6 +561,7 @@ else{
  click(320,458);game.Step(28);
  const third=wm.mWidgets[0];assert.ok(third instanceof Board);assert.equal(third.model.level,3);
  const m=third.model;
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
  assert.ok(m.niko&&m.stinky);assert.equal(m.eggPrice,2000);
  let thirdBattles=0,pearls=0,oscarBought=false,upgrade=false,renderedOscar=false,renderedPearl=false;
  for(let i=0;i<80000&&!m.won;i++){
@@ -571,6 +599,7 @@ else{
  assert.ok(fourth.model.itchy);
  const playLate=(board)=>{
   const m=board.model;
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
   let kills=0,births=0,lastCount=m.aliens.length,dual=false,balrog=false,prego=false,itchy=false;
   let peakFish=m.fish.length;
   for(let i=0;i<180000&&!m.won;i++){
@@ -657,6 +686,7 @@ else{
   click(318,264);game.Step(28);
   const board=wm.mWidgets[0];assert.ok(board instanceof Board);
   const m=board.model;assert.equal(m.tank,2);assert.equal(m.level,level);
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM2')));
   let star=false,penta=false,diamond=false,gusFood=0,gusDrawn=false,pentaDrawn=false,defeated=false,missileDrawn=false,destructorDrawn=false,missilesShot=0;
   for(let i=0;i<160000&&!m.won;i++){
@@ -749,6 +779,7 @@ else{
    click(318,264);game.Step(28);
    const board=wm.mWidgets[0];assert.ok(board instanceof Board);
    const m=board.model;assert.equal(m.tank,3);assert.equal(m.level,level);
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
    assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM4')));
    let grubber=false,gekko=false,larvaSold=false,pearl=false,larvaEaten=0,healingSeen=false,kills=0,intercepted=0,defeated=false;
    let grubberDrawn=false,gekkoDrawn=false,psychoDrawn=false,petDrawn=false,bombDrawn=false,larvaDrawn=false;
@@ -858,6 +889,7 @@ else{
    click(318,264);game.Step(28);
    const board=wm.mWidgets[0];assert.ok(board instanceof Board);
    const m=board.model;assert.equal(m.tank,4);assert.equal(m.level,level);
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
    assert.equal(m.breeders.length,1);assert.equal(m.fish.length,0);
    assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM5')));
    let oscarBought=false,ultraBought=false,treasures=0,heads=0,bred=false,defeated=false;
@@ -920,6 +952,7 @@ else{
    click(70,329);click(470,329);click(564,163+(level-3)*83);
    click(318,264);game.Step(28);
    const board=wm.mWidgets[0];assert.ok(board instanceof Board);const m=board.model;
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
    assert.equal(m.tank,4);assert.equal(m.level,level);
    assert.ok(level===3?m.amp:level===4?m.gash:m.angie);
    let oscarBought=false,ultraBought=false,treasures=0,heads=0,discharges=0,gashDamage=0,revivals=0,reflections=0,gusFood=0,dual=0,defeated=false;
@@ -998,6 +1031,7 @@ else{
  const bossRetries=[];let bossResult=null;
  for(let attempt=1;attempt<=5&&!bossResult;attempt++){
    const board=wm.mWidgets[0];assert.ok(board instanceof Board);const m=board.model;
+   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
    assert.equal(m.tank,5);assert.equal(m.level,1);assert.equal(m.survivingPets.length,18);assert.equal(m.angie,null);
    assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM6')));
    const before=loadProfile('Player',storage),seen=new Set();
@@ -1054,30 +1088,10 @@ else{
  assert.ok(bossResult,'Final boss not completed after five attempts');
  let postgameResult,purchases;
  {
- const postgameBefore=loadProfile('Player',storage);
- click(465,80);game.Step(28);
- assert.ok(wm.mWidgets[0] instanceof PetsScreen);
- assert.equal(game.profile.tank,1);assert.equal(game.profile.level,1);assert.ok(game.profile.finishedGame);
- // Niko, Vert, Presto.
- click(70,163);click(164,163);click(564,412);click(318,264);game.Step(28);
- const secondBoard=wm.mWidgets[0];assert.ok(secondBoard instanceof Board);
- const m=secondBoard.model;assert.ok(m.bonusAdventure&&m.presto&&m.vert);
- assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_PRESTO')));
- game.RightClick(m.presto.x+40,m.presto.y+40);game.Step(28);
- assert.ok(wm.mWidgets.at(-1) instanceof PrestoDialog);
- click(35,445);game.Step(28); // ID 6, Vert
- assert.equal(m.prestoId,6);assert.equal(m.petCopies('vert').length,2);
- assert.equal(wm.mWidgets.length,1);
- let secondDrops=0;
- for(let i=0;i<30000&&!m.won;i++){
-  assert.ok(!m.paused,'Bonus Adventure 1-1 game over');
-  for(const c of [...m.coins])if(!c.collected&&!c.removed)click(c.x+36,c.y+36);
-  const f=m.fish.filter(f=>f.hunger<490).sort((a,b)=>a.hunger-b.hunger)[0];
-  if(f&&m.food.length<m.foodLimit){const count=m.food.length;click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));if(m.food.length>count)secondDrops++;}
-  if(m.eggUnlocked&&m.money>=m.eggPrice+10)click(465,32);
-  game.Step(28);
- }
- assert.ok(m.won&&secondDrops);
+  const postgameBefore=loadProfile('Player',storage);
+  if(trace){evidence.bonusEntry={selectorSeed:seed,storage:[...checkpoints.entries()]};flushTrace();}
+  const {m,secondDrops}=playPostgameEntry({game,manager,renderer,Board,PetsScreen,PrestoDialog,captureRun,click,mark:trace?mark:undefined,
+   beforeStart:()=>{if(trace){evidence.bonusEntry.boardSeed=seed;flushTrace();}}});
  const secondBonus=wm.mWidgets[0];assert.ok(secondBonus instanceof BonusRoundScreen);assert.equal(secondBonus.model.seconds,10);
  assert.equal(loadProfile('Player',storage).pendingBonus,true);
  click(320,240);

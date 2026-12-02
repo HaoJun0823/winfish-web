@@ -2,6 +2,7 @@
 import argparse
 import io
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -15,7 +16,18 @@ parser=argparse.ArgumentParser(description='Run the local real-resource regressi
 parser.add_argument('game_zip',type=Path)
 parser.add_argument('--story-text',type=Path)
 parser.add_argument('--fish-bios',type=Path)
+parser.add_argument('--campaign-trace',type=Path,help='Write optional audit RNG boundary evidence')
+parser.add_argument('--replay-bonus',type=Path,help='Replay the Bonus Adventure entry captured by a previous audit; diagnostic only')
+parser.add_argument('--bonus-seed',type=int,help='Override the replay board-entry RNG state (diagnostic only)')
 args=parser.parse_args()
+if args.bonus_seed is not None and (not args.replay_bonus or not 0<=args.bonus_seed<=0xffffffff):
+    parser.error('--bonus-seed requires --replay-bonus and a uint32 value')
+if args.campaign_trace and args.replay_bonus and args.campaign_trace.resolve()==args.replay_bonus.resolve():
+    parser.error('trace output must differ from replay input')
+env=os.environ.copy()
+if args.campaign_trace: env['WINFISH_CAMPAIGN_TRACE']=str(args.campaign_trace.resolve())
+if args.replay_bonus: env['WINFISH_BONUS_REPLAY']=str(args.replay_bonus.resolve())
+if args.bonus_seed is not None: env['WINFISH_BONUS_SEED']=str(args.bonus_seed)
 with tempfile.TemporaryDirectory(prefix='winfish-assets-') as tmp:
     dest=Path(tmp)
     index={}
@@ -43,4 +55,4 @@ with tempfile.TemporaryDirectory(prefix='winfish-assets-') as tmp:
                     f.write_bytes(z.read(name))
                     index[key]['audio']=f.name
     (dest/'index.json').write_text(json.dumps(index),encoding='utf-8')
-    subprocess.run(['node',str(repo/'tools/check-game-resources.mjs'),str(dest),str(args.story_text.resolve()) if args.story_text else '',str(args.fish_bios.resolve()) if args.fish_bios else ''],cwd=repo,check=True)
+    subprocess.run(['node',str(repo/'tools/check-game-resources.mjs'),str(dest),str(args.story_text.resolve()) if args.story_text else '',str(args.fish_bios.resolve()) if args.fish_bios else ''],cwd=repo,check=True,env=env)

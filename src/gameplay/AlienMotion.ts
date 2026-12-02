@@ -63,14 +63,15 @@ export function applyAlienGravity(a:MovingAlien,m:AlienMotion){
   a.vy=0;
  }else a.vy+=m.speed*.4;
 }
+export function advanceUlyseesStep(a:{vx:number},frame:number,special:number){
+ if(!special){
+  const phase=frame%5;
+  if(phase===1||phase===2){if(a.vx<0)a.vx-=.55;else if(a.vx>0)a.vx+=.55;}
+  else if(phase===0||phase===4){if(a.vx<-.9)a.vx+=.8;else if(a.vx>.9)a.vx-=.8;}
+ }else a.vx=clamp(a.vx,-.1,.1);
+}
 export function integrateAlien(a:MovingAlien,m:AlienMotion,spawnPush=a.age>=7&&a.age<=15?(a.vx<0?-3:3):0){
- if(a.kind==='ulysees'){
-  if(!a.launchFlash){
-   const phase=m.frame%5;
-   if(phase===1||phase===2){if(a.vx<0)a.vx-=.55;else if(a.vx>0)a.vx+=.55;}
-   else if(phase===0||phase===4){if(a.vx<-.9)a.vx+=.8;else if(a.vx>.9)a.vx-=.8;}
-  }else a.vx=clamp(a.vx,-.1,.1);
- }
+ if(a.kind==='ulysees')advanceUlyseesStep(a,m.frame,a.launchFlash??0);
  a.vx=clamp(a.vx,-12,12);a.vy=clamp(a.vy,-12,12);
  integrateSwimmerPosition(a,a.vx,a.vy,m.speed,spawnPush);
 }

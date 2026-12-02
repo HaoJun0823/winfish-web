@@ -160,7 +160,7 @@ export function validateVirtualTank(value:unknown,p:ClassicProfile):VirtualTankD
    if(!isLivePrey(f)||!integer(f.preyId,1,64)||preyIds.has(f.preyId))fail();
    preyIds.add(f.preyId);
   }
-  if(f.prey!==undefined&&(!isLivePrey(f)||!f.prey||!number(f.prey.vx,-8,8)||!number(f.prey.vy,-16,16)||!integer(f.prey.hunger,0,1400)||!integer(f.prey.delay,0,40)||!integer(f.prey.entry,0,45)))fail();
+  if(f.prey!==undefined&&(!isLivePrey(f)||!f.prey||!number(f.prey.vx,-8,8)||!number(f.prey.vy,-16,16)||!integer(f.prey.hunger,0,1400)||!integer(f.prey.delay,0,f.diet==='guppy'?150:40)||!integer(f.prey.entry,0,45)))fail();
   if(f.prey?.motion!==undefined)validateSwimState(f.prey.motion);
   if(f.prey&&(f.prey.turn!==undefined&&!integer(f.prey.turn,-20,20)||f.prey.eat!==undefined&&!integer(f.prey.eat,0,20)||f.prey.lastRight!==undefined&&typeof f.prey.lastRight!=='boolean'))fail();
   if(f.fade!==undefined&&(isLivePrey(f)||!integer(f.fade,0,f.diet==='star'?5:15)))fail();
@@ -343,7 +343,16 @@ export class VirtualTankModel{
    f.births=1;this.sound('SPLASH');this.save();return;
   }
   f.birthInterval=2160;
-  if(f.size===2&&this.activeFish.some(g=>g.diet==='guppy')&&!d.food.some(g=>g.diet==='guppy'))this.dropFood(f.x+40,f.y+40,'guppy');
+  // Breeder::DropCoin: when GiveBirth cannot create an owned child,
+  // a large breeder can produce one surplus temporary guppy. The
+  // reference protects pellet-fed offspring for 150 ticks, exotic-fed
+  // offspring for 40. This is separate from the purchase-entry timer.
+  const need=this.foodNeeds.find(n=>n.diet==='guppy')!;
+  if(f.size===2&&d.food.length<32&&need.present<=need.required){
+   const x=clamp(f.x+45,50,590),y=clamp(f.y+50,130,410);
+   d.food.push({x,y,diet:'guppy',age:0,prey:{...newPreyMotion(x),delay:f.exoticDiet?40:150}});
+   this.sound('BABY');this.save();
+  }
  }
  setBackground(id:number){if(!this.data.backgrounds.includes(id))return false;this.data.background=id;this.save();return true;}
  sellBackground(){

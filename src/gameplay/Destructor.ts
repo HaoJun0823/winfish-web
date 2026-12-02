@@ -1,3 +1,4 @@
+import {groundLaunchTargets,groundLaunchOffset} from './AlienTargets.js';
 import {applyAlienHitImpulse,alienLaserDamage,type OrdinaryAlienKind} from './AlienMotion.js';
 import {missileSteer,missileFrame} from './CombatGeometry.js';
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -42,6 +43,7 @@ export class Destructor extends Sylv{
     return true;
   }
   tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void):void{
+    const origin={x:Math.trunc(this.x),y:Math.trunc(this.y)};
     this.vy=0;
     if(this.x<10)this.vx=Math.abs(this.vx)||1;
     if(this.x>480)this.vx=-Math.abs(this.vx)||-1;
@@ -50,9 +52,8 @@ export class Destructor extends Sylv{
     if(this.spawn||!fish.some(f=>!f.dead))return;
     if(++this.launchTimer<=this.reload)return;
     const targeted=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
-    const d=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
-    const targets=fish.filter(f=>!f.dead&&!targeted.has(f)).sort((a,b)=>d(b)-d(a)).slice(0,3);
-    targets.forEach((f,i)=>launch(new HomingMissile(this.x+(this.vx>=0?90+i*15:-10-i*15),this.y-35+i*5,f)));
+    const targets=groundLaunchTargets(origin,fish.filter(f=>!f.dead&&!targeted.has(f)),f=>f,3);
+    targets.forEach((f,i)=>{const o=groundLaunchOffset(false,this.vx>=0,i);launch(new HomingMissile(origin.x+o.x,origin.y+o.y,f));});
     this.launchTimer=0;this.reload=150+rand(50);if(targets.length)this.launchFlash=10;
   }
 }
@@ -86,6 +87,7 @@ export class Ulysees extends Destructor{
   protected override get motionKind():OrdinaryAlienKind{return 'ulysees';}
   constructor(x:number,dir:number){super(x,dir);this.health=220;this.speedMod=3.5;}
   override tickWithMissiles(fish:Fish[],missiles:readonly HomingMissile[],rand:(n:number)=>number,launch:(m:HomingMissile)=>void):void{
+    const origin={x:Math.trunc(this.x),y:Math.trunc(this.y)};
     this.age++;if(this.hitFlash)this.hitFlash--;
     if(this.spawn>0){this.spawn--;if(this.spawn>8)return;}
     if(this.launchFlash>0){this.launchFlash--;this.vx=Math.max(-.1,Math.min(.1,this.vx));}
@@ -104,8 +106,7 @@ export class Ulysees extends Destructor{
     if(this.turn>0)this.turn--;else if(this.turn<0)this.turn++;
     if(this.vx!==0)this.prev=this.vx;
     const targeted=new Set(missiles.filter(m=>!m.removed).map(m=>m.target));
-    const d=(f:Fish)=>(this.x+80-f.x-f.halfSize)**2+(this.y+80-f.y-f.halfSize)**2;
-    const targets=fish.filter(f=>!f.dead&&!targeted.has(f)).sort((a,b)=>d(b)-d(a)).slice(0,2);
+    const targets=groundLaunchTargets(origin,fish.filter(f=>!f.dead&&!targeted.has(f)),f=>f,2);
     if(!this.spawn&&fish.some(f=>!f.dead)){
       this.launchTimer++;
       if(this.launchTimer===this.reload-15){
@@ -113,7 +114,7 @@ export class Ulysees extends Destructor{
         else if(!targets.length)this.launchTimer=0;
         else this.launchFlash=40;
       }else if(this.launchTimer>this.reload){
-        targets.forEach((f,i)=>launch(new EnergyBall(this.x+(this.vx>=0?70+i*8:10-i*8),this.y-24+i*8,f)));
+        targets.forEach((f,i)=>{const o=groundLaunchOffset(true,this.vx>=0,i);launch(new EnergyBall(origin.x+o.x,origin.y+o.y,f));});
         this.launchTimer=0;this.reload=150+rand(50);
       }
     }

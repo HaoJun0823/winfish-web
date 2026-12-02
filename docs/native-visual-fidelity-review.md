@@ -73,3 +73,5 @@ Sylv/Balrog 双坐标与高速位移、碰撞顺序见 [v0.25.15 复查](native-
 Adventure Gus 浮点运动、吞食结算与 VT 地面怪物发射顺序见 [v0.25.17 复查](native-consistency-review-v0.25.17.zh-CN.md)。
 
 Psychosquid 定时治疗、游荡、双坐标与保留的射击兼容边界见 [v0.25.18 复查](native-consistency-review-v0.25.18.zh-CN.md)。
+
+新生鱼捕食保护、地面怪物发射与暂缓的完整运动实验见 [v0.25.19 复查](native-consistency-review-v0.25.19.zh-CN.md)。

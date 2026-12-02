@@ -1,4 +1,4 @@
-import {selectAlienTarget,gusFoodContact,targetDistance} from './AlienTargets.js';
+import {selectAlienTarget,gusFoodContact,groundLaunchTargets,groundLaunchOffset,advanceGroundLaunch} from './AlienTargets.js';
 import {advanceStanleyFlight,type StanleyFlight,type StanleyInterceptPose} from './StanleyMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Virtual Tank combat uses its own serializable, reduced encounter state.
@@ -265,18 +265,19 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   integrateAlien(actor,m,push);if(a.hit)a.hit--;
  }
  if(c.alien!==a)return;
- if(ground&&(d.fish.some(f=>!f.hidden)||d.food.some(isTemporaryPrey))){
-  const reload=a.reload??75;a.launch++;
-  if(a.kind==='ulysees'&&a.launch===reload-15){if(a.motion?.turn)a.launch-=2;else if(availableTargets(d).some(f=>targetDistance(launchOrigin,alienFoodPoint(f))>0))a.launchFlash=40;else a.launch=0;}
-  if(a.launch>reload){
-   a.launch=0;a.reload=150+Math.floor(h.random()*50);
-   const targets=availableTargets(d).map(f=>({f,dist:targetDistance(launchOrigin,alienFoodPoint(f))})).filter(p=>p.dist>0).sort((f,q)=>q.dist-f.dist).slice(0,a.kind==='ulysees'?2:3).map(p=>p.f);
+ if(ground){
+  const energy=a.kind==='ulysees',targets=groundLaunchTargets(launchOrigin,availableTargets(d),alienFoodPoint,energy?2:3);
+  const state={timer:a.launch,reload:a.reload??75,special:a.launchFlash??0};
+  const fire=advanceGroundLaunch(state,energy,d.fish.some(f=>!f.hidden)||d.food.some(isTemporaryPrey),a.motion?.turn??0,targets.length,n=>Math.floor(h.random()*n));
+  a.launch=state.timer;a.reload=state.reload;
+  if(state.special)a.launchFlash=state.special;
+  if(fire){
    for(const [i,prey] of targets.entries()){
     if(c.projectiles.length>=12)break;
-    const right=a.vx>=0,energy=a.kind==='ulysees',x=launchOrigin.x+40+(energy?(right?70+i*8:10-i*8):(right?90+i*15:-10-i*15)),y=launchOrigin.y+40+(energy?-24+i*8:-35+i*5);
-    c.projectiles.push({kind:energy?'energy':'missile',x,y,vx:0,vy:0,age:0,reflected:false,targetId:identifyPrey(d,prey)});
+    const o=groundLaunchOffset(energy,a.vx>=0,i);
+    c.projectiles.push({kind:energy?'energy':'missile',x:launchOrigin.x+40+o.x,y:launchOrigin.y+40+o.y,vx:0,vy:0,age:0,reflected:false,targetId:identifyPrey(d,prey)});
    }
-   if(targets.length){h.sound(a.kind==='ulysees'?'UNLEASH':'MISSLE');if(a.kind==='destructor')a.launchFlash=10;}
+   h.sound(energy?'UNLEASH':'MISSLE');
   }
  }
  if(a.kind!=='bilaterus'&&a.motion)advanceAlienAnimation(a as MovingAlien,a.motion);

@@ -1,10 +1,11 @@
+import {selectAlienTarget,gusFoodContact} from './AlienTargets.js';
 import {advanceStanleyFlight,type StanleyFlight,type StanleyInterceptPose} from './StanleyMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Virtual Tank combat uses its own serializable, reduced encounter state.
 // Native target selection excludes ALL objects with a permanent virtual ID.
 import {bilaterusKnockback,missileSteer,type CombatPoint} from './CombatGeometry.js';
 import {advanceFollower,reverseFollowers,newFollower,newLeader,wanderBilaterus,advanceLeaderAnimation,validateFollower,validateLeader,type BilaterusFollower,type BilaterusLeader} from './VirtualBilaterusMotion.js';
-import {newAlienMotion,validateAlienMotion,groundAlien,wanderAlien,chaseAlien,applyAlienGravity,integrateAlien,advanceAlienAnimation,ordinaryAlienCel,alienKnockback,alienLaserDamage,type AlienMotion,type MovingAlien} from './AlienMotion.js';
+import {newAlienMotion,validateAlienMotion,groundAlien,wanderAlien,chaseAlien,applyAlienGravity,integrateAlien,advanceAlienAnimation,ordinaryAlienCel,alienKnockback,alienLaserDamage,swimmerContact,type AlienMotion,type MovingAlien} from './AlienMotion.js';
 import type {VirtualTankData,VirtualFood} from './VirtualTank.js';
 export const VT_ALIENS=['sylv','balrog','gus','destructor','ulysees','psychosquid','bilaterus'] as const;
 export type VirtualAlienKind=typeof VT_ALIENS[number];
@@ -14,7 +15,7 @@ export const VT_ATTRACTOR_COORDS=[[267,320],[255,310],[260,310],[270,345],[292,3
 export interface VirtualHead extends CombatPoint{health:number;vx:number;vy:number;hit:number;}
 export interface VirtualBilaterus{passive:VirtualHead|null;bones:CombatPoint[];switchTicks:number;followers?:BilaterusFollower[];tailMotion?:BilaterusFollower;leader?:BilaterusLeader;}
 export interface VirtualAlien {
- kind:VirtualAlienKind;x:number;y:number;vx:number;vy:number;health:number;age:number;hit:number;
+ kind:VirtualAlienKind;x:number;y:number;worldX?:number;worldY?:number;vx:number;vy:number;health:number;age:number;hit:number;
  healing:boolean;healed:boolean;phase:number;heads:1|2;head:0|1;launch:number;body?:VirtualBilaterus;reload?:number;launchFlash?:number;motion?:AlienMotion;
 }
 export type StanleyIntercept=StanleyInterceptPose;
@@ -34,13 +35,18 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
  let a:VirtualAlien|null=null;
  if(v.alien!==null){
   const x=v.alien;
-  if(!x||!VT_ALIENS.includes(x.kind)||!num(x.x,-10,550)||!num(x.y,55,380)||!num(x.vx,-12,12)||!num(x.vy,-12,12)||
+  if(!x||!VT_ALIENS.includes(x.kind)||!num(x.x,x.worldX===undefined?-10:-40,550)||!num(x.y,55,380)||!num(x.vx,-12,12)||!num(x.vy,-12,12)||
    !num(x.health,.01,10000)||!int(x.age,0,4320)||!int(x.hit,0,10)||typeof x.healing!=='boolean'||typeof x.healed!=='boolean'||
    !int(x.phase,0,400)||!int(x.heads,1,2)||!int(x.head,0,1)||!int(x.launch,0,1000)||x.kind!=='bilaterus'&&x.heads!==1)fail();
   if(x.kind!=='bilaterus'&&(x.body!==undefined||x.head!==0)||x.kind==='bilaterus'&&x.health>100)fail();
   if(x.reload!==undefined&&(!['destructor','ulysees'].includes(x.kind)||!(x.reload===75||int(x.reload,150,199))))fail();
   if(x.launchFlash!==undefined&&(!['destructor','ulysees'].includes(x.kind)||!int(x.launchFlash,0,40)))fail();
   if(x.motion!==undefined&&x.kind==='bilaterus')fail();
+  if((x.worldX===undefined)!==(x.worldY===undefined))fail();
+  if(x.worldX!==undefined&&(
+   x.kind==='bilaterus'||!int(x.x,-40,520)||!int(x.y,55,320)||
+   !num(x.worldX,-40,520)||!num(x.worldY,55,320)||
+   Math.abs(x.worldX-x.x)>9||Math.abs(x.worldY!-x.y)>9))fail();
   const motion=x.motion!==undefined&&x.kind!=='bilaterus'?validateAlienMotion(x.motion,x.kind):undefined;
   let body:VirtualBilaterus|undefined;
   if(x.body!==undefined){
@@ -53,7 +59,7 @@ export function validateVirtualCombat(raw:unknown):VirtualCombatData{
    body={passive:p?{x:p.x,y:p.y,health:p.health,vx:p.vx,vy:p.vy,hit:p.hit}:null,bones:b.bones.map(p=>({x:p.x,y:p.y})),switchTicks:b.switchTicks,
     ...(b.followers!==undefined?{followers:b.followers.map(validateFollower)}:{}),...(b.tailMotion!==undefined?{tailMotion:validateFollower(b.tailMotion)}:{}),...(b.leader!==undefined?{leader:validateLeader(b.leader)}:{})};
   }
-  a={kind:x.kind,x:x.x,y:x.y,vx:x.vx,vy:x.vy,health:x.health,age:x.age,hit:x.hit,healing:x.healing,healed:x.healed,phase:x.phase,heads:x.heads,head:x.head,launch:x.launch,...(body?{body}:{}),...(motion?{motion}:{}),...(x.reload!==undefined?{reload:x.reload}:{}),...(x.launchFlash!==undefined?{launchFlash:x.launchFlash}:{})};
+  a={kind:x.kind,x:x.x,y:x.y,vx:x.vx,vy:x.vy,health:x.health,age:x.age,hit:x.hit,healing:x.healing,healed:x.healed,phase:x.phase,heads:x.heads,head:x.head,launch:x.launch,...(body?{body}:{}),...(motion?{motion}:{}),...(x.worldX!==undefined?{worldX:x.worldX,worldY:x.worldY}:{}),...(x.reload!==undefined?{reload:x.reload}:{}),...(x.launchFlash!==undefined?{launchFlash:x.launchFlash}:{})};
  }
  const projectiles=v.projectiles.map(p=>{
   if(!p||!['missile','energy'].includes(p.kind)||!num(p.x,-40,680)||!num(p.y,20,480)||!num(p.vx,-20,20)||!num(p.vy,-20,20)||!int(p.age,0,600)||typeof p.reflected!=='boolean'||p.kind==='missile'&&p.reflected||p.targetId!==undefined&&!int(p.targetId,1,64))fail();
@@ -82,6 +88,10 @@ export const isTemporaryPrey=(f:VirtualFood)=>!f.sheltered&&isLivePrey(f);
 export const whaleProtects=(d:VirtualTankData,f:VirtualFood)=>f.diet==='guppy'&&!!(d.combat.alien||d.combat.projectiles.length)&&d.pets.some(slot=>(slot===19?d.prestoForm:slot)===9);
 const ediblePrey=(d:VirtualTankData,f:VirtualFood)=>isTemporaryPrey(f)&&preyReady(f)&&!whaleProtects(d,f);
 const gusSnack=(f:VirtualFood)=>preyReady(f)&&['pellet','chicken','pizza','ice-cream'].includes(f.diet);
+const alienFoodPoint=(f:VirtualFood)=>{
+ const halfSize=f.diet==='ultra'?80:isLivePrey(f)?40:20;
+ return {x:Math.trunc(f.x-halfSize),y:Math.trunc(f.y-halfSize),halfSize};
+};
 export function gusFoodDamage(f:VirtualFood,upgraded:boolean):number{
  return f.diet==='pizza'?30:f.diet==='chicken'?25:f.diet==='ice-cream'?20:f.diet==='pellet'?(upgraded?8:4):15;
 }
@@ -145,10 +155,10 @@ export function virtualShot(d:VirtualTankData,x:number,y:number,h:Hooks):boolean
  }
  if(!a){if(d.combat.projectiles.length){h.sound('ZAP');return true;}return false;}
  if(a.kind==='gus')return false; // Gus is hurt by food, not by the laser.
- const w=vtAlienSize(a);
- if(a.hit||x<=a.x||x>=a.x+w||y<=a.y||y>=a.y+w)return true;
- if(a.kind==='bilaterus')bilaterusKnockback(a,x-a.x,y-a.y);
- else alienKnockback(a as MovingAlien,a.motion??=newAlienMotion(a as MovingAlien),x-a.x,y-a.y);
+ const w=vtAlienSize(a),ax=a.worldX??a.x,ay=a.worldY??a.y;
+ if(a.hit||x<=ax||x>=ax+w||y<=ay||y>=ay+w)return true;
+ if(a.kind==='bilaterus')bilaterusKnockback(a,x-ax,y-ay);
+ else alienKnockback(a as MovingAlien,a.motion??=newAlienMotion(a as MovingAlien),x-ax,y-ay);
  if(a.kind==='psychosquid'&&a.healing){a.health=Math.min(10000,a.health-alienLaserDamage(a.kind,8,true));a.hit=10;}
  else damage(d,alienLaserDamage(a.kind,8),h,true,true);
  h.sound('ZAP');h.changed();return true;
@@ -222,28 +232,25 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   applyAlienGravity(actor,m);
   // Native spawn timer >8 returns before movement, phase and launch updates.
   if(a.age<7)return;
-  const dist=(f:VirtualFood)=>(f.x-a.x-80)**2+(f.y-a.y-80)**2;
+  const push=a.age<=15?(a.vx<0?-3:3):0;
   let target:VirtualFood|undefined;
   if(!a.healing&&!ground){
    const snacks=a.kind==='gus'?d.food.filter(gusSnack):[];
-   let best=Infinity;
-   for(const snack of snacks){const score=dist(snack);if(score<best){target=snack;best=score-2500;}}
-   // Gus only considers food during the first 100 processed updates.
-   if(a.kind!=='gus'||a.age>=107)for(const f of d.food.filter(f=>ediblePrey(d,f))){
-    const score=dist(f);if(score<best){best=score;target=f;}
-   }
+   const prey=a.kind!=='gus'||a.age>=107?d.food.filter(f=>ediblePrey(d,f)):[];
+   const selected=selectAlienTarget(a,snacks,prey,alienFoodPoint);
+   target=selected.target;
    if(target){
-    const off=isLivePrey(target)&&target.diet==='ultra'?40:0;
-    chaseAlien(actor,target.x-off-a.x-80,target.y-off-a.y-80,gusSnack(target)&&a.kind==='gus');
-    // Native collisions occur before the normal movement integration.
+    const p=alienFoodPoint(target),offset=selected.foodFlag?20:40;
+    chaseAlien(actor,p.x+offset-(a.worldX??a.x)-80,p.y+offset-(a.worldY??a.y)-80,selected.foodFlag);
+    // Original Gus can eat one snack and one live prey on the same
+    // tick. Health is settled after Move/animation, not between them.
     if(a.kind==='gus'&&a.hit<6){
-     const snack=snacks.find(f=>Math.abs(f.x-a.x-80)<45&&Math.abs(f.y-a.y-80)<45);
-     if(snack){h.sound('SLURP');d.food=d.food.filter(q=>q!==snack);damage(d,gusFoodDamage(snack,d.foodUpgrade),h);}
+     const snack=snacks.find(f=>gusFoodContact(a,alienFoodPoint(f)));
+     if(snack){h.sound('SLURP');d.food=d.food.filter(q=>q!==snack);a.health-=gusFoodDamage(snack,d.foodUpgrade);a.hit=10;}
     }
-    if(c.alien!==a)return;
     if(a.age>=107){
-     const prey=d.food.find(f=>ediblePrey(d,f)&&Math.abs(f.x-a.x-80)<(f.diet==='ultra'?70:45)&&Math.abs(f.y-a.y-80)<(f.diet==='ultra'?85:65));
-     if(prey){consumePrey(d,prey,h);if(a.kind==='gus')damage(d,15,h);}
+     const victim=prey.find(f=>swimmerContact(a,alienFoodPoint(f)));
+     if(victim){consumePrey(d,victim,h);if(a.kind==='gus'){a.health-=15;a.hit=10;}}
     }
    }
   }
@@ -253,7 +260,7 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
    a.healing=!a.healing;a.healed||=a.healing;a.phase=Math.floor(h.random()*100);m.transition=10;m.speed=a.healing?2:.5;
    if(!a.healing)h.sound('ROAR3');
   }
-  integrateAlien(actor,m);if(a.hit)a.hit--;
+  integrateAlien(actor,m,push);if(a.hit)a.hit--;
  }
  if(c.alien!==a)return;
  if(ground&&(d.fish.some(f=>!f.hidden)||d.food.some(isTemporaryPrey))){
@@ -271,6 +278,7 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
   }
  }
  if(a.kind!=='bilaterus'&&a.motion)advanceAlienAnimation(a as MovingAlien,a.motion);
+ if(a.health<=0)damage(d,0,h,false);
  tickVirtualProjectiles(d,h);
  tickStanleyBall(d,h);
 }

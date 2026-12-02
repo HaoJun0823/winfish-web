@@ -67,7 +67,7 @@ test('Native ground descent uses the species divisor and Ulysees waits for a com
  for(const kind of ['destructor','ulysees']){
   const {a}=fixture(kind);a.y=200;a.vy=0;
   applyAlienGravity(a,a.motion);assert.equal(a.vy,a.motion.speed*.4);
-  integrateAlien(a,a.motion);assert.ok(Math.abs(a.y-200.4)<1e-9);
+  integrateAlien(a,a.motion);assert.equal(a.y,200);assert.ok(Math.abs(a.worldY-200.4)<1e-9);
  }
  const {a,d,h}=fixture('ulysees');a.launch=59;a.motion.turn=8;d.food=[prey(500,150)];
  tickVirtualCombat(d,h,[]);assert.equal(a.launch,58);assert.equal(a.launchFlash,undefined);

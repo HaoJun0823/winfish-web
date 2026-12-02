@@ -1,3 +1,4 @@
+import {combatEffects} from '../gameplay/VirtualCombatEffects.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source: Board.cpp DrawTankBackground / MakeShadowForGameObject / DrawOverlay1,
 // Shadow.cpp, BubbleMgr.cpp, DeadAlien.cpp and Shot.cpp.
@@ -68,6 +69,7 @@ export function drawTankBubbles(g:Graphics,res:ResourceManager,owner:object,tick
    for(let i=0;i<2;i++)bubble(g,res,d.start+t,tick,p.x+d.cell*.2+cosmeticRand(d.start+t,i,Math.floor(d.cell*.45)),p.y+d.cell*.2+cosmeticRand(d.start+t,i+8,Math.floor(d.cell*.45)),i+12);
   }
  }
+ for(const [i,b] of combatEffects(owner,tick).bubbles.entries())bubble(g,res,b.start,tick,b.x,b.y,i+40);
  g.PopState();
 }
 export function drawDeadAliens(g:Graphics,res:ResourceManager,owner:object,tick:number){

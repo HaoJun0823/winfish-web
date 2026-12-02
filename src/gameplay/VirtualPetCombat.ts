@@ -1,3 +1,4 @@
+import {selectStanleyIntercept} from './StanleyMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // FishTypePet.cpp::HungryBehavior / CollideWithFood / DamageAlien,
 // OtherTypePet.cpp::ChaseEntity / CollideWithObject.
@@ -39,21 +40,14 @@ export function moveCombatPet(st:VirtualPetRuntime,id:number,x:number,y:number,r
  st.x=nx;st.y=ny;st.right=vx===0?right:vx>0;st.vx=vx;st.vy=vy;
  return [nx,ny] as const;
 }
-export function chaseShelter(x:number,y:number,tx:number,ty:number){
- const step=(v:number,target:number,far:number)=>{const d=target-v;return v+Math.sign(d)*Math.min(Math.abs(d),Math.abs(d)>50?far:3);};
- const nx=step(x,tx,5),ny=step(y,ty,4);
- return {x:nx,y:ny,arrived:Math.abs(nx-tx)<8&&Math.abs(ny-ty)<8};
-}
+export {chaseShelter} from './WadsworthRules.js';
 // Stanley chooses the most threatened target, prioritizing energy balls over
 // classic missiles, not simply the first missile in array order.
 export function chooseStanleyIntercept(c:VirtualCombatData,food:readonly {preyId?:number;x:number;y:number}[]):VirtualProjectile|undefined{
- let best:VirtualProjectile|undefined,priority=-1,distance=Infinity;
- for(const p of c.projectiles){
-  if(p.age<5||p.intercept)continue;
+ return selectStanleyIntercept(c.projectiles,p=>{
+  if(p.age<5||p.intercept)return undefined;
   const target=food.find(f=>p.targetId!==undefined&&f.preyId===p.targetId);
-  if(!target)continue;
-  const rank=p.kind==='energy'?(p.reflected?2:1):0,dist=(p.x-target.x)**2+(p.y-target.y)**2;
-  if(rank>priority||rank===priority&&dist<distance){best=p;priority=rank;distance=dist;}
- }
- return best;
+  if(!target)return undefined;
+  return {rank:p.kind==='energy'?(p.reflected?2:1):0,distance:(p.x-target.x)**2+(p.y-target.y)**2};
+ });
 }

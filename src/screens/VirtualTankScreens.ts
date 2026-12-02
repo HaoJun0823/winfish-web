@@ -1,7 +1,7 @@
 import {drawTargetMarker,drawBlipHunger} from './CombatIndicatorDrawing.js';
 import {missileFrame} from '../gameplay/CombatGeometry.js';
 import {drawVirtualCombatEffects} from './VirtualCombatEffectsDrawing.js';
-import {interceptBallPosition} from '../gameplay/VirtualCombatEffects.js';
+import {interceptBallPosition,stanleyFrame} from '../gameplay/StanleyMotion.js';
 import {ownedFishMirror,ownedFishGrowthScale,type VirtualFishAnimation} from '../gameplay/VirtualFishAnimation.js';
 import {ownedHungryVisible} from '../gameplay/VirtualCare.js';
 import {drawVirtualPrey} from './VirtualPreyDrawing.js';
@@ -253,7 +253,7 @@ export class VirtualTankScreen extends VirtualScreen{
 
   if(d.combat.stanleyBall){
    const b=d.combat.stanleyBall;
-   g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,Math.floor((b.spin??b.age%20)/2),b.variant);
+   g.DrawImageCel(im('BALLS'),Math.trunc(b.x)-25,Math.trunc(b.y)-25,stanleyFrame(b),b.variant);
   }
   drawDeathBursts(g,this.res,this.model,d.tick);
   drawVirtualCombatEffects(g,this.res,this.model,d.tick);

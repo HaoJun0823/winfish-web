@@ -1,3 +1,4 @@
+import {interceptBallPosition} from '../dist/gameplay/StanleyMotion.js';
 import {newAlienMotion} from '../dist/gameplay/AlienMotion.js';
 import {spawnProjectileTrail,spawnProjectileBurst} from '../dist/gameplay/VirtualCombatEffects.js';
 import {spawnVirtualDeath,spawnEscapeFlash} from '../dist/gameplay/VirtualCombatEffects.js';
@@ -372,7 +373,28 @@ else{
    assert.equal(tubes.length,spawn?0:1);sharedAlienFrames++;
   }
  }
- const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames,combatIndicatorFrames,sharedAlienFrames};
+ let stanleyCrossModeFrames=0;
+ {
+  const art=manager.GetImage('IMAGE_BALLS');
+  for(const mode of ['adventure','time-trial','challenge']){
+   const board=new Board(manager,()=>{},()=>{},makeRunRandom(2026),5,[],3,0,false,Array.from({length:24},(_,i)=>i),3,undefined,mode);
+   const m=board.model;
+   m.stanleyBalls.push({x:220,y:180,vx:-1,vy:2,age:12,variant:3,bounced:true,spin:16});
+   let before=captureRun(m),gfx=new Graphics(640,480);board.Draw(gfx);probe(gfx);
+   let cell=gfx.commands.find(c=>c.kind==='image'&&c.image===art);
+   assert.ok(cell);assert.deepEqual([cell.src.mX,cell.src.mY,cell.dest.mX,cell.dest.mY],[400,150,220,180]);
+   assert.deepEqual(captureRun(m),before);stanleyCrossModeFrames++;
+   const target=m.fish[0],a=new Destructor(300,1);a.spawn=0;m.aliens=[a];
+   const missile=new EnergyBall(320,180,target);m.missiles=[missile];
+   m.stanleyBalls.length=0;m.stanleyBalls.push({x:100,y:120,age:5,variant:1,intercept:missile,duration:10});
+   before=captureRun(m);gfx=new Graphics(640,480);board.Draw(gfx);probe(gfx);
+   cell=gfx.commands.find(c=>c.kind==='image'&&c.image===art);
+   const q=interceptBallPosition({x:125,y:145,age:5,duration:10,variant:1},360,220);
+   assert.ok(cell);assert.deepEqual([cell.src.mX,cell.src.mY,cell.dest.mX,cell.dest.mY],[250,50,Math.trunc(q.x)-25,Math.trunc(q.y)-25]);
+   assert.deepEqual(captureRun(m),before);stanleyCrossModeFrames++;
+  }
+ }
+ const visualFeedback={maskResults,maskPixels:maskResults.reduce((sum,m)=>sum+m.pixels,0),helpFrames,petFrames,alienFrames,preyFrames,storeCareFrames,ownedFishFrames,bonusFeedbackFrames,combatPetFrames,setupFrames,prestoMorphFrames,combatMotionFrames,ordinaryMotionFrames,projectileEffectFrames,combatIndicatorFrames,sharedAlienFrames,stanleyCrossModeFrames};
  console.log('Visual feedback audit:',JSON.stringify(visualFeedback));
  const runProbes={count:0,kinds:{},maxBytes:0,entityTags:[]},probeTags=new Set();
  const baseStep=game.Step.bind(game);let previousModel=null,previousTick=-1;

@@ -1,3 +1,4 @@
+import {stanleyFrame,interceptBallPosition,interceptionDuration} from './StanleyMotion.js';
 import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/CombatIndicatorDrawing.js';
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {bilaterusBoneFrame} from './CombatGeometry.js';
@@ -254,7 +255,14 @@ export class Board extends Widget implements ButtonListener{
     for(const key of ['presto','brinkley','nostradamus','stanley','walter'] as const)for(const p of m.petCopies(key)){
       const image=im(key.toUpperCase());g.DrawImageMirror(image,Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);
     }
-    for(const ball of m.stanleyBalls)g.DrawImageCel(im('BALLS'),Math.trunc(ball.x),Math.trunc(ball.y),Math.floor(ball.age/2)%10,ball.variant);
+    for(const ball of m.stanleyBalls){
+      if(ball.intercept){
+        if(ball.intercept.removed)continue;
+        const x=ball.x+25,y=ball.y+25,tx=ball.intercept.x+40,ty=ball.intercept.y+40;
+        const q=interceptBallPosition({x,y,age:ball.duration===undefined?0:ball.age,duration:ball.duration??interceptionDuration(x,y,tx,ty),variant:ball.variant},tx,ty);
+        g.DrawImageCel(im('BALLS'),Math.trunc(q.x)-25,Math.trunc(q.y)-25,ball.age%10,ball.variant);
+      }else g.DrawImageCel(im('BALLS'),Math.trunc(ball.x),Math.trunc(ball.y),stanleyFrame(ball),ball.variant);
+    }
     if(m.prestoPet){
       const p=m.prestoPet,f=this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'),w=f.StringWidth(lt(this.resources,'Presto')),x=Math.trunc(p.x+(m.prestoId===16?80:40)-w/2),y=Math.trunc(p.y+(m.prestoId===16?58:78));
       g.SetFont(f);g.SetColor(new Color(0xaaffaa));g.DrawString(lt(this.resources,'Presto'),x,y);

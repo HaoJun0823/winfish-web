@@ -29,7 +29,7 @@ const optional=(item:Schema):Schema=>({kind:'optional',item});
 const record=(fields:Fields):Schema=>({kind:'record',fields});
 const point=record({x:num,y:num}),head=record({x:num,y:num,health:num,kind:num,vx:num,vy:num,hitFlash:num,frame:num});
 const fishTags=["Fish", "Oscar", "Penta", "Grubber", "Gekko", "Breeder", "Ultra", "BossPetTarget"],alienTags=["Sylv", "Gus", "Psychosquid", "Destructor", "Ulysees", "Bilaterus", "Cyrax", "MiniSylv"],petTags=["Stinky", "Niko", "Itchy", "Prego", "Zorf", "Clyde", "Vert", "Rufus", "Meryl", "Wadsworth", "Seymour", "Shrapnel", "Gumbo", "Blip", "Rhubarb", "Nimbus", "Amp", "Gash", "Angie", "Presto", "Brinkley", "Nostradamus", "Stanley", "Walter"];
-const ball=record({x:num,y:num,target:optional(ref(alienTags)),age:num,variant:num,intercept:optional(ref(['HomingMissile','EnergyBall']))});
+const ball=record({x:num,y:num,target:optional(ref(alienTags)),age:num,variant:num,intercept:optional(ref(['HomingMissile','EnergyBall'])),duration:optional(num),vx:optional(num),vy:optional(num),bounced:optional(bool),spin:optional(num)});
 const shot=record({x:num,y:num,age:num,hit:bool});
 const dead=record({x:num,y:num,row:num,mirror:bool,age:num,species:optional(choice('guppy','oscar','breeder','ultra','gekko','grubber','penta')),size:optional(num),remaining:optional(num),reviveTicks:optional(num)});
 const classes={Fish,Oscar,Penta,Grubber,Gekko,Breeder,Ultra,BossPetTarget,Food,Coin,Sylv,Gus,Psychosquid,Destructor,Ulysees,Bilaterus,Cyrax,MiniSylv,HomingMissile,EnergyBall,Stinky,Niko,BonusShell,Itchy,Prego,Zorf,Clyde,Vert,Meryl,Wadsworth,Seymour,Gumbo,Blip,Nimbus,Amp,Gash,Angie,Presto,Brinkley,Stanley,Walter,Rufus,Rhubarb,Shrapnel,Nostradamus};
@@ -185,7 +185,15 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
   const allowed=new Set([...state.selectedPets,...state.trialPurchasedPets]);
   for(const [i,tag] of petTags.entries())if(state[tag.toLowerCase()]&&!allowed.has(i))return fail('unselected pet');
   if(state.prestoForm&&(!allowed.has(19)||!state.unlockedPets.includes(state.prestoId)))return fail('locked Presto form');
-  if(state.stanleyBalls.some((b:any)=>!b.intercept&&!b.target||!integer(b.variant,0,3)))return fail('Stanley target');
+  if(state.stanleyBalls.some((b:any)=>
+    !integer(b.variant,0,3)||!integer(b.age,0,600)||
+    b.bounced!==undefined&&b.bounced!==true||
+    b.bounced&&(b.target||b.intercept)||!b.intercept&&!b.target&&!b.bounced||
+    b.duration!==undefined&&(!b.intercept||!integer(b.duration,1,60)||b.age>=b.duration)||
+    (b.vx===undefined)!==(b.vy===undefined)||b.vx!==undefined&&(Math.abs(b.vx)>8||Math.abs(b.vy)>20)||
+    b.spin!==undefined&&!integer(b.spin,0,19)||
+    b.bounced&&(b.vx===undefined||b.spin===undefined)
+  ))return fail('Stanley target or flight');
   const lists=['fish','oscars','pentas','grubbers','gekkos','breeders','ultras','bossPets','food','coins','aliens','miniAliens','missiles','convertedNoses'];
   for(const k of lists)unique(state[k],k);
   const model=Object.create(Tank1Model.prototype) as Tank1Model;

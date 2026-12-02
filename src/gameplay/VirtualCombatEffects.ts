@@ -2,7 +2,7 @@
 // Native special removal paths: Missle::IsTargetless, BilaterusHead::Die,
 // Bilaterus::Remove, Alien::Remove, Shot::Update and Draw.
 import {cosmeticRand,spawnAlienDeath} from './ClassicEffects.js';
-import {VT_ALIEN_ART,vtAlienSize,virtualAlienCel,type VirtualAlien,type StanleyIntercept,type VirtualProjectile} from './VirtualCombat.js';
+import {VT_ALIEN_ART,vtAlienSize,virtualAlienCel,type VirtualAlien,type VirtualProjectile} from './VirtualCombat.js';
 export interface Debris {x:number;y:number;vx:number;vy:number;start:number;row:1|4|6;}
 export interface EscapeFlash {x:number;y:number;start:number;}
 export interface Burst {x:number;y:number;start:number;kind:3|4|5|6|7|8;delay:number;alpha:number;}
@@ -71,12 +71,7 @@ export function spawnEscapeFlash(owner:object,tick:number,a:VirtualAlien){
 }
 // Missle::DrawHelper projects the interpolated point 50px ahead, using
 // a small normal offset. Native source marks the projection approximate.
-export function interceptBallPosition(t:StanleyIntercept,x:number,y:number){
- const q=Math.min(1,t.age/t.duration),ix=t.x+(x-t.x)*q,iy=t.y+(y-t.y)*q;
- const dx=x-ix,dy=y-iy,len=Math.hypot(dx,dy);
- if(len<=50)return {x,y};
- return {x:ix+dx/len*50-Math.trunc(dy/len*3),y:iy+dy/len*50};
-}
+export {interceptBallPosition} from './StanleyMotion.js';
 
 /** Missile removal (not silent encounter cleanup) emits 2–4 explosions. */
 export function spawnProjectileBurst(owner:object,tick:number,p:VirtualProjectile){

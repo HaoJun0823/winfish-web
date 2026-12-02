@@ -1,3 +1,5 @@
+import {renewShelter} from './WadsworthRules.js';
+import {interceptionDuration} from './StanleyMotion.js';
 import {spawnVirtualDeath,spawnEscapeFlash,spawnProjectileBurst,spawnProjectileTrail} from './VirtualCombatEffects.js';
 import {validateSwimState,advanceSwimState,feedingBounds,steerVirtualFeeding,wanderVirtualFish,integrateBottomFish,beginFishLift,finishFishLift,ownedFishBounds,type SwimState} from './VirtualFishMotion.js';
 import {contactPetDamage,moveCombatPet,chaseShelter,chooseStanleyIntercept} from './VirtualPetCombat.js';
@@ -719,9 +721,8 @@ export class VirtualTankModel{
     if(threat&&!st.guarding){st.guarding=true;st.guardTicks=120;}
     else if(!threat&&st.guarding){st.guarding=false;st.guardTicks=30;}
     else if(threat&&!st.guardTicks){
-     const far=d.food.some(f=>f.diet==='guppy'&&Math.abs(f.x-x-40)>10&&Math.abs(f.y-y-40)>10)||
-      this.activeFish.some(f=>f.species==='guppy'&&f.size<2&&Math.abs(f.x-x)>10&&Math.abs(f.y-y)>10);
-     if(far&&this.petForms.filter(id=>id===9).length===1)st.guardTicks=100;
+     const guppies=[...this.activeFish.filter(f=>f.species==='guppy'),...d.food.filter(f=>f.diet==='guppy').map(f=>({x:f.x-40,y:f.y-40,size:0}))];
+     if(renewShelter(this.petForms.filter(id=>id===9).length,x,y,guppies))st.guardTicks=100;
     }
    }
    if(id===6&&!stopProduction&&timer>=this.petOutputInterval(slot)){d.petTimers[slot]=0;if(this.shellDropsAllowed)this.spawnShell(x+51,y+46,2);}
@@ -838,7 +839,7 @@ export class VirtualTankModel{
      const p=chooseStanleyIntercept(d.combat,d.food);
      if(p){
       const roll=this.rand(100);pose.skillCooldown=roll<10?30:roll>59?90:60;
-      p.intercept={x:x+40,y:y+10,age:0,duration:clamp(Math.floor(Math.hypot(x+40-p.x,y+10-p.y)/16),1,60),variant:this.rand(4)};
+      p.intercept={x:x+40,y:y+10,age:0,duration:interceptionDuration(x+40,y+10,p.x,p.y),variant:this.rand(4)};
       pose.skillPose=10;d.petTimers[slot]=0;this.sound('GROW');
      }
     }

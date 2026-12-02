@@ -1,3 +1,4 @@
+import {advanceStanleyFlight,type StanleyFlight,type StanleyInterceptPose} from './StanleyMotion.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Virtual Tank combat uses its own serializable, reduced encounter state.
 // Native target selection excludes ALL objects with a permanent virtual ID.
@@ -16,8 +17,8 @@ export interface VirtualAlien {
  kind:VirtualAlienKind;x:number;y:number;vx:number;vy:number;health:number;age:number;hit:number;
  healing:boolean;healed:boolean;phase:number;heads:1|2;head:0|1;launch:number;body?:VirtualBilaterus;reload?:number;launchFlash?:number;motion?:AlienMotion;
 }
-export interface StanleyIntercept{x:number;y:number;age:number;duration:number;variant:number;}
-export interface StanleyBall{x:number;y:number;vx:number;vy:number;age:number;variant:number;bounced?:true;spin?:number;}
+export type StanleyIntercept=StanleyInterceptPose;
+export type StanleyBall=StanleyFlight;
 export interface VirtualProjectile{
  kind:'missile'|'energy';x:number;y:number;vx:number;vy:number;age:number;reflected:boolean;targetId?:number;intercept?:StanleyIntercept;
 }
@@ -296,24 +297,11 @@ export function tickVirtualCombat(d:VirtualTankData,h:Hooks,_petForms:readonly n
  tickStanleyBall(d,h);
 }
 
-// Missle::ChaseTarget uses a wider steering band for a 160px alien.
+// Shared center-coordinate flight. A fatal hit leaves a targetless
+// rebound in the existing VT slot until it exits the tank.
 export function tickStanleyBall(d:VirtualTankData,h:Hooks){
  const c=d.combat,b=c.stanleyBall,a=c.alien;if(!b)return;
- if(++b.age>=600||!a&&!b.bounced){delete c.stanleyBall;return;}
- if(!b.bounced&&a){
-  const w=vtAlienSize(a),inset=a.kind==='bilaterus'?10:20,large=w===160,offset=large?0:15;
-  b.vx=missileSteer(b.vx,a.x+w/2-b.x-offset,false,large);
-  b.vy=missileSteer(b.vy,a.y+w/2-b.y-offset,true,large);
-  if(b.x>a.x+inset&&b.x<a.x+w-inset&&b.y>a.y+inset&&b.y<a.y+w-inset){
-   b.bounced=true;b.vx=-b.vx;b.vy=-b.vy;h.sound('SFX');
-   virtualPetAttack(d,15,h);
-  }
- }
- if(b.bounced)b.vy+=.2;
- const speed=b.bounced?1.5:.4;
- b.x+=b.vx/speed;b.y+=b.vy/speed;
- const step=b.bounced?1:2;
- b.spin=((b.spin??((b.age-1)%20))+(b.vx<0?step:-step)+20)%20;
- // Native bounds are the sprite's top-left; these are center coordinates.
- if(b.x<5||b.x>605||b.y<70||b.y>405)delete c.stanleyBall;
+ const result=advanceStanleyFlight(b,a?{x:a.x,y:a.y,size:vtAlienSize(a)}:undefined);
+ if(result.hit){h.sound('SFX');virtualPetAttack(d,15,h);}
+ if(!result.alive)delete c.stanleyBall;
 }

@@ -1,0 +1,191 @@
+{
+  "baseline": "a6d8586de01987ed5f7e70865ed7c1aca0faf704",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 594,
+      "total": 594
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "selectedRuntime": "unchanged gameplay and save codec; diagnostic tooling only",
+  "replays": [
+    {
+      "implementation": "current",
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "outcome": "gameover",
+      "ticks": 2560,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "current",
+      "attempt": 2,
+      "pickerSeed": 2620654275,
+      "outcome": "gameover",
+      "ticks": 9337,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "current",
+      "attempt": 3,
+      "pickerSeed": 1544293212,
+      "outcome": "gameover",
+      "ticks": 3156,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "current",
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "outcome": "win",
+      "ticks": 49710,
+      "coverage": true,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "outcome": "gameover",
+      "ticks": 2560,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 2,
+      "pickerSeed": 2620654275,
+      "outcome": "gameover",
+      "ticks": 9337,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 3,
+      "pickerSeed": 1544293212,
+      "outcome": "gameover",
+      "ticks": 3156,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "outcome": "win",
+      "ticks": 51280,
+      "coverage": true,
+      "observationMatchesCampaign": false,
+      "resultMatchesCampaign": false
+    },
+    {
+      "implementation": "delay-first",
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "outcome": "win",
+      "ticks": 40626,
+      "coverage": true,
+      "observationMatchesCampaign": false,
+      "resultMatchesCampaign": false
+    },
+    {
+      "implementation": "delay-first",
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "outcome": "gameover",
+      "ticks": 6654,
+      "coverage": false,
+      "observationMatchesCampaign": false,
+      "resultMatchesCampaign": false
+    }
+  ],
+  "currentReplayExactCount": 4,
+  "priorFirstThreeExact": true,
+  "foodDelayExperiment": {
+    "patch": "WinFish-Web-v0.25.37-food-delay-first-candidate.patch",
+    "sha256": "c062ddd393659007e718228e456641975ec3415f1031e196b0709ea6ed57e160",
+    "completed": 8,
+    "wins": 7,
+    "checkpointCount": 420,
+    "merged": false,
+    "fullCumulativeAuditRun": false
+  },
+  "portableHtmlBuilt": true,
+  "independentFullMatricesRerun": false,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "browserAudioValidated": false,
+  "remoteCI": false
+}

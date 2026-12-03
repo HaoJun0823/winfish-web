@@ -1,0 +1,388 @@
+{
+  "schema": 1,
+  "baselineCommit": "568098c046eb4bcec20f3ba58eadc186fa6255ed",
+  "comparisonCommit": "41270d2f819a7987cb3ba0bb5f54d21261b2251e",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078",
+  "sameInitialSnapshot": true,
+  "comparison": {
+    "rows": [
+      46059,
+      46495
+    ],
+    "firstProjectionDifference": {
+      "index": 40964,
+      "tick": 20483,
+      "phase": "step",
+      "before": [
+        20483,
+        "step",
+        3944403898,
+        40854,
+        "3b5937f04400b32947480585ded9b61eb8d5b23d80e0e5dd50f58c349be5b622",
+        2075,
+        87,
+        6,
+        6,
+        2,
+        8,
+        8,
+        706,
+        127
+      ],
+      "after": [
+        20483,
+        "step",
+        3944403898,
+        40854,
+        "43f37cdf337461a5481f89ac002272261a070a6557138486e03b618dae6ca013",
+        2075,
+        87,
+        6,
+        6,
+        2,
+        8,
+        8,
+        706,
+        127
+      ]
+    },
+    "firstRandomDifference": {
+      "index": 41405,
+      "tick": 20704,
+      "phase": "input",
+      "before": [
+        20704,
+        "input",
+        3325094588,
+        42072,
+        "184c4b3d301e21060631ce07b95dc5b5777e311671c2418e687402332fd806d3",
+        6070,
+        87,
+        6,
+        6,
+        2,
+        8,
+        8,
+        714,
+        129
+      ],
+      "after": [
+        20704,
+        "input",
+        3066939115,
+        42073,
+        "03c4cd1796b8b8b16925f036b5ba9c0e4f5f89dabe6a025762bced8ce7dff5a3",
+        6065,
+        87,
+        6,
+        6,
+        2,
+        8,
+        8,
+        715,
+        129
+      ]
+    },
+    "firstBoundaryDifference": null,
+    "unpairedRows": 436
+  },
+  "firstStateDifference": {
+    "tick": 20483,
+    "before": [
+      {
+        "tick": 20483,
+        "group": "breeders",
+        "index": 2,
+        "species": "Breeder",
+        "before": {
+          "x": 47.9444444444475,
+          "y": 323.49999999999693,
+          "vx": -2,
+          "vy": 0.5,
+          "hunger": 1296,
+          "size": 2,
+          "state": 0,
+          "stateTimer": 20,
+          "timesFed": 17,
+          "coinTicks": 0,
+          "birthTicks": 319
+        },
+        "random": [
+          {
+            "n": 10,
+            "value": 6,
+            "before": 660698701,
+            "after": 2668208968
+          }
+        ],
+        "after": {
+          "x": 46.833333333336384,
+          "y": 323.6388888888858,
+          "vx": -2,
+          "vy": 0.5,
+          "hunger": 1295,
+          "size": 2,
+          "state": 0,
+          "stateTimer": 0,
+          "timesFed": 17,
+          "coinTicks": 0,
+          "birthTicks": 320
+        }
+      },
+      {
+        "tick": 20483,
+        "group": "ultras",
+        "index": 1,
+        "species": "Ultra",
+        "before": {
+          "x": 243.1000000000007,
+          "y": 151.64468910190027,
+          "vx": 2.1,
+          "vy": -0.5,
+          "hunger": 633,
+          "size": 0,
+          "state": 5,
+          "stateTimer": 20,
+          "timesFed": 0,
+          "coinTicks": 62
+        },
+        "random": [
+          {
+            "n": 10,
+            "value": 0,
+            "before": 2668208968,
+            "after": 419622407
+          },
+          {
+            "n": 9,
+            "value": 8,
+            "before": 419622407,
+            "after": 3944403898
+          }
+        ],
+        "after": {
+          "x": 244.15000000000072,
+          "y": 151.14468910190027,
+          "vx": 2.1,
+          "vy": -0.5,
+          "hunger": 632,
+          "size": 0,
+          "state": 9,
+          "stateTimer": 0,
+          "timesFed": 0,
+          "coinTicks": 63
+        }
+      }
+    ],
+    "after": [
+      {
+        "tick": 20483,
+        "group": "ultras",
+        "index": 1,
+        "species": "Ultra",
+        "before": {
+          "x": 243.1000000000007,
+          "y": 151.64468910190027,
+          "vx": 2.1,
+          "vy": -0.5,
+          "hunger": 633,
+          "size": 0,
+          "state": 5,
+          "stateTimer": 20,
+          "timesFed": 0,
+          "coinTicks": 62
+        },
+        "random": [
+          {
+            "n": 10,
+            "value": 6,
+            "before": 660698701,
+            "after": 2668208968
+          }
+        ],
+        "after": {
+          "x": 244.15000000000072,
+          "y": 151.14468910190027,
+          "vx": 2.1,
+          "vy": -0.5,
+          "hunger": 632,
+          "size": 0,
+          "state": 5,
+          "stateTimer": 0,
+          "timesFed": 0,
+          "coinTicks": 63
+        }
+      },
+      {
+        "tick": 20483,
+        "group": "breeders",
+        "index": 2,
+        "species": "Breeder",
+        "before": {
+          "x": 47.9444444444475,
+          "y": 323.49999999999693,
+          "vx": -2,
+          "vy": 0.5,
+          "hunger": 1296,
+          "size": 2,
+          "state": 0,
+          "stateTimer": 20,
+          "timesFed": 17,
+          "coinTicks": 0,
+          "birthTicks": 319
+        },
+        "random": [
+          {
+            "n": 10,
+            "value": 0,
+            "before": 2668208968,
+            "after": 419622407
+          },
+          {
+            "n": 9,
+            "value": 8,
+            "before": 419622407,
+            "after": 3944403898
+          }
+        ],
+        "after": {
+          "x": 46.833333333336384,
+          "y": 323.6388888888858,
+          "vx": -2,
+          "vy": 0.5,
+          "hunger": 1295,
+          "size": 2,
+          "state": 9,
+          "stateTimer": 0,
+          "timesFed": 17,
+          "coinTicks": 0,
+          "birthTicks": 320
+        }
+      }
+    ]
+  },
+  "firstRandomDifference": {
+    "tick": 20704,
+    "beforeInputs": [
+      {
+        "tick": 20704,
+        "x": 293,
+        "y": 283.5,
+        "before": {
+          "rng": 3325094588,
+          "draws": 42072,
+          "money": 6070,
+          "food": 8,
+          "coins": 8,
+          "fish": 87,
+          "breeders": 6
+        },
+        "after": {
+          "rng": 3325094588,
+          "draws": 42072,
+          "money": 6070,
+          "food": 8,
+          "coins": 8,
+          "fish": 87,
+          "breeders": 6
+        }
+      }
+    ],
+    "afterInputs": [
+      {
+        "tick": 20704,
+        "x": 293,
+        "y": 283.5,
+        "before": {
+          "rng": 3325094588,
+          "draws": 42072,
+          "money": 6070,
+          "food": 7,
+          "coins": 8,
+          "fish": 87,
+          "breeders": 6
+        },
+        "after": {
+          "rng": 3325094588,
+          "draws": 42072,
+          "money": 6070,
+          "food": 7,
+          "coins": 8,
+          "fish": 87,
+          "breeders": 6
+        }
+      },
+      {
+        "tick": 20704,
+        "x": 349.4722222222254,
+        "y": 352.55555555555566,
+        "before": {
+          "rng": 3325094588,
+          "draws": 42072,
+          "money": 6070,
+          "food": 7,
+          "coins": 8,
+          "fish": 87,
+          "breeders": 6
+        },
+        "after": {
+          "rng": 3066939115,
+          "draws": 42073,
+          "money": 6065,
+          "food": 8,
+          "coins": 8,
+          "fish": 87,
+          "breeders": 6
+        }
+      }
+    ]
+  },
+  "results": {
+    "prior": {
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 23029,
+      "treasures": 31,
+      "heads": 7,
+      "bred": true,
+      "oscarBought": true,
+      "ultraBought": true,
+      "breederDrawn": true,
+      "ultraDrawn": true,
+      "bilaterusDrawn": true,
+      "petDrawn": true,
+      "treasureDrawn": true,
+      "bounceSeen": true
+    },
+    "current": {
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 23247,
+      "treasures": 28,
+      "heads": 7,
+      "bred": true,
+      "oscarBought": true,
+      "ultraBought": true,
+      "breederDrawn": true,
+      "ultraDrawn": true,
+      "bilaterusDrawn": true,
+      "petDrawn": true,
+      "treasureDrawn": true,
+      "bounceSeen": true
+    }
+  },
+  "transitions": {
+    "prior": {
+      "finishSeed": 481841704,
+      "hatchSeed": 2589249766,
+      "nextPickerSeed": 2589249766
+    },
+    "current": {
+      "finishSeed": 4073293466,
+      "hatchSeed": 1287688712,
+      "nextPickerSeed": 1287688712
+    }
+  },
+  "replaysMatchOriginalRows": true,
+  "projectionScope": "ordered scalar entity fields, selected board fields; full snapshot hashes periodically and in detail windows"
+}

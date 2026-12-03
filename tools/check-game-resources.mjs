@@ -22,6 +22,7 @@ import {CampaignRandomTrace,nextAuditState,assertAuditState} from './campaign-ra
 import {playPostgameEntry} from './bonus-adventure-replay.mjs';
 import {playFinalTank,makeFinalTankObserver} from './final-tank-replay.mjs';
 import {selectFinalTankEntry,finalTankResult} from './final-tank-entry.mjs';
+import {playBreederTank,breederTankResult,makeBreederTankObserver} from './breeder-tank-replay.mjs';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,Graphics,auToWav,UnicodeFallbackFont} from 'poplib-web';
 import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model,bindLocale,Localizer,lt,localizer,HelpScreen,HELP_TOPICS,earnedTrophy,trophyPreview,loadAdventureRecords,recordAdventureResult,defaultAdventureRecords,unlockChallengeStory,PROJECT_VERSION,storeDescription} from '../dist/index.js';
@@ -74,7 +75,8 @@ else{
  const replayPath=process.env.WINFISH_BONUS_REPLAY;
  if(replayPath&&finalReplayPath)throw Error('Choose one replay mode');
  const finalReplay=finalReplayPath?JSON.parse(readFileSync(finalReplayPath,'utf8')):null;
- const finalEntry=finalReplay?selectFinalTankEntry(finalReplay,Number(process.env.WINFISH_FINAL_TANK_ATTEMPT??1)):null;
+ const replayLevel=Number(process.env.WINFISH_FINAL_TANK_LEVEL??3);
+ const finalEntry=finalReplay?selectFinalTankEntry(finalReplay,Number(process.env.WINFISH_FINAL_TANK_ATTEMPT??1),replayLevel):null;
  const feedingPolicy=process.env.WINFISH_FEEDING_POLICY??'legacy';
  if(!replayPath&&feedingPolicy!=='legacy')throw Error('Alternate feeding requires diagnostic replay');
  const replay=replayPath?JSON.parse(readFileSync(replayPath,'utf8')):null;
@@ -91,10 +93,27 @@ else{
 
  await game.Boot();
  if(finalReplay){
-  assert.equal(game.profile.tank,4);assert.equal(game.profile.level,3);
+  assert.equal(game.profile.tank,4);assert.equal(game.profile.level,replayLevel);
   game.startTank();
   seed=assertAuditState(process.env.WINFISH_FINAL_TANK_SEED===undefined?finalEntry.pickerSeed:Number(process.env.WINFISH_FINAL_TANK_SEED));
   const wm=game.mWidgetManager,click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);};
+  if(replayLevel===2){
+   const level=2,attempt=finalEntry.attempt,detailTicks=process.env.WINFISH_BREEDER_DETAIL_TICK===undefined?[]:process.env.WINFISH_BREEDER_DETAIL_TICK.split(',').map(Number);
+   const observe=makeBreederTankObserver({captureRun,randomState:()=>seed,drawCount:()=>trace.total,detailTicks});
+   evidence.entry={tank:4,level,attempt,pickerSeed:finalEntry.pickerSeed,replaySeed:seed};
+   const result=playBreederTank({game,manager,renderer,Board,PetsScreen,Bilaterus,level,click,mark,observe});
+   evidence.replay=breederTankResult(result,level);evidence.observation=observe.finish(result.m);
+   evidence.transition={finishSeed:seed};
+   if(result.m.won){
+    assert.ok(wm.mWidgets[0] instanceof HatchScreen);assert.equal(wm.mWidgets[0].petId,16);
+    for(let i=0;i<175;i++)game.Step(28);
+    evidence.transition.hatchSeed=seed;
+    click(320,458);game.Step(28);
+    assert.ok(wm.mWidgets[0] instanceof PetsScreen);
+    evidence.transition.nextPickerSeed=seed;
+   }
+   flushTrace();console.log(JSON.stringify(evidence));process.exit(0);
+  }
   const observe=makeFinalTankObserver(captureRun,()=>seed),level=3,attempt=finalEntry.attempt;
   const {m,defeated,oscarBought,ultraBought,treasures,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen,petDrawn,abilityDrawn,dualDrawn,energyDrawn}=playFinalTank({game,manager,renderer,Board,PetsScreen,Bilaterus,Destructor,Ulysees,Gus,Psychosquid,EnergyBall,level,attempt,click,mark,observe});
   evidence.entry={tank:4,level,attempt,pickerSeed:finalEntry.pickerSeed,replaySeed:assertAuditState(process.env.WINFISH_FINAL_TANK_SEED===undefined?finalEntry.pickerSeed:Number(process.env.WINFISH_FINAL_TANK_SEED))};
@@ -903,64 +922,27 @@ else{
  for(let level=1;level<=2;level++){
   let success=false;
   for(let attempt=1;attempt<=5&&!success;attempt++){
-   const picker=wm.mWidgets[0];assert.ok(picker instanceof PetsScreen);
-   click(70,329); // Prego
-   if(level===1){click(70,163);click(470,412);} // Niko + Rhubarb
-   else{click(470,329);click(564,80);} // Blip + Nimbus
-   click(318,264);game.Step(28);
-   const board=wm.mWidgets[0];assert.ok(board instanceof Board);
-   const m=board.model;assert.equal(m.tank,4);assert.equal(m.level,level);
-   mark(`board.entry:${m.tank}-${m.level}`,{tank:m.tank,level:m.level,tick:m.tickCount,mode:m.mode});
-   assert.equal(m.breeders.length,1);assert.equal(m.fish.length,0);
-   assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_AQUARIUM5')));
-   let oscarBought=false,ultraBought=false,treasures=0,heads=0,bred=false,defeated=false;
-   let breederDrawn=false,ultraDrawn=false,bilaterusDrawn=false,petDrawn=false,treasureDrawn=false,bounceSeen=false;
-   for(let i=0;i<350000&&!m.won;i++){
-    if(m.paused){if(!m.livestock.length){defeated=true;break;}throw Error('Unexpected Tank 4 pause');}
-    for(const a of [...m.aliens])if(!a.hitFlash){
-     const half=a instanceof Bilaterus?40:80;
-     const f=m.alienTargets.sort((f,g)=>Math.hypot(f.x+f.halfSize-a.x-half,f.y+f.halfSize-a.y-half)-Math.hypot(g.x+g.halfSize-a.x-half,g.y+g.halfSize-a.y-half))[0];
-     const x=a.x+(a.x<100||a.x>440||!f?half:f.x+f.halfSize<a.x+half?half*.4:half*1.6);
-     const y=a.y+(f&&f.y+f.halfSize<a.y+half?half*.4:half*1.6);
-     const was=a instanceof Bilaterus&&a.firstHeadDefeated;
-     click(x,y);if(a instanceof Bilaterus&&!was&&a.firstHeadDefeated)heads++;
-    }
-    for(const c of [...m.coins])if(!c.collected&&!c.removed){
-     bounceSeen||=c.bounced;click(c.x+36,c.y+36);if(c.kind==='treasure'&&c.collected)treasures++;
-    }
-    if(m.breederUnlocked&&m.breeders.length<(level===1?3:6)&&m.money>=350)click(45,32);
-    if(m.foodQualityUnlocked&&m.foodType<2&&m.money>=400)click(115,32);
-    if(m.foodQuantityUnlocked&&m.foodLimit<(level===1?4:8)&&m.money>=600)click(170,32);
-    if(m.oscarUnlocked&&m.money>=1600&&m.oscars.length<(level===1?1:m.ultras.length*2+2)&&m.fish.filter(f=>f.size===0).length>=2){click(245,32);oscarBought||=m.oscars.length>0;}
-    if(level===2&&m.ultraUnlocked&&m.money>=12500&&m.ultras.length<3&&m.oscars.length>=2){click(318,32);ultraBought||=m.ultras.length>0;}
-    if(m.weaponUnlocked&&m.weaponLevel<8&&m.money>=6500)click(390,32);
-    if(m.eggUnlocked&&m.money>=m.eggPrice+1000&&oscarBought&&(level===1||ultraBought&&treasures))click(465,32);
-    if(!m.alien&&!m.missiles.length&&!m.won&&m.food.length<m.foodLimit){
-      const bs=m.breeders.filter(f=>f.hunger<490),gs=m.fish.filter(f=>f.hunger<490&&(f.size>0||m.fish.filter(g=>g.size>=1).length<Math.min(5,m.breeders.length+1)||m.fish.filter(g=>g.size===0).length>8));
-      const f=[...bs,...gs].sort((a,b)=>a.hunger-b.hunger)[0];
-      if(f&&f.hunger<490)click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));
-    }
-    game.Step(28);
-    bred||=m.breeders.some(f=>f.size>=1)&&m.fish.length>0;
-    bounceSeen||=m.food.some(f=>f.bounced)||m.coins.some(c=>c.bounced);
-    for(const c of renderer.commands)if(c.kind==='image'){
-      breederDrawn||=c.image===manager.GetImage('IMAGE_BREEDER');
-      ultraDrawn||=c.image===manager.GetImage('IMAGE_ULTRA');
-      bilaterusDrawn||=c.image===manager.GetImage('IMAGE_BILATERUS');
-      treasureDrawn||=c.image===manager.GetImage('IMAGE_MONEY')&&c.src.mY===4*72;
-      petDrawn||=c.image===manager.GetImage('IMAGE_'+(level===1?'RHUBARB':'NIMBUS'));
-    }
+   const observe=trace&&level===2?makeBreederTankObserver({captureRun,randomState:()=>seed,drawCount:()=>trace.total}):undefined;
+   let entry;
+   if(observe){
+    evidence.breederTankEntries??=[];
+    entry={tank:4,level,attempt,pickerSeed:seed,storage:[...checkpoints.entries()]};
+    evidence.breederTankEntries.push(entry);flushTrace();
    }
+   const {m,defeated,oscarBought,ultraBought,treasures,heads,bred,breederDrawn,ultraDrawn,bilaterusDrawn,petDrawn,treasureDrawn,bounceSeen}=playBreederTank({game,manager,renderer,Board,PetsScreen,Bilaterus,level,click,mark,observe});
+   if(entry){entry.result=breederTankResult({m,defeated,oscarBought,ultraBought,treasures,heads,bred,breederDrawn,ultraDrawn,bilaterusDrawn,petDrawn,treasureDrawn,bounceSeen},level);entry.observation=observe.finish(m);mark('breeder.finish:4-2',{attempt,tick:m.tickCount,outcome:entry.result.outcome});}
    if(defeated){tank4Retries.push({level,attempt,ticks:m.tickCount});click(320,330);click(465,80);game.Step(28);continue;}
    assert.ok(m.won,JSON.stringify({level,ticks:m.tickCount,money:m.money,eggs:m.eggPieces,oscarBought,ultraBought,treasures,heads,bred,breeders:m.breeders.length,fish:m.fish.length,oscars:m.oscars.length,ultras:m.ultras.length}));
    assert.ok(bred&&oscarBought&&breederDrawn&&petDrawn,JSON.stringify({level,attempt,ticks:m.tickCount,bred,oscarBought,breederDrawn,petDrawn,won:m.won,money:m.money,fish:m.fish.length,breeders:m.breeders.length}));
    if(level===2)assert.ok(ultraBought&&treasures&&heads&&ultraDrawn&&bilaterusDrawn&&treasureDrawn);
    const hatch=wm.mWidgets[0];assert.ok(hatch instanceof HatchScreen);assert.equal(hatch.petId,level+14);
    for(let i=0;i<175;i++)game.Step(28);
+   if(entry)mark('breeder.hatch:4-2',{attempt,tick:m.tickCount});
    assert.ok(renderer.commands.some(c=>c.kind==='image'&&c.image===manager.GetImage('IMAGE_'+['NIMBUS','AMP'][level-1])));
    const check=loadProfile('Player',storage);assert.equal(check.tank,4);assert.equal(check.level,level+1);assert.equal(check.unlockedPets.length,15+level);
    tank4Results.push({level,attempt,ticks:m.tickCount,treasures,heads,bred,breederDrawn,ultraDrawn,bilaterusDrawn,treasureDrawn,bounceSeen});
    click(320,458);game.Step(28);success=true;
+   if(entry)mark('breeder.next-picker:4-2',{attempt,tick:m.tickCount});
   }
   assert.ok(success,`Tank 4-${level} not completed after five attempts`);
  }

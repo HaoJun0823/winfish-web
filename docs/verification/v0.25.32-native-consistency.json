@@ -1,0 +1,305 @@
+{
+  "baseline": "5c30f81b92d89c4858982d3a6338b62ee6907771",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 561,
+      "total": 561
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1240,
+      "kinds": {
+        "adventure": 818,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "localizationResult",
+      "postgameResult",
+      "runProbes",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "trialResults",
+      "virtualResult"
+    ],
+    "visualFeedbackIdentical": true
+  },
+  "noseOnlyAudit": {
+    "exitCode": 0,
+    "changedCommonFields": [
+      "localizationResult"
+    ],
+    "restorationProbes": {
+      "count": 1268,
+      "kinds": {
+        "adventure": 846,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    }
+  },
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [
+          {
+            "case": "bonus-1-1",
+            "seed": 2026,
+            "outcome": "gameover",
+            "ticks": 1810
+          }
+        ],
+        [
+          {
+            "case": "bonus-1-1",
+            "seed": 2026,
+            "outcome": "gameover",
+            "ticks": 1810
+          }
+        ]
+      ]
+    },
+    "breeder": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [
+          {
+            "case": "4-3-breeder",
+            "seed": 101,
+            "outcome": "gameover",
+            "ticks": 6399
+          }
+        ],
+        [
+          {
+            "case": "4-3-breeder",
+            "seed": 101,
+            "outcome": "gameover",
+            "ticks": 6399
+          }
+        ]
+      ]
+    },
+    "gekko": {
+      "runs": [
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    },
+    "ultra": {
+      "runs": [
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0
+        },
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    },
+    "battle": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    },
+    "stress": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717
+        }
+      ],
+      "changedFields": [],
+      "failures": [
+        [],
+        []
+      ]
+    }
+  },
+  "ampCoverageTraceIdentical": true,
+  "nativeBugReview": "NATIVE-005: reference local-coordinate forwarding; no runtime migration",
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

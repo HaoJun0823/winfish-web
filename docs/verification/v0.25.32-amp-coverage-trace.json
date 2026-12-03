@@ -1,0 +1,486 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "exitCode": 0,
+      "testOutput": "TAP version 13\n# Tank 4-3: {\n#   ticks: \u001b[33m46949\u001b[39m,\n#   births: \u001b[33m312\u001b[39m,\n#   treasures: \u001b[33m89\u001b[39m,\n#   kills: \u001b[33m21\u001b[39m,\n#   heads: \u001b[33m0\u001b[39m,\n#   discharges: \u001b[33m1\u001b[39m,\n#   gashDamage: \u001b[33m0\u001b[39m,\n#   revivals: \u001b[33m0\u001b[39m,\n#   reflections: \u001b[33m0\u001b[39m,\n#   gusFood: \u001b[33m75\u001b[39m,\n#   dual: \u001b[33m1248\u001b[39m,\n#   seen: [ \u001b[32m'gus'\u001b[39m, \u001b[32m'psychosquid'\u001b[39m, \u001b[32m'balrog'\u001b[39m ]\n# }\n# Subtest: Tank 4-3 normal-action win with Amp and changing invasions\nok 1 - Tank 4-3 normal-action win with Amp and changing invasions\n  ---\n  duration_ms: 2453.256429\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3015.425992\n",
+      "gates": {
+        "ready": 32429,
+        "noAlien": 40649,
+        "fish12": 18762,
+        "breeders5": 32619,
+        "food2": 32806,
+        "oscars2": 21579,
+        "ultra1": 9274,
+        "all": 1,
+        "allExceptFish": 4731,
+        "maxFishWhenOthers": 71,
+        "firstReady": 2700,
+        "firstAllExceptFish": 37676
+      },
+      "activations": [
+        {
+          "tick": 14120,
+          "x": 338,
+          "y": 280,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 2,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 28724,
+          "x": 397,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 2,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 2,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3600,
+            "clicks": 0,
+            "fish": 0
+          }
+        }
+      ],
+      "clicks": [
+        {
+          "tick": 14118,
+          "x": 342,
+          "y": 277,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 0,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3000,
+            "clicks": 1,
+            "fish": 5
+          }
+        },
+        {
+          "tick": 14119,
+          "x": 340,
+          "y": 279,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 1,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3000,
+            "clicks": 2,
+            "fish": 5
+          }
+        },
+        {
+          "tick": 14120,
+          "x": 338,
+          "y": 280,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 2,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 28722,
+          "x": 398,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 0,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 1,
+            "fish": 44
+          }
+        },
+        {
+          "tick": 28723,
+          "x": 397,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 1,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 2,
+            "fish": 44
+          }
+        },
+        {
+          "tick": 28724,
+          "x": 397,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 2,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 0,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 1,
+            "fish": 71
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 1,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 2,
+            "fish": 71
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 2,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3600,
+            "clicks": 0,
+            "fish": 0
+          }
+        }
+      ],
+      "final": {
+        "tick": 46949,
+        "won": true,
+        "money": 2795,
+        "eggs": 3,
+        "fish": 2,
+        "breeders": 7,
+        "oscars": 10,
+        "ultras": 4,
+        "chargeInterval": 3600,
+        "chargeTicks": 8329,
+        "eggUnlocked": true
+      },
+      "revision": "v0.25.31"
+    },
+    {
+      "exitCode": 0,
+      "testOutput": "TAP version 13\n# Tank 4-3: {\n#   ticks: \u001b[33m46949\u001b[39m,\n#   births: \u001b[33m312\u001b[39m,\n#   treasures: \u001b[33m89\u001b[39m,\n#   kills: \u001b[33m21\u001b[39m,\n#   heads: \u001b[33m0\u001b[39m,\n#   discharges: \u001b[33m1\u001b[39m,\n#   gashDamage: \u001b[33m0\u001b[39m,\n#   revivals: \u001b[33m0\u001b[39m,\n#   reflections: \u001b[33m0\u001b[39m,\n#   gusFood: \u001b[33m75\u001b[39m,\n#   dual: \u001b[33m1248\u001b[39m,\n#   seen: [ \u001b[32m'gus'\u001b[39m, \u001b[32m'psychosquid'\u001b[39m, \u001b[32m'balrog'\u001b[39m ]\n# }\n# Subtest: Tank 4-3 normal-action win with Amp and changing invasions\nok 1 - Tank 4-3 normal-action win with Amp and changing invasions\n  ---\n  duration_ms: 1391.20495\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1702.859264\n",
+      "gates": {
+        "ready": 32429,
+        "noAlien": 40649,
+        "fish12": 18762,
+        "breeders5": 32619,
+        "food2": 32806,
+        "oscars2": 21579,
+        "ultra1": 9274,
+        "all": 1,
+        "allExceptFish": 4731,
+        "maxFishWhenOthers": 71,
+        "firstReady": 2700,
+        "firstAllExceptFish": 37676
+      },
+      "activations": [
+        {
+          "tick": 14120,
+          "x": 338,
+          "y": 280,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 2,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 28724,
+          "x": 397,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 2,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 2,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3600,
+            "clicks": 0,
+            "fish": 0
+          }
+        }
+      ],
+      "clicks": [
+        {
+          "tick": 14118,
+          "x": 342,
+          "y": 277,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 0,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3000,
+            "clicks": 1,
+            "fish": 5
+          }
+        },
+        {
+          "tick": 14119,
+          "x": 340,
+          "y": 279,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 1,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3000,
+            "clicks": 2,
+            "fish": 5
+          }
+        },
+        {
+          "tick": 14120,
+          "x": 338,
+          "y": 280,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3000,
+            "clicks": 2,
+            "fish": 5
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 28722,
+          "x": 398,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 0,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 1,
+            "fish": 44
+          }
+        },
+        {
+          "tick": 28723,
+          "x": 397,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 1,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3200,
+            "clicks": 2,
+            "fish": 44
+          }
+        },
+        {
+          "tick": 28724,
+          "x": 397,
+          "y": 324,
+          "source": "at play (file://tests/tank4-final.test.mjs:89:80)",
+          "overlap": [],
+          "before": {
+            "interval": 3200,
+            "clicks": 2,
+            "fish": 44
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 0,
+            "fish": 0
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 0,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 1,
+            "fish": 71
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 1,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3400,
+            "clicks": 2,
+            "fish": 71
+          }
+        },
+        {
+          "tick": 37676,
+          "x": 350,
+          "y": 221,
+          "source": "at play (file://tests/tank4-final.test.mjs:85:27)",
+          "overlap": [],
+          "before": {
+            "interval": 3400,
+            "clicks": 2,
+            "fish": 71
+          },
+          "after": {
+            "interval": 3600,
+            "clicks": 0,
+            "fish": 0
+          }
+        }
+      ],
+      "final": {
+        "tick": 46949,
+        "won": true,
+        "money": 2795,
+        "eggs": 3,
+        "fish": 2,
+        "breeders": 7,
+        "oscars": 10,
+        "ultras": 4,
+        "chargeInterval": 3600,
+        "chargeTicks": 8329,
+        "eggUnlocked": true
+      },
+      "revision": "v0.25.32"
+    }
+  ],
+  "baselineCommit": "5c30f81b92d89c4858982d3a6338b62ee6907771"
+}

@@ -99,3 +99,5 @@ Breeder 成长与饥饿图像、首餐策略及独立完整关卡实验见 [v0.2
 Breeder 摄食拆分、固定失败轨迹及 Ultra 饥饿颜色过渡见 [v0.25.30 复查](native-consistency-review-v0.25.30.zh-CN.md)。
 
 金币点击层级、Amp误触与整数出生组合实验见 [v0.25.31 复查](native-consistency-review-v0.25.31.zh-CN.md)。
+
+Amp命中矩形、转换型Nostradamus放电与金币局部坐标审计见 [v0.25.32 复查](native-consistency-review-v0.25.32.zh-CN.md)。

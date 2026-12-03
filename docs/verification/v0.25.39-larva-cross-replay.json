@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "baseCommit": "7dabea0129c832532043432371e9b5973926c618",
+  "firstDifferentBoundary": {
+    "label": "board.entry:3-3",
+    "occurrence": 0,
+    "before": 3688414931,
+    "after": 2123808498,
+    "drawDelta": -19
+  },
+  "replays": [
+    {
+      "attempt": 1,
+      "pickerSeed": 234579702,
+      "outcome": "gameover",
+      "ticks": 3215,
+      "observationExact": true,
+      "resultExact": true
+    },
+    {
+      "attempt": 2,
+      "pickerSeed": 434612498,
+      "outcome": "gameover",
+      "ticks": 10071,
+      "observationExact": true,
+      "resultExact": true
+    },
+    {
+      "attempt": 3,
+      "pickerSeed": 1210574191,
+      "outcome": "gameover",
+      "ticks": 3364,
+      "observationExact": true,
+      "resultExact": true
+    },
+    {
+      "attempt": 4,
+      "pickerSeed": 2263267614,
+      "outcome": "gameover",
+      "ticks": 3492,
+      "observationExact": true,
+      "resultExact": true
+    },
+    {
+      "attempt": 5,
+      "pickerSeed": 2919903018,
+      "outcome": "gameover",
+      "ticks": 3158,
+      "observationExact": true,
+      "resultExact": true
+    }
+  ],
+  "auditFailure": "Tank 4-3 not completed after five attempts",
+  "bonusReached": false
+}

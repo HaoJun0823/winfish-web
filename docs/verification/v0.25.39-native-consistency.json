@@ -1,0 +1,218 @@
+{
+  "baseline": "7dabea0129c832532043432371e9b5973926c618",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 605,
+      "total": 605
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "selectedRuntime": "Gekko hunger fade-in/out only",
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "independentMatrices": {
+    "gekko": {
+      "runs": [
+        {
+          "trials": 8,
+          "wins": 8,
+          "checkpoints": 361,
+          "failures": []
+        },
+        {
+          "trials": 8,
+          "wins": 8,
+          "checkpoints": 361,
+          "failures": []
+        }
+      ],
+      "changedFields": [
+        "traceHash"
+      ]
+    },
+    "levels": {
+      "runs": [
+        {
+          "trials": 16,
+          "wins": 15,
+          "checkpoints": 194,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "wins": 15,
+          "checkpoints": 194,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "breederContactExperiment": {
+    "patch": "WinFish-Web-v0.25.39-breeder-contact-candidate.patch",
+    "sha256": "db68248824c4fa0bc54963bb38cf4e8404adfddcefc06763830b703cb3835194",
+    "completed": 8,
+    "wins": 4,
+    "checkpoints": 240,
+    "fullCumulativeAuditRun": false,
+    "merged": false
+  },
+  "larvaOrderExperiment": {
+    "patch": "WinFish-Web-v0.25.39-larva-first-current-candidate.patch",
+    "sha256": "8cfbbfb9b94a74a1880eca9f14fc89674516c90147570e5a1950ac511c24afa8",
+    "independentMatrix": {
+      "runs": [
+        {
+          "trials": 8,
+          "wins": 8,
+          "checkpoints": 361,
+          "failures": []
+        },
+        {
+          "trials": 8,
+          "wins": 8,
+          "checkpoints": 349,
+          "failures": []
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "auditExitCode": 1,
+    "firstDifferentBoundary": {
+      "label": "board.entry:3-3",
+      "occurrence": 0,
+      "before": 3688414931,
+      "after": 2123808498,
+      "drawDelta": -19
+    },
+    "replays": [
+      {
+        "attempt": 1,
+        "pickerSeed": 234579702,
+        "outcome": "gameover",
+        "ticks": 3215,
+        "observationExact": true,
+        "resultExact": true
+      },
+      {
+        "attempt": 2,
+        "pickerSeed": 434612498,
+        "outcome": "gameover",
+        "ticks": 10071,
+        "observationExact": true,
+        "resultExact": true
+      },
+      {
+        "attempt": 3,
+        "pickerSeed": 1210574191,
+        "outcome": "gameover",
+        "ticks": 3364,
+        "observationExact": true,
+        "resultExact": true
+      },
+      {
+        "attempt": 4,
+        "pickerSeed": 2263267614,
+        "outcome": "gameover",
+        "ticks": 3492,
+        "observationExact": true,
+        "resultExact": true
+      },
+      {
+        "attempt": 5,
+        "pickerSeed": 2919903018,
+        "outcome": "gameover",
+        "ticks": 3158,
+        "observationExact": true,
+        "resultExact": true
+      }
+    ],
+    "bonusReached": false,
+    "merged": false
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "browserAudioValidated": false,
+  "remoteCI": false
+}

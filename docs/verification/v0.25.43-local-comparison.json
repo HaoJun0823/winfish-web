@@ -1,0 +1,626 @@
+{
+  "schema": 1,
+  "status": "matched",
+  "scope": "Web regression; optional scoped reference-method oracle",
+  "started": "2026-12-03T17:01:51.009158+00:00",
+  "prepared": true,
+  "driverManifest": {
+    "tests/helpers/challenge-player.mjs": "5109cf53100cc03e55ef3ff0a3ea3c32e9c877c63abb0d26674b15bc2b0bf9d6",
+    "tests/helpers/time-trial-player.mjs": "dc148cb2eb4ffa660c190083b2905d2e0266c8ae3ca30c24837696543395b5d6",
+    "tools/bonus-adventure-replay.mjs": "dc124b68cb9068eab6c8b85b94f1f728a54f9a7b6e77fa94245f4966e51931b2",
+    "tools/breeder-tank-replay.mjs": "7191611cbbe76b0704c5c4997ba17a0fa23b7dedac2f3fe2408b5e2045a2e6e0",
+    "tools/campaign-random-trace.mjs": "5c45e9bb51b0b4928006812c5ac59ebdb303aa0d317086e7f30638616b66db3e",
+    "tools/check-bonus-adventure.mjs": "4c451c082c16bd02db1c6c1c73de384b4d2c34fbddca1cf17966d436b399d572",
+    "tools/check-game-resources.mjs": "00024ed5f4aa9e663eed46d00cb7a1cdf4a7c049fb04220d058688b7d73266e3",
+    "tools/check_game_resources.py": "0aa6954f557ec5afb09037bfedd854b808e5c3bdc643a3a706e396626b5645f4",
+    "tools/compare-alien-motion.mjs": "13b159c3bbef82f1619087224874bbdfc7d692b053df9fd30ae6afb26611bccf",
+    "tools/compare-battle-matrix.mjs": "841439d963d3b1c538b466463d365462f1fe260992807d432cabef800ca3dd43",
+    "tools/compare-breeder-feeding.mjs": "1eb639fcb5648121130c580521068fa599174d6dc7ca58fb7963bc18645a3d5a",
+    "tools/compare-breeder-traces.mjs": "889c8563641ffa3e4ca5ebe42a381adbd8b1a2498e67a412f6cfbf26ab6c6927",
+    "tools/compare-campaign-random.mjs": "2358f755ccf3b843e2aeaae0beb84688ac295e0cc898c3c04bdbb6ede07ceb9a",
+    "tools/compare-level-matrix.mjs": "3432d6ccbee0b664f0b27544c6c7a2c7b6880518d639f7b3e0969e9bda85a74d",
+    "tools/compare-native-widget-order.mjs": "dd860fe4be578a3ae2f1fa314f53776735644c0cfdf6e5bf1a8d6ca96505b9c8",
+    "tools/create-qa-fixtures.mjs": "8070571046d1317ce55eaeefcbe1180f35d7908e923c226e10a59408a06dd401",
+    "tools/final-tank-entry.mjs": "0ba29cbd8c9575dbe65e398bbf2d089205446fe74f9b97e0fa15f4e619e1c586",
+    "tools/final-tank-replay.mjs": "b41c857c1949256d3c5291d17f19d5c5ec6a667475f30b5fd2c8057860db0b36",
+    "tools/level-case-journal.mjs": "fc07591fc1784529ad7fa4c3d303cf0363ba225677d903a673794e4129eb1d7d",
+    "tools/native-widget-order.mjs": "6e17641a8cb8a30b111bb40db407e3a2a4d6165b040dddc5792c10eda31c3698",
+    "tools/qa/native-oracle-web.mjs": "eabcc518623f6d5587f8e3fd2307a20280d13a4ce7e8050bec90394d830519f9",
+    "tools/qa/native-oracle.py": "d215d863fecdeff4ba0f535beb2313d59850d1d66df7f0f64934dc23dfa00e27",
+    "tools/qa/run-local.py": "bdec68942fc4c33420de748b233c985dff6430b2db8e45c6f6e092c47e957341",
+    "tools/trace-amp-coverage.mjs": "abe49801078f408f02f7a885fc1fabf89d0f4421f75316c3b717b0fb46aa915b",
+    "tools/trace-breeder-first-meal.mjs": "f9b49cbc1b484d7c7390793bc1fbfe0470e18f376b1bf7b2857feb951474b1ad",
+    "tools/trace-breeder-level.mjs": "83dcc6a580d41c08c86cd987180856b7711bf646a52f927637bf6f2722ab9148"
+  },
+  "assetZipSha256": "fefd70664d12100fed8a2a4902bfd92930d9f1afeb7fc2b2ea868310aa20f125",
+  "nativeExecutableParity": "not-tested",
+  "realBrowser": "not-tested",
+  "platformBuilds": "not-tested",
+  "node": "v22.16.0",
+  "python": "3.13.5",
+  "runs": {
+    "before": {
+      "identity": {
+        "commit": "48894ad444ee63fdfba9d548d929dbc4742c1090",
+        "frameworkCommit": "7caea613bad54483b212e101df6923251771d078",
+        "version": "0.25.42"
+      },
+      "build": "prepared dist, not rebuilt by runner",
+      "distSha256": "4257d140675fbb128fb64804d94170a8f2ee343a16b27533c88d01228fe4659f",
+      "frameworkDistSha256": "c55462241870f2a1043ecaad29c9c9789bc47625c401a6ef54f86733e38e7aeb",
+      "frameworkTests": {
+        "command": [
+          "node",
+          "--test",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/audio.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/classic.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/core.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/font-and-box.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/openmpt-embedded.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/openmpt-lifecycle.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/pixi-adapter.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/resources.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/poplib-web/tests/unicode-font.test.mjs"
+        ],
+        "exitCode": 0,
+        "log": "framework-tests.log",
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "gameTests": {
+        "command": [
+          "node",
+          "--test",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/adventure-records-awards.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/atmosphere-and-niko.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/backup-ui.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/battle-matrix.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/breeder-tank-replay.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/campaign-random-trace.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/challenge.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/classic-breeder-pose.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/classic-screens.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/classic-swimmer-pose.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/classic-ultra-pose.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/client-display.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/cyrax.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/feedback-regressions.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/final-tank-entry.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/final-tank-replay.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/fish-songs-settings.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/integration.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/level-case-journal.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/level2.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/level3.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/live-runs-profiles.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/localization.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-amp-mechanics.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-bonus-fish-animation.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-breeder-pellet.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-coin-audio.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-coin-pet-priority.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-cross-mode-combat-indicators.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-cross-mode-gus-launch.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-cross-mode-motion-lifecycle.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-cross-mode-stanley-shelter.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-fish-position.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-food-lifecycle.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-food-selector-attractor.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-gash-prey-contact.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-gekko-hunger-transition.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-gekko-hunger.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-ground-fish-pose.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-ground-motion-birth-protection.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-niko-pearl-priority.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-oscar-feeding-breeder.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-pellet-eligibility.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-psychosquid-phase-motion.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-swimmer-position.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-ultra-breeder-order.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-ultra-feeding.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-alien-motion.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-combat-motion-effects.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-combat-state.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-dual-position.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-economy-pets.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-motion-cycles.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-pet-combat.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-setup-special-motion.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-virtual-store-care.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-visual-fidelity.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/native-widget-order.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/portable-html.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/postgame.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/qa-fixtures.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/release-integration.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/resources-integration.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/run-canonical-zero.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/save-backup.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank1-final.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank1.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank2-final.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank2.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank3-final.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank3.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank4-core.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/tank4-final.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/time-trial.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/virtual-combat-birth.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/virtual-management-pets.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/virtual-special-fish.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/virtual-tank.test.mjs",
+          "/mnt/data/work-v02543/baseline/winfish-web/tests/visual-feedback.test.mjs"
+        ],
+        "exitCode": 0,
+        "log": "game-tests.log",
+        "tests": 620,
+        "pass": 620,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "suites": {
+        "levels": {
+          "exitCode": 0,
+          "cases": 16
+        },
+        "breeder": {
+          "exitCode": 0,
+          "cases": 16
+        },
+        "gekko": {
+          "exitCode": 0,
+          "cases": 8
+        },
+        "ultra": {
+          "exitCode": 0,
+          "cases": 4
+        },
+        "battle": {
+          "exitCode": 0,
+          "cases": 64
+        },
+        "stress": {
+          "exitCode": 0,
+          "cases": 64
+        }
+      },
+      "campaign": {
+        "command": [
+          "/opt/pyvenv/bin/python",
+          "/tmp/winfish-qa-p5derjrq/before/tools/check_game_resources.py",
+          "/mnt/data/2BwYSBqalw65rzd9qSeKDm-1796105949.zip"
+        ],
+        "exitCode": 0,
+        "log": "campaign.log"
+      },
+      "nativeOracle": {
+        "command": [
+          "/opt/pyvenv/bin/python",
+          "/mnt/data/work-v02543/winfish-web/tools/qa/native-oracle.py",
+          "--repo",
+          "/tmp/winfish-qa-p5derjrq/before",
+          "--native-source",
+          "/mnt/data/work-v02543/native/WinFish-master/source/WinFish",
+          "--out",
+          "/mnt/data/work-v02543/paired-validation/before/native-oracle"
+        ],
+        "exitCode": 0,
+        "log": "native-oracle.log"
+      }
+    },
+    "after": {
+      "identity": {
+        "commit": "4759ea53fc56f79a1456fd384637c87c6323f40f",
+        "frameworkCommit": "7caea613bad54483b212e101df6923251771d078",
+        "version": "0.25.43"
+      },
+      "build": "prepared dist, not rebuilt by runner",
+      "distSha256": "df560a9a2bebf7ae03dcbd5161dc37ada63daa93972e528e4303b5eb8d8c0095",
+      "frameworkDistSha256": "c55462241870f2a1043ecaad29c9c9789bc47625c401a6ef54f86733e38e7aeb",
+      "frameworkTests": {
+        "command": [
+          "node",
+          "--test",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/audio.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/classic.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/core.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/font-and-box.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/openmpt-embedded.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/openmpt-lifecycle.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/pixi-adapter.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/resources.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/poplib-web/tests/unicode-font.test.mjs"
+        ],
+        "exitCode": 0,
+        "log": "framework-tests.log",
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "gameTests": {
+        "command": [
+          "node",
+          "--test",
+          "/mnt/data/work-v02543/winfish-web/tests/adventure-records-awards.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/atmosphere-and-niko.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/backup-ui.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/battle-matrix.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/breeder-tank-replay.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/campaign-random-trace.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/challenge.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/classic-breeder-pose.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/classic-screens.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/classic-swimmer-pose.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/classic-ultra-pose.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/client-display.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/cyrax.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/feedback-regressions.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/final-tank-entry.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/final-tank-replay.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/fish-songs-settings.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/integration.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/level-case-journal.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/level2.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/level3.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/live-runs-profiles.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/localization.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-amp-mechanics.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-bonus-fish-animation.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-breeder-pellet.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-coin-audio.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-coin-pet-priority.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-cross-mode-combat-indicators.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-cross-mode-gus-launch.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-cross-mode-motion-lifecycle.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-cross-mode-stanley-shelter.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-fish-position.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-food-lifecycle.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-food-selector-attractor.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-gash-prey-contact.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-gekko-hunger-transition.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-gekko-hunger.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-ground-fish-pose.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-ground-motion-birth-protection.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-niko-pearl-priority.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-oscar-feeding-breeder.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-pellet-eligibility.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-psychosquid-phase-motion.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-swimmer-position.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-ultra-breeder-order.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-ultra-feeding.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-alien-motion.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-combat-motion-effects.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-combat-state.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-dual-position.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-economy-pets.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-motion-cycles.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-pet-combat.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-setup-special-motion.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-virtual-store-care.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-visual-fidelity.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/native-widget-order.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/portable-html.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/postgame.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/qa-fixtures.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/release-integration.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/resources-integration.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/run-canonical-zero.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/save-backup.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank1-final.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank1.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank2-final.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank2.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank3-final.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank3.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank4-core.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/tank4-final.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/time-trial.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/virtual-combat-birth.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/virtual-management-pets.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/virtual-special-fish.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/virtual-tank.test.mjs",
+          "/mnt/data/work-v02543/winfish-web/tests/visual-feedback.test.mjs"
+        ],
+        "exitCode": 0,
+        "log": "game-tests.log",
+        "tests": 620,
+        "pass": 620,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "suites": {
+        "levels": {
+          "exitCode": 0,
+          "cases": 16
+        },
+        "breeder": {
+          "exitCode": 0,
+          "cases": 16
+        },
+        "gekko": {
+          "exitCode": 0,
+          "cases": 8
+        },
+        "ultra": {
+          "exitCode": 0,
+          "cases": 4
+        },
+        "battle": {
+          "exitCode": 0,
+          "cases": 64
+        },
+        "stress": {
+          "exitCode": 0,
+          "cases": 64
+        }
+      },
+      "campaign": {
+        "command": [
+          "/opt/pyvenv/bin/python",
+          "/tmp/winfish-qa-p5derjrq/after/tools/check_game_resources.py",
+          "/mnt/data/2BwYSBqalw65rzd9qSeKDm-1796105949.zip"
+        ],
+        "exitCode": 0,
+        "log": "campaign.log"
+      },
+      "nativeOracle": {
+        "command": [
+          "/opt/pyvenv/bin/python",
+          "/mnt/data/work-v02543/winfish-web/tools/qa/native-oracle.py",
+          "--repo",
+          "/tmp/winfish-qa-p5derjrq/after",
+          "--native-source",
+          "/mnt/data/work-v02543/native/WinFish-master/source/WinFish",
+          "--out",
+          "/mnt/data/work-v02543/paired-validation/after/native-oracle"
+        ],
+        "exitCode": 0,
+        "log": "native-oracle.log"
+      }
+    }
+  },
+  "matrices": {
+    "levels": {
+      "before": {
+        "trials": 16,
+        "successes": 15,
+        "checkpoints": 194,
+        "continuationTicks": 0
+      },
+      "after": {
+        "trials": 16,
+        "successes": 15,
+        "checkpoints": 194,
+        "continuationTicks": 0
+      },
+      "newFailures": [],
+      "knownFailures": [
+        {
+          "case": [
+            "legacy",
+            "bonus-1-1",
+            2026
+          ],
+          "before": "gameover",
+          "after": "gameover",
+          "ticks": [
+            1810,
+            1810
+          ]
+        }
+      ],
+      "improved": [],
+      "changedCases": [],
+      "exact": true
+    },
+    "breeder": {
+      "before": {
+        "trials": 16,
+        "successes": 15,
+        "checkpoints": 840,
+        "continuationTicks": 0
+      },
+      "after": {
+        "trials": 16,
+        "successes": 15,
+        "checkpoints": 840,
+        "continuationTicks": 0
+      },
+      "newFailures": [],
+      "knownFailures": [
+        {
+          "case": [
+            "legacy",
+            "4-3-breeder",
+            101
+          ],
+          "before": "gameover",
+          "after": "gameover",
+          "ticks": [
+            6399,
+            6399
+          ]
+        }
+      ],
+      "improved": [],
+      "changedCases": [],
+      "exact": true
+    },
+    "gekko": {
+      "before": {
+        "trials": 8,
+        "successes": 8,
+        "checkpoints": 361,
+        "continuationTicks": 0
+      },
+      "after": {
+        "trials": 8,
+        "successes": 8,
+        "checkpoints": 361,
+        "continuationTicks": 0
+      },
+      "newFailures": [],
+      "knownFailures": [],
+      "improved": [],
+      "changedCases": [],
+      "exact": true
+    },
+    "ultra": {
+      "before": {
+        "trials": 4,
+        "successes": 4,
+        "checkpoints": 174,
+        "continuationTicks": 0
+      },
+      "after": {
+        "trials": 4,
+        "successes": 4,
+        "checkpoints": 174,
+        "continuationTicks": 0
+      },
+      "newFailures": [],
+      "knownFailures": [],
+      "improved": [],
+      "changedCases": [],
+      "exact": true
+    },
+    "battle": {
+      "before": {
+        "trials": 64,
+        "successes": 64,
+        "checkpoints": 323,
+        "continuationTicks": 17590
+      },
+      "after": {
+        "trials": 64,
+        "successes": 64,
+        "checkpoints": 323,
+        "continuationTicks": 17590
+      },
+      "newFailures": [],
+      "knownFailures": [],
+      "improved": [],
+      "changedCases": [],
+      "exact": true
+    },
+    "stress": {
+      "before": {
+        "trials": 64,
+        "successes": 64,
+        "checkpoints": 564,
+        "continuationTicks": 31717
+      },
+      "after": {
+        "trials": 64,
+        "successes": 64,
+        "checkpoints": 564,
+        "continuationTicks": 31717
+      },
+      "newFailures": [],
+      "knownFailures": [],
+      "improved": [],
+      "changedCases": [],
+      "exact": true
+    }
+  },
+  "campaignComparison": {
+    "sameResourceCounts": true,
+    "changedFields": {},
+    "before": {
+      "definitions": 326,
+      "loaded": 326,
+      "program": 0
+    },
+    "after": {
+      "definitions": 326,
+      "loaded": 326,
+      "program": 0
+    },
+    "restorationProbes": [
+      1293,
+      1293
+    ]
+  },
+  "nativeOracleComparison": {
+    "vectors": 17694,
+    "before": {
+      "penta": {
+        "total": 720,
+        "matched": 720,
+        "different": 0
+      },
+      "grubber": {
+        "total": 15120,
+        "matched": 15120,
+        "different": 0
+      },
+      "hunger": {
+        "total": 264,
+        "matched": 264,
+        "different": 0
+      },
+      "meal": {
+        "total": 30,
+        "matched": 30,
+        "different": 0
+      },
+      "breeder-row": {
+        "total": 72,
+        "matched": 72,
+        "different": 0
+      },
+      "food": {
+        "total": 1488,
+        "matched": 1488,
+        "different": 0
+      }
+    },
+    "after": {
+      "penta": {
+        "total": 720,
+        "matched": 720,
+        "different": 0
+      },
+      "grubber": {
+        "total": 15120,
+        "matched": 15120,
+        "different": 0
+      },
+      "hunger": {
+        "total": 264,
+        "matched": 264,
+        "different": 0
+      },
+      "meal": {
+        "total": 30,
+        "matched": 30,
+        "different": 0
+      },
+      "breeder-row": {
+        "total": 72,
+        "matched": 72,
+        "different": 0
+      },
+      "food": {
+        "total": 1488,
+        "matched": 1488,
+        "different": 0
+      }
+    },
+    "newDifferences": [],
+    "resolvedDifferences": [],
+    "remainingDifferences": []
+  },
+  "finished": "2026-12-03T17:08:12.726828+00:00"
+}

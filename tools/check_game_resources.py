@@ -20,7 +20,15 @@ parser.add_argument('--campaign-trace',type=Path,help='Write optional audit RNG 
 parser.add_argument('--replay-bonus',type=Path,help='Replay the Bonus Adventure entry captured by a previous audit; diagnostic only')
 parser.add_argument('--bonus-seed',type=int,help='Override the replay board-entry RNG state (diagnostic only)')
 parser.add_argument('--feeding-policy',choices=['legacy','above','forward','earlyAbove'],default='legacy',help='Diagnostic Bonus replay feeding policy only')
+parser.add_argument('--replay-final-tank',type=Path,help='Replay a captured Tank 4-3 entry; diagnostic only')
+parser.add_argument('--final-tank-seed',type=int,help='Override captured picker RNG state in final-tank replay')
 args=parser.parse_args()
+if args.replay_final_tank and args.replay_bonus:
+    parser.error('choose one replay mode')
+if args.final_tank_seed is not None and (not args.replay_final_tank or not 0<=args.final_tank_seed<=0xffffffff):
+    parser.error('--final-tank-seed requires --replay-final-tank and a uint32 value')
+if args.campaign_trace and args.replay_final_tank and args.campaign_trace.resolve()==args.replay_final_tank.resolve():
+    parser.error('trace output must differ from replay input')
 if args.feeding_policy!='legacy' and not args.replay_bonus:
     parser.error('--feeding-policy requires --replay-bonus')
 if args.bonus_seed is not None and (not args.replay_bonus or not 0<=args.bonus_seed<=0xffffffff):
@@ -28,6 +36,8 @@ if args.bonus_seed is not None and (not args.replay_bonus or not 0<=args.bonus_s
 if args.campaign_trace and args.replay_bonus and args.campaign_trace.resolve()==args.replay_bonus.resolve():
     parser.error('trace output must differ from replay input')
 env=os.environ.copy()
+if args.replay_final_tank: env['WINFISH_FINAL_TANK_REPLAY']=str(args.replay_final_tank.resolve())
+if args.final_tank_seed is not None: env['WINFISH_FINAL_TANK_SEED']=str(args.final_tank_seed)
 env['WINFISH_FEEDING_POLICY']=args.feeding_policy
 if args.campaign_trace: env['WINFISH_CAMPAIGN_TRACE']=str(args.campaign_trace.resolve())
 if args.replay_bonus: env['WINFISH_BONUS_REPLAY']=str(args.replay_bonus.resolve())

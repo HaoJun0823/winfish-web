@@ -1,0 +1,473 @@
+{
+  "schema": 1,
+  "baseCommit": "a6d8586de01987ed5f7e70865ed7c1aca0faf704",
+  "entries": [
+    {
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "result": {
+        "outcome": "gameover",
+        "coverage": false,
+        "ticks": 2560,
+        "treasures": 0,
+        "heads": 0,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 0,
+        "dual": 0,
+        "seen": [],
+        "dualDrawn": false,
+        "energyDrawn": false
+      },
+      "early": {
+        "first": {
+          "meal:Breeder": {
+            "tick": 341,
+            "hunger": 662,
+            "meals": 1,
+            "fish": 0,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "newLivestock": {
+            "tick": 930,
+            "species": "Fish",
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "meal:Fish": {
+            "tick": 1488,
+            "hunger": 528,
+            "meals": 1,
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "loss:Fish": {
+            "tick": 2294,
+            "hunger": 0,
+            "fish": 2,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": null
+          },
+          "loss:Breeder": {
+            "tick": 2503,
+            "hunger": 0,
+            "fish": 2,
+            "breeders": 0,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": null
+          },
+          "empty": {
+            "tick": 2560,
+            "fish": 0,
+            "breeders": 0,
+            "oscars": 0,
+            "ultras": 0
+          }
+        },
+        "peak": {
+          "fish": 3,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "ticks": 2560
+      },
+      "actualActivations": 0
+    },
+    {
+      "attempt": 2,
+      "pickerSeed": 2620654275,
+      "result": {
+        "outcome": "gameover",
+        "coverage": false,
+        "ticks": 9337,
+        "treasures": 0,
+        "heads": 0,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 26,
+        "dual": 0,
+        "seen": [
+          "gus"
+        ],
+        "dualDrawn": false,
+        "energyDrawn": false
+      },
+      "early": {
+        "first": {
+          "meal:Breeder": {
+            "tick": 100,
+            "hunger": 800,
+            "meals": 1,
+            "fish": 0,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "newLivestock": {
+            "tick": 930,
+            "species": "Fish",
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "meal:Fish": {
+            "tick": 957,
+            "hunger": 800,
+            "meals": 1,
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "invasion": {
+            "tick": 3000,
+            "species": "Gus",
+            "fish": 5,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "loss:Fish": {
+            "tick": 3106,
+            "hunger": 590,
+            "fish": 4,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": "Gus"
+          },
+          "loss:Breeder": {
+            "tick": 6560,
+            "hunger": 450,
+            "fish": 0,
+            "breeders": 4,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": "Gus"
+          },
+          "empty": {
+            "tick": 9337,
+            "fish": 0,
+            "breeders": 0,
+            "oscars": 0,
+            "ultras": 0
+          }
+        },
+        "peak": {
+          "fish": 8,
+          "breeders": 5,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "ticks": 9337
+      },
+      "actualActivations": 1
+    },
+    {
+      "attempt": 3,
+      "pickerSeed": 1544293212,
+      "result": {
+        "outcome": "gameover",
+        "coverage": false,
+        "ticks": 3156,
+        "treasures": 0,
+        "heads": 0,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 4,
+        "dual": 0,
+        "seen": [
+          "gus"
+        ],
+        "dualDrawn": false,
+        "energyDrawn": false
+      },
+      "early": {
+        "first": {
+          "meal:Breeder": {
+            "tick": 358,
+            "hunger": 671,
+            "meals": 1,
+            "fish": 0,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "newLivestock": {
+            "tick": 930,
+            "species": "Fish",
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "meal:Fish": {
+            "tick": 957,
+            "hunger": 800,
+            "meals": 1,
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "loss:Fish": {
+            "tick": 2728,
+            "hunger": 0,
+            "fish": 3,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": null
+          },
+          "loss:Breeder": {
+            "tick": 2860,
+            "hunger": 0,
+            "fish": 3,
+            "breeders": 0,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": null
+          },
+          "invasion": {
+            "tick": 3000,
+            "species": "Gus",
+            "fish": 2,
+            "breeders": 0,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "empty": {
+            "tick": 3156,
+            "fish": 0,
+            "breeders": 0,
+            "oscars": 0,
+            "ultras": 0
+          }
+        },
+        "peak": {
+          "fish": 4,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "ticks": 3156
+      },
+      "actualActivations": 0
+    },
+    {
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "result": {
+        "outcome": "win",
+        "coverage": true,
+        "ticks": 49710,
+        "treasures": 88,
+        "heads": 0,
+        "discharges": 1,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 127,
+        "dual": 912,
+        "seen": [
+          "gus",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": false
+      },
+      "early": {
+        "first": {
+          "meal:Breeder": {
+            "tick": 37,
+            "hunger": 800,
+            "meals": 1,
+            "fish": 0,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "newLivestock": {
+            "tick": 930,
+            "species": "Fish",
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "meal:Fish": {
+            "tick": 1156,
+            "hunger": 793,
+            "meals": 1,
+            "fish": 1,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "loss:Fish": {
+            "tick": 2891,
+            "hunger": 59,
+            "fish": 0,
+            "breeders": 1,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": null
+          },
+          "invasion": {
+            "tick": 3000,
+            "species": "Gus",
+            "fish": 0,
+            "breeders": 5,
+            "oscars": 0,
+            "ultras": 0
+          },
+          "loss:Breeder": {
+            "tick": 3106,
+            "hunger": 800,
+            "fish": 0,
+            "breeders": 4,
+            "oscars": 0,
+            "ultras": 0,
+            "alien": "Gus"
+          }
+        },
+        "peak": {
+          "fish": 7,
+          "breeders": 5,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "ticks": 10000
+      },
+      "actualActivations": 9
+    }
+  ],
+  "replays": [
+    {
+      "implementation": "current",
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "outcome": "gameover",
+      "ticks": 2560,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "current",
+      "attempt": 2,
+      "pickerSeed": 2620654275,
+      "outcome": "gameover",
+      "ticks": 9337,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "current",
+      "attempt": 3,
+      "pickerSeed": 1544293212,
+      "outcome": "gameover",
+      "ticks": 3156,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "current",
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "outcome": "win",
+      "ticks": 49710,
+      "coverage": true,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "outcome": "gameover",
+      "ticks": 2560,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 2,
+      "pickerSeed": 2620654275,
+      "outcome": "gameover",
+      "ticks": 9337,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 3,
+      "pickerSeed": 1544293212,
+      "outcome": "gameover",
+      "ticks": 3156,
+      "coverage": false,
+      "observationMatchesCampaign": true,
+      "resultMatchesCampaign": true
+    },
+    {
+      "implementation": "prior",
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "outcome": "win",
+      "ticks": 51280,
+      "coverage": true,
+      "observationMatchesCampaign": false,
+      "resultMatchesCampaign": false
+    },
+    {
+      "implementation": "delay-first",
+      "attempt": 1,
+      "pickerSeed": 1287688712,
+      "outcome": "win",
+      "ticks": 40626,
+      "coverage": true,
+      "observationMatchesCampaign": false,
+      "resultMatchesCampaign": false
+    },
+    {
+      "implementation": "delay-first",
+      "attempt": 4,
+      "pickerSeed": 3401025538,
+      "outcome": "gameover",
+      "ticks": 6654,
+      "coverage": false,
+      "observationMatchesCampaign": false,
+      "resultMatchesCampaign": false
+    }
+  ],
+  "historicalComparison": {
+    "oldCampaign": "v0.25.33-baseline-campaign.json",
+    "firstRecordedBoundaryDifference": "board.entry:4-3",
+    "oldBoardSeed": 3661584054,
+    "currentBoardSeed": 2172905560,
+    "oldPickerSeed": 2589249766,
+    "currentPickerSeed": 1287688712
+  }
+}

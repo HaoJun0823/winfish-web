@@ -80,10 +80,35 @@ export function makeFinalTankObserver(captureRun,randomState){
  const gates={ready:0,noAlien:0,fish12:0,breeders5:0,food2:0,oscars2:0,ultra1:0,all:0,allExceptFish:0,maxFishWhenOthers:0};
  const samples=[],activations=[],ampClicks=[],ampActivations=[];
  let initial=null,oldInterval=null;
+ const early={first:{},peak:{fish:0,breeders:0,oscars:0,ultras:0},ticks:0};
+ const seenFish=new Set(),seenMeals=new Map(),seenAliens=new Set();
+ const note=(key,row)=>{if(!Object.hasOwn(early.first,key))early.first[key]=row;};
+ const population=m=>({fish:m.fish.filter(f=>!f.dead).length,breeders:m.breeders.filter(f=>!f.dead).length,oscars:m.oscars.filter(f=>!f.dead).length,ultras:m.ultras.filter(f=>!f.dead).length});
+ const observeEarly=m=>{
+  if(m.tickCount>10000)return;
+  early.ticks=m.tickCount;
+  const pop=population(m);
+  for(const key of Object.keys(pop))early.peak[key]=Math.max(early.peak[key],pop[key]);
+  const current=new Set(m.livestock.filter(f=>!f.dead));
+  for(const f of current){
+   if(!seenFish.has(f))note('newLivestock',{tick:m.tickCount,species:f.constructor.name,...pop});
+   if(f.timesFed>(seenMeals.get(f)??0))note('meal:'+f.constructor.name,{tick:m.tickCount,hunger:f.hunger,meals:f.timesFed,...pop});
+   seenMeals.set(f,f.timesFed);
+  }
+  for(const f of seenFish)if(!current.has(f)){note('loss:'+f.constructor.name,{tick:m.tickCount,hunger:f.hunger,...pop,alien:m.alien?.constructor.name??null});seenMeals.delete(f);}
+  seenFish.clear();for(const f of current)seenFish.add(f);
+  for(const a of m.aliens)if(!seenAliens.has(a)){note('invasion',{tick:m.tickCount,species:a.constructor.name,...pop});seenAliens.add(a);}
+  if(!pop.fish&&!pop.breeders&&!pop.oscars&&!pop.ultras)note('empty',{tick:m.tickCount,...pop});
+ };
  const digest=m=>m.won||m.trialFinished||m.waiting==='gameover'?null:snapshotDigest(captureRun(m));
  const summary=m=>({tick:m.tickCount,seed:randomState(),money:m.money,eggs:m.eggPieces,fish:m.fish.length,breeders:m.breeders.length,oscars:m.oscars.length,ultras:m.ultras.length,foodType:m.foodType,foodLimit:m.foodLimit,chargeInterval:m.amp?.chargeInterval??null,chargeTicks:m.amp?.chargeTicks??null,aliens:m.aliens.map(a=>a.constructor.name)});
  return {
-  entry(m){initial={...summary(m),snapshot:digest(m)};oldInterval=m.amp?.chargeInterval??null;},
+  entry(m){
+   initial={...summary(m),snapshot:digest(m)};
+   oldInterval=m.amp?.chargeInterval??null;
+   for(const f of m.livestock)if(!f.dead){seenFish.add(f);seenMeals.set(f,f.timesFed);}
+   observeEarly(m);
+  },
   before(m,discharges){
    if(!m.amp)return;
    const checks={ready:m.amp.ready,noAlien:!m.alien,fish12:m.fish.length>=12,breeders5:m.breeders.length>=5,food2:m.foodType===2,oscars2:m.oscars.length>=2,ultra1:m.ultras.length>=1};
@@ -108,12 +133,13 @@ export function makeFinalTankObserver(captureRun,randomState){
    return result;
   },
   after(m,discharges){
+   observeEarly(m);
    if(m.amp&&m.amp.chargeInterval!==oldInterval){
     activations.push({...summary(m),discharges,previousInterval:oldInterval});
     oldInterval=m.amp.chargeInterval;
    }
    if(m.tickCount%600===0)samples.push({...summary(m),discharges,snapshot:digest(m)});
   },
-  finish(m,discharges){return {initial,gates,activations,samples,ampClicks,ampActivations,final:{...summary(m),discharges,snapshot:digest(m)}};}
+  finish(m,discharges){return {initial,gates,activations,samples,ampClicks,ampActivations,early,final:{...summary(m),discharges,snapshot:digest(m)}};}
  };
 }

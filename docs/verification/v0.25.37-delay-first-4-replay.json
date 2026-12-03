@@ -1,0 +1,497 @@
+{
+  "schema": 1,
+  "kind": "final-tank-replay",
+  "records": [
+    {
+      "label": "board.entry:4-3",
+      "state": 1495549138,
+      "totalDraws": 16,
+      "draws": 16,
+      "first": [
+        4028868473,
+        4257852036,
+        545338387,
+        1939417686,
+        1148870077,
+        2675180536,
+        4062181111,
+        1653860330,
+        3526555201,
+        1132223148,
+        279713307,
+        3466450110,
+        1673819397,
+        25551520,
+        3391567231,
+        1495549138
+      ],
+      "last": [
+        4028868473,
+        4257852036,
+        545338387,
+        1939417686,
+        1148870077,
+        2675180536,
+        4062181111,
+        1653860330,
+        3526555201,
+        1132223148,
+        279713307,
+        3466450110,
+        1673819397,
+        25551520,
+        3391567231,
+        1495549138
+      ],
+      "reseeds": 1,
+      "reseedSamples": [
+        {
+          "draw": 0,
+          "from": 2026,
+          "to": 3401025538
+        }
+      ],
+      "details": {
+        "tank": 4,
+        "level": 3,
+        "tick": 1,
+        "mode": "adventure"
+      }
+    }
+  ],
+  "entry": {
+    "tank": 4,
+    "level": 3,
+    "attempt": 4,
+    "pickerSeed": 3401025538,
+    "replaySeed": 3401025538
+  },
+  "replay": {
+    "outcome": "gameover",
+    "coverage": false,
+    "ticks": 6654,
+    "treasures": 0,
+    "heads": 0,
+    "discharges": 0,
+    "gashDamage": 0,
+    "revivals": 0,
+    "reflections": 0,
+    "gusFood": 23,
+    "dual": 0,
+    "seen": [
+      "gus"
+    ],
+    "dualDrawn": false,
+    "energyDrawn": false
+  },
+  "observation": {
+    "initial": {
+      "tick": 1,
+      "seed": 1495549138,
+      "money": 200,
+      "eggs": 0,
+      "fish": 0,
+      "breeders": 1,
+      "oscars": 0,
+      "ultras": 0,
+      "foodType": 0,
+      "foodLimit": 1,
+      "chargeInterval": 3000,
+      "chargeTicks": 301,
+      "aliens": [],
+      "snapshot": "d7cfba1cb0ed1a448682024e3bbd199305b21091cf90cbdfcab7a25a89828dba"
+    },
+    "gates": {
+      "ready": 3804,
+      "noAlien": 5999,
+      "fish12": 0,
+      "breeders5": 0,
+      "food2": 0,
+      "oscars2": 0,
+      "ultra1": 0,
+      "all": 0,
+      "allExceptFish": 0,
+      "maxFishWhenOthers": 0
+    },
+    "activations": [
+      {
+        "tick": 6504,
+        "seed": 1692002666,
+        "money": 170,
+        "eggs": 0,
+        "fish": 0,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3200,
+        "chargeTicks": -20,
+        "aliens": [
+          "Gus"
+        ],
+        "discharges": 0,
+        "previousInterval": 3000
+      }
+    ],
+    "samples": [
+      {
+        "tick": 600,
+        "seed": 1965456210,
+        "money": 190,
+        "eggs": 0,
+        "fish": 0,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 900,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "dcb7bec9401ad6edc2c713cb19b19c0b3c4a72b3b413da3681e463fcaf7a2482"
+      },
+      {
+        "tick": 1200,
+        "seed": 2711721024,
+        "money": 160,
+        "eggs": 0,
+        "fish": 2,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 1500,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "e66674538d0b38bdfa8999daeafcef4b00a645a66445e5d7a80cb5dba93178a3"
+      },
+      {
+        "tick": 1800,
+        "seed": 3612223209,
+        "money": 100,
+        "eggs": 0,
+        "fish": 2,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 2100,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "f2a1de33f2327aef25a3ac7b305ed071863a88eb755b9cfd1c3ba45388de21f9"
+      },
+      {
+        "tick": 2400,
+        "seed": 798736729,
+        "money": 20,
+        "eggs": 0,
+        "fish": 4,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 2700,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "f35e3593cb356ac5712bc31ab6fed0df93fe2c21ea5fc703437a56efc74b51e0"
+      },
+      {
+        "tick": 3000,
+        "seed": 1041851743,
+        "money": 0,
+        "eggs": 0,
+        "fish": 5,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 3299,
+        "aliens": [
+          "Gus"
+        ],
+        "discharges": 0,
+        "snapshot": "aed5b1b56ab72f8c09797272985b93df18e55988d5353308d87f1ab2b9a25d41"
+      },
+      {
+        "tick": 3600,
+        "seed": 3045908052,
+        "money": 195,
+        "eggs": 0,
+        "fish": 1,
+        "breeders": 0,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 3643,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "4774f5e593254109f25b7bc5c9566bbeec4cdf9ef1988180f31ca09e25920c02"
+      },
+      {
+        "tick": 4200,
+        "seed": 2652707733,
+        "money": 220,
+        "eggs": 0,
+        "fish": 2,
+        "breeders": 0,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 4243,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "f33e45f155c0815ee99f52098f3e5660795173a0abccfbf676fd5f9ca38e0d7a"
+      },
+      {
+        "tick": 4800,
+        "seed": 2886181068,
+        "money": 255,
+        "eggs": 0,
+        "fish": 1,
+        "breeders": 0,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 4843,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "1e7469ce1eff944511f771e8fa200660817500af4c7809b12ec6ad9e3192edbd"
+      },
+      {
+        "tick": 5400,
+        "seed": 3387410730,
+        "money": 295,
+        "eggs": 0,
+        "fish": 2,
+        "breeders": 0,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 5443,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "25467d5cd4091f0ceb76c61694cafb794f4884e2eab21be052519c7c328826b8"
+      },
+      {
+        "tick": 6000,
+        "seed": 439480353,
+        "money": 140,
+        "eggs": 0,
+        "fish": 2,
+        "breeders": 1,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3000,
+        "chargeTicks": 6043,
+        "aliens": [],
+        "discharges": 0,
+        "snapshot": "a98d2016f402092d55ea16ed14928144aec021d5830dc3981dc34de023a68502"
+      },
+      {
+        "tick": 6600,
+        "seed": 233731398,
+        "money": 170,
+        "eggs": 0,
+        "fish": 0,
+        "breeders": 2,
+        "oscars": 0,
+        "ultras": 0,
+        "foodType": 0,
+        "foodLimit": 1,
+        "chargeInterval": 3200,
+        "chargeTicks": -20,
+        "aliens": [
+          "Gus"
+        ],
+        "discharges": 0,
+        "snapshot": "4d8eeaafb103b3eea91fb81c680536e6eb6375554c00ccdcdb4ff49a1feaa488"
+      }
+    ],
+    "ampClicks": [
+      {
+        "tick": 6501,
+        "source": "gus-food",
+        "x": 263,
+        "y": 329,
+        "overlaps": [],
+        "before": {
+          "clicks": 0,
+          "interval": 3000,
+          "liveGuppies": 1
+        },
+        "after": {
+          "clicks": 1,
+          "interval": 3000,
+          "liveGuppies": 1
+        }
+      },
+      {
+        "tick": 6502,
+        "source": "gus-food",
+        "x": 264,
+        "y": 332,
+        "overlaps": [],
+        "before": {
+          "clicks": 1,
+          "interval": 3000,
+          "liveGuppies": 1
+        },
+        "after": {
+          "clicks": 2,
+          "interval": 3000,
+          "liveGuppies": 1
+        }
+      },
+      {
+        "tick": 6503,
+        "source": "gus-food",
+        "x": 266,
+        "y": 335,
+        "overlaps": [],
+        "before": {
+          "clicks": 2,
+          "interval": 3000,
+          "liveGuppies": 1
+        },
+        "after": {
+          "clicks": 0,
+          "interval": 3200,
+          "liveGuppies": 0
+        }
+      }
+    ],
+    "ampActivations": [
+      {
+        "tick": 6503,
+        "source": "gus-food",
+        "x": 266,
+        "y": 335,
+        "overlaps": [],
+        "before": {
+          "clicks": 2,
+          "interval": 3000,
+          "liveGuppies": 1
+        },
+        "after": {
+          "clicks": 0,
+          "interval": 3200,
+          "liveGuppies": 0
+        }
+      }
+    ],
+    "early": {
+      "first": {
+        "meal:Breeder": {
+          "tick": 35,
+          "hunger": 800,
+          "meals": 1,
+          "fish": 0,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "newLivestock": {
+          "tick": 930,
+          "species": "Fish",
+          "fish": 1,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "meal:Fish": {
+          "tick": 1256,
+          "hunger": 693,
+          "meals": 1,
+          "fish": 2,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "invasion": {
+          "tick": 3000,
+          "species": "Gus",
+          "fish": 5,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0
+        },
+        "loss:Fish": {
+          "tick": 3106,
+          "hunger": 222,
+          "fish": 4,
+          "breeders": 1,
+          "oscars": 0,
+          "ultras": 0,
+          "alien": "Gus"
+        },
+        "loss:Breeder": {
+          "tick": 3114,
+          "hunger": 179,
+          "fish": 4,
+          "breeders": 0,
+          "oscars": 0,
+          "ultras": 0,
+          "alien": "Gus"
+        },
+        "empty": {
+          "tick": 6654,
+          "fish": 0,
+          "breeders": 0,
+          "oscars": 0,
+          "ultras": 0
+        }
+      },
+      "peak": {
+        "fish": 5,
+        "breeders": 2,
+        "oscars": 0,
+        "ultras": 0
+      },
+      "ticks": 6654
+    },
+    "final": {
+      "tick": 6654,
+      "seed": 2001700164,
+      "money": 170,
+      "eggs": 0,
+      "fish": 0,
+      "breeders": 0,
+      "oscars": 0,
+      "ultras": 0,
+      "foodType": 0,
+      "foodLimit": 1,
+      "chargeInterval": 3200,
+      "chargeTicks": -20,
+      "aliens": [
+        "Gus"
+      ],
+      "discharges": 0,
+      "snapshot": null
+    }
+  },
+  "revision": "v0.25.36+food-delay-first",
+  "entrySource": "v0.25.37-campaign.json",
+  "baseCommit": "a6d8586de01987ed5f7e70865ed7c1aca0faf704",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078",
+  "patchSha256": "c062ddd393659007e718228e456641975ec3415f1031e196b0709ea6ed57e160"
+}

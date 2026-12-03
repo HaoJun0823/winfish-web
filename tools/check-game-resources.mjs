@@ -21,6 +21,7 @@ import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {CampaignRandomTrace,nextAuditState,assertAuditState} from './campaign-random-trace.mjs';
 import {playPostgameEntry} from './bonus-adventure-replay.mjs';
 import {playFinalTank,makeFinalTankObserver} from './final-tank-replay.mjs';
+import {selectFinalTankEntry,finalTankResult} from './final-tank-entry.mjs';
 import {join} from 'node:path';
 import {ResourceManager,ResourceManifest,ImageLoader,Image,RecordingRenderer,Graphics,auToWav,UnicodeFallbackFont} from 'poplib-web';
 import {ClassicGame,TitleScreen,GameSelector,NoticeDialog,Board,TankMenu,HatchScreen,PetsScreen,BonusRoundScreen,loadProfile,Gus,Destructor,Psychosquid,Ulysees,EnergyBall,Bilaterus,Cyrax,MiniSylv,InterludeScreen,BonusResultsScreen,PrestoDialog,TankScreen,HighScoreScreen,loadTrialRecords,loadChallengeRecords,StoryScreen,exportBackup,parseBackup,importBackup,parseStoryText,VirtualTankScreen,VirtualStoreScreen,VirtualFishScreen,VirtualOptionsScreen,STORE_RECTS,VT_ALIEN_ART,virtualDay,parseFishBiographyCatalog,fishBiography,OptionsDialog,loadFishSongs,toneEvents,classicMusicCue,ProfileManager,profileKey,newProfile,saveProfile,makeRunRandom,captureRun,restoreRun,BonusRound,Tank1Model,bindLocale,Localizer,lt,localizer,HelpScreen,HELP_TOPICS,earnedTrophy,trophyPreview,loadAdventureRecords,recordAdventureResult,defaultAdventureRecords,unlockChallengeStory,PROJECT_VERSION,storeDescription} from '../dist/index.js';
@@ -73,8 +74,7 @@ else{
  const replayPath=process.env.WINFISH_BONUS_REPLAY;
  if(replayPath&&finalReplayPath)throw Error('Choose one replay mode');
  const finalReplay=finalReplayPath?JSON.parse(readFileSync(finalReplayPath,'utf8')):null;
- const finalEntry=finalReplay?.finalTankEntries?.[0];
- if(finalReplay&&(!finalEntry||finalReplay.schema!==1||finalEntry.tank!==4||finalEntry.level!==3))throw Error('Expected captured Tank 4-3 entry');
+ const finalEntry=finalReplay?selectFinalTankEntry(finalReplay,Number(process.env.WINFISH_FINAL_TANK_ATTEMPT??1)):null;
  const feedingPolicy=process.env.WINFISH_FEEDING_POLICY??'legacy';
  if(!replayPath&&feedingPolicy!=='legacy')throw Error('Alternate feeding requires diagnostic replay');
  const replay=replayPath?JSON.parse(readFileSync(replayPath,'utf8')):null;
@@ -97,7 +97,8 @@ else{
   const wm=game.mWidgetManager,click=(x,y)=>{wm.MouseDown(x,y);wm.MouseUp(x,y);};
   const observe=makeFinalTankObserver(captureRun,()=>seed),level=3,attempt=finalEntry.attempt;
   const {m,defeated,oscarBought,ultraBought,treasures,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen,petDrawn,abilityDrawn,dualDrawn,energyDrawn}=playFinalTank({game,manager,renderer,Board,PetsScreen,Bilaterus,Destructor,Ulysees,Gus,Psychosquid,EnergyBall,level,attempt,click,mark,observe});
-  evidence.replay={outcome:m.won?'win':defeated?'gameover':'timeout',coverage:!!(oscarBought&&ultraBought&&treasures&&petDrawn&&abilityDrawn&&discharges&&gusFood),ticks:m.tickCount,treasures,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen:[...seen],dualDrawn,energyDrawn};
+  evidence.entry={tank:4,level,attempt,pickerSeed:finalEntry.pickerSeed,replaySeed:assertAuditState(process.env.WINFISH_FINAL_TANK_SEED===undefined?finalEntry.pickerSeed:Number(process.env.WINFISH_FINAL_TANK_SEED))};
+  evidence.replay=finalTankResult({m,defeated,oscarBought,ultraBought,treasures,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen,petDrawn,abilityDrawn,dualDrawn,energyDrawn},level);
   evidence.observation=observe.finish(m,discharges);
   flushTrace();console.log(JSON.stringify(evidence));process.exit(0);
  }
@@ -976,7 +977,7 @@ else{
     evidence.finalTankEntries.push(entry);flushTrace();
    }
    const {m,defeated,oscarBought,ultraBought,treasures,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen,petDrawn,abilityDrawn,dualDrawn,energyDrawn}=playFinalTank({game,manager,renderer,Board,PetsScreen,Bilaterus,Destructor,Ulysees,Gus,Psychosquid,EnergyBall,level,attempt,click,mark,observe});
-   if(entry){entry.observation=observe.finish(m,discharges);flushTrace();}
+   if(entry){entry.result=finalTankResult({m,defeated,oscarBought,ultraBought,treasures,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen,petDrawn,abilityDrawn,dualDrawn,energyDrawn},level);entry.observation=observe.finish(m,discharges);flushTrace();}
    if(defeated){tank4FinalRetries.push({level,attempt,ticks:m.tickCount,discharges,treasures});click(320,330);click(465,80);game.Step(28);continue;}
    assert.ok(m.won,JSON.stringify({level,ticks:m.tickCount,money:m.money,eggs:m.eggPieces,oscarBought,ultraBought,treasures,heads,discharges,gashDamage,revivals,seen:[...seen]}));
    assert.ok(oscarBought&&ultraBought&&treasures&&petDrawn&&abilityDrawn);

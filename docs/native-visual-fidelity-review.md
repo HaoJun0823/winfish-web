@@ -115,3 +115,5 @@ Amp命中矩形、转换型Nostradamus放电与金币局部坐标审计见 [v0.2
 Tank 4-2 入口重放及 Ultra/Breeder 首次状态分配差异见 [v0.25.38 复查](native-consistency-review-v0.25.38.zh-CN.md)。
 
 Gekko 饥饿淡入、Breeder 接触及 Larva 调度实验见 [v0.25.39 复查](native-consistency-review-v0.25.39.zh-CN.md)。
+
+食物淡出资格、落点/更新/碰撞联合实验及 Gekko 整数接触见 [v0.25.40 复查](native-consistency-review-v0.25.40.zh-CN.md)。

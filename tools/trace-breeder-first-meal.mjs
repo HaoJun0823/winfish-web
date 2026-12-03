@@ -14,6 +14,12 @@ export function nativeWidgetFoodPlacement(x,y,fish){
  const lx=x-trunc(fish.x),ly=y-trunc(fish.y),wx=lx+fish.x,wy=ly+fish.y;
  return {x:trunc(wx),y:trunc(wy-10),delay:lx>=10&&lx<=70&&ly>=10&&ly<=70?trunc((70-ly)/2):0,allowed:wx>30&&wx<587&&wy>60&&wy<400};
 }
+// Single-breeder pre-invasion projection; not a general WidgetManager hit test.
+export function singleBreederFoodPlacement(x,y,breeder){
+ const wx=trunc(x),wy=trunc(y),fx=trunc(breeder.x),fy=trunc(breeder.y);
+ const hit=wx>=fx&&wx<fx+80&&wy>=fy&&wy<fy+80;
+ return {widget:hit?'breeder':'board',...nativeWidgetFoodPlacement(x,y,hit?breeder:undefined)};
+}
 function rng(seed=2026){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 export async function traceFirstMeal(directory,limit=408,{seed=2026,feedingPolicy='legacy'}={}){
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('Expected a uint32 seed');
@@ -34,9 +40,9 @@ export async function traceFirstMeal(directory,limit=408,{seed=2026,feedingPolic
   if(m.fish.length||m.breeders.length!==1||m.breederUnlocked||m.oscarUnlocked)break;
   if(m.food.length<m.foodLimit&&a.hunger<feedingPolicies[feedingPolicy].threshold){
    const {x,y}=diagnosticFeedingPoint(a,feedingPolicy);
-   const reference=nativeWidgetFoodPlacement(x,y,a);
+   const {widget,...reference}=singleBreederFoodPlacement(x,y,a);
    const actual=m.dropFood(x,y);
-   if(actual){const p=m.food.at(-1);drops.push({tick:m.tickCount,click:{x,y},nativeReference:reference,actual:{x:p.x,y:p.y,delay:p.delay}});}
+   if(actual){const p=m.food.at(-1);drops.push({tick:m.tickCount,click:{x,y},nativeReference:reference,referenceWidget:widget,actual:{x:p.x,y:p.y,delay:p.delay}});}
   }
   m.tick();
  }

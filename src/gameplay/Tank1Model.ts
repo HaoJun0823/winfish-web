@@ -1,3 +1,4 @@
+import {ordinaryPelletEligible} from './PelletRules.js';
 import {classicCoinPickupSound} from './CoinAudio.js';
 import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet} from './ClassicFishPose.js';
 import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
@@ -815,7 +816,7 @@ export class Tank1Model{
   }
   private chase(f:Fish):boolean{
     if(f.hunger>=500)return false;
-    const available=this.food.filter(p=>!p.removed&&!p.pickedUp&&p.delay===0&&(!p.snot||this.fish.includes(f)&&f.size<3&&f.hunger<108));
+    const available=this.food.filter(p=>ordinaryPelletEligible(p,p.snot&&this.fish.includes(f)&&f.size<3&&f.hunger<108));
     if(!available.length)return false;
     const cx=Math.trunc(f.x+40),cy=Math.trunc(f.y+40);
     const dist=(p:Food)=>(cx-(p.x+20))**2+(cy-(p.y+20))**2;

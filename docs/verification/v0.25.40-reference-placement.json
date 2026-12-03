@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "baseCommit": "c8f6d3caa372b45ec3e705c387f138a966a59103",
+  "seed": 2026,
+  "policies": [
+    {
+      "policy": "legacy",
+      "mealTick": 66,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 369,
+            "y": 325
+          },
+          "nativeReference": {
+            "x": 369,
+            "y": 315,
+            "delay": 26,
+            "allowed": true
+          },
+          "referenceWidget": "breeder",
+          "actual": {
+            "x": 369,
+            "y": 315,
+            "delay": 26
+          }
+        }
+      ]
+    },
+    {
+      "policy": "above",
+      "mealTick": 9,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 364,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "referenceWidget": "board",
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "policy": "forward",
+      "mealTick": 14,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 287
+          },
+          "nativeReference": {
+            "x": 364,
+            "y": 277,
+            "delay": 0,
+            "allowed": true
+          },
+          "referenceWidget": "board",
+          "actual": {
+            "x": 364,
+            "y": 277,
+            "delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "policy": "earlyAbove",
+      "mealTick": 9,
+      "drops": [
+        {
+          "tick": 0,
+          "click": {
+            "x": 374,
+            "y": 302
+          },
+          "nativeReference": {
+            "x": 364,
+            "y": 292,
+            "delay": 0,
+            "allowed": true
+          },
+          "referenceWidget": "board",
+          "actual": {
+            "x": 364,
+            "y": 292,
+            "delay": 0
+          }
+        }
+      ]
+    }
+  ]
+}

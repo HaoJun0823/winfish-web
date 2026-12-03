@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "seeds": [
+    17,
+    101,
+    2026,
+    65537
+  ],
+  "cases": [
+    {
+      "id": "4-2-ultra",
+      "tank": 4,
+      "level": 2,
+      "pets": [
+        3,
+        13,
+        15
+      ],
+      "limit": 100000,
+      "ultra": true
+    }
+  ],
+  "runs": [
+    {
+      "summary": [
+        {
+          "case": "4-2-ultra",
+          "trials": 4,
+          "wins": 4,
+          "gameovers": 0,
+          "timeouts": 0,
+          "paused": 0,
+          "birthCoverage": 4,
+          "breederAndGuppy": 4,
+          "checkpointCount": 174
+        }
+      ],
+      "results": [
+        {
+          "case": "4-2-ultra",
+          "seed": 17,
+          "outcome": "win",
+          "iterations": 23379,
+          "ticks": 23378,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 2025,
+            "fish": 91,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 160,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 2958,
+            "shots": 180,
+            "food": 1453,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 28,
+            "ultraMeals": 12
+          },
+          "checkpointCount": 39,
+          "traceHash": "1d7bb3afe287198a10bd96d86f93e347de161609f391bf01b432291bce2ba5a2"
+        },
+        {
+          "case": "4-2-ultra",
+          "seed": 101,
+          "outcome": "win",
+          "iterations": 25346,
+          "ticks": 25345,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1010,
+            "fish": 79,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 154,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 2650,
+            "shots": 188,
+            "food": 1383,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 29,
+            "ultraMeals": 12
+          },
+          "checkpointCount": 43,
+          "traceHash": "ce58e68af30eb31af0885ad0e4942569b008497e1ee536d2c986f19387c7e5fe"
+        },
+        {
+          "case": "4-2-ultra",
+          "seed": 2026,
+          "outcome": "win",
+          "iterations": 29708,
+          "ticks": 29707,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1590,
+            "fish": 77,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 159,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 2900,
+            "shots": 244,
+            "food": 1512,
+            "kills": 9,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 27,
+            "ultraMeals": 12
+          },
+          "checkpointCount": 50,
+          "traceHash": "1c1ff168356811b7c846683282abf75ee5990e39916382ea0921f50c42925260"
+        },
+        {
+          "case": "4-2-ultra",
+          "seed": 65537,
+          "outcome": "win",
+          "iterations": 24620,
+          "ticks": 24619,
+          "start": {
+            "money": 200,
+            "fish": 0,
+            "breeders": 1,
+            "weapon": 2
+          },
+          "end": {
+            "money": 1020,
+            "fish": 71,
+            "breeders": 6,
+            "eggs": 3,
+            "weapon": 8
+          },
+          "coverage": {
+            "births": 150,
+            "oscarBought": true,
+            "breederAndGuppy": true,
+            "coins": 2724,
+            "shots": 180,
+            "food": 1418,
+            "kills": 7,
+            "warnings": 0,
+            "loans": 0,
+            "rescues": 0,
+            "ultraBought": true,
+            "treasures": 31,
+            "ultraMeals": 12
+          },
+          "checkpointCount": 42,
+          "traceHash": "3a484a84bee5979aa643e85a42eb5e38e2029f68d372940f3761c252651c9c5e"
+        }
+      ],
+      "revision": "v0.25.41"
+    }
+  ],
+  "baseCommit": "11aab375197c51ba7a47006f834a5c569ed7f54e",
+  "frameworkCommit": "7caea613bad54483b212e101df6923251771d078"
+}

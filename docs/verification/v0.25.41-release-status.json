@@ -1,0 +1,180 @@
+{
+  "baseline": "11aab375197c51ba7a47006f834a5c569ed7f54e",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "milestone": "proposed functional release-candidate baseline, not native parity certification",
+  "unitTests": {
+    "game": {
+      "passed": 613,
+      "total": 613
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "independentMatrices": {
+    "levels": {
+      "trials": 16,
+      "successes": 15,
+      "checkpoints": 194,
+      "continuationTicks": 0,
+      "failures": [
+        {
+          "policy": "legacy",
+          "case": "bonus-1-1",
+          "seed": 2026,
+          "outcome": "gameover",
+          "ticks": 1810
+        }
+      ],
+      "changedFieldsVsV02536": []
+    },
+    "breeder": {
+      "trials": 16,
+      "successes": 15,
+      "checkpoints": 840,
+      "continuationTicks": 0,
+      "failures": [
+        {
+          "policy": "legacy",
+          "case": "4-3-breeder",
+          "seed": 101,
+          "outcome": "gameover",
+          "ticks": 6399
+        }
+      ],
+      "changedFieldsVsV02536": []
+    },
+    "gekko": {
+      "trials": 8,
+      "successes": 8,
+      "checkpoints": 361,
+      "continuationTicks": 0,
+      "failures": [],
+      "changedFieldsVsV02536": [
+        "traceHash"
+      ]
+    },
+    "ultra": {
+      "trials": 4,
+      "successes": 4,
+      "checkpoints": 174,
+      "continuationTicks": 0,
+      "failures": [],
+      "changedFieldsVsV02536": []
+    },
+    "battle": {
+      "trials": 64,
+      "successes": 64,
+      "checkpoints": 323,
+      "continuationTicks": 17590,
+      "failures": [],
+      "changedFieldsVsV02536": []
+    },
+    "stress": {
+      "trials": 64,
+      "successes": 64,
+      "checkpoints": 564,
+      "continuationTicks": 31717,
+      "failures": [],
+      "changedFieldsVsV02536": []
+    }
+  },
+  "qaProfiles": [
+    "QA-Resume.json",
+    "QA-Tank32.json",
+    "QA-Tank43.json",
+    "QA-Boss.json",
+    "QA-Classic.json"
+  ],
+  "launcherChanges": [
+    "Validate selected resource root before replacing an existing session or creating a profile",
+    "Release startup busy state if profile list refresh fails"
+  ],
+  "portableHtmlBuilt": true,
+  "gameplayChanged": false,
+  "realBrowser": {
+    "verified": false,
+    "probes": [
+      {
+        "mode": "headless blank page",
+        "exitCode": -6,
+        "failure": "GPU process launch failed; GPU process is not usable"
+      },
+      {
+        "mode": "headless single-process software probe",
+        "status": "process-timeout",
+        "timeoutSeconds": 12
+      }
+    ]
+  },
+  "staticSiteStagingVerified": false,
+  "nativePackageBuildVerified": false,
+  "remoteCI": false,
+  "nativeExecutableCompared": false,
+  "releaseGates": {
+    "A1": "pass",
+    "A2": "pass",
+    "A3": "pass-with-two-known-gameover-cases",
+    "W": "pending",
+    "M": "pending",
+    "D": "pending"
+  }
+}

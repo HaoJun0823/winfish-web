@@ -1,0 +1,8 @@
+{
+  "baseCommit": "c8f6d3caa372b45ec3e705c387f138a966a59103",
+  "patch": "WinFish-Web-v0.25.40-gekko-contact-candidate.patch",
+  "patchSha256": "ab7f8caaf199111d8a1b5038a87c9d703187fa92dac2c82017f11ac9ad5a7a9a",
+  "exitCode": 1,
+  "failure": "Tank 4-3 not completed after five attempts",
+  "logTail": "Tank 4-3: attempt 1\nTank 4-3: attempt 2\nTank 4-3: attempt 3\nTank 4-3: attempt 4\nTank 4-3: attempt 5\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Tank 4-3 not completed after five attempts\n    at file://[workspace]/gekko-contact/tools/check-game-resources.mjs:976:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '=='\n}\n\nNode.js v22.16.0\nTraceback (most recent call last):\n  File \"[workspace]/gekko-contact/tools/check_game_resources.py\", line 84, in <module>\n    subprocess.run(['node',str(repo/'tools/check-game-resources.mjs'),str(dest),str(args.story_text.resolve()) if args.story_text else '',str(args.fish_bios.resolve()) if args.fish_bios else ''],cwd=repo,check=True,env=env)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/subprocess.py\", line 577, in run\n    raise CalledProcessError(retcode, process.args,\n                             output=stdout, stderr=stderr)\nsubprocess.CalledProcessError: Command '['node', '[workspace]/gekko-contact/tools/check-game-resources.mjs', '/tmp/winfish-assets-bi_oq7ub', '', '']' returned non-zero exit status 1.\n"
+}

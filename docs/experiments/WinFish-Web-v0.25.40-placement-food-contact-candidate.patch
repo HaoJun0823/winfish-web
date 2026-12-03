@@ -1,0 +1,56 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index 8db0315..98eee1d 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -652,11 +652,14 @@ export class Tank1Model{
+       if(!free)this.money+=RULES.foodPrice;
+       this.say(this.beginner?'You can only drop 1 food pellet at a time for now':'Upgrade Food Quantity to drop more food at once!','food-limit');return false;
+     }
+-    const hit=auto||gus?undefined:[...this.fish,...this.breeders].reverse().find(f=>!f.dead&&x>=f.x&&x<f.x+80&&y>=f.y&&y<f.y+80);
+-    const lx=hit?x-hit.x:0,ly=hit?y-hit.y:0;
++    // Experimental integer board/widget projection; not full native hit routing.
++    const px=auto||gus?x:Math.trunc(x),py=auto||gus?y:Math.trunc(y);
++    const hit=auto||gus?undefined:[...this.fish,...this.breeders].reverse().find(f=>!f.dead&&px>=Math.trunc(f.x)&&px<Math.trunc(f.x)+80&&py>=Math.trunc(f.y)&&py<Math.trunc(f.y)+80);
++    const lx=hit?px-Math.trunc(hit.x):0,ly=hit?py-Math.trunc(hit.y):0;
++    const wx=hit?lx+hit.x:px,wy=hit?ly+hit.y:py;
+     const delay=gus&&x>this.alien!.x&&x<this.alien!.x+160&&y>this.alien!.y&&y<this.alien!.y+160?20:
+       auto?20:hit&&lx>=10&&lx<=70&&ly>=10&&ly<=70?Math.trunc((70-ly)/2):0;
+-    this.food.push(new Food(hit?x:x-10,y-10,delay,this.rand(2)+3,potion?3:this.foodType));
++    this.food.push(new Food(auto||gus?x-10:Math.trunc(hit?wx:px-10),auto||gus?y-10:Math.trunc(wy-10),delay,this.rand(2)+3,potion?3:this.foodType));
+     if(potion)this.potionArmed=false;else this.sound('DROPFOOD');return true;
+   }
+   pointerDown(x:number,y:number):void{
+@@ -825,6 +828,17 @@ export class Tank1Model{
+       f.specialTimer=0;
+       steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy-(f instanceof Breeder?5:0));
+     }
++    // Experimental Breeder-only contact rectangle; keep the existing
++    // Guppy and target pursuit code, and the one-meal-per-update adapter.
++    if(f instanceof Breeder){
++      const by=Math.trunc(f.y+35);
++      for(const food of available){
++        const x=Math.trunc(food.x),y=Math.trunc(food.y);
++        if(cx>x&&cx<x+40&&by>y&&by<y+35){this.ate(f,food);break;}
++        if(!f.eat&&cx>x-15&&cx<x+55&&by>y-5&&by<y+40)f.eat=20;
++      }
++      return true;
++    }
+     // Same collision rectangle as Fish::CollideWithFood.
+     for(const food of available){
+       if(cx>food.x+5&&cx<food.x+35&&cy>food.y&&cy<food.y+35){this.ate(f,food);break;}
+@@ -1107,6 +1121,7 @@ export class Tank1Model{
+       if(changed)this.sound('SONAR');
+     });
+     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
++    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+     for(const f of this.fish)if(!f.dead)this.updateFish(f);
+     for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
+@@ -1114,7 +1129,6 @@ export class Tank1Model{
+     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
+     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
+     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
+-    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+     for(const coin of this.coins)if(!coin.removed){
+       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
+       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){

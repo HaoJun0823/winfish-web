@@ -1,0 +1,120 @@
+{
+  "baseline": "c8f6d3caa372b45ec3e705c387f138a966a59103",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 610,
+      "total": 610
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "selectedRuntime": "behavior-preserving ordinary pellet eligibility predicate; corrected single-breeder reference routing",
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "combinedExperiment": {
+    "patch": "WinFish-Web-v0.25.40-placement-food-contact-candidate.patch",
+    "sha256": "dea471cd8f4e9b9096657e553926936058ba6626048886e5c5af374834ceeb8a",
+    "completed": 8,
+    "wins": 4,
+    "checkpoints": 220,
+    "merged": false,
+    "fullCumulativeAuditRun": false
+  },
+  "gekkoContactExperiment": {
+    "patch": "WinFish-Web-v0.25.40-gekko-contact-candidate.patch",
+    "sha256": "ab7f8caaf199111d8a1b5038a87c9d703187fa92dac2c82017f11ac9ad5a7a9a",
+    "focusedTests": 3,
+    "allUnitTestsPassed": 608,
+    "independentMatrix": {
+      "runs": [
+        {
+          "trials": 8,
+          "wins": 8,
+          "checkpoints": 361,
+          "failures": []
+        },
+        {
+          "trials": 8,
+          "wins": 8,
+          "checkpoints": 359,
+          "failures": []
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "auditExitCode": 1,
+    "failure": "Tank 4-3 not completed after five attempts",
+    "merged": false
+  },
+  "portableHtmlBuilt": true,
+  "formalIndependentMatricesRerun": false,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "browserAudioValidated": false,
+  "remoteCI": false
+}

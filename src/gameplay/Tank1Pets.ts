@@ -1,3 +1,4 @@
+import {ampPointerHit} from './PetPointer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food,DeadFish} from './Tank1Model.js';
 import {Bilaterus} from './Bilaterus.js';
@@ -260,7 +261,7 @@ export class Amp extends SwimmingPet{
     this.pulse+=this.ready?.1:.5;if(this.pulse>=1)this.pulse=-1;
   }
   click(x:number,y:number,sound:(s:string)=>void,discharge:()=>void):boolean{
-    if(!this.ready||x<this.x||x>=this.x+160||y<this.y||y>=this.y+60)return false;
+    if(!this.ready||!ampPointerHit(this.x,this.y,x,y))return false;
     if(++this.clicks<3)sound('EEL3');
     else{discharge();sound('EEL1');this.chargeInterval+=200;this.chargeTicks=-20;this.clicks=0;this.pulse=0;}
     return true;

@@ -1,3 +1,4 @@
+import {ampPointerHit} from './PetPointer.js';
 import {renewShelter} from './WadsworthRules.js';
 import {interceptionDuration} from './StanleyMotion.js';
 import {spawnVirtualDeath,spawnEscapeFlash,spawnProjectileBurst,spawnProjectileTrail} from './VirtualCombatEffects.js';
@@ -292,7 +293,7 @@ export class VirtualTankModel{
    const id=slot===19?d.prestoForm:slot;
    if(id!==16&&id!==23)continue;
    const [px,py,mirror]=this.petPosition(slot);
-   if(x<px||x>=px+(id===16?160:80)||y<py||y>=py+(id===16?60:80))continue;
+   if(id===16?!ampPointerHit(px,py,x,y):x<px||x>=px+80||y<py||y>=py+80)continue;
    const state=this.petState(slot);
    if(id===16){
     if(d.petTimers[slot]<3000||state.ampCool)return false;

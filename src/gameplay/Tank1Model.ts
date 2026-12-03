@@ -667,7 +667,7 @@ export class Tank1Model{
     const front=coins.find(c=>c.kind!=='larva'&&c.hit(x,y));
     if(front){this.collectPointerCoin(front);return;}
     if(this.tank!==5){
-      for(const p of this.petCopies('amp'))if(p.click(x,y,name=>this.sound(name),()=>this.dischargeAmp()))return;
+      for(const p of this.petCopies('amp'))if(p.click(x,y,name=>this.sound(name),()=>this.dischargeAmp(p)))return;
       for(const p of this.petCopies('walter'))if(p.click(x,y)){this.sound('SFX');return;}
       const f=this.food.find(f=>f.snot&&!f.pickedUp&&!f.removed&&x>=f.x&&x<f.x+40&&y>=f.y&&y<f.y+40);if(f){f.pickedUp=true;this.sound('POINTS');return;}
     }
@@ -752,15 +752,25 @@ export class Tank1Model{
     f.prevVX=d.mirror?1:-1;f.vx=f.prevVX;f.bought=0;
     this.sound('HEAL');
   }
-  private dischargeAmp(){
+  private dischargeAmp(amp:Amp){
     const victims=this.fish.filter(f=>!f.dead),cap=Math.max(20,Math.trunc((victims.length-5)/2)+20);
     victims.forEach((f,i)=>{
       this.die(f);
       if(i<cap)this.coins.push(new Coin(f.x+15,f.y+10,'penta-diamond',20));
       this.shots.push({x:f.x,y:f.y,age:0,hit:true});
     });
+    // FishTypePet::HandleMouseDown: converted Nostradamus (m0x240>0)
+    // are removed directly, not turned into revivable fish corpses.
+    // These rewards are outside the ordinary guppy diamond cap and
+    // originate at the discharging Amp, not at the converted pet.
+    const noses=this.convertedNoses.splice(0);
+    const x=Math.trunc(amp.x),y=Math.trunc(amp.y);
+    for(const nose of noses){
+      this.coins.push(new Coin(x+15,y+10,'penta-diamond',20));
+      this.shots.push({x,y,age:0,hit:true});
+    }
     if(!this.livestock.some(f=>!f.dead))this.spawn(true);
-    if(victims.length)this.sound('DIE');
+    if(victims.length||noses.length)this.sound('DIE');
   }
   private ate(f:Fish,food:Food):void{
     const wasHungry=(f.constructor===Fish||f instanceof Breeder)&&f.hungryVisible;

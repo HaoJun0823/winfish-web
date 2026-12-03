@@ -20,10 +20,16 @@ parser.add_argument('--campaign-trace',type=Path,help='Write optional audit RNG 
 parser.add_argument('--replay-bonus',type=Path,help='Replay the Bonus Adventure entry captured by a previous audit; diagnostic only')
 parser.add_argument('--bonus-seed',type=int,help='Override the replay board-entry RNG state (diagnostic only)')
 parser.add_argument('--feeding-policy',choices=['legacy','above','forward','earlyAbove'],default='legacy',help='Diagnostic Bonus replay feeding policy only')
-parser.add_argument('--replay-final-tank',type=Path,help='Replay a captured Tank 4-3 entry; diagnostic only')
+parser.add_argument('--replay-final-tank',type=Path,help='Replay a captured Tank 4-2 or 4-3 entry; diagnostic only')
 parser.add_argument('--final-tank-seed',type=int,help='Override captured picker RNG state in final-tank replay')
-parser.add_argument('--final-tank-attempt',type=int,choices=range(1,6),help='Choose captured Tank 4-3 attempt (default: 1)')
+parser.add_argument('--final-tank-attempt',type=int,choices=range(1,6),help='Choose captured attempt (default: 1)')
+parser.add_argument('--final-tank-level',type=int,choices=[2,3],help='Choose captured Tank 4-2 or 4-3 (default: 3)')
+parser.add_argument('--breeder-detail-tick',type=int,action='append',help='Capture detailed Tank 4-2 input/step snapshots near this tick (repeatable)')
 args=parser.parse_args()
+if args.final_tank_level is not None and not args.replay_final_tank:
+    parser.error('--final-tank-level requires --replay-final-tank')
+if args.breeder_detail_tick is not None and (not args.replay_final_tank or args.final_tank_level!=2 or any(not 1<=t<=350000 for t in args.breeder_detail_tick) or len(set(args.breeder_detail_tick))!=len(args.breeder_detail_tick)):
+    parser.error('--breeder-detail-tick requires Tank 4-2 replay and tick 1..350000')
 if args.final_tank_attempt is not None and not args.replay_final_tank:
     parser.error('--final-tank-attempt requires --replay-final-tank')
 if args.replay_final_tank and args.replay_bonus:
@@ -41,6 +47,8 @@ if args.campaign_trace and args.replay_bonus and args.campaign_trace.resolve()==
 env=os.environ.copy()
 if args.replay_final_tank: env['WINFISH_FINAL_TANK_REPLAY']=str(args.replay_final_tank.resolve())
 if args.final_tank_attempt is not None: env['WINFISH_FINAL_TANK_ATTEMPT']=str(args.final_tank_attempt)
+if args.final_tank_level is not None: env['WINFISH_FINAL_TANK_LEVEL']=str(args.final_tank_level)
+if args.breeder_detail_tick is not None: env['WINFISH_BREEDER_DETAIL_TICK']=','.join(map(str,args.breeder_detail_tick))
 if args.final_tank_seed is not None: env['WINFISH_FINAL_TANK_SEED']=str(args.final_tank_seed)
 env['WINFISH_FEEDING_POLICY']=args.feeding_policy
 if args.campaign_trace: env['WINFISH_CAMPAIGN_TRACE']=str(args.campaign_trace.resolve())

@@ -111,3 +111,5 @@ Amp命中矩形、转换型Nostradamus放电与金币局部坐标审计见 [v0.2
 更新顺序拆分、Ultra/Breeder 相对顺序和存档零值修复见 [v0.25.36 复查](native-consistency-review-v0.25.36.zh-CN.md)。
 
 累计 Tank4-3 重试重放、Food 延迟先行实验见 [v0.25.37 复查](native-consistency-review-v0.25.37.zh-CN.md)。
+
+Tank 4-2 入口重放及 Ultra/Breeder 首次状态分配差异见 [v0.25.38 复查](native-consistency-review-v0.25.38.zh-CN.md)。

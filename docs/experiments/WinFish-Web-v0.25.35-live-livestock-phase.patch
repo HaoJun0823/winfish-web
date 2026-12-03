@@ -1,0 +1,162 @@
+diff --git a/src/gameplay/ExperimentalLivePhase.ts b/src/gameplay/ExperimentalLivePhase.ts
+new file mode 100644
+index 0000000..3b057d9
+--- /dev/null
++++ b/src/gameplay/ExperimentalLivePhase.ts
+@@ -0,0 +1,50 @@
++// SPDX-License-Identifier: AGPL-3.0-only
++// Experimental flat equal-Z lifecycle adapter, not the complete native
++// WidgetManager. Observe registry changes at the end of each object's
++// update (not at individual C++ calls). Native Board::SortGameObjects
++// provides the caller's ordered projection.
++export interface PhaseState<T extends object>{
++ ordered:readonly T[];
++ // Membership outside the phase that can trigger native sorting, e.g. coins.
++ sortTriggers:readonly object[];
++}
++export function runLivePhase<T extends object>(
++ state:()=>PhaseState<T>,update:(item:T)=>void,
++ observe?:(event:{kind:'add'|'remove'|'update'|'revisit'|'sort';item?:T;order?:T[]})=>void,
++):void{
++ const first=state();
++ const order=[...first.ordered];
++ const stamped=new Set<T>();
++ let knownTriggers=new Set(first.sortTriggers);
++ let cursor:T|undefined=order[0],modified=false;
++ const remove=(item:T)=>{
++  const i=order.indexOf(item);
++  if(i<0)return;
++  if(cursor===item){cursor=order[i+1];modified=true;}
++  order.splice(i,1);
++ };
++ while(cursor!==undefined){
++  const item:T=cursor;modified=false;
++  if(stamped.has(item))observe?.({kind:'revisit',item});
++  else{
++   stamped.add(item);observe?.({kind:'update',item});update(item);
++   const now=state(),live=new Set(now.ordered);
++   // Project immediate list removal at this callback boundary.
++   for(const old of [...order])if(!live.has(old)){remove(old);observe?.({kind:'remove',item:old});}
++   const present=new Set(order);
++   let sorted=false;
++   for(const node of now.ordered)if(!present.has(node)){
++    order.push(node);observe?.({kind:'add',item:node});sorted=true;
++   }
++   if(now.sortTriggers.some(t=>!knownTriggers.has(t)))sorted=true;
++   knownTriggers=new Set(now.sortTriggers);
++   // Native repeated BringToFront calls, not replacing the cursor with
++   // a numeric index. The old successor can itself be moved later.
++   if(sorted){
++    for(const node of now.ordered){remove(node);order.push(node);}
++    observe?.({kind:'sort',order:[...order]});
++   }
++  }
++  if(!modified)cursor=order[order.indexOf(item)+1];
++ }
++}
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index efe8e9d..3032323 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -1,3 +1,4 @@
++import {runLivePhase} from './ExperimentalLivePhase.js';
+ import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet} from './ClassicFishPose.js';
+ import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
+ import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
+@@ -983,7 +984,7 @@ export class Tank1Model{
+     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
+     if(f instanceof Breeder&&advanceBreederBirth(f,!!this.alien)){
+       // Keep the established birth coordinate adapter for this migration.
+-      this.fish.push(new Fish(f.x+5,f.y+10,n=>this.rand(n)));this.sound('BABY');
++      this.fish.push(new Fish(Math.trunc(f.x)+5,Math.trunc(f.y)+10,n=>this.rand(n)));this.sound('BABY');
+     }
+     if(!this.alien&&!(f instanceof Breeder)&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
+       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
+@@ -1107,15 +1108,26 @@ export class Tank1Model{
+       if(changed)this.sound('SONAR');
+     });
+     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
+-    for(const f of this.fish)if(!f.dead)this.updateFish(f);
+-    for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+-    for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
+-    for(const f of this.grubbers)if(!f.dead)this.updateGrubber(f);
+-    for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
+-    for(const f of this.breeders)if(!f.dead)this.updateFish(f);
+-    for(const f of this.ultras)if(!f.dead)this.updateFish(f);
+-    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+-    for(const coin of this.coins)if(!coin.removed){
++    // Experimental subset of SortGameObjects. Ordinary coins, pets,
++    // aliens, corpses and shadows are not dynamically scheduled here.
++    runLivePhase<Fish|Food|Coin>(()=>({
++      ordered:[...this.pentas,...this.grubbers,...this.food.filter(p=>!p.removed),
++        ...this.fish.filter(f=>f.size!==4),...this.oscars,
++        ...this.coins.filter(c=>c.kind==='larva'&&!c.removed),
++        ...this.gekkos,...this.ultras,...this.breeders,...this.fish.filter(f=>f.size===4)]
++        .filter(f=>f instanceof Fish?!f.dead:true),
++      sortTriggers:this.coins.filter(c=>!c.removed)
++    }),node=>{
++      if(node instanceof Food){
++        if(node.tick()==='potion-explosion')this.sound('EXPLODE');
++        if(node.snot&&node.pickedUp&&node.removed)this.money=Math.min(9999999,this.money+1);
++      }else if(node instanceof Coin){
++        this.money=Math.min(9999999,this.money+node.tick(this.petCopies('seymour').length>0));
++      }else if(node instanceof Penta)this.updatePenta(node);
++      else if(node instanceof Grubber)this.updateGrubber(node);
++      else this.updateFish(node);
++    });
++    for(const coin of this.coins)if(!coin.removed&&coin.kind!=='larva'){
+       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
+       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){
+         const victim=this.livestock.find(f=>!f.dead&&coin.x+36>f.x+10&&coin.x+36<f.x+70&&coin.y+36>f.y+10&&coin.y+36<f.y+70);
+diff --git a/tests/experimental-live-livestock.test.mjs b/tests/experimental-live-livestock.test.mjs
+new file mode 100644
+index 0000000..785142c
+--- /dev/null
++++ b/tests/experimental-live-livestock.test.mjs
+@@ -0,0 +1,46 @@
++// SPDX-License-Identifier: AGPL-3.0-only
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {runLivePhase} from '../dist/gameplay/ExperimentalLivePhase.js';
++import {Tank1Model,Fish,Breeder,Food,Coin,makeRunRandom,captureRun,restoreRun} from '../dist/index.js';
++const board=()=>new Tank1Model(makeRunRandom(17),3,[],4);
++test('Live registry adds newborn and removes an unvisited prey using object identity',()=>{
++ const a={id:'a'},b={id:'b'},c={id:'c'},baby={id:'baby'};
++ let nodes=[a,b,c],events=[];
++ runLivePhase(()=>({ordered:nodes,sortTriggers:[]}),item=>{
++  if(item===b)nodes=[baby,a,b]; // remove unvisited c; register baby
++ },e=>events.push(e));
++ assert.deepEqual(events.filter(e=>e.kind==='update').map(e=>e.item.id),['a','b','baby']);
++ assert.deepEqual(events.filter(e=>e.kind==='remove').map(e=>e.item.id),['c']);
++ assert.deepEqual(events.filter(e=>e.kind==='add').map(e=>e.item.id),['baby']);
++ assert.equal(events.filter(e=>e.kind==='sort').length,1);
++});
++test('An outside coin registration sorts surviving entries but never updates the same object twice',()=>{
++ const a={},b={},c={},coin={};let triggers=[],events=[];
++ runLivePhase(()=>({ordered:[a,b,c],sortTriggers:triggers}),item=>{if(item===b)triggers=[coin];},e=>events.push(e));
++ assert.deepEqual(events.filter(e=>e.kind==='update').map(e=>e.item),[a,b,c]);
++ assert.ok(events.some(e=>e.kind==='sort'));
++});
++test('Actual Food update makes delay-zero pellet available to a fish in the same tick',()=>{
++ const m=board(),f=new Fish(200,150,()=>0);Object.assign(f,{hunger:200,vx:0,vy:0});
++ m.fish=[f];m.breeders=[];m.food=[new Food(220,170,1,3)];
++ const pellet=m.food[0];
++ m.tick();assert.equal(pellet.age,1);assert.ok(pellet.removed);assert.equal(f.timesFed,1);assert.equal(m.food.length,0);
++});
++test('Actual Breeder birth uses the integer origin and updates the newborn once in the birth tick',()=>{
++ const m=board(),f=new Breeder(200.75,150.9,()=>0);
++ Object.assign(f,{size:1,birthTicks:f.birthInterval-1,hunger:900,vx:0,vy:0});
++ m.fish=[];m.breeders=[f];m.food=[];
++ let childStart;
++ const update=m.updateFish.bind(m);
++ m.updateFish=function(node){if(node!==f)childStart=[node.x,node.y,node.age];update(node);};
++ m.tick();assert.equal(m.fish.length,1);assert.deepEqual(childStart,[205,160,0]);assert.equal(m.fish[0].age,1);
++ assert.equal(f.age,1);assert.equal(f.birthTicks,0);
++ delete m.updateFish;
++ const copy=restoreRun(JSON.parse(JSON.stringify(captureRun(m))));
++ for(let i=0;i<60;i++){m.tick();copy.tick();assert.deepEqual(captureRun(copy),captureRun(m));}
++});
++test('Larva in the live phase advances once and ordinary coin retains its separate update',()=>{
++ const m=board();m.coins=[new Coin(300,300,'larva'),new Coin(400,300,'gold')];
++ m.tick();assert.deepEqual(m.coins.map(c=>[c.age,c.y]),[[1,299],[1,301.5]]);
++});

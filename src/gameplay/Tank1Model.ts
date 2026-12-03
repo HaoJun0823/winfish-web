@@ -1,3 +1,4 @@
+import {classicCoinPickupSound} from './CoinAudio.js';
 import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet} from './ClassicFishPose.js';
 import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
 import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
@@ -680,7 +681,7 @@ export class Tank1Model{
   private collectPointerCoin(coin:Coin):void{
     coin.collected=true;coin.fade=0;
     if(coin.kind==='pearl'){const p=this.petCopies('niko').find(p=>Math.abs(p.x+1-coin.x)<2&&Math.abs(p.y-2-coin.y)<2);if(p)p.pearlTaken=true;}
-    this.sound(coin.kind==='pearl'?'PEARL':coin.kind==='diamond'?'DIAMOND':'POINTS');
+    this.sound(classicCoinPickupSound(coin.kind));
   }
   shoot(x:number,y:number):boolean{
     if(this.tank===5)return this.bossShoot(x,y);
@@ -1127,7 +1128,7 @@ export class Tank1Model{
     },name=>this.sound(name));
     for(const p of this.petCopies('stinky')){
       const coin=p.tick(this.coins.filter(c=>c.kind!=='larva'&&c.kind!=='bomb'&&(!this.pentas.length||c.kind!=='star')),!!this.alien,n=>this.rand(n));
-      if(coin){coin.removed=true;this.money=Math.min(9999999,this.money+coin.value);this.sound(coin.kind==='diamond'?'DIAMOND':'POINTS');}
+      if(coin){coin.removed=true;this.money=Math.min(9999999,this.money+coin.value);this.sound(classicCoinPickupSound(coin.kind));}
     }
     for(const p of this.petCopies('itchy'))p.tick(this.aliens,n=>this.rand(n),a=>{
       if(a instanceof Psychosquid&&a.healing)return;
@@ -1141,7 +1142,7 @@ export class Tank1Model{
     });
     for(const p of this.petCopies('clyde')){
       const c=p.tick(this.coins.filter(c=>c.kind!=='larva'&&c.kind!=='bomb'&&(!this.pentas.length||c.kind!=='star')),n=>this.rand(n));
-      if(c){c.removed=true;this.money=Math.min(9999999,this.money+c.value);this.sound('POINTS');}
+      if(c){c.removed=true;this.money=Math.min(9999999,this.money+c.value);this.sound(classicCoinPickupSound(c.kind));}
     }
     for(const p of this.petCopies('vert'))p.tick(n=>this.rand(n),!!this.alien,(x,y)=>this.coins.push(new Coin(x,y,'gold',20)));
     for(const p of this.petCopies('rufus'))p.tick(this.aliens,n=>this.rand(n),a=>{

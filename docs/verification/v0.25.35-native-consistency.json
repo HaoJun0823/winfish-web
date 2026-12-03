@@ -1,0 +1,368 @@
+{
+  "baseline": "b87d6f0e4b97f343fbb8a86aa1e1425c7658b856",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 580,
+      "total": 580
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1240,
+      "kinds": {
+        "adventure": 818,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "selectedRuntime": "source-backed coin pickup audio only",
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        }
+      ],
+      "changedFields": []
+    },
+    "breeder": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        }
+      ],
+      "changedFields": []
+    },
+    "ultra": {
+      "runs": [
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0,
+          "failures": []
+        },
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "gekko": {
+      "runs": [
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0,
+          "failures": []
+        },
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "battle": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590,
+          "failures": []
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "stress": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717,
+          "failures": []
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "livePhaseExperiment": {
+    "patch": "WinFish-Web-v0.25.35-live-livestock-phase.patch",
+    "baseCommit": "b87d6f0e4b97f343fbb8a86aa1e1425c7658b856",
+    "sha256": "034c6832628171c59a20e3f66e0fa8648e5bd7dda663cf9799bbde6825331793",
+    "scope": "flat equal-Z fish/food/larva projection at update boundaries, integer breeder birth; other phases unchanged",
+    "focusedTests": {
+      "passed": 5,
+      "total": 5
+    },
+    "replays": {
+      "stable-seed": {
+        "outcome": "gameover",
+        "coverage": false,
+        "ticks": 3267,
+        "treasures": 0,
+        "heads": 0,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 9,
+        "dual": 0,
+        "seen": [
+          "gus"
+        ],
+        "dualDrawn": false,
+        "energyDrawn": false
+      },
+      "candidate-seed": {
+        "outcome": "win",
+        "coverage": true,
+        "ticks": 41137,
+        "treasures": 91,
+        "heads": 0,
+        "discharges": 1,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 83,
+        "dual": 726,
+        "seen": [
+          "gus",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": false
+      }
+    },
+    "completedMatrices": {
+      "levels": {
+        "runs": [
+          {
+            "trials": 16,
+            "successes": 15,
+            "checkpoints": 194,
+            "continuationTicks": 0,
+            "failures": [
+              {
+                "case": "bonus-1-1",
+                "seed": 2026,
+                "outcome": "gameover",
+                "ticks": 1810
+              }
+            ]
+          },
+          {
+            "trials": 16,
+            "successes": 16,
+            "checkpoints": 197,
+            "continuationTicks": 0,
+            "failures": []
+          }
+        ],
+        "changedFields": [
+          "checkpointCount",
+          "coverage",
+          "end",
+          "iterations",
+          "outcome",
+          "ticks",
+          "traceHash"
+        ]
+      },
+      "gekko": {
+        "runs": [
+          {
+            "trials": 8,
+            "successes": 8,
+            "checkpoints": 361,
+            "continuationTicks": 0,
+            "failures": []
+          },
+          {
+            "trials": 8,
+            "successes": 8,
+            "checkpoints": 359,
+            "continuationTicks": 0,
+            "failures": []
+          }
+        ],
+        "changedFields": [
+          "checkpointCount",
+          "coverage",
+          "end",
+          "iterations",
+          "ticks",
+          "traceHash"
+        ]
+      },
+      "ultra": {
+        "runs": [
+          {
+            "trials": 4,
+            "successes": 4,
+            "checkpoints": 173,
+            "continuationTicks": 0,
+            "failures": []
+          },
+          {
+            "trials": 4,
+            "successes": 4,
+            "checkpoints": 170,
+            "continuationTicks": 0,
+            "failures": []
+          }
+        ],
+        "changedFields": [
+          "checkpointCount",
+          "coverage",
+          "end",
+          "iterations",
+          "ticks",
+          "traceHash"
+        ]
+      }
+    },
+    "breederMatrixIncomplete": {
+      "status": "stopped",
+      "reason": "Expensive experimental aggregate; candidate already failed the stable fixed entry. No complete result JSON was emitted.",
+      "exitCode": -15,
+      "resultBytes": 0,
+      "completedCasesKnown": false
+    },
+    "fullCumulativeAuditRun": false,
+    "merged": false
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserAudioValidated": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

@@ -55,3 +55,21 @@ test('Final tank observer never attempts to save a terminal game',()=>{
  assert.equal(calls,1);assert.equal(r.samples[0].snapshot,null);assert.equal(r.final.snapshot,null);
  assert.equal(r.final.tick,600);assert.equal(r.final.discharges,1);
 });
+
+test('Click observer records each actual Amp partial click and the final input source',()=>{
+ const {m,random}=fixture(),o=makeFinalTankObserver(captureRun,()=>random.snapshotState());
+ o.entry(m);const before=captureRun(m);
+ let calls=0;
+ o.pointer(m,'feeding',0,0,()=>{calls++;});
+ assert.equal(calls,1);assert.deepEqual(captureRun(m),before);
+ for(const source of ['feeding','alien','gus-food'])o.pointer(m,source,260,180,()=>m.pointerDown(260,180));
+ o.after(m,0);const r=o.finish(m,0);
+ assert.equal(r.ampClicks.length,3);assert.equal(r.ampActivations.length,1);
+ assert.deepEqual(r.ampClicks.map(x=>x.source),['feeding','alien','gus-food']);
+ assert.equal(r.ampActivations[0].source,'gus-food');
+ assert.equal(r.ampActivations[0].before.interval,3000);
+ assert.equal(r.ampActivations[0].after.interval,3200);
+ assert.equal(r.ampActivations[0].before.liveGuppies,11);
+ assert.equal(r.ampActivations[0].after.liveGuppies,0);
+ assert.equal(r.activations.length,1);
+});

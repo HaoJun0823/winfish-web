@@ -1,0 +1,1049 @@
+{
+  "schema": 1,
+  "scope": "equal-z flat sibling fixture, not native executable",
+  "cases": [
+    {
+      "spec": {
+        "id": "append",
+        "initial": [
+          "a",
+          "b",
+          "c"
+        ],
+        "at": "a",
+        "actions": [
+          [
+            "add",
+            "d"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "order": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "second": {
+          "visited": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "order": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "second": {
+          "visited": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "order": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "insert-before-cursor",
+        "initial": [
+          "a",
+          "b",
+          "c"
+        ],
+        "at": "b",
+        "actions": [
+          [
+            "add",
+            "d"
+          ],
+          [
+            "behind",
+            "d",
+            "a"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        "second": {
+          "visited": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        "second": {
+          "visited": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "d",
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "remove-current",
+        "initial": [
+          "a",
+          "b",
+          "c"
+        ],
+        "at": "a",
+        "actions": [
+          [
+            "remove",
+            "a"
+          ],
+          [
+            "add",
+            "d"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "order": [
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "second": {
+          "visited": [
+            "b",
+            "c",
+            "d"
+          ],
+          "updated": [
+            "b",
+            "c",
+            "d"
+          ],
+          "order": [
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "second": {
+          "visited": [
+            "b",
+            "c",
+            "d"
+          ],
+          "updated": [
+            "b",
+            "c",
+            "d"
+          ],
+          "order": [
+            "b",
+            "c",
+            "d"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "move-current-to-front",
+        "initial": [
+          "a",
+          "b",
+          "c"
+        ],
+        "at": "a",
+        "actions": [
+          [
+            "front",
+            "a"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c",
+            "a"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "b",
+            "c",
+            "a"
+          ]
+        },
+        "second": {
+          "visited": [
+            "b",
+            "c",
+            "a"
+          ],
+          "updated": [
+            "b",
+            "c",
+            "a"
+          ],
+          "order": [
+            "b",
+            "c",
+            "a"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "b",
+            "c",
+            "a"
+          ]
+        },
+        "second": {
+          "visited": [
+            "b",
+            "c",
+            "a"
+          ],
+          "updated": [
+            "b",
+            "c",
+            "a"
+          ],
+          "order": [
+            "b",
+            "c",
+            "a"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "move-successor-before-cursor",
+        "initial": [
+          "a",
+          "b",
+          "c"
+        ],
+        "at": "b",
+        "actions": [
+          [
+            "behind",
+            "c",
+            "a"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "a",
+            "b"
+          ],
+          "updated": [
+            "a",
+            "b"
+          ],
+          "order": [
+            "c",
+            "a",
+            "b"
+          ]
+        },
+        "second": {
+          "visited": [
+            "c",
+            "a",
+            "b"
+          ],
+          "updated": [
+            "c",
+            "a",
+            "b"
+          ],
+          "order": [
+            "c",
+            "a",
+            "b"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "a",
+            "b",
+            "c"
+          ],
+          "updated": [
+            "a",
+            "b",
+            "c"
+          ],
+          "order": [
+            "c",
+            "a",
+            "b"
+          ]
+        },
+        "second": {
+          "visited": [
+            "c",
+            "a",
+            "b"
+          ],
+          "updated": [
+            "c",
+            "a",
+            "b"
+          ],
+          "order": [
+            "c",
+            "a",
+            "b"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "remove-last-append",
+        "initial": [
+          "a",
+          "b"
+        ],
+        "at": "b",
+        "actions": [
+          [
+            "remove",
+            "b"
+          ],
+          [
+            "add",
+            "d"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "a",
+            "b"
+          ],
+          "updated": [
+            "a",
+            "b"
+          ],
+          "order": [
+            "a",
+            "d"
+          ]
+        },
+        "second": {
+          "visited": [
+            "a",
+            "d"
+          ],
+          "updated": [
+            "a",
+            "d"
+          ],
+          "order": [
+            "a",
+            "d"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "a",
+            "b"
+          ],
+          "updated": [
+            "a",
+            "b"
+          ],
+          "order": [
+            "a",
+            "d"
+          ]
+        },
+        "second": {
+          "visited": [
+            "a",
+            "d"
+          ],
+          "updated": [
+            "a",
+            "d"
+          ],
+          "order": [
+            "a",
+            "d"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "birth-full-sort",
+        "initial": [
+          "board",
+          "overlay1",
+          "guppy",
+          "oscar",
+          "ultra",
+          "breederA",
+          "breederB",
+          "pet",
+          "coin",
+          "overlay2"
+        ],
+        "at": "breederA",
+        "actions": [
+          [
+            "add",
+            "baby"
+          ],
+          [
+            "front",
+            "overlay1"
+          ],
+          [
+            "front",
+            "guppy"
+          ],
+          [
+            "front",
+            "baby"
+          ],
+          [
+            "front",
+            "oscar"
+          ],
+          [
+            "front",
+            "ultra"
+          ],
+          [
+            "front",
+            "breederA"
+          ],
+          [
+            "front",
+            "breederB"
+          ],
+          [
+            "front",
+            "pet"
+          ],
+          [
+            "front",
+            "coin"
+          ],
+          [
+            "front",
+            "overlay2"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "baby",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        },
+        "second": {
+          "visited": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        },
+        "second": {
+          "visited": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        }
+      }
+    },
+    {
+      "spec": {
+        "id": "birth-full-sort-with-unmoved-tail",
+        "initial": [
+          "board",
+          "overlay1",
+          "guppy",
+          "oscar",
+          "ultra",
+          "breederA",
+          "unmoved",
+          "breederB",
+          "pet",
+          "coin",
+          "overlay2"
+        ],
+        "at": "breederA",
+        "actions": [
+          [
+            "add",
+            "baby"
+          ],
+          [
+            "front",
+            "overlay1"
+          ],
+          [
+            "front",
+            "guppy"
+          ],
+          [
+            "front",
+            "baby"
+          ],
+          [
+            "front",
+            "oscar"
+          ],
+          [
+            "front",
+            "ultra"
+          ],
+          [
+            "front",
+            "breederA"
+          ],
+          [
+            "front",
+            "breederB"
+          ],
+          [
+            "front",
+            "pet"
+          ],
+          [
+            "front",
+            "coin"
+          ],
+          [
+            "front",
+            "overlay2"
+          ]
+        ]
+      },
+      "native": {
+        "first": {
+          "visited": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "unmoved",
+            "baby",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        },
+        "second": {
+          "visited": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        }
+      },
+      "snapshot": {
+        "first": {
+          "visited": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "unmoved",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "overlay1",
+            "guppy",
+            "oscar",
+            "ultra",
+            "breederA",
+            "unmoved",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        },
+        "second": {
+          "visited": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "updated": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ],
+          "order": [
+            "board",
+            "unmoved",
+            "overlay1",
+            "guppy",
+            "baby",
+            "oscar",
+            "ultra",
+            "breederA",
+            "breederB",
+            "pet",
+            "coin",
+            "overlay2"
+          ]
+        }
+      }
+    }
+  ],
+  "independentCppListOracle": {
+    "cases": 8,
+    "frames": 16,
+    "allMatched": true,
+    "scope": "locally authored std::list cursor oracle; not original game executable"
+  }
+}

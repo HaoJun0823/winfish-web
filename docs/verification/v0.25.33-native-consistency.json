@@ -1,0 +1,399 @@
+{
+  "baseline": "15699fdd1b817d080fd9831580159126eb6e6be6",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 565,
+      "total": 565
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1240,
+      "kinds": {
+        "adventure": 818,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "candidate": {
+    "patch": "WinFish-Web-v0.25.33-birth-current-candidate.patch",
+    "sha256": "6d15a5ca65636eda355c2c8f8ff317634f110325bcb9837d09cb29dd6e6a8f1f",
+    "auditExitCode": 1,
+    "firstDifferentBoardBoundary": "4-2",
+    "outcome": "timeout",
+    "tick": 180001,
+    "gates": {
+      "ready": 17064,
+      "noAlien": 162767,
+      "fish12": 19291,
+      "breeders5": 171806,
+      "food2": 172100,
+      "oscars2": 166330,
+      "ultra1": 145830,
+      "all": 0,
+      "allExceptFish": 10818,
+      "maxFishWhenOthers": 11
+    },
+    "actualActivations": 26,
+    "independentMatrices": {
+      "breeder": {
+        "runs": [
+          {
+            "trials": 16,
+            "wins": 15,
+            "checkpoints": 846,
+            "failures": [
+              {
+                "case": "4-3-breeder",
+                "seed": 101,
+                "outcome": "gameover",
+                "ticks": 6399
+              }
+            ]
+          },
+          {
+            "trials": 16,
+            "wins": 14,
+            "checkpoints": 764,
+            "failures": [
+              {
+                "case": "4-3-breeder",
+                "seed": 17,
+                "outcome": "gameover",
+                "ticks": 3222
+              },
+              {
+                "case": "4-3-breeder",
+                "seed": 65537,
+                "outcome": "gameover",
+                "ticks": 3282
+              }
+            ]
+          }
+        ],
+        "changedFields": [
+          "checkpointCount",
+          "coverage",
+          "end",
+          "iterations",
+          "outcome",
+          "ticks",
+          "traceHash"
+        ]
+      },
+      "levels": {
+        "runs": [
+          {
+            "trials": 16,
+            "wins": 15,
+            "checkpoints": 194,
+            "failures": [
+              {
+                "case": "bonus-1-1",
+                "seed": 2026,
+                "outcome": "gameover",
+                "ticks": 1810
+              }
+            ]
+          },
+          {
+            "trials": 16,
+            "wins": 15,
+            "checkpoints": 201,
+            "failures": [
+              {
+                "case": "bonus-1-1",
+                "seed": 2026,
+                "outcome": "gameover",
+                "ticks": 1810
+              }
+            ]
+          }
+        ],
+        "changedFields": [
+          "checkpointCount",
+          "coverage",
+          "end",
+          "iterations",
+          "ticks",
+          "traceHash"
+        ]
+      },
+      "ultra": {
+        "runs": [
+          {
+            "trials": 4,
+            "wins": 4,
+            "checkpoints": 173,
+            "failures": []
+          },
+          {
+            "trials": 4,
+            "wins": 4,
+            "checkpoints": 168,
+            "failures": []
+          }
+        ],
+        "changedFields": [
+          "checkpointCount",
+          "coverage",
+          "end",
+          "iterations",
+          "ticks",
+          "traceHash"
+        ]
+      }
+    }
+  },
+  "replayMatrix": [
+    {
+      "case": "stable-own",
+      "revision": "v0.25.32",
+      "entrySource": "baseline",
+      "pickerSeed": 2589249766,
+      "boardSeed": 3661584054,
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 45599,
+      "treasures": 82,
+      "heads": 0,
+      "discharges": 1,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 158,
+      "dual": 354,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false,
+      "gates": {
+        "ready": 7113,
+        "noAlien": 41842,
+        "fish12": 16135,
+        "breeders5": 32287,
+        "food2": 32281,
+        "oscars2": 26124,
+        "ultra1": 8110,
+        "all": 1,
+        "allExceptFish": 1311,
+        "maxFishWhenOthers": 43
+      },
+      "actualActivations": 9
+    },
+    {
+      "case": "stable-candidate-seed",
+      "revision": "v0.25.32",
+      "entrySource": "baseline",
+      "pickerSeed": 3032591380,
+      "boardSeed": 3658200420,
+      "outcome": "gameover",
+      "coverage": false,
+      "ticks": 6644,
+      "treasures": 0,
+      "heads": 0,
+      "discharges": 0,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 23,
+      "dual": 0,
+      "seen": [
+        "gus"
+      ],
+      "dualDrawn": false,
+      "energyDrawn": false,
+      "gates": {
+        "ready": 3944,
+        "noAlien": 5999,
+        "fish12": 0,
+        "breeders5": 0,
+        "food2": 0,
+        "oscars2": 0,
+        "ultra1": 0,
+        "all": 0,
+        "allExceptFish": 0,
+        "maxFishWhenOthers": 0
+      },
+      "actualActivations": 0
+    },
+    {
+      "case": "birth-stable-seed",
+      "revision": "v0.25.32+birth-current-candidate",
+      "entrySource": "baseline",
+      "pickerSeed": 2589249766,
+      "boardSeed": 3661584054,
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 44571,
+      "treasures": 84,
+      "heads": 0,
+      "discharges": 1,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 92,
+      "dual": 682,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false,
+      "gates": {
+        "ready": 8322,
+        "noAlien": 39695,
+        "fish12": 16503,
+        "breeders5": 34016,
+        "food2": 33158,
+        "oscars2": 28511,
+        "ultra1": 11205,
+        "all": 1,
+        "allExceptFish": 176,
+        "maxFishWhenOthers": 23
+      },
+      "actualActivations": 8
+    },
+    {
+      "case": "birth-candidate-seed",
+      "revision": "v0.25.32+birth-current-candidate",
+      "entrySource": "baseline",
+      "pickerSeed": 3032591380,
+      "boardSeed": 3658200420,
+      "outcome": "timeout",
+      "coverage": false,
+      "ticks": 180001,
+      "treasures": 1778,
+      "heads": 0,
+      "discharges": 0,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 415,
+      "dual": 1985,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false,
+      "gates": {
+        "ready": 17064,
+        "noAlien": 162767,
+        "fish12": 19291,
+        "breeders5": 171806,
+        "food2": 172100,
+        "oscars2": 166330,
+        "ultra1": 145830,
+        "all": 0,
+        "allExceptFish": 10818,
+        "maxFishWhenOthers": 11
+      },
+      "actualActivations": 26
+    },
+    {
+      "case": "birth-own",
+      "revision": "v0.25.32+birth-current-candidate",
+      "entrySource": "birth-experiment",
+      "pickerSeed": 3032591380,
+      "boardSeed": 3658200420,
+      "outcome": "timeout",
+      "coverage": false,
+      "ticks": 180001,
+      "treasures": 1778,
+      "heads": 0,
+      "discharges": 0,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 415,
+      "dual": 1985,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false,
+      "gates": {
+        "ready": 17064,
+        "noAlien": 162767,
+        "fish12": 19291,
+        "breeders5": 171806,
+        "food2": 172100,
+        "oscars2": 166330,
+        "ultra1": 145830,
+        "all": 0,
+        "allExceptFish": 10818,
+        "maxFishWhenOthers": 11
+      },
+      "actualActivations": 26
+    }
+  ],
+  "stableOwnExact": true,
+  "birthOwnExact": true,
+  "birthFixedProfileExact": true,
+  "gameplaySourceChanged": false,
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

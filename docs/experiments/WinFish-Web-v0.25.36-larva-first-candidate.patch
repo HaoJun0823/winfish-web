@@ -1,0 +1,20 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index df939fc..b384e72 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -1112,11 +1112,14 @@ export class Tank1Model{
+     for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
+     for(const f of this.grubbers)if(!f.dead)this.updateGrubber(f);
++    // Board::SortGameObjects: larvae precede Gekko and ordinary coins.
++    for(const larva of this.coins)if(larva.kind==='larva'&&!larva.removed)
++      this.money=Math.min(9999999,this.money+larva.tick(this.petCopies('seymour').length>0));
+     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
+     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
+     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
+     for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+-    for(const coin of this.coins)if(!coin.removed){
++    for(const coin of this.coins)if(!coin.removed&&coin.kind!=='larva'){
+       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
+       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){
+         const victim=this.livestock.find(f=>!f.dead&&coin.x+36>f.x+10&&coin.x+36<f.x+70&&coin.y+36>f.y+10&&coin.y+36<f.y+70);

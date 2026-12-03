@@ -1,0 +1,425 @@
+{
+  "baseline": "41270d2f819a7987cb3ba0bb5f54d21261b2251e",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 590,
+      "total": 590
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "selectedRuntime": "Ultra before Breeder; canonical zero in snapshot codec",
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": [
+      "adventureRecordResult",
+      "backupResult",
+      "bossResult",
+      "challengePurchase",
+      "challengeResults",
+      "postgameResult",
+      "runProbes",
+      "tank4FinalResults",
+      "tank4FinalRetries",
+      "tank4Results",
+      "trialResults",
+      "virtualResult"
+    ]
+  },
+  "codecOnlyAudit": {
+    "exitCode": 0,
+    "restorationProbes": {
+      "count": 1240,
+      "kinds": {
+        "adventure": 818,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        }
+      ],
+      "changedFields": []
+    },
+    "ultra": {
+      "runs": [
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0,
+          "failures": []
+        },
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 174,
+          "continuationTicks": 0,
+          "failures": []
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "gekko": {
+      "runs": [
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0,
+          "failures": []
+        },
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "breeder": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 840,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        }
+      ],
+      "changedFields": [
+        "checkpointCount",
+        "coverage",
+        "end",
+        "iterations",
+        "ticks",
+        "traceHash"
+      ]
+    },
+    "battle": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590,
+          "failures": []
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "stress": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717,
+          "failures": []
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "scopedExperiments": {
+    "food-first": {
+      "planned": 8,
+      "completed": 7,
+      "wins": 4,
+      "errors": 1
+    },
+    "larva-first": {
+      "planned": 8,
+      "completed": 8,
+      "wins": 8,
+      "errors": 0
+    },
+    "ultra-first": {
+      "planned": 8,
+      "completed": 8,
+      "wins": 7,
+      "errors": 0
+    }
+  },
+  "replayResults": {
+    "food-first-stable": {
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 40268,
+      "treasures": 82,
+      "heads": 0,
+      "discharges": 1,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 154,
+      "dual": 564,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false
+    },
+    "food-first-historical": {
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 40456,
+      "treasures": 88,
+      "heads": 0,
+      "discharges": 1,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 102,
+      "dual": 310,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false
+    },
+    "ultra-first-stable": {
+      "outcome": "win",
+      "coverage": true,
+      "ticks": 46245,
+      "treasures": 81,
+      "heads": 0,
+      "discharges": 1,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 179,
+      "dual": 354,
+      "seen": [
+        "gus",
+        "psychosquid",
+        "balrog"
+      ],
+      "dualDrawn": true,
+      "energyDrawn": false
+    },
+    "ultra-first-historical": {
+      "outcome": "gameover",
+      "coverage": false,
+      "ticks": 6644,
+      "treasures": 0,
+      "heads": 0,
+      "discharges": 0,
+      "gashDamage": 0,
+      "revivals": 0,
+      "reflections": 0,
+      "gusFood": 23,
+      "dual": 0,
+      "seen": [
+        "gus"
+      ],
+      "dualDrawn": false,
+      "energyDrawn": false
+    }
+  },
+  "foodFirst": {
+    "merged": false,
+    "checkpointFailureTick": 19801,
+    "canonicalRetryTick": 35274,
+    "canonicalRetryCheckpoints": 59,
+    "fullCumulativeAuditRun": false
+  },
+  "larvaFirst": {
+    "merged": false,
+    "auditExitCode": 1,
+    "failure": "Bonus Adventure 1-1 game over"
+  },
+  "ultraFirst": {
+    "merged": true,
+    "scope": "relative grouped-update ordering, not dynamic native traversal"
+  },
+  "caseJournal": {
+    "unitTests": 5,
+    "realWorkerTimeoutVerified": true,
+    "exclusiveOutputVerified": true
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserAudioValidated": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

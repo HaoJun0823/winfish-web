@@ -1113,8 +1113,8 @@ export class Tank1Model{
     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
     for(const f of this.grubbers)if(!f.dead)this.updateGrubber(f);
     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
-    for(const f of this.breeders)if(!f.dead)this.updateFish(f);
     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
+    for(const f of this.breeders)if(!f.dead)this.updateFish(f);
     for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
     for(const coin of this.coins)if(!coin.removed){
       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));

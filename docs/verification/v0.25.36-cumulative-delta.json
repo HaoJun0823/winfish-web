@@ -1,0 +1,1015 @@
+{
+  "adventureRecordResult": {
+    "before": {
+      "personalRecords": [
+        78,
+        200,
+        305,
+        1189,
+        593,
+        273,
+        593,
+        1054,
+        899,
+        1053,
+        239,
+        514,
+        555,
+        790,
+        876,
+        384,
+        644,
+        1276,
+        787,
+        957,
+        18
+      ],
+      "globalRecordCounts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "silverTrophy": "passed",
+      "goldPreview": "passed",
+      "goldTrophy": "passed",
+      "finalStory": 32,
+      "profileBackup": "passed"
+    },
+    "after": {
+      "personalRecords": [
+        103,
+        200,
+        305,
+        1189,
+        593,
+        273,
+        593,
+        1054,
+        899,
+        1053,
+        239,
+        514,
+        555,
+        790,
+        876,
+        384,
+        650,
+        1391,
+        1018,
+        1175,
+        15
+      ],
+      "globalRecordCounts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "silverTrophy": "passed",
+      "goldPreview": "passed",
+      "goldTrophy": "passed",
+      "finalStory": 32,
+      "profileBackup": "passed"
+    }
+  },
+  "backupResult": {
+    "before": {
+      "bytes": 2480,
+      "profile": "Player",
+      "shells": 28802,
+      "pets": 21,
+      "stories": 4,
+      "challengeScores": [
+        915,
+        998,
+        1752,
+        1152
+      ],
+      "trialScores": [
+        1910,
+        16585,
+        4815,
+        46325
+      ],
+      "reload": "passed",
+      "rejectInvalid": "passed",
+      "storyText": "synopses"
+    },
+    "after": {
+      "bytes": 2492,
+      "profile": "Player",
+      "shells": 28803,
+      "pets": 21,
+      "stories": 4,
+      "challengeScores": [
+        915,
+        998,
+        1752,
+        1079
+      ],
+      "trialScores": [
+        1910,
+        16585,
+        4815,
+        46315
+      ],
+      "reload": "passed",
+      "rejectInvalid": "passed",
+      "storyText": "synopses"
+    }
+  },
+  "bossResult": {
+    "before": {
+      "attempt": 1,
+      "ticks": 1962,
+      "bossShots": 167,
+      "miniShots": 21,
+      "missileShots": 0,
+      "seen": [
+        "Destructor",
+        "Sylv",
+        "Bilaterus",
+        "Ulysees"
+      ],
+      "survivors": 18,
+      "casualties": [],
+      "shells": 7893,
+      "finishedGame": true,
+      "endingFrames": 7590,
+      "endingArt": [
+        "BOSS",
+        "ANGIE",
+        "PRESTO",
+        "EGGBRINKLEY",
+        "EGGWALTER"
+      ]
+    },
+    "after": {
+      "attempt": 1,
+      "ticks": 1962,
+      "bossShots": 167,
+      "miniShots": 21,
+      "missileShots": 0,
+      "seen": [
+        "Destructor",
+        "Ulysees",
+        "Psychosquid"
+      ],
+      "survivors": 15,
+      "casualties": [
+        2,
+        8,
+        17
+      ],
+      "shells": 7893,
+      "finishedGame": true,
+      "endingFrames": 7735,
+      "endingArt": [
+        "ANGIE",
+        "BOSS",
+        "PRESTO",
+        "EGGBRINKLEY",
+        "EGGWALTER"
+      ]
+    }
+  },
+  "challengePurchase": {
+    "before": {
+      "item": "Brinkley",
+      "price": 20000,
+      "balance": 28802
+    },
+    "after": {
+      "item": "Brinkley",
+      "price": 20000,
+      "balance": 28803
+    }
+  },
+  "challengeResults": {
+    "before": [
+      {
+        "tank": 1,
+        "attempt": 1,
+        "ticks": 32697,
+        "score": 382,
+        "foodDrops": 2170,
+        "attacks": 213,
+        "peakMoney": 15762,
+        "peakPets": 3,
+        "eggCosts": [
+          11850,
+          13950,
+          15450
+        ],
+        "waves": 10,
+        "peakEnemies": 6,
+        "seen": [
+          "Sylv"
+        ],
+        "seconds": 915,
+        "reward": 2000,
+        "storyId": 0,
+        "shells": 13802
+      },
+      {
+        "tank": 2,
+        "attempt": 1,
+        "ticks": 35646,
+        "score": 460,
+        "foodDrops": 2481,
+        "attacks": 232,
+        "peakMoney": 16910,
+        "peakPets": 3,
+        "eggCosts": [
+          13750,
+          15450,
+          16450
+        ],
+        "waves": 11,
+        "peakEnemies": 4,
+        "seen": [
+          "Gus",
+          "Sylv",
+          "Destructor"
+        ],
+        "seconds": 998,
+        "reward": 5000,
+        "storyId": 5,
+        "shells": 18802
+      },
+      {
+        "tank": 3,
+        "attempt": 1,
+        "ticks": 62575,
+        "score": 330,
+        "foodDrops": 3922,
+        "attacks": 634,
+        "peakMoney": 45315,
+        "peakPets": 3,
+        "eggCosts": [
+          30400,
+          36100,
+          45000
+        ],
+        "waves": 18,
+        "peakEnemies": 4,
+        "seen": [
+          "Psychosquid",
+          "Ulysees"
+        ],
+        "seconds": 1752,
+        "reward": 10000,
+        "storyId": 10,
+        "shells": 28802
+      },
+      {
+        "tank": 4,
+        "attempt": 1,
+        "ticks": 41161,
+        "score": 973,
+        "foodDrops": 4614,
+        "attacks": 504,
+        "peakMoney": 75073,
+        "peakPets": 3,
+        "eggCosts": [
+          69500,
+          72500,
+          74750
+        ],
+        "waves": 12,
+        "peakEnemies": 4,
+        "seen": [
+          "Bilaterus",
+          "Psychosquid",
+          "Sylv",
+          "Destructor",
+          "Ulysees"
+        ],
+        "seconds": 1152,
+        "reward": 20000,
+        "storyId": 15,
+        "shells": 28802
+      }
+    ],
+    "after": [
+      {
+        "tank": 1,
+        "attempt": 1,
+        "ticks": 32697,
+        "score": 382,
+        "foodDrops": 2170,
+        "attacks": 213,
+        "peakMoney": 15762,
+        "peakPets": 3,
+        "eggCosts": [
+          11850,
+          13950,
+          15450
+        ],
+        "waves": 10,
+        "peakEnemies": 6,
+        "seen": [
+          "Sylv"
+        ],
+        "seconds": 915,
+        "reward": 2000,
+        "storyId": 0,
+        "shells": 13803
+      },
+      {
+        "tank": 2,
+        "attempt": 1,
+        "ticks": 35646,
+        "score": 460,
+        "foodDrops": 2481,
+        "attacks": 232,
+        "peakMoney": 16910,
+        "peakPets": 3,
+        "eggCosts": [
+          13750,
+          15450,
+          16450
+        ],
+        "waves": 11,
+        "peakEnemies": 4,
+        "seen": [
+          "Gus",
+          "Sylv",
+          "Destructor"
+        ],
+        "seconds": 998,
+        "reward": 5000,
+        "storyId": 5,
+        "shells": 18803
+      },
+      {
+        "tank": 3,
+        "attempt": 1,
+        "ticks": 62575,
+        "score": 330,
+        "foodDrops": 3922,
+        "attacks": 634,
+        "peakMoney": 45315,
+        "peakPets": 3,
+        "eggCosts": [
+          30400,
+          36100,
+          45000
+        ],
+        "waves": 18,
+        "peakEnemies": 4,
+        "seen": [
+          "Psychosquid",
+          "Ulysees"
+        ],
+        "seconds": 1752,
+        "reward": 10000,
+        "storyId": 10,
+        "shells": 28803
+      },
+      {
+        "tank": 4,
+        "attempt": 1,
+        "ticks": 38541,
+        "score": 1798,
+        "foodDrops": 4063,
+        "attacks": 465,
+        "peakMoney": 72678,
+        "peakPets": 3,
+        "eggCosts": [
+          68250,
+          70000,
+          71500
+        ],
+        "waves": 11,
+        "peakEnemies": 4,
+        "seen": [
+          "Bilaterus",
+          "Psychosquid",
+          "Sylv",
+          "Destructor",
+          "Ulysees"
+        ],
+        "seconds": 1079,
+        "reward": 20000,
+        "storyId": 15,
+        "shells": 28803
+      }
+    ]
+  },
+  "postgameResult": {
+    "before": {
+      "ticks": 2819,
+      "drops": 29,
+      "prestoForm": 6,
+      "bonusSeconds": 10,
+      "bonusReward": 429,
+      "shells": 8322,
+      "insufficientFunds": "passed"
+    },
+    "after": {
+      "ticks": 3706,
+      "drops": 63,
+      "prestoForm": 6,
+      "bonusSeconds": 10,
+      "bonusReward": 431,
+      "shells": 8324,
+      "insufficientFunds": "passed"
+    }
+  },
+  "runProbes": {
+    "before": {
+      "count": 1240,
+      "kinds": {
+        "adventure": 818,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "after": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    }
+  },
+  "tank4FinalResults": {
+    "before": [
+      {
+        "level": 3,
+        "attempt": 1,
+        "ticks": 45599,
+        "treasures": 82,
+        "heads": 0,
+        "discharges": 1,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 158,
+        "dual": 354,
+        "seen": [
+          "gus",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": false
+      },
+      {
+        "level": 4,
+        "attempt": 2,
+        "ticks": 28111,
+        "treasures": 70,
+        "heads": 2,
+        "discharges": 0,
+        "gashDamage": 224,
+        "revivals": 0,
+        "reflections": 2,
+        "gusFood": 0,
+        "dual": 222,
+        "seen": [
+          "bilaterus",
+          "destructor",
+          "ulysees"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": true
+      },
+      {
+        "level": 5,
+        "attempt": 1,
+        "ticks": 34187,
+        "treasures": 101,
+        "heads": 3,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 14,
+        "reflections": 8,
+        "gusFood": 0,
+        "dual": 986,
+        "seen": [
+          "bilaterus",
+          "destructor",
+          "ulysees",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": true
+      }
+    ],
+    "after": [
+      {
+        "level": 3,
+        "attempt": 4,
+        "ticks": 49710,
+        "treasures": 88,
+        "heads": 0,
+        "discharges": 1,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 127,
+        "dual": 912,
+        "seen": [
+          "gus",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": false
+      },
+      {
+        "level": 4,
+        "attempt": 1,
+        "ticks": 36383,
+        "treasures": 70,
+        "heads": 4,
+        "discharges": 0,
+        "gashDamage": 306,
+        "revivals": 0,
+        "reflections": 4,
+        "gusFood": 0,
+        "dual": 358,
+        "seen": [
+          "bilaterus",
+          "destructor",
+          "ulysees"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": true
+      },
+      {
+        "level": 5,
+        "attempt": 1,
+        "ticks": 41974,
+        "treasures": 113,
+        "heads": 2,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 23,
+        "reflections": 10,
+        "gusFood": 0,
+        "dual": 1305,
+        "seen": [
+          "bilaterus",
+          "destructor",
+          "ulysees",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": true
+      }
+    ]
+  },
+  "tank4FinalRetries": {
+    "before": [
+      {
+        "level": 4,
+        "attempt": 1,
+        "ticks": 3314,
+        "discharges": 0,
+        "treasures": 0
+      }
+    ],
+    "after": [
+      {
+        "level": 3,
+        "attempt": 1,
+        "ticks": 2560,
+        "discharges": 0,
+        "treasures": 0
+      },
+      {
+        "level": 3,
+        "attempt": 2,
+        "ticks": 9337,
+        "discharges": 0,
+        "treasures": 0
+      },
+      {
+        "level": 3,
+        "attempt": 3,
+        "ticks": 3156,
+        "discharges": 0,
+        "treasures": 0
+      }
+    ]
+  },
+  "tank4Results": {
+    "before": [
+      {
+        "level": 1,
+        "attempt": 1,
+        "ticks": 13738,
+        "treasures": 0,
+        "heads": 0,
+        "bred": true,
+        "breederDrawn": true,
+        "ultraDrawn": false,
+        "bilaterusDrawn": false,
+        "treasureDrawn": false,
+        "bounceSeen": false
+      },
+      {
+        "level": 2,
+        "attempt": 1,
+        "ticks": 23029,
+        "treasures": 31,
+        "heads": 7,
+        "bred": true,
+        "breederDrawn": true,
+        "ultraDrawn": true,
+        "bilaterusDrawn": true,
+        "treasureDrawn": true,
+        "bounceSeen": true
+      }
+    ],
+    "after": [
+      {
+        "level": 1,
+        "attempt": 1,
+        "ticks": 13738,
+        "treasures": 0,
+        "heads": 0,
+        "bred": true,
+        "breederDrawn": true,
+        "ultraDrawn": false,
+        "bilaterusDrawn": false,
+        "treasureDrawn": false,
+        "bounceSeen": false
+      },
+      {
+        "level": 2,
+        "attempt": 1,
+        "ticks": 23247,
+        "treasures": 28,
+        "heads": 7,
+        "bred": true,
+        "breederDrawn": true,
+        "ultraDrawn": true,
+        "bilaterusDrawn": true,
+        "treasureDrawn": true,
+        "bounceSeen": true
+      }
+    ]
+  },
+  "trialResults": {
+    "before": [
+      {
+        "tank": 1,
+        "attempt": 1,
+        "ticks": 10750,
+        "score": 1910,
+        "foodDrops": 290,
+        "attacks": 55,
+        "peakMoney": 2525,
+        "peakPets": 6,
+        "purchased": [
+          2,
+          14,
+          10
+        ],
+        "seen": [
+          "Sylv"
+        ],
+        "reward": 95,
+        "shells": 8417,
+        "personalBest": 1910
+      },
+      {
+        "tank": 2,
+        "attempt": 1,
+        "ticks": 21465,
+        "score": 16585,
+        "foodDrops": 936,
+        "attacks": 94,
+        "peakMoney": 16515,
+        "peakPets": 6,
+        "purchased": [
+          5,
+          0,
+          12
+        ],
+        "seen": [
+          "Gus"
+        ],
+        "reward": 829,
+        "shells": 9246,
+        "personalBest": 16585
+      },
+      {
+        "tank": 3,
+        "attempt": 1,
+        "ticks": 21465,
+        "score": 4815,
+        "foodDrops": 419,
+        "attacks": 124,
+        "peakMoney": 4800,
+        "peakPets": 9,
+        "purchased": [
+          17,
+          16,
+          9,
+          15,
+          2,
+          5
+        ],
+        "seen": [
+          "Psychosquid",
+          "Ulysees"
+        ],
+        "reward": 240,
+        "shells": 9486,
+        "personalBest": 4815
+      },
+      {
+        "tank": 4,
+        "attempt": 1,
+        "ticks": 21465,
+        "score": 46325,
+        "foodDrops": 1315,
+        "attacks": 229,
+        "peakMoney": 46145,
+        "peakPets": 6,
+        "purchased": [
+          0,
+          2,
+          4
+        ],
+        "seen": [
+          "Bilaterus",
+          "Psychosquid",
+          "Sylv",
+          "Destructor",
+          "Ulysees"
+        ],
+        "reward": 2316,
+        "shells": 11802,
+        "personalBest": 46325
+      }
+    ],
+    "after": [
+      {
+        "tank": 1,
+        "attempt": 1,
+        "ticks": 10750,
+        "score": 1910,
+        "foodDrops": 290,
+        "attacks": 55,
+        "peakMoney": 2525,
+        "peakPets": 6,
+        "purchased": [
+          2,
+          14,
+          10
+        ],
+        "seen": [
+          "Sylv"
+        ],
+        "reward": 95,
+        "shells": 8419,
+        "personalBest": 1910
+      },
+      {
+        "tank": 2,
+        "attempt": 1,
+        "ticks": 21465,
+        "score": 16585,
+        "foodDrops": 936,
+        "attacks": 94,
+        "peakMoney": 16515,
+        "peakPets": 6,
+        "purchased": [
+          5,
+          0,
+          12
+        ],
+        "seen": [
+          "Gus"
+        ],
+        "reward": 829,
+        "shells": 9248,
+        "personalBest": 16585
+      },
+      {
+        "tank": 3,
+        "attempt": 1,
+        "ticks": 21465,
+        "score": 4815,
+        "foodDrops": 419,
+        "attacks": 124,
+        "peakMoney": 4800,
+        "peakPets": 9,
+        "purchased": [
+          17,
+          16,
+          9,
+          15,
+          2,
+          5
+        ],
+        "seen": [
+          "Psychosquid",
+          "Ulysees"
+        ],
+        "reward": 240,
+        "shells": 9488,
+        "personalBest": 4815
+      },
+      {
+        "tank": 4,
+        "attempt": 1,
+        "ticks": 21465,
+        "score": 46315,
+        "foodDrops": 1317,
+        "attacks": 229,
+        "peakMoney": 46125,
+        "peakPets": 6,
+        "purchased": [
+          0,
+          2,
+          4
+        ],
+        "seen": [
+          "Bilaterus",
+          "Psychosquid",
+          "Sylv",
+          "Destructor",
+          "Ulysees"
+        ],
+        "reward": 2315,
+        "shells": 11803,
+        "personalBest": 46315
+      }
+    ]
+  },
+  "virtualResult": {
+    "before": {
+      "fish": 1,
+      "name": "Goldie",
+      "capacity": 20,
+      "pets": [
+        1,
+        4,
+        6
+      ],
+      "drops": 14,
+      "special": 7,
+      "earned": 60,
+      "initialShells": 28802,
+      "finalShells": 8837,
+      "careTicks": 6504,
+      "backupBytes": 6468,
+      "nextDay": "passed",
+      "roundTrip": "passed",
+      "invalidRejected": "passed"
+    },
+    "after": {
+      "fish": 1,
+      "name": "Goldie",
+      "capacity": 20,
+      "pets": [
+        1,
+        4,
+        6
+      ],
+      "drops": 14,
+      "special": 7,
+      "earned": 60,
+      "initialShells": 28803,
+      "finalShells": 8838,
+      "careTicks": 6504,
+      "backupBytes": 6480,
+      "nextDay": "passed",
+      "roundTrip": "passed",
+      "invalidRejected": "passed"
+    }
+  }
+}

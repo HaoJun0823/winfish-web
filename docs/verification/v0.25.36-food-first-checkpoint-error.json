@@ -1,0 +1,52 @@
+{
+  "case": "4-3-breeder",
+  "seed": 101,
+  "policy": "legacy",
+  "reproducedExitCode": 1,
+  "diagnostic": "4-3-breeder/101 @ 19801\n+ actual - expected\n... Skipped lines\n\n  {\n    entities: [\n      {\n        state: {\n          age: 19801,\n...\n          worldY: 81.5,\n+         x: 0,\n-         x: -0,\n          y: 82\n        },\n        tag: 'Sylv'\n      },\n      {\n\nCODE ERR_ASSERTION\n",
+  "canonicalRetry": {
+    "kind": "result",
+    "index": 0,
+    "case": "4-3-breeder",
+    "seed": 101,
+    "feedingPolicy": "legacy",
+    "status": "completed",
+    "result": {
+      "case": "4-3-breeder",
+      "seed": 101,
+      "outcome": "win",
+      "iterations": 35275,
+      "ticks": 35274,
+      "start": {
+        "money": 200,
+        "fish": 0,
+        "breeders": 1,
+        "weapon": 2
+      },
+      "end": {
+        "money": 1180,
+        "fish": 72,
+        "breeders": 6,
+        "eggs": 3,
+        "weapon": 8
+      },
+      "coverage": {
+        "births": 202,
+        "oscarBought": true,
+        "breederAndGuppy": true,
+        "coins": 3534,
+        "shots": 148,
+        "food": 2610,
+        "kills": 13,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": true,
+        "treasures": 51,
+        "ultraMeals": 19
+      },
+      "checkpointCount": 59,
+      "traceHash": "f1485a5013950a4458b82c1787e7ec80133dee621d32ebe02a62834bfac61c48"
+    }
+  }
+}

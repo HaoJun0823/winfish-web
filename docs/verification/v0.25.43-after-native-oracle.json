@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "scope": "compiled reference-method bodies with scoped stubs, not native game execution",
+  "status": "matched",
+  "methods": [
+    {
+      "file": "Penta.cpp",
+      "signature": "void Sexy::Penta::UpdateAnimations()",
+      "lines": [
+        522,
+        548
+      ],
+      "sourceSha256": "615c8ac630f951854f595266f30480604d8c5d7ea4b5ca61c286950ead2e0762",
+      "bodySha256": "b6807964939e1f0a07acadf1a37e0ed02517a0ef04de08336476623e75053df9"
+    },
+    {
+      "file": "Grubber.cpp",
+      "signature": "void Sexy::Grubber::UpdateAnimations()",
+      "lines": [
+        487,
+        523
+      ],
+      "sourceSha256": "0361d5a8fbfff45df0d359eeefa1268b7ad94053848f5911c7e3fc61cd4cd926",
+      "bodySha256": "280ea17952e301d9ee788f58d8666fa91fe52a80263399ff8eddbd64f195b910"
+    },
+    {
+      "file": "Grubber.cpp",
+      "signature": "int Sexy::Grubber::GetRowToDraw(bool hungry)",
+      "lines": [
+        558,
+        563
+      ],
+      "sourceSha256": "0361d5a8fbfff45df0d359eeefa1268b7ad94053848f5911c7e3fc61cd4cd926",
+      "bodySha256": "3c00ac9e609c13be9b6a429b342ed3f73e958214eadf5ec287bc003fe3395476"
+    },
+    {
+      "file": "Breeder.cpp",
+      "signature": "int Sexy::Breeder::GetRowToDraw(bool hungry)",
+      "lines": [
+        1157,
+        1166
+      ],
+      "sourceSha256": "0efe1b7dfd276286dc88c283fd79938351f4b003639810eecef8cab3e8f737be",
+      "bodySha256": "c33a4f68bd246e9438248d71d05187f1b455505b5f473443c142fc072d385334"
+    },
+    {
+      "file": "GameObject.cpp",
+      "signature": "void GameObject::UpdateHungerAnimCounter()",
+      "lines": [
+        303,
+        316
+      ],
+      "sourceSha256": "22cacd4f745354409842312e135d28e99cbab029fb1e1b74bc25e84fff1aeeff",
+      "bodySha256": "ac71180b83ccd335fd397878ae102aa0d8279e78e43698b364a6a734a12efaaa"
+    },
+    {
+      "file": "GameObject.cpp",
+      "signature": "void GameObject::UpdateHungerCounter()",
+      "lines": [
+        318,
+        326
+      ],
+      "sourceSha256": "22cacd4f745354409842312e135d28e99cbab029fb1e1b74bc25e84fff1aeeff",
+      "bodySha256": "885c4dd9a2d0d5b2dfef907ac5e7d92049c5e58ce4c86f9b4fb702bf054116be"
+    },
+    {
+      "file": "GameObject.cpp",
+      "signature": "void GameObject::UpdateHungerState(bool theHungryShown)",
+      "lines": [
+        328,
+        338
+      ],
+      "sourceSha256": "22cacd4f745354409842312e135d28e99cbab029fb1e1b74bc25e84fff1aeeff",
+      "bodySha256": "be74e5e10c918cf950cf5117710073a896e4e434e0fa27e80c000a9844d3d444"
+    },
+    {
+      "file": "GameObject.cpp",
+      "signature": "void Sexy::GameObject::UpdateHungerStateIfWasHungry(bool wasHungry)",
+      "lines": [
+        689,
+        694
+      ],
+      "sourceSha256": "22cacd4f745354409842312e135d28e99cbab029fb1e1b74bc25e84fff1aeeff",
+      "bodySha256": "0728885bf3ffe93e3b6e40d71dff4540d5ba97fea2c3c152f751ad09eed0eddc"
+    },
+    {
+      "file": "GameObject.cpp",
+      "signature": "bool Sexy::GameObject::IsHungryVisible()",
+      "lines": [
+        564,
+        571
+      ],
+      "sourceSha256": "22cacd4f745354409842312e135d28e99cbab029fb1e1b74bc25e84fff1aeeff",
+      "bodySha256": "80383dedff39e5fb9ce37cb355ea38c02eeee96fa0b37b1be9f13995beac889f"
+    },
+    {
+      "file": "Food.cpp",
+      "signature": "void Sexy::Food::Update()",
+      "lines": [
+        55,
+        171
+      ],
+      "sourceSha256": "713caeb88e24d70bfec5a0a342a204093f717578ea6c2e1aa9507d0b917ec11e",
+      "bodySha256": "f8dfcdcd3fc736b5ac01bb8beda4bc07bcfb54bfa41731d14f106f2a85bdadba"
+    }
+  ],
+  "families": {
+    "penta": {
+      "total": 720,
+      "matched": 720,
+      "different": 0
+    },
+    "grubber": {
+      "total": 15120,
+      "matched": 15120,
+      "different": 0
+    },
+    "hunger": {
+      "total": 264,
+      "matched": 264,
+      "different": 0
+    },
+    "meal": {
+      "total": 30,
+      "matched": 30,
+      "different": 0
+    },
+    "breeder-row": {
+      "total": 72,
+      "matched": 72,
+      "different": 0
+    },
+    "food": {
+      "total": 1488,
+      "matched": 1488,
+      "different": 0
+    }
+  },
+  "differences": [],
+  "excluded": [
+    "whole native board",
+    "Widget scheduling",
+    "real RNG sequence",
+    "Zorf launch",
+    "special fish states",
+    "native sound and smoke effects",
+    "screensaver/music hunger exceptions",
+    "native rendering pipeline"
+  ],
+  "vectorCount": 17694,
+  "inputSha256": "90f6520fe6a79151ee9ceb7922b7ca90d6b245a523449636c6bd0cf0d546a79a",
+  "generatedCppSha256": "8717696793acdb4ba18605599a0711e7a534a6f46dacdd9562903c3313035479",
+  "compiler": "x86_64-linux-gnu-g++-14",
+  "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "compilerExitCode": 0,
+  "oracleExecutableSha256": "147ea287ce1d50b534939147fb113a4777755b38d21072dab57e521f63e6fa08"
+}

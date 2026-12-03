@@ -1,6 +1,6 @@
 {
   "name": "winfish-web-desktop",
-  "version": "0.25.40",
+  "version": "0.25.41",
   "private": true,
   "description": "WinFish Web cross-platform desktop wrapper",
   "main": "main.cjs",

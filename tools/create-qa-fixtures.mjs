@@ -10,7 +10,9 @@ const store=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem
 const settings={...defaultClassicSettings(),language:'zh-CN'};
 const fixtures=[
  {...newProfile('QA-Classic'),tank:1,level:1,finishedGame:true,cyraxWins:1,shells:100000,bonusItemId:6,unlockedPets:Array.from({length:24},(_,i)=>i),challengeCleared:[true,true,true,true],stories:Array.from({length:32},(_,i)=>i),settings},
- {...newProfile('QA-Boss'),tank:5,level:1,unlockedPets:Array.from({length:19},(_,i)=>i),shells:5000,settings}
+ {...newProfile('QA-Boss'),tank:5,level:1,unlockedPets:Array.from({length:19},(_,i)=>i),shells:5000,settings},
+ {...newProfile('QA-Tank32'),tank:3,level:2,unlockedPets:Array.from({length:11},(_,i)=>i),settings},
+ {...newProfile('QA-Tank43'),tank:4,level:3,unlockedPets:Array.from({length:17},(_,i)=>i),settings}
 ];
 const resume={...newProfile('QA-Resume'),settings};
 const m=new Tank1Model(makeRunRandom(20261201));

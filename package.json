@@ -1,6 +1,6 @@
 {
   "name": "winfish-web",
-  "version": "0.25.40",
+  "version": "0.25.41",
   "private": true,
   "type": "module",
   "description": "Faithful WinFish browser port, before InsaniquariumOverhaul",
@@ -34,6 +34,7 @@
     "verify:amp:coverage": "npm run build && node tools/trace-amp-coverage.mjs",
     "verify:widget-order": "node tools/compare-native-widget-order.mjs",
     "verify:cases": "npm run build && node tools/level-case-journal.mjs",
-    "verify:breeder-trace": "node tools/compare-breeder-traces.mjs"
+    "verify:breeder-trace": "node tools/compare-breeder-traces.mjs",
+    "qa:fixtures": "npm run build && node tools/create-qa-fixtures.mjs"
   }
 }

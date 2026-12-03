@@ -68,3 +68,7 @@ See [feedback changes](feedback-20261202.zh-CN.md) and [native bug audit](native
 ## Client display and distribution
 
 See [client packaging](client-packaging.zh-CN.md). New display modes, mobile layout and ZIP import have unit/adapter tests. The cumulative original-resource evidence matches v0.23.0. Windows and Android native build source plus CI are provided; real GPU shader compilation, device UI and actual EXE/APK build/launch remain unverified.
+
+## Release candidate milestone (v0.25.41)
+
+See [the current release gate](release-acceptance.zh-CN.md) and [manual smoke runbook](browser-smoke-test.zh-CN.md). This is a proposed functional-public-beta gate, not a declaration of exact native parity or a completed v1.0.0-classic.

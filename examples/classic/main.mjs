@@ -394,13 +394,19 @@ syncFolderControls();
 
 boot.addEventListener('click',async()=>{
  if(busy||!folderAvailable())return;
- busy=true;boot.disabled=folder.disabled=name.disabled=language.disabled=zipInput.disabled=true;refreshProfiles(playerName());
+ busy=true;boot.disabled=folder.disabled=name.disabled=language.disabled=zipInput.disabled=true;
+ let replacing=false;
  try{
-  try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
-  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);if(selected.settings?.language!==ui.locale){selected.settings={...(selected.settings??defaultClassicSettings()),language:ui.locale};saveProfile(selected,appStorage);}refreshProfiles(selected.name);message('Initializing renderer…');
+  // Validate the selected resource root before saving/replacing a live
+  // game or creating a new profile. A wrong folder is recoverable.
   const choice=folderChoice??{files:folder.files,label:folderLabel(folder.files),handle:null};
-  const source=new DirectoryAssetSource(choice.files,choice.paths);preparePageAquarium(source);
+  const source=new DirectoryAssetSource(choice.files,choice.paths);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
+  refreshProfiles(playerName());
+  try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
+  replacing=true;
+  dispose(false);const selected=profiles.ensure(playerName());name.value=selected.name;setPlayerLanguage(selected);if(selected.settings?.language!==ui.locale){selected.settings={...(selected.settings??defaultClassicSettings()),language:ui.locale};saveProfile(selected,appStorage);}refreshProfiles(selected.name);message('Initializing renderer…');
+  preparePageAquarium(source);
   // Construct/resume audio inside the initial trusted click, before renderer awaits.
   const audioError=e=>{console.warn('Audio playback:',e);audioMessage('Audio blocked or unavailable. Press Enable audio to retry.');};
   const audioContext=typeof AudioContext==='function'?new AudioContext():null;
@@ -466,7 +472,7 @@ boot.addEventListener('click',async()=>{
   try{appStorage.setItem(FOLDER_LABEL_KEY,choice.label||'Game data');}catch(e){console.warn('Folder name:',e);}
   try{await rememberDirectory(choice.handle);}catch(e){console.warn('Folder permission memory:',e);}
   showSetup(false);
- }catch(e){message('Startup failed: '+(e?.message??String(e)));try{dispose();}catch(err){console.error(err);}}
+ }catch(e){message('Startup failed: '+(e?.message??String(e)));if(replacing)try{dispose();}catch(err){console.error(err);}}
  finally{busy=false;folder.disabled=name.disabled=language.disabled=zipInput.disabled=false;syncFolderControls();try{refreshProfiles(playerName());}catch(e){profileMessage(String(e));}}
 });
 window.addEventListener('pagehide',e=>{if(!busy){if(e.persisted){game?.SaveCurrentCheckpoint();game?.SetBackgrounded(true);}else{dispose();pageAquarium.dispose();}}});

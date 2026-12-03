@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {DirectoryAssetSource} from 'poplib-web';
 import {newProfile,saveProfile,loadProfile,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings,cleanDisplayName,PROJECT_VERSION,PROJECT_URL} from '../dist/index.js';
 const script=readFileSync(new URL('../examples/classic/main.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 function fixture(){
@@ -17,7 +18,7 @@ function fixture(){
   return elements.get(id);
  };
  const document={handlers:{},fullscreenElement:null,getElementById:element,addEventListener(event,fn){this.handlers[event]=fn;},createElement:()=>({click(){download.name=this.download;download.url=this.href;}}),async exitFullscreen(){this.fullscreenElement=null;this.handlers.fullscreenchange?.();}};
- const context=vm.createContext({...localAssets,...displayHelpers,readGameZip,PageAquarium:class{set(){} setSuspended(){} schedule(){} dispose(){} async load(){}},cleanDisplayName,PROJECT_VERSION,PROJECT_URL,document,
+ const context=vm.createContext({...localAssets,...displayHelpers,readGameZip,DirectoryAssetSource,PageAquarium:class{set(){} setSuspended(){} schedule(){} dispose(){} async load(){}},cleanDisplayName,PROJECT_VERSION,PROJECT_URL,document,
    window:{localStorage:storage,addEventListener(){},confirm:()=>true},localStorage:storage,
    exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,defaultClassicSettings,loadProfile,saveProfile,Blob,
    URL:{createObjectURL(blob){download.blob=blob;return 'blob:fixture';},revokeObjectURL(){}},
@@ -201,4 +202,44 @@ test('profile purchase link opens only the fixed Steam page or the Android fixed
  let native=0;context.window.WinFishNative={openGameStore:()=>native++};
  await element('purchase-game').dispatch('click');
  assert.equal(native,1);assert.equal(opened.length,1);
+});
+
+test('Selecting an invalid game directory never creates a profile or replaces the running game',async()=>{
+ const {element,storage,context}=fixture(),pm=new ProfileManager(storage);
+ const last=localAssets.FOLDER_LABEL_KEY;storage.setItem(last,'known-good');
+ element('name').value='New';
+ element('folder').files=[{name:'readme.txt',webkitRelativePath:'wrong/readme.txt'}];
+ await element('folder').dispatch('change');
+ await element('boot').dispatch('click');
+ assert.deepEqual(pm.names(),[]);
+ assert.equal(storage.getItem(last),'known-good');
+ assert.match(element('status').textContent,/Startup failed: Select the game root/);
+ assert.equal(element('boot').disabled,false);assert.equal(element('name').disabled,false);
+ assert.equal(vm.runInContext('busy',context),false);
+ const p=pm.create('Alice');
+ let flushes=0,stops=0;
+ context.stub={profile:p,SaveCurrentCheckpoint(){flushes++;return true;},Stop(){stops++;}};
+ vm.runInContext('game=stub;name.value="Alice"',context);
+ await element('boot').dispatch('click');
+ assert.equal(vm.runInContext('game===stub',context),true);
+ assert.equal(flushes,0);assert.equal(stops,0);
+ assert.deepEqual(pm.names(),['Alice']);
+});
+test('Startup preflight profile-list error unlocks controls and allows the next attempt',async()=>{
+ const {element,storage,context}=fixture(),pm=new ProfileManager(storage);
+ element('folder').files=[{name:'resources.xml',webkitRelativePath:'good/properties/resources.xml'}];
+ await element('folder').dispatch('change');
+ vm.runInContext(`const realEntries=profiles.entries.bind(profiles);let failed=false;
+ profiles.entries=()=>{if(!failed){failed=true;throw Error('Temporary storage failure');}return realEntries();}`,context);
+ await element('boot').dispatch('click');
+ assert.match(element('status').textContent,/Startup failed: Temporary storage failure/);
+ assert.equal(vm.runInContext('busy',context),false);
+ for(const id of ['boot','folder','name','language','zip-file'])assert.equal(element(id).disabled,false,id);
+ assert.deepEqual(pm.names(),[]);
+ // The next load reaches the guarded save boundary, not the stale busy flag.
+ let flushes=0;context.stub={profile:pm.create('Alice'),SaveCurrentCheckpoint(){flushes++;return false;}};
+ vm.runInContext('game=stub',context);
+ await element('boot').dispatch('click');
+ assert.equal(flushes,1);assert.equal(vm.runInContext('game===stub&&!busy',context),true);
+ assert.match(element('status').textContent,/Could not switch game/);
 });

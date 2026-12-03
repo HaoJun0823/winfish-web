@@ -97,7 +97,8 @@ function scalar(v:unknown,key:string):number{
  if(['money','reward','tickCount','age','eggPieces','foodLimit','foodType','weaponLevel','level','tank','size','petId','prestoId','bossLosses','trialEggPrice','chain','combo','seconds'].includes(key)&&!Number.isSafeInteger(v))return fail(key);
  const bounds:Record<string,[number,number]>={money:[-9999999,9999999],reward:[0,9999999],tickCount:[0,100000000],age:[0,100000000],eggPieces:[0,2],foodLimit:[1,9],foodType:[0,2],weaponLevel:[2,12],level:[1,6],tank:[1,5],size:[0,4],petId:[0,17],prestoId:[0,23],bossLosses:[0,1000000],trialEggPrice:[1,999999999],chain:[0,9],combo:[1,25],seconds:[10,30]};
  const range=bounds[key];if(range&&(v<range[0]||v>range[1]))return fail(key);
- return v;
+ // JSON has a single canonical zero. Do not emit JS negative zero.
+ return v===0?0:v;
 }
 type RefCodec=(v:any,tags:readonly string[])=>any;
 function convert(v:any,s:Schema,key:string,reference:RefCodec,decode:boolean):any{
@@ -105,7 +106,7 @@ function convert(v:any,s:Schema,key:string,reference:RefCodec,decode:boolean):an
  if(s==='bool'){if(typeof v!=='boolean')return fail(key);return v;}
  if(s==='str'){if(typeof v!=='string'||v.length>2048)return fail(key);return v;}
  switch(s.kind){
-  case 'petId':if(!integer(v,0,23))return fail(key);return v;
+  case 'petId':if(!integer(v,0,23))return fail(key);return v===0?0:v;
   case 'choice':if(!s.values.includes(v))return fail(key);return v;
   case 'ref':return reference(v,s.tags);
   case 'list':if(!Array.isArray(v)||v.length>s.max)return fail(key);return v.map(e=>convert(e,s.item,key,reference,decode));

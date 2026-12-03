@@ -1,0 +1,20 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index df939fc..05bd737 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -1108,6 +1108,7 @@ export class Tank1Model{
+       if(changed)this.sound('SONAR');
+     });
+     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
++    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+     for(const f of this.fish)if(!f.dead)this.updateFish(f);
+     for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
+@@ -1115,7 +1116,6 @@ export class Tank1Model{
+     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
+     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
+     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
+-    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+     for(const coin of this.coins)if(!coin.removed){
+       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
+       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){

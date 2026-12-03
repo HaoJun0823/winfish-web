@@ -1,0 +1,316 @@
+{
+  "baseline": "c0910f853141954964663e95f37b0b21ae68e350",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 577,
+      "total": 577
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1240,
+      "kinds": {
+        "adventure": 818,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 289
+      },
+      "maxBytes": 69435,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "ampActivationSources": {
+    "stable": {
+      "gus-food": 1,
+      "feeding": 7,
+      "amp": 1
+    },
+    "birth": {
+      "gus-food": 1,
+      "feeding": 23,
+      "alien": 2
+    }
+  },
+  "historicReplayObservationsMatched": true,
+  "widgetOrder": {
+    "cases": 8,
+    "frames": 16,
+    "sequenceComparisons": 48,
+    "independentCppOracleMatched": true,
+    "scope": "flat same-z reference model only"
+  },
+  "birthUpdateExperiment": {
+    "baseCommit": "c0910f853141954964663e95f37b0b21ae68e350",
+    "patch": "WinFish-Web-v0.25.34-birth-update-candidate.patch",
+    "sha256": "327801ef5de0790c35cc3f13b049e68dd8ed1d836226c147ffc126fd5e21fe65",
+    "replays": {
+      "stable-seed": {
+        "outcome": "gameover",
+        "coverage": false,
+        "ticks": 3399,
+        "treasures": 0,
+        "heads": 0,
+        "discharges": 0,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 16,
+        "dual": 0,
+        "seen": [
+          "gus"
+        ],
+        "dualDrawn": false,
+        "energyDrawn": false
+      },
+      "candidate-seed": {
+        "outcome": "win",
+        "coverage": true,
+        "ticks": 35480,
+        "treasures": 96,
+        "heads": 0,
+        "discharges": 1,
+        "gashDamage": 0,
+        "revivals": 0,
+        "reflections": 0,
+        "gusFood": 58,
+        "dual": 430,
+        "seen": [
+          "gus",
+          "psychosquid",
+          "balrog"
+        ],
+        "dualDrawn": true,
+        "energyDrawn": false
+      }
+    },
+    "independentMatrix": {
+      "runs": [
+        {
+          "trials": 16,
+          "wins": 15,
+          "checkpoints": 846,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "wins": 15,
+          "checkpoints": 799,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 17,
+              "outcome": "gameover",
+              "ticks": 6817
+            }
+          ]
+        }
+      ]
+    },
+    "merged": false,
+    "fullCumulativeRun": false
+  },
+  "independentMatrices": {
+    "levels": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 194,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "bonus-1-1",
+              "seed": 2026,
+              "outcome": "gameover",
+              "ticks": 1810
+            }
+          ]
+        }
+      ],
+      "changedFields": []
+    },
+    "breeder": {
+      "runs": [
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        },
+        {
+          "trials": 16,
+          "successes": 15,
+          "checkpoints": 846,
+          "continuationTicks": 0,
+          "failures": [
+            {
+              "case": "4-3-breeder",
+              "seed": 101,
+              "outcome": "gameover",
+              "ticks": 6399
+            }
+          ]
+        }
+      ],
+      "changedFields": []
+    },
+    "ultra": {
+      "runs": [
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0,
+          "failures": []
+        },
+        {
+          "trials": 4,
+          "successes": 4,
+          "checkpoints": 173,
+          "continuationTicks": 0,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "gekko": {
+      "runs": [
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0,
+          "failures": []
+        },
+        {
+          "trials": 8,
+          "successes": 8,
+          "checkpoints": 361,
+          "continuationTicks": 0,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "battle": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590,
+          "failures": []
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 323,
+          "continuationTicks": 17590,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    },
+    "stress": {
+      "runs": [
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717,
+          "failures": []
+        },
+        {
+          "trials": 64,
+          "successes": 64,
+          "checkpoints": 564,
+          "continuationTicks": 31717,
+          "failures": []
+        }
+      ],
+      "changedFields": []
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "remoteCI": false
+}

@@ -664,7 +664,7 @@ export class Tank1Model{
     // Board::SortGameObjects puts real coins above fish-type pets.
     // Larvae are represented by Coin here but belong to the lower larva layer.
     const coins=[...this.coins].reverse();
-    const front=coins.find(c=>c.kind!=='larva'&&c.hit(x,y));
+    const front=coins.find(c=>c.kind==='pearl'&&c.hit(x,y))??coins.find(c=>c.kind!=='larva'&&c.kind!=='pearl'&&c.hit(x,y));
     if(front){this.collectPointerCoin(front);return;}
     if(this.tank!==5){
       for(const p of this.petCopies('amp'))if(p.click(x,y,name=>this.sound(name),()=>this.dischargeAmp(p)))return;

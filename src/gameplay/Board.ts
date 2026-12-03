@@ -4,7 +4,7 @@ import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/Com
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {bilaterusBoneFrame} from './CombatGeometry.js';
 import {drawFloorLighting,drawShadow,petShadow,drawTankBubbles,drawDeadAliens,drawDeathBursts} from '../screens/TankAtmosphere.js';
-import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer,drawClassicBreeder,drawClassicUltra} from '../screens/ClassicEffectDrawing.js';
+import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer,drawClassicBreeder,drawClassicUltra,drawClassicGroundFish} from '../screens/ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
@@ -136,8 +136,8 @@ export class Board extends Widget implements ButtonListener{
     }
     drawDeadAliens(g,this.resources,m,m.tickCount);
     drawWarps(g,this.resources,m,m.tickCount);
-    for(const f of m.pentas)g.DrawImageCel(im('STARCATCHER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.hungryVisible?1:0);
-    for(const f of m.grubbers)g.DrawImageCel(im('GRUBBER'),Math.trunc(f.x),Math.trunc(f.y),f.frame,f.row);
+    for(const f of m.pentas)drawClassicGroundFish(g,this.resources,f,false);
+    for(const f of m.grubbers)drawClassicGroundFish(g,this.resources,f,true);
     for(const food of m.food){
       const pose=classicFoodPose(food);
       g.PushState();if(pose.alpha!==255){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,pose.alpha));}

@@ -117,3 +117,5 @@ Tank 4-2 入口重放及 Ultra/Breeder 首次状态分配差异见 [v0.25.38 复
 Gekko 饥饿淡入、Breeder 接触及 Larva 调度实验见 [v0.25.39 复查](native-consistency-review-v0.25.39.zh-CN.md)。
 
 食物淡出资格、落点/更新/碰撞联合实验及 Gekko 整数接触见 [v0.25.40 复查](native-consistency-review-v0.25.40.zh-CN.md)。
+
+Penta/Grubber 行走、饥饿与摄食图像见 [v0.25.42 复查](native-consistency-review-v0.25.42.zh-CN.md)。

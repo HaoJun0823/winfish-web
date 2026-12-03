@@ -35,3 +35,18 @@ export function classicBreederRow(size:number,turn:number,eat:number,hungry:bool
  if(eat<=0)return size*3;
  return hungry?size+9:size*3+2;
 }
+
+// Penta.cpp:522–548 and Grubber.cpp:487–523. Ground creatures use
+// direction-dependent atlas playback, not the ordinary swimmer cycle.
+// Zero belongs to the reverse slow branch in the original source.
+export function advanceClassicGroundPose(f:{vx:number;swim:number;frame:number;eat:number},grubber:boolean){
+ if(grubber&&f.eat>0){
+  f.eat--;
+  f.frame=9-Math.trunc(f.eat/2);
+  return;
+ }
+ const steps=Math.abs(f.vx)>1?2:4,period=steps*10;
+ const phase=(f.swim+(f.vx>0?1:-1))%period;
+ f.swim=phase<0?phase+period:phase===0?0:phase;
+ f.frame=Math.trunc(f.swim/steps);
+}

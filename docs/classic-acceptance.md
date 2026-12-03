@@ -72,3 +72,7 @@ See [client packaging](client-packaging.zh-CN.md). New display modes, mobile lay
 ## Release candidate milestone (v0.25.41)
 
 See [the current release gate](release-acceptance.zh-CN.md) and [manual smoke runbook](browser-smoke-test.zh-CN.md). This is a proposed functional-public-beta gate, not a declaration of exact native parity or a completed v1.0.0-classic.
+
+## Maintenance clarification (v0.25.42)
+
+The maintainer confirms the project is already published. The proposed first-release framing above is historical, not the current milestone. Reuse its quality gates for ongoing releases and see [the maintenance roadmap](maintenance-roadmap.zh-CN.md).

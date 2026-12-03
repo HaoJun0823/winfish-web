@@ -1,6 +1,6 @@
 import {ordinaryPelletEligible} from './PelletRules.js';
 import {classicCoinPickupSound} from './CoinAudio.js';
-import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet} from './ClassicFishPose.js';
+import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet,advanceClassicGroundPose} from './ClassicFishPose.js';
 import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
 import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
@@ -902,6 +902,7 @@ export class Tank1Model{
     return true;
   }
   private updateGrubber(f:Grubber):void{
+    advanceClassicHungerPose(f,!this.alien);
     f.age++;if(!this.alien)f.hunger--;
     if(f.hunger<=0){this.die(f);this.sound('DIE');return;}
     const prey=this.fish.filter(g=>!g.dead&&g.size===0);
@@ -916,7 +917,7 @@ export class Tank1Model{
       for(const g of prey){
         if(f.x+40>g.x&&f.x+40<g.x+80&&f.y+40>g.y+10&&f.y+40<g.y+70){
           g.dead=true;this.chomp(g);f.timesFed++;f.hunger=Math.min(1400,f.hunger+1000);f.eat=f.eat||12;this.sound('CHOMP');break;
-        }
+        }else if(!f.eat&&f.x+40>g.x&&f.x+40<g.x+80&&f.y+40>g.y-20&&f.y+40<g.y+160)f.eat=20;
       }
     }else{
       if(f.age%21===0&&this.rand(10)===0)f.state=this.rand(8);
@@ -930,7 +931,7 @@ export class Tank1Model{
     f.vy+=.4;f.y+=f.vy/f.speedMod;
     if(f.y>=355){f.y=355;f.vy=0;}
     if(!f.bought&&f.y<95)f.y=95;
-    if(f.eat)f.eat--;f.frame=f.eat?Math.max(0,Math.min(9,9-Math.floor(f.eat/2))):Math.floor(f.age/2)%10;
+    advanceClassicGroundPose(f,true);
   }
   private wander(f:Fish):void{
     // Normal movement-state subset of Fish::Update. Original RNG stream and
@@ -1006,6 +1007,7 @@ export class Tank1Model{
   }
 
   private updatePenta(f:Penta):void{
+    advanceClassicHungerPose(f,!this.alien);
     f.age++;if(!this.alien)f.hunger--;
     if(f.hunger<=0){this.die(f);this.sound('DIE');return;}
     const stars=this.coins.filter(c=>c.kind==='star'&&!c.collected&&!c.removed);
@@ -1018,7 +1020,9 @@ export class Tank1Model{
       }
       for(const c of stars){
         if(f.x+40>c.x+16&&f.x+40<c.x+56&&f.y+40>c.y+16&&f.y+40<c.y+66){
+          const wasHungry=f.hungryVisible;
           c.removed=true;f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);
+          fadeClassicHungerAfterMeal(f,wasHungry);
           this.coins.push(new Coin(f.x+5,f.y-12,'penta-diamond',20));this.sound('BUY');break;
         }
       }
@@ -1029,7 +1033,7 @@ export class Tank1Model{
     if(f.bought)f.bought--;
     f.x=clamp(f.x+f.vx/f.speedMod,10,550);
     if(f.y<359){f.vy+=.4;f.y=Math.min(359,f.y+f.vy/f.speedMod);}else f.vy=0;
-    f.frame=Math.floor(f.age/2)%10;
+    advanceClassicGroundPose(f,false);
   }
   tick():void{
     if(this.paused||this.won)return;

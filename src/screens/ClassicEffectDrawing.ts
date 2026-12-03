@@ -95,3 +95,19 @@ export function drawClassicUltra(g:Graphics,res:ResourceManager,f:{x:number;y:nu
  }
  g.PopState();
 }
+
+// Penta.cpp::DrawPenta and Grubber.cpp::DrawGrubber use unmirrored
+// ground atlases. Grubber's transitional hungry overlay is always row 2,
+// even when the base pose is eating (native source behavior).
+export function drawClassicGroundFish(g:Graphics,res:ResourceManager,f:{x:number;y:number;frame:number;hungryVisible:boolean;hungerFade:number;eat:number},grubber:boolean){
+ const im=res.GetImageThrow(grubber?'IMAGE_GRUBBER':'IMAGE_STARCATCHER');
+ const x=Math.trunc(f.x),y=Math.trunc(f.y),row=grubber?(f.eat>0?(f.hungryVisible?4:1):(f.hungryVisible?2:0)):(f.hungryVisible?1:0);
+ const src=new Rect(f.frame*80,row*80,80,80);
+ g.PushState();g.SetColorizeImages(false);
+ g.DrawImageMirror(im,x,y,src,false);
+ if(f.hungerFade>0){
+  g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(f.hungerFade*255/5)));
+  g.DrawImageMirror(im,x,y,new Rect(src.mX,grubber?160:80,80,80),false);
+ }
+ g.PopState();
+}

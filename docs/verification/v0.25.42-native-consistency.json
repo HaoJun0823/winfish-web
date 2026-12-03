@@ -1,0 +1,145 @@
+{
+  "baseline": "119ea29c1cf11add8fb5c7e81632611e3ec80025",
+  "framework": "7caea613bad54483b212e101df6923251771d078",
+  "unitTests": {
+    "game": {
+      "passed": 620,
+      "total": 620
+    },
+    "framework": {
+      "passed": 44,
+      "total": 44
+    }
+  },
+  "selectedRuntime": "ordinary Penta/Grubber walking and hunger poses, Grubber preparation animation",
+  "resourceAudit": {
+    "exitCode": 0,
+    "loaded": 326,
+    "restorationProbes": {
+      "count": 1293,
+      "kinds": {
+        "adventure": 875,
+        "bonus": 7,
+        "time-trial": 126,
+        "challenge": 285
+      },
+      "maxBytes": 77316,
+      "entityTags": [
+        "Amp",
+        "Angie",
+        "Bilaterus",
+        "Blip",
+        "BonusShell",
+        "BossPetTarget",
+        "Breeder",
+        "Clyde",
+        "Coin",
+        "Cyrax",
+        "Destructor",
+        "EnergyBall",
+        "Fish",
+        "Food",
+        "Gash",
+        "Gekko",
+        "Grubber",
+        "Gumbo",
+        "Gus",
+        "HomingMissile",
+        "Itchy",
+        "Meryl",
+        "Niko",
+        "Nimbus",
+        "Oscar",
+        "Penta",
+        "Prego",
+        "Presto",
+        "Psychosquid",
+        "Rhubarb",
+        "Rufus",
+        "Seymour",
+        "Shrapnel",
+        "Stinky",
+        "Sylv",
+        "Ultra",
+        "Ulysees",
+        "Vert",
+        "Wadsworth",
+        "Zorf"
+      ]
+    },
+    "changedCommonFields": []
+  },
+  "independentMatrices": {
+    "levels": {
+      "trials": 16,
+      "successes": 15,
+      "checkpoints": 194,
+      "continuationTicks": 0,
+      "failures": [
+        {
+          "policy": "legacy",
+          "case": "bonus-1-1",
+          "seed": 2026,
+          "outcome": "gameover",
+          "ticks": 1810
+        }
+      ],
+      "changedFields": []
+    },
+    "breeder": {
+      "trials": 16,
+      "successes": 15,
+      "checkpoints": 840,
+      "continuationTicks": 0,
+      "failures": [
+        {
+          "policy": "legacy",
+          "case": "4-3-breeder",
+          "seed": 101,
+          "outcome": "gameover",
+          "ticks": 6399
+        }
+      ],
+      "changedFields": []
+    },
+    "gekko": {
+      "trials": 8,
+      "successes": 8,
+      "checkpoints": 361,
+      "continuationTicks": 0,
+      "failures": [],
+      "changedFields": [
+        "traceHash"
+      ]
+    },
+    "ultra": {
+      "trials": 4,
+      "successes": 4,
+      "checkpoints": 174,
+      "continuationTicks": 0,
+      "failures": [],
+      "changedFields": []
+    },
+    "battle": {
+      "trials": 64,
+      "successes": 64,
+      "checkpoints": 323,
+      "continuationTicks": 17590,
+      "failures": [],
+      "changedFields": []
+    },
+    "stress": {
+      "trials": 64,
+      "successes": 64,
+      "checkpoints": 564,
+      "continuationTicks": 31717,
+      "failures": [],
+      "changedFields": []
+    }
+  },
+  "portableHtmlBuilt": true,
+  "nativeExecutableCompared": false,
+  "browserGpuValidated": false,
+  "browserAudioValidated": false,
+  "remoteCI": false
+}

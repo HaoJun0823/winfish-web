@@ -1,0 +1,22 @@
+diff --git a/src/gameplay/Tank1Model.ts b/src/gameplay/Tank1Model.ts
+index 2a320e1..ccd6824 100644
+--- a/src/gameplay/Tank1Model.ts
++++ b/src/gameplay/Tank1Model.ts
+@@ -825,6 +825,17 @@ export class Tank1Model{
+       f.specialTimer=0;
+       steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy-(f instanceof Breeder?5:0));
+     }
++    // Experimental Breeder-only contact rectangle; keep the existing
++    // Guppy and target pursuit code, and the one-meal-per-update adapter.
++    if(f instanceof Breeder){
++      const by=Math.trunc(f.y+35);
++      for(const food of available){
++        const x=Math.trunc(food.x),y=Math.trunc(food.y);
++        if(cx>x&&cx<x+40&&by>y&&by<y+35){this.ate(f,food);break;}
++        if(!f.eat&&cx>x-15&&cx<x+55&&by>y-5&&by<y+40)f.eat=20;
++      }
++      return true;
++    }
+     // Same collision rectangle as Fish::CollideWithFood.
+     for(const food of available){
+       if(cx>food.x+5&&cx<food.x+35&&cy>food.y&&cy<food.y+35){this.ate(f,food);break;}

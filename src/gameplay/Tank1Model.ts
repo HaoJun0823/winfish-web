@@ -1,7 +1,7 @@
 import {ordinaryPelletEligible} from './PelletRules.js';
 import {classicCoinPickupSound} from './CoinAudio.js';
 import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet,advanceClassicGroundPose} from './ClassicFishPose.js';
-import {advanceFoodRise,advanceSnotPickup} from './FoodMotion.js';
+import {advanceFoodRise,advanceSnotPickup,classicFoodPlacement,classicFishHit} from './FoodMotion.js';
 import {prepareSwimmingPosition,integrateSwimmingPosition,nextOrdinarySwim,fishDisplayPosition,ultraPreyDistance,ultraPursuitDelta,ultraFeedingContact,oscarPreyDistance,oscarPursuitDelta,oscarFeedingContact,advanceBreederBirth} from './FishMotion.js';
 import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.js';
 import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
@@ -685,7 +685,13 @@ export class Tank1Model{
   dropFood(x:number,y:number,auto=false):boolean{
     if(this.tank===5)return false;
     const gus=this.alien instanceof Gus;
-    if(this.paused||this.won||(this.alien&&!gus)||(!gus&&(this.missiles.length>0||this.feedDelay>0))||!(x>30&&x<587&&y>60&&y<(gus?380:400)))return false;
+    x=Math.trunc(x);y=Math.trunc(y);
+    if(this.paused||this.won||(this.alien&&!gus)||(!gus&&(this.missiles.length>0||this.feedDelay>0)))return false;
+    // A click is dispatched to the frontmost visible ordinary swimmer.
+    // Board::SortGameObjects moves crowned guppies ahead of breeders.
+    const hit=auto||gus?undefined:[...this.fish.filter(f=>f.size===4).reverse(),...this.breeders.slice().reverse(),...this.fish.slice().reverse()].find(f=>!f.dead&&classicFishHit(x,y,f));
+    const placement=classicFoodPlacement(x,y,hit);
+    if(!placement.allowed||(gus&&y>=380))return false;
     const potion=this.potionArmed&&!auto;
     const free=gus||this.potionArmed;
     if(!free&&!this.buy(RULES.foodPrice))return false;
@@ -693,11 +699,9 @@ export class Tank1Model{
       if(!free)this.money+=RULES.foodPrice;
       this.say(this.beginner?'You can only drop 1 food pellet at a time for now':'Upgrade Food Quantity to drop more food at once!','food-limit');return false;
     }
-    const hit=auto||gus?undefined:[...this.fish,...this.breeders].reverse().find(f=>!f.dead&&x>=f.x&&x<f.x+80&&y>=f.y&&y<f.y+80);
-    const lx=hit?x-hit.x:0,ly=hit?y-hit.y:0;
     const delay=gus&&x>this.alien!.x&&x<this.alien!.x+160&&y>this.alien!.y&&y<this.alien!.y+160?20:
-      auto?20:hit&&lx>=10&&lx<=70&&ly>=10&&ly<=70?Math.trunc((70-ly)/2):0;
-    this.food.push(new Food(hit?x:x-10,y-10,delay,this.rand(2)+3,potion?3:this.foodType));
+      auto?20:placement.delay;
+    this.food.push(new Food(placement.x,placement.y,delay,this.rand(2)+3,potion?3:this.foodType));
     if(potion)this.potionArmed=false;else this.sound('DROPFOOD');return true;
   }
   pointerDown(x:number,y:number):void{
@@ -832,7 +836,11 @@ export class Tank1Model{
       if(f.size===2){f.size=3;this.sound('GROW');}
       return;
     }
-    f.hunger=Math.min([800,1000,1400][food.type],f.hunger+[this.beginner?700:500,700,1100][food.type]);
+    // Breeder::OnFoodAte calls GameObject::Unk02(false) first. Ordinary
+    // Adventure/Trial/Challenge have a nonnegative hunger animation timer.
+    // This intentionally does not change the guppy or star-potion path.
+    if(f instanceof Breeder)f.hunger=Math.max(300,f.hunger);
+    f.hunger=Math.min([800,1000,1400][food.type],f.hunger+[f instanceof Breeder?500:this.beginner?700:500,700,1100][food.type]);
     fadeClassicHungerAfterMeal(f,wasHungry);
     f.foodAte+=food.type+1;f.eat=f.eat||8;f.speedyTimer=0;
     if(f.foodAte>=f.foodNeeded&&f.size<2){
@@ -1203,14 +1211,17 @@ export class Tank1Model{
       if(changed)this.sound('SONAR');
     });
     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
-    for(const f of this.fish)if(!f.dead)this.updateFish(f);
-    for(const f of this.oscars)if(!f.dead)this.updateFish(f);
+    // Board::SortGameObjects: ground fish, food, guppy, Oscar, larva,
+    // Gekko, Ultra, Breeder. This is the fixed-order subset, not a full
+    // native live WidgetManager cursor (mid-frame sorts remain separate).
     for(const f of this.pentas)if(!f.dead)this.updatePenta(f);
     for(const f of this.grubbers)if(!f.dead)this.updateGrubber(f);
+    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
+    for(const f of this.fish)if(!f.dead)this.updateFish(f);
+    for(const f of this.oscars)if(!f.dead)this.updateFish(f);
     for(const f of this.gekkos)if(!f.dead)this.updateFish(f);
     for(const f of this.ultras)if(!f.dead)this.updateFish(f);
     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
-    for(const food of this.food)if(!food.removed){if(food.tick()==='potion-explosion')this.sound('EXPLODE');if(food.snot&&food.pickedUp&&food.removed)this.money=Math.min(9999999,this.money+1);}
     for(const coin of this.coins)if(!coin.removed){
       this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){

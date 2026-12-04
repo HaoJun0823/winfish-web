@@ -19,3 +19,20 @@ export function classicFoodPose(f:{x:number;y:number;type:number;snot:boolean;fa
  return {x:x+(f.type===3?0:-5),y:y+(f.type===3?-3:-4),row:f.type,
   alpha:f.fade?Math.trunc(f.fade*255/15):255};
 }
+
+/** Board::MouseDown and Fish/Breeder::MouseDown for ordinary positive clicks.
+ * Widget-local integer input, followed by the native double world origin.
+ * Eligibility (money, combat, held input, food limit) is owned by Board.
+ */
+export function classicFoodPlacement(x:number,y:number,fish?:{x:number;y:number}){
+ x=Math.trunc(x);y=Math.trunc(y);
+ if(!fish)return {x:x-10,y:y-10,delay:0,allowed:x>30&&x<587&&y>60&&y<400};
+ const lx=x-Math.trunc(fish.x),ly=y-Math.trunc(fish.y);
+ const wx=lx+fish.x,wy=ly+fish.y;
+ return {x:Math.trunc(wx),y:Math.trunc(wy-10),delay:lx>=10&&lx<=70&&ly>=10&&ly<=70?Math.trunc((70-ly)/2):0,
+  allowed:wx>30&&wx<587&&wy>60&&wy<400};
+}
+export function classicFishHit(x:number,y:number,fish:{x:number;y:number}){
+ const lx=Math.trunc(x)-Math.trunc(fish.x),ly=Math.trunc(y)-Math.trunc(fish.y);
+ return lx>=0&&lx<80&&ly>=0&&ly<80;
+}

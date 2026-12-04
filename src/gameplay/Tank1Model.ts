@@ -1,3 +1,5 @@
+import {boundedRandom,nativeStreams} from './NativeRandom.js';
+import {nativeTank4Prelude,nativePair,consumeNativeBubble} from './NativeTank4Start.js';
 import {ordinaryPelletEligible} from './PelletRules.js';
 import {classicCoinPickupSound} from './CoinAudio.js';
 import {advanceClassicHungerPose,fadeClassicHungerAfterMeal,classicSwimmerSheet,advanceClassicGroundPose} from './ClassicFishPose.js';
@@ -550,6 +552,24 @@ export class Tank1Model{
     this.nextInvader=this.config.invader;
     const unlocked=unlockedPets??Array.from({length:(tank-1)*5+level-1},(_,i)=>i);this.unlockedPets=[...unlocked];
     this.selectedPets=tank===5?Array.from({length:18},(_,i)=>i as Tank1PetId):validatePetSelection(unlocked,pets??defaultPets(level),limit);
+    const native=nativeStreams(this.random);
+    if(native){
+      if(tank!==4||![3,4].includes(level)||mode!=='adventure'||bonusAdventure||
+          this.selectedPets.some(id=>![3,13,16,17].includes(id)))throw Error('Native RNG experiment supports only ordinary Adventure 4-3/4-4 with Prego, Blip, Amp or Gash');
+      const start=nativeTank4Prelude(native,this.selectedPets);
+      for(const p of start.pets){
+        const pet=p.id===3?this.prego=new Prego(p.x,p.y):p.id===13?this.blip=new Blip(p.x,p.y):
+          p.id===16?this.amp=new Amp(p.x,p.y):this.gash=new Gash(p.x,p.y);
+        // Map available fields only. Native pet movement state and full
+        // FishTypePet update logic are not yet represented by SwimmingPet.
+        pet.speedMod=p.speedMod;pet.prev=p.prev;pet.vx=p.vx;pet.vy=-.5;
+      }
+      const f=new Breeder(start.x,start.y,n=>this.rand(n));f.foodAte=2;this.breeders.push(f);
+      this.rand(5); // Shadow::Shadow (visual shadow not stored by Web).
+      this.alienTimer=this.config.firstInvasion;
+      this.message='';this.messageTicks=0;
+      return;
+    }
     if(this.selectedPets.includes(0))this.stinky=new Stinky(this.rand(520)+20);
     if(this.selectedPets.includes(1))this.niko=new Niko(tank);
     if(this.selectedPets.includes(2))this.itchy=new Itchy(this.rand(520)+20,this.rand(265)+105);
@@ -585,7 +605,13 @@ export class Tank1Model{
     if(this.timeTrial||this.challenge){this.message=this.challenge?'Welcome to Challenge mode!':'Welcome to Time Trial mode!';this.messageTicks=150;}
 
   }
-  private rand(n:number):number{return clamp(Math.floor(this.random()*n),0,n-1);}
+  private rand(n:number):number{return boundedRandom(this.random,n);}
+  private globalRand(n:number):number{return nativeStreams(this.random)?.global.pick(n)??this.rand(n);}
+  private spawnOrdinaryGuppy(x:number,y:number):Fish{
+    const f=new Fish(x,y,n=>this.globalRand(n));
+    if(nativeStreams(this.random))this.rand(5); // Shadow
+    return f;
+  }
   private emit(e:TankEvent){this.events.push(e);}
   drainEvents():TankEvent[]{return this.events.splice(0);}
   sound(name:string){this.emit({kind:'sound',name});}
@@ -596,9 +622,11 @@ export class Tank1Model{
     this.message=text;this.messageTicks=185;this.emit({kind:'message',text});
   }
   private spawn(bought:boolean):Fish{
-    const f=new Fish(this.rand(520)+20,this.rand(265)+105,n=>this.rand(n));
+    const native=nativeStreams(this.random);
+    const [x,y]=native?nativePair(native,520,20,265,105):[this.rand(520)+20,this.rand(265)+105];
+    const f=new Fish(x,y,n=>this.globalRand(n));
     if(bought){f.vy=this.rand(5)+18;f.y=30;f.bought=this.rand(10)+45;}
-    this.fish.push(f);return f;
+    if(native)this.rand(5);this.fish.push(f);return f;
   }
   get pendingMoney(){return this.coins.reduce((sum,c)=>sum+(c.collected&&!c.removed?c.value:0),0);}
   private buy(price:number):boolean{
@@ -613,8 +641,10 @@ export class Tank1Model{
   }
   buyBreeder():boolean{
     if(this.paused||this.won||!this.breederUnlocked||!this.buy(this.slotPrice(1)))return false;
-    const f=new Breeder(this.rand(520)+20,this.rand(265)+105,n=>this.rand(n));
-    f.y=30;f.vy=this.rand(5)+18;f.bought=45+this.rand(10);this.breeders.push(f);
+    const native=nativeStreams(this.random);
+    const [x,y]=native?nativePair(native,520,20,265,105):[this.rand(520)+20,this.rand(265)+105];
+    const f=new Breeder(x,y,n=>this.rand(n));
+    f.y=30;f.vy=this.rand(5)+18;f.bought=45+this.rand(10);if(native)this.rand(5);this.breeders.push(f);
     this.sound('GROW');this.sound('SPLASH');return true;
   }
   buyUltra():boolean{
@@ -873,16 +903,20 @@ export class Tank1Model{
     const foods=active.map((p,id)=>({id,x:Math.trunc(p.x),y:Math.trunc(p.y),
       exoticType:p.snot?2:0,cantEatTimer:p.delay}));
     const r=(n:number)=>this.rand(n);
-    return {world:w,food:foods,seed:r,rand:r,
+    return {world:w,food:foods,seed:r,rand:n=>this.globalRand(n),
       // The existing Board stage already handled counters and starvation.
       shouldDie:()=>false,
       emit:(name)=>{
         if(name==='dropCoin'){
           applyBreederState(f,s);
           if(advanceBreederBirth(f,false)){
-            this.fish.push(new Fish(s.mX+5,s.mY+10,r));this.sound('BABY');
+            this.fish.push(this.spawnOrdinaryGuppy(s.mX+5,s.mY+10));this.sound('BABY');
           }
           s.m0x1d0=f.birthTicks;
+        }
+        if(name==='bubble'){
+          const native=nativeStreams(this.random);
+          if(native)consumeNativeBubble(native);
         }
         // Ordinary Adventure has no special-fish visibility or Voracious
         // state. The kernel consumes the purchased-bubble RNG calls, but
@@ -1241,7 +1275,7 @@ export class Tank1Model{
       a.health-=a instanceof Ulysees?1:a instanceof Gus||a instanceof Destructor?.25:1;if(this.tickCount%11===0)this.sound('PUNCH');if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
     });
     for(const p of this.petCopies('prego'))p.tick(n=>this.rand(n),()=>this.fish.filter(f=>!f.dead).length,(x,y)=>{
-      this.fish.push(new Fish(x,y,n=>this.rand(n)));this.sound('BABY');
+      this.fish.push(this.spawnOrdinaryGuppy(x,y));this.sound('BABY');
     },!!this.alien);
     for(const p of this.petCopies('zorf'))p.tick(n=>this.rand(n),this.fish.some(f=>!f.dead&&f.hunger<300),!!this.alien,(x,y,dir)=>{
       const p=new Food(x,y,20,this.rand(2)+3,1);p.vx=dir*3;this.food.push(p);this.sound('DROPFOOD');

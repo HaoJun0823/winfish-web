@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {runLevelMatrix,levelSeeds} from '../compare-level-matrix.mjs';
+import {breederCases} from '../compare-breeder-feeding.mjs';
+const dir=resolve(process.argv[2]??fileURLToPath(new URL('../..',import.meta.url)));
+const out=process.argv[3];if(!out)throw Error('Usage: node tools/qa/native-rng-matrix.mjs <built repo> <report.json>');
+const work=mkdtempSync(join(tmpdir(),'winfish-rng-'));
+const results={};
+try{
+ for(const mode of ['default','rtl','ltr']){
+  let target=dir;
+  if(mode!=='default'){
+   target=join(work,mode);
+   const {mkdirSync}=await import('node:fs');mkdirSync(join(target,'dist'),{recursive:true});
+   const barrel=pathToFileURL(join(dir,'dist','index.js')).href;
+   writeFileSync(join(target,'package.json'),'{"type":"module"}');
+   writeFileSync(join(target,'dist','index.js'),`export * from ${JSON.stringify(barrel)};
+import {makeNativeRunRandom} from ${JSON.stringify(barrel)};
+export const makeRunRandom=seed=>makeNativeRunRandom(seed,seed,${JSON.stringify(mode)});`);
+  }
+  results[mode]={};
+  for(const feedingPolicy of ['legacy','above']){
+   const rows=await runLevelMatrix(target,breederCases,levelSeeds,{feedingPolicy});
+   results[mode][feedingPolicy]={results:rows};
+   console.log(mode,feedingPolicy,rows.map(r=>[r.case,r.seed,r.outcome,r.ticks]));
+   writeFileSync(out,JSON.stringify({seedConvention:'Both streams freshly seeded with each case seed at Board ctor entry; not native session seed recovery.',results},null,2));
+  }
+ }
+}finally{rmSync(work,{recursive:true,force:true});}

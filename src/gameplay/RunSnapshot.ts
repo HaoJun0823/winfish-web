@@ -1,3 +1,4 @@
+import {makeNativeRunRandom,validNativeRunState,boundedRandom,type NativeRunState} from './NativeRandom.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Versioned Web save graph. Class tags and allowed fields are explicit.
 // Source analogue: Board::SaveGame/LoadGame and DataSync pointer resolution.
@@ -83,7 +84,7 @@ const specs:Record<string,Fields>={
 const boardFields:Fields={level:num,tank:num,bossLosses:num,bonusAdventure:bool,mode:choice('adventure','time-trial','challenge'),presto:nullable(ref(['Presto'])),brinkley:nullable(ref(['Brinkley'])),nostradamus:nullable(ref(['Nostradamus'])),stanley:nullable(ref(['Stanley'])),walter:nullable(ref(['Walter'])),convertedNoses:list(ref(['Nostradamus'])),prestoId:num,prestoCooldown:num,prestoForm:nullable(ref(petTags)),prestoWalterUses:num,prestoWalterCooldown:num,unlockedPets:list(petId,24),challengePrices:list(num,12),challengePriceGrace:num,challengeWaves:num,trialEggPrice:num,trialPurchasedPets:list(petId,24),stanleyBalls:list(ball),boss:nullable(ref(['Cyrax'])),miniAliens:list(ref(['MiniSylv'])),bossDefeated:bool,bossPets:list(ref(['BossPetTarget']),18),money:num,eggPieces:num,tickCount:num,guppyUnlocked:bool,eggUnlocked:bool,foodQualityUnlocked:bool,foodQuantityUnlocked:bool,foodType:num,foodLimit:num,niko:nullable(ref(['Niko'])),oscars:list(ref(['Oscar'])),oscarUnlocked:bool,weaponUnlocked:bool,weaponLevel:num,stinky:nullable(ref(['Stinky'])),itchy:nullable(ref(['Itchy'])),prego:nullable(ref(['Prego'])),zorf:nullable(ref(['Zorf'])),clyde:nullable(ref(['Clyde'])),vert:nullable(ref(['Vert'])),rufus:nullable(ref(['Rufus'])),meryl:nullable(ref(['Meryl'])),wadsworth:nullable(ref(['Wadsworth'])),seymour:nullable(ref(['Seymour'])),shrapnel:nullable(ref(['Shrapnel'])),gumbo:nullable(ref(['Gumbo'])),blip:nullable(ref(['Blip'])),grubbers:list(ref(['Grubber'])),gekkos:list(ref(['Gekko'])),grubberUnlocked:bool,gekkoUnlocked:bool,rhubarb:nullable(ref(['Rhubarb'])),nimbus:nullable(ref(['Nimbus'])),amp:nullable(ref(['Amp'])),gash:nullable(ref(['Gash'])),angie:nullable(ref(['Angie'])),breeders:list(ref(['Breeder'])),ultras:list(ref(['Ultra'])),breederUnlocked:bool,ultraUnlocked:bool,missiles:list(ref(['HomingMissile','EnergyBall'])),nextInvader:choice('none','weak-sylv','strong-sylv','balrog','gus','destructor','mixed','psychosquid','ulysees','bilaterus','psycho-balrog','destructor-ulysees','balrog-bilaterus','cyrax'),pentas:list(ref(['Penta'])),potionUnlocked:bool,pentaUnlocked:bool,potionArmed:bool,selectedPets:list(petId,18),aliens:list(ref(alienTags)),alienTimer:num,alienSpawnX:num,alienSpawnY:num,alienSpawnX2:num,alienSpawnY2:num,nextDouble:bool,shots:list(shot),warnings:num,feedDelay:num,fish:list(ref(['Fish'])),food:list(ref(['Food'])),coins:list(ref(['Coin'])),deadFish:list(dead),message:str,messageTicks:num,shown:list(str,256),waiting:nullable(choice('loan','rescue','warning'))};
 const bonusFields:Fields={notes:optional(list(record({x:num,y:num,kind:num,age:num,multiplier:num}),512)),tank:num,level:num,seconds:num,tickCount:num,startedAt:nullable(num),shells:list(ref(['BonusShell'])),reward:num,lastKind:num,chain:num,emptyTicks:num};
 export interface RunSnapshot{
- version:1;kind:'board'|'bonus';rng?:number;state:Data;entities:{tag:string;state:Data}[];
+ version:1;kind:'board'|'bonus';rng?:number|NativeRunState;state:Data;entities:{tag:string;state:Data}[];
 }
 export type LiveRuns=Partial<Record<RunMode,RunSnapshot>>;
 const own=(o:object,k:string)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -148,10 +149,12 @@ export function captureRun(model:Tank1Model|BonusRound):RunSnapshot{
  return snapshot;
 }
 export function restoreRun(value:unknown,fallback:Random=Math.random,sound:BonusSound=()=>{}):Tank1Model|BonusRound{
- if(!plain(value)||Object.keys(value).some(k=>!['version','kind','rng','state','entities'].includes(k))||value.version!==1||!['board','bonus'].includes(value.kind)||!Array.isArray(value.entities)||value.entities.length>4096||!plain(value.state)||value.rng!==undefined&&!integer(value.rng,0,4294967295))return fail('header');
+ if(!plain(value)||Object.keys(value).some(k=>!['version','kind','rng','state','entities'].includes(k))||value.version!==1||!['board','bonus'].includes(value.kind)||!Array.isArray(value.entities)||value.entities.length>4096||!plain(value.state)||value.rng!==undefined&&!integer(value.rng,0,4294967295)&&!validNativeRunState(value.rng))return fail('header');
  if(JSON.stringify(value).length>768*1024)return fail('run exceeds 768 KiB');
  const nodes=value.entities as {tag:string;state:Data}[],used=new Set<number>();
- const random=value.rng===undefined?fallback:makeRunRandom(value.rng);
+ if(validNativeRunState(value.rng)&&(value.kind!=='board'||value.state.tank!==4||![3,4].includes(value.state.level)||value.state.mode!=='adventure'||value.state.bonusAdventure!==false||
+     !Array.isArray(value.state.selectedPets)||value.state.selectedPets.some((id:unknown)=>![3,13,16,17].includes(id as number))))return fail('native RNG scope');
+ const random=value.rng===undefined?fallback:validNativeRunState(value.rng)?makeNativeRunRandom(value.rng):makeRunRandom(value.rng);
  // Allocate approved prototypes only; no constructor invocation or input code.
  const objects=nodes.map(node=>{
   if(!plain(node)||Object.keys(node).some(k=>k!=='tag'&&k!=='state')||typeof node.tag!=='string'||!own(classes,node.tag))return fail('entity tag');
@@ -182,7 +185,7 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
   if(node.tag==='Bilaterus'&&(state.bones.length!==6||!integer(state.active.kind,0,1)||state.passive&&!integer(state.passive.kind,0,1)))return fail('Bilaterus');
   if(node.tag==='HomingMissile'||node.tag==='EnergyBall'){if(!integer(state.frame,0,15)||!integer(state.shield,0,15))return fail('missile');}
   Object.assign(objects[i],state);
-  if(node.tag==='Psychosquid')objects[i].random=(n:number)=>Math.max(0,Math.min(n-1,Math.floor(random()*n)));
+  if(node.tag==='Psychosquid')objects[i].random=(n:number)=>boundedRandom(random,n);
  }
  const board=value.kind==='board',state=fields(value.state,board?boardFields:bonusFields,decodeRef,true);
  if(used.size!==nodes.length)return fail('unreferenced entity');

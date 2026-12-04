@@ -1,0 +1,91 @@
+// MT19937, based on SexyAppFramework/MTRand.cpp.
+// Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura.
+// BSD-3-Clause: full notice in LICENSES/MT19937.txt.
+// Windows MTRand uses 32-bit words and masks the tempered output to 31 bits.
+export interface MTState {index:number; words:number[]}
+const uint32=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=0xffffffff;
+const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
+export function validMTState(v:unknown):v is MTState {
+ return object(v)&&Object.keys(v).length===2&&uint32(v.index)&&v.index<=624&&
+  Array.isArray(v.words)&&v.words.length===624&&Array.from(v.words).every(uint32)&&v.words.some(x=>x!==0);
+}
+export class NativeMTRand {
+ private readonly mt=new Uint32Array(624);private index=624;
+ constructor(seed:number|MTState=4357){
+  if(typeof seed==='number'){
+   if(!uint32(seed))throw Error('Invalid MT seed');
+   this.mt[0]=seed||4357;
+   for(let i=1;i<624;i++){const v=this.mt[i-1];this.mt[i]=(Math.imul(1812433253,v^(v>>>30))+i)>>>0;}
+  }else{
+   if(!validMTState(seed))throw Error('Invalid MT state');
+   this.mt.set(seed.words);this.index=seed.index;
+  }
+ }
+ next():number{
+  if(this.index>=624){
+   for(let i=0;i<624;i++){
+    const y=(this.mt[i]&0x80000000)|(this.mt[(i+1)%624]&0x7fffffff);
+    this.mt[i]=this.mt[(i+397)%624]^(y>>>1)^((y&1)?0x9908b0df:0);
+   }
+   this.index=0;
+  }
+  let y=this.mt[this.index++];y^=y>>>11;y^=(y<<7)&0x9d2c5680;y^=(y<<15)&0xefc60000;y^=y>>>18;
+  return y&0x7fffffff;
+ }
+ pick(n:number):number{
+  if(!uint32(n)||n===0)throw Error('Invalid MT integer range');
+  return this.next()%n;
+ }
+ // Native takes and returns float, but calculates the fraction as double.
+ nextFloat(n:number):number{
+  const f=Math.fround(n);if(!Number.isFinite(f))throw Error('Invalid MT float range');
+  return Math.fround(this.next()/0x7fffffff*f);
+ }
+ snapshot():MTState{return {index:this.index,words:Array.from(this.mt)};}
+ // Original Serialize does NOT store the cursor. Do not use it as a Web save.
+ nativeBytes():Uint8Array{
+  const bytes=new Uint8Array(624*4),view=new DataView(bytes.buffer);
+  for(let i=0;i<624;i++)view.setUint32(i*4,this.mt[i],true);
+  return bytes;
+ }
+}
+export type NativeArgumentOrder='rtl'|'ltr';
+export interface NativeRunState {
+ algorithm:'native-mt-tank4-experiment';
+ argumentOrder:NativeArgumentOrder;
+ seed:MTState;
+ global:MTState;
+}
+export function validNativeRunState(v:unknown):v is NativeRunState{
+ return object(v)&&Object.keys(v).length===4&&v.algorithm==='native-mt-tank4-experiment'&&
+  (v.argumentOrder==='rtl'||v.argumentOrder==='ltr')&&validMTState(v.seed)&&validMTState(v.global);
+}
+export type NativeRunRandom=(()=>number)&{
+ native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder};
+ bounded:(n:number)=>number;
+ snapshotState:()=>NativeRunState;
+};
+// Inputs are independent states/seeds at Board construction, NOT an assertion
+// that identical numeric seeds reproduce a fresh native app session.
+export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl'):NativeRunRandom{
+ if(typeof seed!=='number'){
+  if(!validNativeRunState(seed))throw Error('Invalid native run state');
+  argumentOrder=seed.argumentOrder;
+ }else if(globalSeed===undefined)throw Error('Explicit global seed required');
+ if(argumentOrder!=='rtl'&&argumentOrder!=='ltr')throw Error('Invalid argument order');
+ const board=new NativeMTRand(typeof seed==='number'?seed:seed.seed);
+ const global=new NativeMTRand(typeof seed==='number'?globalSeed:seed.global);
+ // Callable compatibility: exact [0,1) fraction, but bounded draws must use modulo.
+ const random=(()=>board.next()/0x80000000) as NativeRunRandom;
+ random.native={seed:board,global,argumentOrder};
+ random.bounded=n=>board.pick(n);
+ random.snapshotState=()=>({algorithm:'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
+ return random;
+}
+export function nativeStreams(random:()=>number):NativeRunRandom['native']|undefined{
+ return (random as Partial<NativeRunRandom>).native;
+}
+export function boundedRandom(random:()=>number,n:number):number{
+ const bounded=(random as Partial<NativeRunRandom>).bounded;
+ return bounded?bounded(n):Math.min(n-1,Math.max(0,Math.floor(random()*n)));
+}

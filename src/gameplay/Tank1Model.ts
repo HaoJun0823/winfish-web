@@ -7,6 +7,7 @@ import {isShelterGuppy,shouldGuardGuppies,renewShelter} from './WadsworthRules.j
 import {advanceStanleyFlight,interceptionDuration,selectStanleyIntercept,type StanleyFlight} from './StanleyMotion.js';
 import {invasionPreviews} from './CombatIndicators.js';
 import {steerFeedingFish} from './FishSteering.js';
+import {createBreederState,initialize as initializeBreeder,tick as tickBreeder,hunt as huntBreeder,type BreederState,type BreederContext,type BreederWorld} from './BreederKernel.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source references: Board.cpp 2167,2674,3223,3843,4881,5209;
 // Fish.cpp 108,668,936,1109,1297,1355,1487,1658; Food.cpp; Coin.cpp.
@@ -38,7 +39,13 @@ export class Fish {
   vx:number;vy=-0.5;prevVX:number;speedMod:number;state:number;direction=1;
   specialTimer=40;stateTimer=0;swim=0;frame=0;turn=0;eat=0;growth=0;hungerFade=0;
   walterStun=0;bought=0;dead=false;age=0;timesFed=0;speedyTimer=0;hungerWasVisible=false;
-  constructor(public x:number,public y:number,r:(n:number)=>number){
+  constructor(public x:number,public y:number,r:(n:number)=>number,breederInit=false){
+    // Breeder has its own six RNG draws; do not consume the base Fish rolls.
+    if(breederInit){
+      this.vx=0;this.prevVX=1;this.speedMod=2;this.hunger=0;
+      this.foodNeeded=4;this.state=0;this.coinInterval=150;
+      return;
+    }
     this.vx=r(2)?-0.1:0.1;this.prevVX=this.vx<0?-1:1;
     this.speedMod=[2,1.8,1.6][r(3)];
     this.hunger=r(200)+400;this.foodNeeded=r(3)+4;
@@ -83,12 +90,45 @@ export class Gekko extends Fish{
 
 // Breeder.cpp:21–26,531–599,715–719,860–898.
 export class Breeder extends Fish{
-  birthTicks=0;birthInterval:number;
+  birthTicks=0;birthInterval=1000;
+  // Native mVXAbs is an independent animation rate, not abs(vx) each tick.
+  // Legacy snapshots without this field reconstruct it only at first update.
+  swimSpeed?:number=0;
   constructor(x:number,y:number,r:(n:number)=>number){
-    super(x,y,r);this.foodNeeded=4+r(2);this.birthInterval=1000+r(400);
+    super(x,y,r,true);
+    const state=createBreederState();
+    initializeBreeder(state,{world:breederWorld(x,y),food:[],seed:r,rand:r,
+      emit:()=>{},shouldDie:()=>false,meal:()=>{},remove:()=>{}},false);
+    applyBreederState(this,state);
   }
   override get row(){return this.size*3+(this.turn?1:this.eat>0?2:0);}
 }
+function breederWorld(x=0,y=0):BreederWorld {
+  return {mode:0,board:1,pause:0,alien:0,bilaterus:0,gumbo:0,gumboX:0,gumboY:0,
+    special:0,attractX:0,attractY:0,shouldDie:0,initSize:0,initRight:1,initX:x,initY:y};
+}
+function readBreederState(f:Breeder):BreederState {
+  return {...createBreederState(),
+    mXD:f.x,mYD:f.y,mX:Math.trunc(f.x),mY:Math.trunc(f.y),mWidth:80,mHeight:80,
+    mVX:f.vx,mVY:f.vy,mPrevVX:f.prevVX,mSpeedMod:f.speedMod,mXDirection:f.direction,
+    mXMin:10,mXMax:540,mYMin:95,mYMax:370,mSize:f.size,mHunger:f.hunger,
+    m0x1a4:f.foodAte,m0x1a8:f.foodNeeded,m0x1b8:f.stateTimer,m0x1d0:f.birthTicks,
+    m0x1d4:f.birthInterval,mMovementState:f.state,mSpecialMovementStateChangeTimer:f.specialTimer,
+    mVXAbs:f.swimSpeed??Math.trunc(Math.abs(f.vx)),mSwimAnimationTimer:f.swim,
+    mAnimationIndex:f.frame,mTurnAnimationTimer:f.turn,mEatingAnimationTimer:f.eat,
+    mGrowthAnimationTimer:f.growth,mBoughtTimer:f.bought,mSpeedySpeedState:f.speedyTimer,
+    mMouseVisible:1};
+}
+function applyBreederState(f:Breeder,s:BreederState):void {
+  f.x=s.mXD;f.y=s.mYD;f.vx=s.mVX;f.vy=s.mVY;f.prevVX=s.mPrevVX;
+  f.speedMod=s.mSpeedMod;f.direction=s.mXDirection;f.size=s.mSize as Size;f.hunger=s.mHunger;
+  f.foodAte=s.m0x1a4;f.foodNeeded=s.m0x1a8;f.stateTimer=s.m0x1b8;f.birthTicks=s.m0x1d0;
+  f.birthInterval=s.m0x1d4;f.state=s.mMovementState;f.specialTimer=s.mSpecialMovementStateChangeTimer;
+  f.swimSpeed=s.mVXAbs;f.swim=s.mSwimAnimationTimer;f.frame=s.mAnimationIndex;
+  f.turn=s.mTurnAnimationTimer;f.eat=s.mEatingAnimationTimer;f.growth=s.mGrowthAnimationTimer;
+  f.bought=s.mBoughtTimer;f.speedyTimer=s.mSpeedySpeedState;
+}
+
 // Ultra.cpp:47–60,107–140,209–400,485–498.
 export class Ultra extends Fish{
   constructor(x:number,y:number,r:(n:number)=>number){
@@ -814,7 +854,61 @@ export class Tank1Model{
       }
     }else if(!(f instanceof Breeder)&&(f.size===2||f.size===3)&&f.foodAte>=f.foodNeeded*15){f.size=4;this.sound('CROWNED');}
   }
+  private breederContext(f:Breeder,s:BreederState):BreederContext {
+    const w=breederWorld();
+    const alien=this.aliens.find(a=>!(a instanceof Bilaterus));
+    w.alien=alien?(alien instanceof Gus?1:2):0;
+    w.bilaterus=this.aliens.some(a=>a instanceof Bilaterus)?1:0;
+    const gumbo=this.activeGumbo;
+    if(gumbo){w.gumbo=1;w.gumboX=Math.trunc(gumbo.x);w.gumboY=Math.trunc(gumbo.y);}
+    const active=this.food.filter(p=>!p.removed&&!p.pickedUp);
+    const foods=active.map((p,id)=>({id,x:Math.trunc(p.x),y:Math.trunc(p.y),
+      exoticType:p.snot?2:0,cantEatTimer:p.delay}));
+    const r=(n:number)=>this.rand(n);
+    return {world:w,food:foods,seed:r,rand:r,
+      // The existing Board stage already handled counters and starvation.
+      shouldDie:()=>false,
+      emit:(name)=>{
+        if(name==='dropCoin'){
+          applyBreederState(f,s);
+          if(advanceBreederBirth(f,false)){
+            this.fish.push(new Fish(s.mX+5,s.mY+10,r));this.sound('BABY');
+          }
+          s.m0x1d0=f.birthTicks;
+        }
+        // Ordinary Adventure has no special-fish visibility or Voracious
+        // state. The kernel consumes the purchased-bubble RNG calls, but
+        // Board's existing ambient bubbles do not implement SpawnBubble.
+      },
+      meal:(p)=>{
+        applyBreederState(f,s);
+        this.ate(f,active[p.id]);
+        // Preserve the actual meal's hunger, growth, birth and animation
+        // side effects before continuing the kernel's active-list traversal.
+        s.mHunger=f.hunger;s.m0x1a4=f.foodAte;s.m0x1a8=f.foodNeeded;s.mSize=f.size;
+        s.m0x1d0=f.birthTicks;s.m0x1d4=f.birthInterval;s.mGrowthAnimationTimer=f.growth;
+        s.mEatingAnimationTimer=f.eat;s.mSpeedySpeedState=f.speedyTimer;
+      },
+      remove:(p)=>{
+        const i=foods.indexOf(p);if(i<0)throw new Error('Breeder food already removed');
+        foods.splice(i,1);
+        // Food::Remove changes the active list immediately. Keep the Web
+        // removed flag as well, for any outstanding references in this tick.
+        const j=this.food.indexOf(active[p.id]);if(j>=0)this.food.splice(j,1);
+        if(f.dead)foods.length=0; // Preserve Web potion/death safety.
+      }};
+  }
+  private chaseBreeder(f:Breeder):boolean{
+    if(f.hunger>=500)return false;
+    const s=readBreederState(f),c=this.breederContext(f,s);
+    const found=huntBreeder(s,c);applyBreederState(f,s);return found;
+  }
+  private updateBreeder(f:Breeder):void{
+    const s=readBreederState(f),c=this.breederContext(f,s);
+    tickBreeder(s,c);applyBreederState(f,s);
+  }
   private chase(f:Fish):boolean{
+    if(f instanceof Breeder)return this.chaseBreeder(f);
     if(f.hunger>=500)return false;
     const available=this.food.filter(p=>ordinaryPelletEligible(p,p.snot&&this.fish.includes(f)&&f.size<3&&f.hunger<108));
     if(!available.length)return false;
@@ -824,7 +918,7 @@ export class Tank1Model{
     if(dist(p)<10000)f.speedyTimer=100;
     if(f.specialTimer>2){
       f.specialTimer=0;
-      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy-(f instanceof Breeder?5:0));
+      steerFeedingFish(f,'guppy',p.x+20-cx,p.y+20-cy);
     }
     // Same collision rectangle as Fish::CollideWithFood.
     for(const food of available){
@@ -967,6 +1061,7 @@ export class Tank1Model{
     if(f.hunger<=(this.beginner?RULES.beginnerDeath:0)){
       this.die(f);this.sound('DIE');return;
     }
+    if(f instanceof Breeder){this.updateBreeder(f);return;}
     if(this.protectedGuppy(f)){
       const p=this.activeWadsworth!;f.vx=f.vx<0?-.5:.5;f.vy=0;
       // The classic fish adapter still uses its existing continuous
@@ -975,7 +1070,7 @@ export class Tank1Model{
       f.x=approach(f.x,p.x,Math.abs(f.x-p.x)>50?5:3);
       f.y=approach(f.y,p.y,Math.abs(f.y-p.y)>50?4:3);
     }else if(!(f instanceof Oscar?this.chaseOscar(f):f instanceof Ultra?this.chaseUltra(f):f instanceof Gekko?this.chaseGekko(f):this.chase(f))){
-      if(this.activeGumbo&&(this.fish.includes(f)||f instanceof Breeder)){
+      if(this.activeGumbo&&this.fish.includes(f)){
         const p=this.activeGumbo!,dx=p.x-f.x,dy=p.y-f.y-20;
         if(dx&&Math.sign(dx)*f.vx<4)f.vx+=Math.sign(dx)*(Math.abs(dx)>10?1.3:Math.abs(dx)>5?.2:.05);
         if(dy>5&&f.vy<4)f.vy+=1.3;else if(dy< -5&&f.vy>-3)f.vy-=1;
@@ -983,11 +1078,7 @@ export class Tank1Model{
       }else this.wander(f);
     }
     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
-    if(f instanceof Breeder&&advanceBreederBirth(f,!!this.alien)){
-      // Keep the established birth coordinate adapter for this migration.
-      this.fish.push(new Fish(f.x+5,f.y+10,n=>this.rand(n)));this.sound('BABY');
-    }
-    if(!this.alien&&!(f instanceof Breeder)&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
+    if(!this.alien&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
       f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
       this.say('Click on coins for extra money!','first-coin',true);
     }

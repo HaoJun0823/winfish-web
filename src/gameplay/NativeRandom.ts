@@ -9,7 +9,11 @@ export function validMTState(v:unknown):v is MTState {
  return object(v)&&Object.keys(v).length===2&&uint32(v.index)&&v.index<=624&&
   Array.isArray(v.words)&&v.words.length===624&&Array.from(v.words).every(uint32)&&v.words.some(x=>x!==0);
 }
+export interface NativeDraw {site:string;before:number;after:number;raw:number}
 export class NativeMTRand {
+ // Observer is diagnostic only, never serialized. Install after construction
+ // to trace the first active tick without consuming any random values.
+ trace?: (draw:NativeDraw)=>void;
  private readonly mt=new Uint32Array(624);private index=624;
  constructor(seed:number|MTState=4357){
   if(typeof seed==='number'){
@@ -21,7 +25,8 @@ export class NativeMTRand {
    this.mt.set(seed.words);this.index=seed.index;
   }
  }
- next():number{
+ next(site='unmapped'):number{
+  const before=this.index;
   if(this.index>=624){
    for(let i=0;i<624;i++){
     const y=(this.mt[i]&0x80000000)|(this.mt[(i+1)%624]&0x7fffffff);
@@ -30,11 +35,11 @@ export class NativeMTRand {
    this.index=0;
   }
   let y=this.mt[this.index++];y^=y>>>11;y^=(y<<7)&0x9d2c5680;y^=(y<<15)&0xefc60000;y^=y>>>18;
-  return y&0x7fffffff;
+  const raw=y&0x7fffffff;this.trace?.({site,before,after:this.index,raw});return raw;
  }
- pick(n:number):number{
+ pick(n:number,site?:string):number{
   if(!uint32(n)||n===0)throw Error('Invalid MT integer range');
-  return this.next()%n;
+  return this.next(site)%n;
  }
  // Native takes and returns float, but calculates the fraction as double.
  nextFloat(n:number):number{
@@ -51,35 +56,35 @@ export class NativeMTRand {
 }
 export type NativeArgumentOrder='rtl'|'ltr';
 export interface NativeRunState {
- algorithm:'native-mt-tank4-experiment';
+ algorithm:'native-mt-tank4-experiment'|'native-mt-tank4-runtime-experiment';
  argumentOrder:NativeArgumentOrder;
  seed:MTState;
  global:MTState;
 }
 export function validNativeRunState(v:unknown):v is NativeRunState{
- return object(v)&&Object.keys(v).length===4&&v.algorithm==='native-mt-tank4-experiment'&&
+ return object(v)&&Object.keys(v).length===4&&(v.algorithm==='native-mt-tank4-experiment'||v.algorithm==='native-mt-tank4-runtime-experiment')&&
   (v.argumentOrder==='rtl'||v.argumentOrder==='ltr')&&validMTState(v.seed)&&validMTState(v.global);
 }
 export type NativeRunRandom=(()=>number)&{
- native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder};
+ native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder;runtime:boolean};
  bounded:(n:number)=>number;
  snapshotState:()=>NativeRunState;
 };
 // Inputs are independent states/seeds at Board construction, NOT an assertion
 // that identical numeric seeds reproduce a fresh native app session.
-export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl'):NativeRunRandom{
+export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl',runtime=false):NativeRunRandom{
  if(typeof seed!=='number'){
   if(!validNativeRunState(seed))throw Error('Invalid native run state');
-  argumentOrder=seed.argumentOrder;
+  argumentOrder=seed.argumentOrder;runtime=seed.algorithm==='native-mt-tank4-runtime-experiment';
  }else if(globalSeed===undefined)throw Error('Explicit global seed required');
  if(argumentOrder!=='rtl'&&argumentOrder!=='ltr')throw Error('Invalid argument order');
  const board=new NativeMTRand(typeof seed==='number'?seed:seed.seed);
  const global=new NativeMTRand(typeof seed==='number'?globalSeed:seed.global);
  // Callable compatibility: exact [0,1) fraction, but bounded draws must use modulo.
  const random=(()=>board.next()/0x80000000) as NativeRunRandom;
- random.native={seed:board,global,argumentOrder};
- random.bounded=n=>board.pick(n);
- random.snapshotState=()=>({algorithm:'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
+ random.native={seed:board,global,argumentOrder,runtime};
+ random.bounded=n=>board.pick(n,'model.rand');
+ random.snapshotState=()=>({algorithm:runtime?'native-mt-tank4-runtime-experiment':'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
  return random;
 }
 export function nativeStreams(random:()=>number):NativeRunRandom['native']|undefined{
@@ -88,4 +93,8 @@ export function nativeStreams(random:()=>number):NativeRunRandom['native']|undef
 export function boundedRandom(random:()=>number,n:number):number{
  const bounded=(random as Partial<NativeRunRandom>).bounded;
  return bounded?bounded(n):Math.min(n-1,Math.max(0,Math.floor(random()*n)));
+}
+
+export function makeNativeRuntimeRandom(seed:number,globalSeed:number,order:NativeArgumentOrder='rtl'):NativeRunRandom{
+ return makeNativeRunRandom(seed,globalSeed,order,true);
 }

@@ -10,7 +10,7 @@ const out=process.argv[3];if(!out)throw Error('Usage: node tools/qa/native-rng-m
 const work=mkdtempSync(join(tmpdir(),'winfish-rng-'));
 const results={};
 try{
- for(const mode of ['default','rtl','ltr']){
+ for(const mode of (process.argv.includes('--runtime')?['default','rtl','ltr','runtime-rtl','runtime-ltr']:['default','rtl','ltr'])){
   let target=dir;
   if(mode!=='default'){
    target=join(work,mode);
@@ -18,8 +18,8 @@ try{
    const barrel=pathToFileURL(join(dir,'dist','index.js')).href;
    writeFileSync(join(target,'package.json'),'{"type":"module"}');
    writeFileSync(join(target,'dist','index.js'),`export * from ${JSON.stringify(barrel)};
-import {makeNativeRunRandom} from ${JSON.stringify(barrel)};
-export const makeRunRandom=seed=>makeNativeRunRandom(seed,seed,${JSON.stringify(mode)});`);
+import {makeNativeRunRandom,makeNativeRuntimeRandom} from ${JSON.stringify(barrel)};
+export const makeRunRandom=seed=>${mode.startsWith('runtime-')?'makeNativeRuntimeRandom':'makeNativeRunRandom'}(seed,seed,${JSON.stringify(mode.replace('runtime-',''))});`);
   }
   results[mode]={};
   for(const feedingPolicy of ['legacy','above']){

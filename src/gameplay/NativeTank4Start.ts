@@ -5,13 +5,13 @@
 import type {NativeRunRandom} from './NativeRandom.js';
 type Streams=NativeRunRandom['native'];
 export type InitialPet={id:number;x:number;y:number;speedMod:number;prev:number;vx:number;state:number;shadowY:number};
-export function nativePair(streams:Streams,xRange:number,xOffset:number,yRange:number,yOffset:number):[number,number]{
- const r=(n:number)=>streams.seed.pick(n);
+export function nativePair(streams:Streams,xRange:number,xOffset:number,yRange:number,yOffset:number,site='nativePair'):[number,number]{
+ const r=(n:number)=>streams.seed.pick(n,site);
  if(streams.argumentOrder==='rtl'){const y=r(yRange)+yOffset;return [r(xRange)+xOffset,y];}
  const x=r(xRange)+xOffset;return [x,r(yRange)+yOffset];
 }
 export function consumeNativeBubble(streams:Streams){
- const r=(n:number)=>streams.global.pick(n);
+ const r=(n:number)=>streams.global.pick(n,'Bubble::Bubble');
  let type=r(4);if(type===3)type=r(4);
  const y=r(6)+400,x=r(22)+150,speed=r(6);
  return {type,x,y,speed};

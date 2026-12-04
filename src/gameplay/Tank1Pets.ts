@@ -1,3 +1,4 @@
+import type {NativePetMotion} from './NativeFishTypePet.js';
 import {ampPointerHit} from './PetPointer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food,DeadFish} from './Tank1Model.js';
@@ -16,6 +17,7 @@ export function defaultPets(level:number):Tank1PetId[]{
 }
 export class SwimmingPet{
   vx=.5;vy=-.5;prev=1;turn=0;frame=0;age=0;speedMod=1.8;protected steer=0;
+  nativeMotion?:NativePetMotion;
   constructor(public x:number,public y:number){}
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
   protected wander(rand:(n:number)=>number){

@@ -1,3 +1,4 @@
+import {initialPetMotion,tickNativePet,type NativePetFrame,type PetTarget} from './NativeFishTypePet.js';
 import {boundedRandom,nativeStreams} from './NativeRandom.js';
 import {NativeTank4WidgetSchedule,projectedSortMoves} from './NativeTank4WidgetSchedule.js';
 import {createNativeRuntime,updateNativeBubbles,nativeAmbientBubbles,nativeSound,spawnNativeBubble,type NativeRuntimeState} from './NativeTank4Runtime.js';
@@ -548,6 +549,7 @@ export class Tank1Model{
   private waiting:'loan'|'rescue'|'gameover'|'warning'|null=null;
   private hold:{x:number;y:number;since:number}|null=null;
   private nativeRuntime?:NativeRuntimeState;
+  private nativePunchAt?:number;
   constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1,readonly bossLosses=0,readonly bonusAdventure=false,unlockedPets?:readonly number[],limit=3,readonly mode:'adventure'|'time-trial'|'challenge'='adventure'){
     if((this.timeTrial||this.challenge)&&(tank===5||level!==5))throw Error('Time Trial requires tanks 1-4, level 5 rules');
     this.config=adventureConfig(tank,level);
@@ -561,12 +563,14 @@ export class Tank1Model{
           this.selectedPets.some(id=>![3,13,16,17].includes(id)))throw Error('Native RNG experiment supports only ordinary Adventure 4-3/4-4 with Prego, Blip, Amp or Gash');
       const start=nativeTank4Prelude(native,this.selectedPets);
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
+       if(native.pets)this.nativePunchAt=-1000;
       for(const p of start.pets){
         const pet=p.id===3?this.prego=new Prego(p.x,p.y):p.id===13?this.blip=new Blip(p.x,p.y):
           p.id===16?this.amp=new Amp(p.x,p.y):this.gash=new Gash(p.x,p.y);
-        // Map available fields only. Native pet movement state and full
-        // FishTypePet update logic are not yet represented by SwimmingPet.
+        // Old modes map only the fields used by SwimmingPet. The explicit
+        // pet experiment also restores native movement state and timers.
         pet.speedMod=p.speedMod;pet.prev=p.prev;pet.vx=p.vx;pet.vy=-.5;
+        if(native.pets)pet.nativeMotion=initialPetMotion(p.x,p.y,p.state);
       }
       const f=new Breeder(start.x,start.y,n=>this.rand(n));f.foodAte=2;this.breeders.push(f);
       this.rand(5); // Shadow::Shadow (visual shadow not stored by Web).
@@ -1182,14 +1186,16 @@ export class Tank1Model{
     advanceClassicGroundPose(f,false);
   }
 
+  private revealBlip():void{
+    const slot=this.config.slotX;
+    const keys=['guppyUnlocked','breederUnlocked','foodQualityUnlocked','foodQuantityUnlocked','oscarUnlocked','potionUnlocked','pentaUnlocked','grubberUnlocked','gekkoUnlocked','ultraUnlocked','weaponUnlocked','eggUnlocked'] as const;
+    let changed=false;
+    for(const [id,key] of keys.entries())if(id in slot&&!this[key]){this[key]=true;changed=true;}
+    if(changed)this.sound('SONAR');
+  }
   private tickBlip(p:Blip):void{
-    p.tick(n=>this.rand(n),p===this.prestoForm&&p.age<=720?0:this.tickCount,()=>{
-      const slot=this.config.slotX;
-      const keys=['guppyUnlocked','breederUnlocked','foodQualityUnlocked','foodQuantityUnlocked','oscarUnlocked','potionUnlocked','pentaUnlocked','grubberUnlocked','gekkoUnlocked','ultraUnlocked','weaponUnlocked','eggUnlocked'] as const;
-      let changed=false;
-      for(const [id,key] of keys.entries())if(id in slot&&!this[key]){this[key]=true;changed=true;}
-      if(changed)this.sound('SONAR');
-    });
+    if(p.nativeMotion){this.tickNativeFishTypePet(p);return;}
+    p.tick(n=>this.rand(n),p===this.prestoForm&&p.age<=720?0:this.tickCount,()=>this.revealBlip());
   }
   private tickBoardCoin(coin:Coin):void{
     if(!coin.removed){
@@ -1201,16 +1207,56 @@ export class Tank1Model{
     }
   }
   private tickPrego(p:Prego):void{
+    if(p.nativeMotion){this.tickNativeFishTypePet(p);return;}
     p.tick(n=>this.rand(n),()=>this.fish.filter(f=>!f.dead).length,(x,y)=>{
       this.fish.push(this.spawnOrdinaryGuppy(x,y));this.sound('BABY');
     },!!this.alien);
   }
   private tickGash(p:Gash):void{
+    if(p.nativeMotion){this.tickNativeFishTypePet(p);return;}
     p.tick(this.aliens,this.fish,n=>this.rand(n),a=>{
       a.health-=a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3;
       if(this.tickCount%9===0)this.sound('PUNCH');
       if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
     },f=>{f.dead=true;this.chomp(f);this.sound('CHOMP');});
+  }
+  private tickNativeFishTypePet(p:Prego|Blip|Amp|Gash):void{
+    const streams=nativeStreams(this.random)!;
+    const f:NativePetFrame={
+      id:p instanceof Prego?3:p instanceof Blip?13:p instanceof Amp?16:17,
+      x:p.x,y:p.y,vx:p.vx,vy:p.vy,prev:p.prev,turn:p.turn,frame:p.frame,age:p.age,speedMod:p.speedMod,
+      motion:p.nativeMotion!,coinTimer:p instanceof Prego?p.birthTicks:p instanceof Amp?p.chargeTicks:p instanceof Gash?p.hungerTicks:0,
+      coinInterval:p instanceof Prego?p.birthInterval:p instanceof Amp?p.chargeInterval:p instanceof Gash?1570:0,
+      eating:p instanceof Gash?p.eatTicks:0,pulse:p instanceof Amp?p.pulse:0
+    };
+    type Target=Fish|Sylv;
+    tickNativePet<Target>(f,{
+      gameTick:this.tickCount,paused:this.paused,rand:(n,site)=>streams.seed.pick(n,site),
+      battle:()=>this.aliens.length!==0,
+      fish:()=>this.fish.filter(f=>!f.dead).map(ref=>({ref,kind:'fish',x:Math.trunc(ref.x),y:Math.trunc(ref.y)})),
+      aliens:()=>this.aliens.map(ref=>({ref,kind:ref instanceof Bilaterus?'bilaterus':'alien',x:Math.trunc(ref.x),y:Math.trunc(ref.y),
+        healing:ref instanceof Psychosquid&&ref.healing})),
+      reveal:()=>{if(p instanceof Blip){p.revealed=true;this.revealBlip();}},
+      birth:(x,y)=>{this.fish.push(this.spawnOrdinaryGuppy(x,y));this.sound('BABY');},
+      ready:()=>this.sound('EEL2'),
+      damage:t=>{
+        const a=t.ref as Sylv;
+        a.health-=a instanceof Ulysees?3:a instanceof Destructor||a instanceof Gus?.5:3;
+        if(this.tickCount-(this.nativePunchAt??-1000)>=9){this.nativePunchAt=this.tickCount;this.sound('PUNCH');}
+        const headDied=a.health<=0;
+        if(headDied&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);
+        return headDied;
+      },
+      eat:t=>{const f=t.ref as Fish;f.dead=true;this.chomp(f);this.runtimeSound('chomp','CHOMP');}
+    });
+    Object.assign(p,{x:f.x,y:f.y,vx:f.vx,vy:f.vy,prev:f.prev,turn:f.turn,frame:f.frame,age:f.age});
+    if(p instanceof Prego){p.birthTicks=f.coinTimer;p.birthInterval=f.coinInterval;}
+    else if(p instanceof Amp){p.chargeTicks=f.coinTimer;p.pulse=f.pulse;}
+    else if(p instanceof Gash){p.hungerTicks=f.coinTimer;p.eatTicks=f.eating;}
+  }
+  private tickAmp(p:Amp):void{
+    if(p.nativeMotion){this.tickNativeFishTypePet(p);return;}
+    p.tick(n=>this.rand(n),!!this.alien,()=>this.sound('EEL2'));
   }
   private tickBoardAlien(a:Sylv):void{
 
@@ -1294,7 +1340,7 @@ export class Tank1Model{
       else if(obj instanceof Sylv)this.tickBoardAlien(obj);
       else if(obj instanceof Prego)this.tickPrego(obj);
       else if(obj instanceof Blip)this.tickBlip(obj);
-      else if(obj instanceof Amp)obj.tick(n=>this.rand(n),!!this.alien,()=>this.sound('EEL2'));
+      else if(obj instanceof Amp)this.tickAmp(obj);
       else if(obj instanceof Gash)this.tickGash(obj);
       else if(obj instanceof HomingMissile||obj instanceof EnergyBall)this.tickBoardMissile(obj);
       else if(this.deadFish.includes(obj as DeadFish))this.tickBoardDead(obj as DeadFish);

@@ -49,5 +49,5 @@ export * from './i18n/build-info.generated.js';
 export * from './gameplay/StoreDescription.js';
 export * from './screens/AquariumAmbience.js';
 
-export {NativeMTRand,makeNativeRunRandom,makeNativeRuntimeRandom,makeNativeWidgetRandom} from './gameplay/NativeRandom.js';
+export {NativeMTRand,makeNativeRunRandom,makeNativeRuntimeRandom,makeNativeWidgetRandom,makeNativePetRandom} from './gameplay/NativeRandom.js';
 export type {MTState,NativeRunState,NativeRunRandom,NativeArgumentOrder} from './gameplay/NativeRandom.js';

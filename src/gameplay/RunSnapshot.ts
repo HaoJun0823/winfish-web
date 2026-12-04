@@ -29,6 +29,7 @@ const ref=(tags:readonly string[]):Schema=>({kind:'ref',tags});
 const nullable=(item:Schema):Schema=>({kind:'nullable',item});
 const optional=(item:Schema):Schema=>({kind:'optional',item});
 const record=(fields:Fields):Schema=>({kind:'record',fields});
+const nativePetMotion=record({xd:num,yd:num,state:num,direction:num,specialTimer:num,stateTimer:num,vxAbs:num,swim:num});
 const point=record({x:num,y:num}),head=record({x:num,y:num,health:num,kind:num,vx:num,vy:num,hitFlash:num,frame:num});
 const fishTags=["Fish", "Oscar", "Penta", "Grubber", "Gekko", "Breeder", "Ultra", "BossPetTarget"],alienTags=["Sylv", "Gus", "Psychosquid", "Destructor", "Ulysees", "Bilaterus", "Cyrax", "MiniSylv"],petTags=["Stinky", "Niko", "Itchy", "Prego", "Zorf", "Clyde", "Vert", "Rufus", "Meryl", "Wadsworth", "Seymour", "Shrapnel", "Gumbo", "Blip", "Rhubarb", "Nimbus", "Amp", "Gash", "Angie", "Presto", "Brinkley", "Nostradamus", "Stanley", "Walter"];
 const ball=record({x:num,y:num,target:optional(ref(alienTags)),age:num,variant:num,intercept:optional(ref(['HomingMissile','EnergyBall'])),duration:optional(num),vx:optional(num),vy:optional(num),bounced:optional(bool),spin:optional(num)});
@@ -60,7 +61,7 @@ const specs:Record<string,Fields>={
  Niko:{x:num,y:num,timer:num,age:num,pearlTaken:bool},
  BonusShell:{x:num,y:num,kind:num,speed:num,age:num,fade:num,removed:bool,collected:bool,combo:num,flight:num,duration:num,fromX:num,fromY:num},
  Itchy:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,battle:bool},
- Prego:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,birthTicks:num,birthInterval:num},
+ Prego:{nativeMotion:optional(nativePetMotion),x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,birthTicks:num,birthInterval:num},
  Zorf:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,foodTicks:num},
  Clyde:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num},
  Vert:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,coinTicks:num},
@@ -68,10 +69,10 @@ const specs:Record<string,Fields>={
  Wadsworth:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,protecting:bool,mouthTimer:num},
  Seymour:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num},
  Gumbo:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,battle:bool,light:num},
- Blip:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,revealed:bool},
+ Blip:{nativeMotion:optional(nativePetMotion),x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,revealed:bool},
  Nimbus:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num},
- Amp:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,chargeTicks:num,chargeInterval:num,clicks:num,pulse:num},
- Gash:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,hungerTicks:num,eatTicks:num},
+ Amp:{nativeMotion:optional(nativePetMotion),x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,chargeTicks:num,chargeInterval:num,clicks:num,pulse:num},
+ Gash:{nativeMotion:optional(nativePetMotion),x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,hungerTicks:num,eatTicks:num},
  Angie:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,pulse:num},
  Presto:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num},
  Brinkley:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,fed:num,chew:num},
@@ -82,7 +83,7 @@ const specs:Record<string,Fields>={
  Shrapnel:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,interval:num,bombTicks:num},
  Nostradamus:{x:num,y:num,vx:num,vy:num,prev:num,turn:num,frame:num,age:num,speedMod:num,steer:num,interval:num,dropTicks:num}
 };
-const boardFields:Fields={nativeRuntime:optional(record({bubbles:list(record({type:num,x:num,y:num,vy:num,shake:num}),50),slurpAt:num,chompAt:num,pointsAt:num,zapAt:num,zzamAt:num,ricochetAt:num,bubblesAt:num})),level:num,tank:num,bossLosses:num,bonusAdventure:bool,mode:choice('adventure','time-trial','challenge'),presto:nullable(ref(['Presto'])),brinkley:nullable(ref(['Brinkley'])),nostradamus:nullable(ref(['Nostradamus'])),stanley:nullable(ref(['Stanley'])),walter:nullable(ref(['Walter'])),convertedNoses:list(ref(['Nostradamus'])),prestoId:num,prestoCooldown:num,prestoForm:nullable(ref(petTags)),prestoWalterUses:num,prestoWalterCooldown:num,unlockedPets:list(petId,24),challengePrices:list(num,12),challengePriceGrace:num,challengeWaves:num,trialEggPrice:num,trialPurchasedPets:list(petId,24),stanleyBalls:list(ball),boss:nullable(ref(['Cyrax'])),miniAliens:list(ref(['MiniSylv'])),bossDefeated:bool,bossPets:list(ref(['BossPetTarget']),18),money:num,eggPieces:num,tickCount:num,guppyUnlocked:bool,eggUnlocked:bool,foodQualityUnlocked:bool,foodQuantityUnlocked:bool,foodType:num,foodLimit:num,niko:nullable(ref(['Niko'])),oscars:list(ref(['Oscar'])),oscarUnlocked:bool,weaponUnlocked:bool,weaponLevel:num,stinky:nullable(ref(['Stinky'])),itchy:nullable(ref(['Itchy'])),prego:nullable(ref(['Prego'])),zorf:nullable(ref(['Zorf'])),clyde:nullable(ref(['Clyde'])),vert:nullable(ref(['Vert'])),rufus:nullable(ref(['Rufus'])),meryl:nullable(ref(['Meryl'])),wadsworth:nullable(ref(['Wadsworth'])),seymour:nullable(ref(['Seymour'])),shrapnel:nullable(ref(['Shrapnel'])),gumbo:nullable(ref(['Gumbo'])),blip:nullable(ref(['Blip'])),grubbers:list(ref(['Grubber'])),gekkos:list(ref(['Gekko'])),grubberUnlocked:bool,gekkoUnlocked:bool,rhubarb:nullable(ref(['Rhubarb'])),nimbus:nullable(ref(['Nimbus'])),amp:nullable(ref(['Amp'])),gash:nullable(ref(['Gash'])),angie:nullable(ref(['Angie'])),breeders:list(ref(['Breeder'])),ultras:list(ref(['Ultra'])),breederUnlocked:bool,ultraUnlocked:bool,missiles:list(ref(['HomingMissile','EnergyBall'])),nextInvader:choice('none','weak-sylv','strong-sylv','balrog','gus','destructor','mixed','psychosquid','ulysees','bilaterus','psycho-balrog','destructor-ulysees','balrog-bilaterus','cyrax'),pentas:list(ref(['Penta'])),potionUnlocked:bool,pentaUnlocked:bool,potionArmed:bool,selectedPets:list(petId,18),aliens:list(ref(alienTags)),alienTimer:num,alienSpawnX:num,alienSpawnY:num,alienSpawnX2:num,alienSpawnY2:num,nextDouble:bool,shots:list(shot),warnings:num,feedDelay:num,fish:list(ref(['Fish'])),food:list(ref(['Food'])),coins:list(ref(['Coin'])),deadFish:list(dead),message:str,messageTicks:num,shown:list(str,256),waiting:nullable(choice('loan','rescue','warning'))};
+const boardFields:Fields={nativePunchAt:optional(num),nativeRuntime:optional(record({bubbles:list(record({type:num,x:num,y:num,vy:num,shake:num}),50),slurpAt:num,chompAt:num,pointsAt:num,zapAt:num,zzamAt:num,ricochetAt:num,bubblesAt:num})),level:num,tank:num,bossLosses:num,bonusAdventure:bool,mode:choice('adventure','time-trial','challenge'),presto:nullable(ref(['Presto'])),brinkley:nullable(ref(['Brinkley'])),nostradamus:nullable(ref(['Nostradamus'])),stanley:nullable(ref(['Stanley'])),walter:nullable(ref(['Walter'])),convertedNoses:list(ref(['Nostradamus'])),prestoId:num,prestoCooldown:num,prestoForm:nullable(ref(petTags)),prestoWalterUses:num,prestoWalterCooldown:num,unlockedPets:list(petId,24),challengePrices:list(num,12),challengePriceGrace:num,challengeWaves:num,trialEggPrice:num,trialPurchasedPets:list(petId,24),stanleyBalls:list(ball),boss:nullable(ref(['Cyrax'])),miniAliens:list(ref(['MiniSylv'])),bossDefeated:bool,bossPets:list(ref(['BossPetTarget']),18),money:num,eggPieces:num,tickCount:num,guppyUnlocked:bool,eggUnlocked:bool,foodQualityUnlocked:bool,foodQuantityUnlocked:bool,foodType:num,foodLimit:num,niko:nullable(ref(['Niko'])),oscars:list(ref(['Oscar'])),oscarUnlocked:bool,weaponUnlocked:bool,weaponLevel:num,stinky:nullable(ref(['Stinky'])),itchy:nullable(ref(['Itchy'])),prego:nullable(ref(['Prego'])),zorf:nullable(ref(['Zorf'])),clyde:nullable(ref(['Clyde'])),vert:nullable(ref(['Vert'])),rufus:nullable(ref(['Rufus'])),meryl:nullable(ref(['Meryl'])),wadsworth:nullable(ref(['Wadsworth'])),seymour:nullable(ref(['Seymour'])),shrapnel:nullable(ref(['Shrapnel'])),gumbo:nullable(ref(['Gumbo'])),blip:nullable(ref(['Blip'])),grubbers:list(ref(['Grubber'])),gekkos:list(ref(['Gekko'])),grubberUnlocked:bool,gekkoUnlocked:bool,rhubarb:nullable(ref(['Rhubarb'])),nimbus:nullable(ref(['Nimbus'])),amp:nullable(ref(['Amp'])),gash:nullable(ref(['Gash'])),angie:nullable(ref(['Angie'])),breeders:list(ref(['Breeder'])),ultras:list(ref(['Ultra'])),breederUnlocked:bool,ultraUnlocked:bool,missiles:list(ref(['HomingMissile','EnergyBall'])),nextInvader:choice('none','weak-sylv','strong-sylv','balrog','gus','destructor','mixed','psychosquid','ulysees','bilaterus','psycho-balrog','destructor-ulysees','balrog-bilaterus','cyrax'),pentas:list(ref(['Penta'])),potionUnlocked:bool,pentaUnlocked:bool,potionArmed:bool,selectedPets:list(petId,18),aliens:list(ref(alienTags)),alienTimer:num,alienSpawnX:num,alienSpawnY:num,alienSpawnX2:num,alienSpawnY2:num,nextDouble:bool,shots:list(shot),warnings:num,feedDelay:num,fish:list(ref(['Fish'])),food:list(ref(['Food'])),coins:list(ref(['Coin'])),deadFish:list(dead),message:str,messageTicks:num,shown:list(str,256),waiting:nullable(choice('loan','rescue','warning'))};
 const bonusFields:Fields={notes:optional(list(record({x:num,y:num,kind:num,age:num,multiplier:num}),512)),tank:num,level:num,seconds:num,tickCount:num,startedAt:nullable(num),shells:list(ref(['BonusShell'])),reward:num,lastKind:num,chain:num,emptyTicks:num};
 export interface RunSnapshot{
  version:1;kind:'board'|'bonus';rng?:number|NativeRunState;state:Data;entities:{tag:string;state:Data}[];
@@ -168,6 +169,16 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  for(const [i,node] of nodes.entries()){
   
   const state=fields(node.state,specs[node.tag],decodeRef,true);
+  if(['Prego','Blip','Amp','Gash'].includes(node.tag)){
+   const mode=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-pet-experiment';
+   const m=state.nativeMotion;
+   if(mode!==(m!==undefined)||m!==undefined&&(
+     !integer(m.state,-1,9)||![-1,1].includes(m.direction)||!integer(m.specialTimer,0,1000000)||
+     !integer(m.stateTimer,0,20)||!integer(m.vxAbs,0,1000)||!integer(m.swim,0,19)||
+     !integer(state.turn,-19,19)||!integer(state.frame,0,9)||!Number.isInteger(state.x)||!Number.isInteger(state.y)||
+     Math.trunc(m.xd)!==state.x||Math.trunc(m.yd)!==state.y||![.5,1.6,1.8,2].includes(state.speedMod)))
+     return fail('native pet motion');
+  }
   if(node.tag==='BonusShell'&&(!integer(state.kind,0,4)||!integer(state.combo,1,25)||!integer(state.fade,0,5)||!integer(state.flight,0,15)||!integer(state.duration,5,15)))return fail('bonus shell');
   if(['Sylv','Gus','Psychosquid'].includes(node.tag)&&((state.worldX===undefined)!==(state.worldY===undefined)||
      state.worldX!==undefined&&(Math.abs(state.worldX-state.x)>16||Math.abs(state.worldY-state.y)>16||
@@ -192,6 +203,8 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  if(used.size!==nodes.length)return fail('unreferenced entity');
  if(board){
   const runtime=validNativeRunState(value.rng)&&value.rng.algorithm!=='native-mt-tank4-experiment';
+  const petMode=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-pet-experiment';
+  if(petMode!==(state.nativePunchAt!==undefined)||petMode&&!integer(state.nativePunchAt,-1000,state.tickCount))return fail('native pet punch timer');
   if(runtime!==(state.nativeRuntime!==undefined)||runtime&&!validNativeRuntime(state.nativeRuntime,state.tickCount))return fail('native runtime state');
   if(!integer(state.level,1,5)||state.tank===5&&state.level!==1||state.mode!=='adventure'&&(state.tank===5||state.level!==5)||state.challengePrices.length!==(state.mode==='challenge'?12:0)||state.challengePrices.some((n:number)=>!integer(n,0,99999)))return fail('board config');
   for(const k of ['selectedPets','unlockedPets','trialPurchasedPets','shown'])unique(state[k],k);

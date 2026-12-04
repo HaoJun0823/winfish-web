@@ -191,7 +191,7 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  const board=value.kind==='board',state=fields(value.state,board?boardFields:bonusFields,decodeRef,true);
  if(used.size!==nodes.length)return fail('unreferenced entity');
  if(board){
-  const runtime=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-runtime-experiment';
+  const runtime=validNativeRunState(value.rng)&&value.rng.algorithm!=='native-mt-tank4-experiment';
   if(runtime!==(state.nativeRuntime!==undefined)||runtime&&!validNativeRuntime(state.nativeRuntime,state.tickCount))return fail('native runtime state');
   if(!integer(state.level,1,5)||state.tank===5&&state.level!==1||state.mode!=='adventure'&&(state.tank===5||state.level!==5)||state.challengePrices.length!==(state.mode==='challenge'?12:0)||state.challengePrices.some((n:number)=>!integer(n,0,99999)))return fail('board config');
   for(const k of ['selectedPets','unlockedPets','trialPurchasedPets','shown'])unique(state[k],k);

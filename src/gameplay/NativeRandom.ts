@@ -56,35 +56,36 @@ export class NativeMTRand {
 }
 export type NativeArgumentOrder='rtl'|'ltr';
 export interface NativeRunState {
- algorithm:'native-mt-tank4-experiment'|'native-mt-tank4-runtime-experiment';
+ algorithm:'native-mt-tank4-experiment'|'native-mt-tank4-runtime-experiment'|'native-mt-tank4-widget-experiment';
  argumentOrder:NativeArgumentOrder;
  seed:MTState;
  global:MTState;
 }
 export function validNativeRunState(v:unknown):v is NativeRunState{
- return object(v)&&Object.keys(v).length===4&&(v.algorithm==='native-mt-tank4-experiment'||v.algorithm==='native-mt-tank4-runtime-experiment')&&
+ return object(v)&&Object.keys(v).length===4&&(v.algorithm==='native-mt-tank4-experiment'||v.algorithm==='native-mt-tank4-runtime-experiment'||v.algorithm==='native-mt-tank4-widget-experiment')&&
   (v.argumentOrder==='rtl'||v.argumentOrder==='ltr')&&validMTState(v.seed)&&validMTState(v.global);
 }
 export type NativeRunRandom=(()=>number)&{
- native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder;runtime:boolean};
+ native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder;runtime:boolean;widgets:boolean};
  bounded:(n:number)=>number;
  snapshotState:()=>NativeRunState;
 };
 // Inputs are independent states/seeds at Board construction, NOT an assertion
 // that identical numeric seeds reproduce a fresh native app session.
-export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl',runtime=false):NativeRunRandom{
+export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl',runtime=false,widgets=false):NativeRunRandom{
  if(typeof seed!=='number'){
   if(!validNativeRunState(seed))throw Error('Invalid native run state');
-  argumentOrder=seed.argumentOrder;runtime=seed.algorithm==='native-mt-tank4-runtime-experiment';
+  argumentOrder=seed.argumentOrder;widgets=seed.algorithm==='native-mt-tank4-widget-experiment';runtime=widgets||seed.algorithm==='native-mt-tank4-runtime-experiment';
  }else if(globalSeed===undefined)throw Error('Explicit global seed required');
  if(argumentOrder!=='rtl'&&argumentOrder!=='ltr')throw Error('Invalid argument order');
  const board=new NativeMTRand(typeof seed==='number'?seed:seed.seed);
  const global=new NativeMTRand(typeof seed==='number'?globalSeed:seed.global);
  // Callable compatibility: exact [0,1) fraction, but bounded draws must use modulo.
  const random=(()=>board.next()/0x80000000) as NativeRunRandom;
- random.native={seed:board,global,argumentOrder,runtime};
+ runtime=runtime||widgets;
+ random.native={seed:board,global,argumentOrder,runtime,widgets};
  random.bounded=n=>board.pick(n,'model.rand');
- random.snapshotState=()=>({algorithm:runtime?'native-mt-tank4-runtime-experiment':'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
+ random.snapshotState=()=>({algorithm:widgets?'native-mt-tank4-widget-experiment':runtime?'native-mt-tank4-runtime-experiment':'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
  return random;
 }
 export function nativeStreams(random:()=>number):NativeRunRandom['native']|undefined{
@@ -97,4 +98,8 @@ export function boundedRandom(random:()=>number,n:number):number{
 
 export function makeNativeRuntimeRandom(seed:number,globalSeed:number,order:NativeArgumentOrder='rtl'):NativeRunRandom{
  return makeNativeRunRandom(seed,globalSeed,order,true);
+}
+
+export function makeNativeWidgetRandom(seed:number,globalSeed:number,order:NativeArgumentOrder='rtl'):NativeRunRandom{
+ return makeNativeRunRandom(seed,globalSeed,order,true,true);
 }

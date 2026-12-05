@@ -102,6 +102,7 @@ export class Sylv{
 
 // Alien.cpp:93-97,797-825,875-885,923-969; Board.cpp:1534-1544.
 export class Gus extends Sylv{
+  nativeGus?:import('./NativeGus.js').NativeGusMotion;
   protected override get motionKind():OrdinaryAlienKind{return 'gus';}
   constructor(x:number,y:number,dir:number){super(x,y,dir,true);this.health=100;}
   override shot(_x:number,_y:number,_weaponLevel=2){return false;}

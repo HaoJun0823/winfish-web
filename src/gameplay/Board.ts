@@ -192,11 +192,12 @@ export class Board extends Widget implements ButtonListener{
       const gusFoodHit=gus&&m.tank!==5&&a.hitFlash>0;
       const row=gusFoodHit?2:psycho?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):uly&&a.launchFlash?2:(a.turn?1:0);
       const mirror=gusFoodHit||psycho&&a.transition||uly&&a.launchFlash?a.vx>=0:a.mirror;
-      const visible=drawAlienSprite(g,this.resources,{art,x:a.x,y:a.y,size:cell,row,frame:gusFoodHit?Math.min(9,a.hitFlash):a.frame,mirror,spawn:a.spawn,hit:a.hitFlash,
+      const x=gus&&a.nativeGus?a.worldX??Math.trunc(a.x):a.x,y=gus&&a.nativeGus?a.worldY??Math.trunc(a.y):a.y;
+      const visible=drawAlienSprite(g,this.resources,{art,x,y,size:cell,row,frame:gusFoodHit?Math.min(9,a.hitFlash):a.frame,mirror,spawn:a.spawn,hit:a.hitFlash,
         healing:psycho&&a.healing,gusFoodHit,mini:a instanceof MiniSylv,launchFlash:a instanceof Destructor?a.launchFlash:undefined});
       if(visible&&(a instanceof Cyrax||m.hasBlip&&m.tank!==5)){
         const max=a instanceof Cyrax?a.maxHealth:uly?220:a instanceof Destructor?150:psycho?260:gus?100:a.balrog?130:a.strong?60:50;
-        drawAlienHealthBar(g,this.resources,a.x,a.y,cell,a.health,max);
+        drawAlienHealthBar(g,this.resources,x,y,cell,a.health,max);
       }
     }};
     if(m.tank!==5)drawAliens();
@@ -282,6 +283,14 @@ export class Board extends Widget implements ButtonListener{
       const frame=Math.floor(s.age/2)-1;if(frame<0)continue;
       g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,s.alpha));
       g.DrawImageCel(this.resources.GetImageThrow('IMAGE_CHOMP'),s.x,s.y,frame);g.PopState();
+    }
+    for(const s of m.nativeGusShots??[]){
+      const frame=Math.floor(s.age/2)-1;if(frame<0)continue;
+      const name=['','CHOMP','','EXPLOSION','EXPLOSIONSMALL','EXPLOSIONTINY','SMOKETINY','SMOKESMALL'][s.type];
+      if(!name)continue;
+      g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,s.alpha));
+      if(s.type===3||s.type===4)g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
+      g.DrawImageCel(im(name),s.x,s.y,frame);g.PopState();
     }
     // Board::SortGameObjects: Niko pearls are above ordinary coins.
     for(const coin of m.coins)if(coin.kind!=='larva'&&coin.kind!=='pearl')drawCoin(coin);

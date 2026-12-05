@@ -152,13 +152,13 @@ export class Board extends Widget implements ButtonListener{
     for(const f of m.oscars)drawSwimmer(f);
     const drawCoin=(coin:typeof m.coins[number])=>{
       g.PushState();if(coin.fade){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(coin.fade*255/5)));}
-      if(coin.kind==='pearl'){if(coin.collected)g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));}
-      else if(coin.kind==='gekko-pearl')g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));
-      else if(coin.shellTier){if(coin.shellTier===3)g.DrawImage(im('PEARL'),Math.trunc(coin.x),Math.trunc(coin.y));else g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.shellTier===1?2:coin.shellTier===2?3:4);}
+      if(coin.kind==='pearl'){if(coin.collected)g.DrawImage(im('PEARL'),coin.displayX,coin.displayY);}
+      else if(coin.kind==='gekko-pearl')g.DrawImage(im('PEARL'),coin.displayX,coin.displayY);
+      else if(coin.shellTier){if(coin.shellTier===3)g.DrawImage(im('PEARL'),coin.displayX,coin.displayY);else g.DrawImageCel(im('MONEY'),coin.displayX,coin.displayY,coin.frame,coin.shellTier===1?2:coin.shellTier===2?3:4);}
       else if(coin.kind==='bomb'){
-        g.DrawImageCel(im('MISCITEMS'),Math.trunc(coin.x),Math.trunc(coin.y),0);
-        g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(im('SPARKS'),Math.trunc(coin.x)+10,Math.trunc(coin.y)-10,coin.frame%5);
-      }else g.DrawImageCel(im('MONEY'),Math.trunc(coin.x),Math.trunc(coin.y),coin.frame,coin.row);g.PopState();
+        g.DrawImageCel(im('MISCITEMS'),coin.displayX,coin.displayY,0);
+        g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.DrawImageCel(im('SPARKS'),coin.displayX+10,coin.displayY-10,coin.frame%5);
+      }else g.DrawImageCel(im('MONEY'),coin.displayX,coin.displayY,coin.frame,coin.row);g.PopState();
     }
     for(const coin of m.coins)if(coin.kind==='larva')drawCoin(coin);
     for(const f of m.gekkos)drawClassicGekko(g,this.resources,f);

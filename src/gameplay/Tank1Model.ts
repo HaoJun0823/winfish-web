@@ -1,6 +1,7 @@
 import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,type NativeOscarShot} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra} from './NativeUltra.js';
+import {supportsNativeCoin,initialNativeCoin,nativeCoinHit,pickupNativeCoin,tickNativeCoin,type NativeCoinMotion} from './NativeCoin.js';
 import {initialPetMotion,tickNativePet,type NativePetFrame,type PetTarget} from './NativeFishTypePet.js';
 import {boundedRandom,nativeStreams} from './NativeRandom.js';
 import {NativeTank4WidgetSchedule,projectedSortMoves} from './NativeTank4WidgetSchedule.js';
@@ -165,15 +166,19 @@ export class Food {
   }
 }
 export class Coin {
+  nativeMotion?:NativeCoinMotion;
   age=0;bottomTicks=0;fade=0;collected=false;removed=false;private rising=true;bounced=false;
   bounce(y:number){this.y=y;this.bounced=true;this.rising=true;this.bottomTicks=0;this.fade=0;}
   constructor(public x:number,public y:number,public readonly kind:CoinKind,public readonly bottomLimit=150){}
   get value(){return this.shellTier?[0,40,200,500,2000][this.shellTier]:this.kind==='silver'?15:this.kind==='gold'?35:this.kind==='star'?40:this.kind==='pearl'?250:this.kind==='gekko-pearl'?500:this.kind==='treasure'?2000:this.kind==='larva'||this.kind==='bomb'?150:200;}
   get row(){return this.kind==='silver'?0:this.kind==='gold'?1:this.kind==='star'?2:this.kind==='larva'?5:this.kind==='treasure'?4:3;}
   get shellTier(){return this.kind.startsWith('bonus-shell')?Number(this.kind.slice(-1)):0;}
-  get frame(){return this.kind==='larva'?this.age%10:Math.floor(this.age/2)%10;}
-  hit(x:number,y:number){return !this.removed&&!this.collected&&(this.kind!=='larva'||this.y<320)&&x>=this.x&&x<this.x+72&&y>=this.y&&y<this.y+72;}
+  get displayX(){return this.nativeMotion?.ix??Math.trunc(this.x);}
+  get displayY(){return this.nativeMotion?.iy??Math.trunc(this.y);}
+  get frame(){return this.nativeMotion?.animationFrame??(this.kind==='larva'?this.age%10:Math.floor(this.age/2)%10);}
+  hit(x:number,y:number){if(this.nativeMotion)return nativeCoinHit(this,x,y);return !this.removed&&!this.collected&&(this.kind!=='larva'||this.y<320)&&x>=this.x&&x<this.x+72&&y>=this.y&&y<this.y+72;}
   tick(seymour=false):number{
+    if(this.nativeMotion)return tickNativeCoin(this,seymour);
     if(this.removed)return 0;
     this.age++;
     if(this.collected){
@@ -333,7 +338,7 @@ export class Tank1Model{
   private tickBonusPets(){
     const rand=(n:number)=>this.rand(n),battle=!!this.alien;
     for(const p of this.petCopies('brinkley'))p.tick(this.food,battle,rand,(tier,x,y)=>{
-      const c=new Coin(x,y,`bonus-shell${tier}` as CoinKind,20);c.bounce(y);this.coins.push(c);
+      const c=this.createBoardCoin(x,y,`bonus-shell${tier}` as CoinKind,20);c.bounce(y);this.coins.push(c);
     },s=>this.sound(s));
     for(const p of this.petCopies('nostradamus'))p.tick(rand,battle,(x,y)=>{
       const f=new Food(x,y,0,3);f.snot=true;f.bounce(y);this.food.push(f);
@@ -464,17 +469,17 @@ export class Tank1Model{
     const r=(n:number)=>this.rand(n),battle=!!this.aliens.length;
     const damage=(a:Sylv,h:number)=>{if(a instanceof Psychosquid&&a.healing)return;a.health-=h;if(a.health<=0&&(!(a instanceof Bilaterus)||a.settleDamage()))this.removeAlien(a);};
     if(this.stinky){const c=this.stinky.tick(this.coins,battle,r);if(c){c.removed=true;this.money+=c.value;}}
-    if(this.niko)this.niko.tick(r,()=>{const p=this.niko!;this.coins.push(new Coin(p.x+1,p.y-2,'pearl'));},s=>this.sound(s));
+    if(this.niko)this.niko.tick(r,()=>{const p=this.niko!;this.coins.push(this.createBoardCoin(p.x+1,p.y-2,'pearl'));},s=>this.sound(s));
     if(this.itchy)this.itchy.tick(this.aliens,r,a=>damage(a,a instanceof Ulysees?1:a instanceof Gus||a instanceof Destructor?.25:1));
     if(this.prego)this.prego.tick(r,()=>this.fish.length,(x,y)=>{this.fish.push(new Fish(x,y,r));this.sound('BABY');},battle);
     if(this.zorf)this.zorf.tick(r,this.fish.some(f=>f.hunger<300),battle,(x,y,dir)=>{const p=new Food(x,y,20,3,1);p.vx=dir*3;this.food.push(p);});
     if(this.clyde){const c=this.clyde.tick(this.coins,r);if(c){c.removed=true;this.money+=c.value;}}
-    if(this.vert)this.vert.tick(r,battle,(x,y)=>this.coins.push(new Coin(x,y,'gold',20)));
+    if(this.vert)this.vert.tick(r,battle,(x,y)=>this.coins.push(this.createBoardCoin(x,y,'gold',20)));
     if(this.rufus)this.rufus.tick(this.aliens,r,a=>damage(a,a instanceof Ulysees?.5:a instanceof Destructor?.25:a instanceof Gus?.5:2));
     if(this.meryl)this.meryl.tick(r,battle,()=>this.sound('SING'));
     if(this.wadsworth)this.wadsworth.tick(r,battle||this.missiles.length>0,renewShelter(1,this.wadsworth.x,this.wadsworth.y,this.fish));
     if(this.seymour)this.seymour.tick(r);
-    if(this.shrapnel)this.shrapnel.tick(r,battle,(x,y)=>this.coins.push(new Coin(x,y,'bomb',20)));
+    if(this.shrapnel)this.shrapnel.tick(r,battle,(x,y)=>this.coins.push(this.createBoardCoin(x,y,'bomb',20)));
     if(this.gumbo)this.gumbo.tick(r,this.aliens);
     if(this.blip)this.blip.tick(r,0,()=>{});
     if(this.rhubarb)this.rhubarb.tick(this.fish,battle,r);
@@ -545,6 +550,8 @@ export class Tank1Model{
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
   nativeOscarShots?:NativeOscarShot[];
+  nativeCoinEarned?:number;
+  nativeCoinSoundAt?:{DIAMOND:number;PEARL:number;TREASURE:number;BUZZER:number};
   shots:{x:number;y:number;age:number;hit:boolean}[]=[];private warnings=0;
   private feedDelay=0;
   get eggPrice(){return this.slotPrice(11);}
@@ -570,6 +577,7 @@ export class Tank1Model{
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.pets)this.nativePunchAt=-1000;
        if(native.oscars)this.nativeOscarShots=[];
+       if(native.coins){this.nativeCoinEarned=0;this.nativeCoinSoundAt={DIAMOND:-1000,PEARL:-1000,TREASURE:-1000,BUZZER:-1000};}
       for(const p of start.pets){
         const pet=p.id===3?this.prego=new Prego(p.x,p.y):p.id===13?this.blip=new Blip(p.x,p.y):
           p.id===16?this.amp=new Amp(p.x,p.y):this.gash=new Gash(p.x,p.y);
@@ -642,9 +650,23 @@ export class Tank1Model{
     if(!this.nativeRuntime){this.sound(fallback);return;}
     for(const name of nativeSound(this.nativeRuntime,nativeStreams(this.random)!,this.tickCount,kind))this.sound(name);
   }
+  private createBoardCoin(x:number,y:number,kind:CoinKind,bottomLimit=150):Coin{
+    if(nativeStreams(this.random)?.coins&&supportsNativeCoin(kind)){
+      const n=initialNativeCoin(x,y),c=new Coin(n.ix,n.iy,kind,20);
+      c.nativeMotion=n;return c;
+    }
+    return new Coin(x,y,kind,bottomLimit);
+  }
+  private economySample(name:'DIAMOND'|'PEARL'|'TREASURE'|'BUZZER'){
+    const at=this.nativeCoinSoundAt;
+    if(at){if(this.tickCount-at[name]<3)return;at[name]=this.tickCount;}
+    this.sound(name);
+  }
   private runtimeCoinSound(kind:CoinKind){
     const name=classicCoinPickupSound(kind);
-    if(name==='POINTS')this.runtimeSound('points',name);else this.sound(name);
+    if(name==='POINTS')this.runtimeSound('points',name);
+    else if(name==='DIAMOND'||name==='PEARL'||name==='TREASURE')this.economySample(name);
+    else this.sound(name);
   }
   say(text:string,onceKey?:string,force=false){
     if(onceKey&&this.shown.has(onceKey))return;
@@ -662,7 +684,7 @@ export class Tank1Model{
   get pendingMoney(){return this.coins.reduce((sum,c)=>sum+(c.collected&&!c.removed?c.value:0),0);}
   private buy(price:number):boolean{
     if(this.money+this.pendingMoney<price){
-      this.sound('BUZZER');
+      this.economySample('BUZZER');
       if(this.beginner&&this.money===0&&!this.waiting){
         this.waiting='loan';this.paused=true;this.hold=null;this.emit({kind:'loan'});
       }
@@ -703,7 +725,7 @@ export class Tank1Model{
     this.eggPieces++;this.sound('BUY');
     if(this.challenge)this.resetChallengePrices();
     if(this.eggPieces===1)this.say('Collect 2 more egg pieces to finish level!','first-egg',true);
-    if(this.eggPieces===RULES.eggPieces){if(this.challenge){this.money=clamp(this.money+this.pendingMoney,0,9999999);for(const c of this.coins)if(c.collected)c.removed=true;}this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
+    if(this.eggPieces===RULES.eggPieces){if(nativeStreams(this.random)?.coins)this.money=clamp(this.money+this.pendingMoney,0,9999999);if(this.challenge){this.money=clamp(this.money+this.pendingMoney,0,9999999);for(const c of this.coins)if(c.collected)c.removed=true;}this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
     return true;
   }
   buyFoodQuality():boolean{
@@ -801,7 +823,8 @@ export class Tank1Model{
     if(!this.paused&&x>30&&x<587&&y>60&&y<400)this.hold={x,y,since:this.tickCount};
   }
   private collectPointerCoin(coin:Coin):void{
-    coin.collected=true;coin.fade=0;
+    if(coin.nativeMotion){if(!pickupNativeCoin(coin))return;}
+    else{coin.collected=true;coin.fade=0;}
     if(coin.kind==='pearl'){const p=this.petCopies('niko').find(p=>Math.abs(p.x+1-coin.x)<2&&Math.abs(p.y-2-coin.y)<2);if(p)p.pearlTaken=true;}
     this.runtimeCoinSound(coin.kind);
   }
@@ -829,7 +852,7 @@ export class Tank1Model{
   private removeAlien(a:Sylv):void{
     if(!this.aliens.includes(a))return;
     this.deathEffect(a);
-    if(this.tank!==5)this.coins.push(new Coin(a.x+25,a.y+25,'diamond',20));
+    if(this.tank!==5)this.coins.push(this.createBoardCoin(a.x+25,a.y+25,'diamond',20));
     this.aliens=this.aliens.filter(x=>x!==a);
     for(let i=this.stanleyBalls.length-1;i>=0;i--){
       const b=this.stanleyBalls[i];if(b.target!==a)continue;
@@ -879,7 +902,7 @@ export class Tank1Model{
     const victims=this.fish.filter(f=>!f.dead),cap=Math.max(20,Math.trunc((victims.length-5)/2)+20);
     victims.forEach((f,i)=>{
       this.die(f);
-      if(i<cap)this.coins.push(new Coin(f.x+15,f.y+10,'penta-diamond',20));
+      if(i<cap)this.coins.push(this.createBoardCoin(f.x+15,f.y+10,'penta-diamond',20));
       this.shots.push({x:f.x,y:f.y,age:0,hit:true});
     });
     // FishTypePet::HandleMouseDown: converted Nostradamus (m0x240>0)
@@ -889,7 +912,7 @@ export class Tank1Model{
     const noses=this.convertedNoses.splice(0);
     const x=Math.trunc(amp.x),y=Math.trunc(amp.y);
     for(const nose of noses){
-      this.coins.push(new Coin(x+15,y+10,'penta-diamond',20));
+      this.coins.push(this.createBoardCoin(x+15,y+10,'penta-diamond',20));
       this.shots.push({x,y,age:0,hit:true});
     }
     if(!this.livestock.some(f=>!f.dead))this.spawn(true);
@@ -1108,7 +1131,7 @@ export class Tank1Model{
       f.vx=approach(f.vx,[-.5,.5,-1,1,0,0,-2.5,2.5][f.state%8],.1);
     }
     if(!this.alien&&++f.coinTicks>=f.coinInterval){
-      f.coinTicks=0;this.coins.push(new Coin(f.x+4,f.y-10,'larva',20));
+      f.coinTicks=0;this.coins.push(this.createBoardCoin(f.x+4,f.y-10,'larva',20));
     }
     if(f.bought)f.bought--;
     f.x=clamp(f.x+f.vx/f.speedMod,10,560);
@@ -1152,7 +1175,7 @@ export class Tank1Model{
       removeFood:p=>{p.removed=true;f.timesFed++;const i=this.food.indexOf(p);if(i>=0)this.food.splice(i,1);},
       grow:()=>{if(f.size===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}this.sound('GROW');},
       crowned:()=>this.sound('CROWNED'),
-      coin:(x,y,size)=>this.coins.push(new Coin(x,y,size===1?'silver':size===2?'gold':size===3?'star':'diamond',20)),
+      coin:(x,y,size)=>this.coins.push(this.createBoardCoin(x,y,size===1?'silver':size===2?'gold':size===3?'star':'diamond',20)),
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
       die:(x,y)=>{this.sound('DIE');this.die(f);const corpse=this.deadFish.at(-1);if(corpse){corpse.x=x;corpse.y=y;corpse.mirror=f.vx>=0;}}
     });
@@ -1167,7 +1190,7 @@ export class Tank1Model{
       chomp:()=>this.runtimeSound('chomp','CHOMP'),
       burst:(x,y)=>spawnNativeOscarBurst(this.nativeOscarShots!,this.shots.length,x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder),
       removePrey:p=>{p.dead=true;f.timesFed++;const i=this.fish.indexOf(p);if(i>=0)this.fish.splice(i,1);},
-      diamond:(x,y)=>this.coins.push(new Coin(x,y,'diamond',20)),
+      diamond:(x,y)=>this.coins.push(this.createBoardCoin(x,y,'diamond',20)),
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
       die:(x,y)=>{this.sound('DIE');this.die(f);const corpse=this.deadFish.at(-1);if(corpse){corpse.x=x;corpse.y=y;corpse.mirror=f.vx>=0;}}
     });
@@ -1182,7 +1205,7 @@ export class Tank1Model{
       chomp:()=>this.runtimeSound('chomp','CHOMP'),
       burst:(x,y)=>spawnNativeOscarBurst(this.nativeOscarShots!,this.shots.length,x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder,'Ultra'),
       removePrey:p=>{p.dead=true;f.timesFed++;const i=this.oscars.indexOf(p);if(i>=0)this.oscars.splice(i,1);},
-      treasure:(x,y)=>this.coins.push(new Coin(x,y,'treasure',20)),
+      treasure:(x,y)=>this.coins.push(this.createBoardCoin(x,y,'treasure',20)),
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
       die:(x,y)=>{this.sound('DIE');this.die(f);const corpse=this.deadFish.at(-1);if(corpse){corpse.x=x;corpse.y=y;corpse.mirror=f.vx>=0;}}
     });
@@ -1226,7 +1249,7 @@ export class Tank1Model{
     }
     f.specialTimer++;if(++f.stateTimer>20){f.stateTimer=0;if(this.rand(10)===0)f.state=this.rand(9)+1;}
     if(!this.alien&&(f instanceof Ultra||f instanceof Oscar||f instanceof Gekko||f.size>=1)&&++f.coinTicks>=(this.petCopies('meryl').some(p=>p.singing)&&!(f instanceof Oscar)&&!(f instanceof Gekko)&&!(f instanceof Ultra)?35:f.coinInterval)){
-      f.coinTicks=0;this.coins.push(new Coin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
+      f.coinTicks=0;this.coins.push(this.createBoardCoin(Math.trunc(f.x)+(f instanceof Ultra?40:5),Math.trunc(f.y)+(f instanceof Ultra?90:10),f instanceof Ultra?'treasure':f instanceof Gekko?'gekko-pearl':f instanceof Oscar?'diamond':f.size===1?'silver':f.size===2?'gold':f.size===3?'star':'diamond',this.beginner?150:20));
       this.say('Click on coins for extra money!','first-coin',true);
     }
     prepareSwimmingPosition(f,{left:f instanceof Ultra?0:10,right:f instanceof Ultra?480:540,
@@ -1261,7 +1284,7 @@ export class Tank1Model{
           const wasHungry=f.hungryVisible;
           c.removed=true;f.timesFed++;f.hunger=Math.min(1300,f.hunger+900);
           fadeClassicHungerAfterMeal(f,wasHungry);
-          this.coins.push(new Coin(f.x+5,f.y-12,'penta-diamond',20));this.sound('BUY');break;
+          this.coins.push(this.createBoardCoin(f.x+5,f.y-12,'penta-diamond',20));this.sound('BUY');break;
         }
       }
     }else{
@@ -1287,7 +1310,9 @@ export class Tank1Model{
   }
   private tickBoardCoin(coin:Coin):void{
     if(!coin.removed){
-      this.money=Math.min(9999999,this.money+coin.tick(this.petCopies('seymour').length>0));
+      const credit=coin.tick(this.petCopies('seymour').length>0);
+      this.money=Math.min(9999999,this.money+credit);
+      if(coin.nativeMotion&&this.nativeCoinEarned!==undefined)this.nativeCoinEarned+=credit;
       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){
         const victim=this.livestock.find(f=>!f.dead&&coin.x+36>f.x+10&&coin.x+36<f.x+70&&coin.y+36>f.y+10&&coin.y+36<f.y+70);
         if(victim){victim.dead=true;coin.removed=true;this.sound('EXPLODE');}
@@ -1551,7 +1576,7 @@ export class Tank1Model{
     for(const f of this.breeders)if(!f.dead)this.updateFish(f);
     for(const coin of this.coins)this.tickBoardCoin(coin);
     for(const p of this.petCopies('niko'))p.tick(n=>this.rand(n),()=>{
-      this.coins.push(new Coin(p.x+1,p.y-2,'pearl'));
+      this.coins.push(this.createBoardCoin(p.x+1,p.y-2,'pearl'));
     },name=>this.sound(name));
     for(const p of this.petCopies('stinky')){
       const coin=p.tick(this.coins.filter(c=>c.kind!=='larva'&&c.kind!=='bomb'&&(!this.pentas.length||c.kind!=='star')),!!this.alien,n=>this.rand(n));
@@ -1569,7 +1594,7 @@ export class Tank1Model{
       const c=p.tick(this.coins.filter(c=>c.kind!=='larva'&&c.kind!=='bomb'&&(!this.pentas.length||c.kind!=='star')),n=>this.rand(n));
       if(c){c.removed=true;this.money=Math.min(9999999,this.money+c.value);this.runtimeCoinSound(c.kind);}
     }
-    for(const p of this.petCopies('vert'))p.tick(n=>this.rand(n),!!this.alien,(x,y)=>this.coins.push(new Coin(x,y,'gold',20)));
+    for(const p of this.petCopies('vert'))p.tick(n=>this.rand(n),!!this.alien,(x,y)=>this.coins.push(this.createBoardCoin(x,y,'gold',20)));
     for(const p of this.petCopies('rufus'))p.tick(this.aliens,n=>this.rand(n),a=>{
       if(a instanceof Psychosquid&&a.healing)return;
       a.health-=a instanceof Ulysees?.5:a instanceof Destructor?.25:a instanceof Gus?.5:2;
@@ -1582,7 +1607,7 @@ export class Tank1Model{
     for(const p of this.petCopies('rhubarb'))p.tick([...this.fish,...this.oscars,...this.gekkos],!!this.alien,n=>this.rand(n));
     for(const p of this.petCopies('nimbus'))p.tick(this.coins,this.food,!!this.alien,!!this.pentas.length,n=>this.rand(n));
     for(const p of this.petCopies('seymour'))p.tick(n=>this.rand(n));
-    for(const p of this.petCopies('shrapnel'))p.tick(n=>this.rand(n),!!this.alien,(x,y)=>{this.coins.push(new Coin(x,y,'bomb',20));this.sound('UNLEASH');});
+    for(const p of this.petCopies('shrapnel'))p.tick(n=>this.rand(n),!!this.alien,(x,y)=>{this.coins.push(this.createBoardCoin(x,y,'bomb',20));this.sound('UNLEASH');});
     this.tickBonusPets();
     for(const a of [...this.aliens])this.tickBoardAlien(a);
     for(const missile of this.missiles)this.tickBoardMissile(missile);

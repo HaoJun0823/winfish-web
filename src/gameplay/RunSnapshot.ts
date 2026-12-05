@@ -37,7 +37,7 @@ const shot=record({x:num,y:num,age:num,hit:bool});
 const dead=record({x:num,y:num,row:num,mirror:bool,age:num,species:optional(choice('guppy','oscar','breeder','ultra','gekko','grubber','penta')),size:optional(num),remaining:optional(num),reviveTicks:optional(num)});
 const classes={Fish,Oscar,Penta,Grubber,Gekko,Breeder,Ultra,BossPetTarget,Food,Coin,Sylv,Gus,Psychosquid,Destructor,Ulysees,Bilaterus,Cyrax,MiniSylv,HomingMissile,EnergyBall,Stinky,Niko,BonusShell,Itchy,Prego,Zorf,Clyde,Vert,Meryl,Wadsworth,Seymour,Gumbo,Blip,Nimbus,Amp,Gash,Angie,Presto,Brinkley,Stanley,Walter,Rufus,Rhubarb,Shrapnel,Nostradamus};
 const specs:Record<string,Fields>={
- Fish:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
+ Fish:{nativeGuppyRate:optional(num),x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
  Oscar:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
  Penta:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
  Grubber:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
@@ -169,8 +169,12 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  for(const [i,node] of nodes.entries()){
   
   const state=fields(node.state,specs[node.tag],decodeRef,true);
+  if(node.tag==='Fish'){
+   const mode=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-guppy-experiment';
+   if(mode!==(state.nativeGuppyRate!==undefined)||mode&&!integer(state.nativeGuppyRate,0,1000))return fail('native guppy rate');
+  }
   if(['Prego','Blip','Amp','Gash'].includes(node.tag)){
-   const mode=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-pet-experiment';
+   const mode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-pet-experiment'||value.rng.algorithm==='native-mt-tank4-guppy-experiment');
    const m=state.nativeMotion;
    if(mode!==(m!==undefined)||m!==undefined&&(
      !integer(m.state,-1,9)||![-1,1].includes(m.direction)||!integer(m.specialTimer,0,1000000)||
@@ -203,7 +207,7 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  if(used.size!==nodes.length)return fail('unreferenced entity');
  if(board){
   const runtime=validNativeRunState(value.rng)&&value.rng.algorithm!=='native-mt-tank4-experiment';
-  const petMode=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-pet-experiment';
+  const petMode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-pet-experiment'||value.rng.algorithm==='native-mt-tank4-guppy-experiment');
   if(petMode!==(state.nativePunchAt!==undefined)||petMode&&!integer(state.nativePunchAt,-1000,state.tickCount))return fail('native pet punch timer');
   if(runtime!==(state.nativeRuntime!==undefined)||runtime&&!validNativeRuntime(state.nativeRuntime,state.tickCount))return fail('native runtime state');
   if(!integer(state.level,1,5)||state.tank===5&&state.level!==1||state.mode!=='adventure'&&(state.tank===5||state.level!==5)||state.challengePrices.length!==(state.mode==='challenge'?12:0)||state.challengePrices.some((n:number)=>!integer(n,0,99999)))return fail('board config');

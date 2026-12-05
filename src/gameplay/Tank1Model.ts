@@ -1,3 +1,4 @@
+import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {initialPetMotion,tickNativePet,type NativePetFrame,type PetTarget} from './NativeFishTypePet.js';
 import {boundedRandom,nativeStreams} from './NativeRandom.js';
 import {NativeTank4WidgetSchedule,projectedSortMoves} from './NativeTank4WidgetSchedule.js';
@@ -44,6 +45,7 @@ export class Fish {
   vx:number;vy=-0.5;prevVX:number;speedMod:number;state:number;direction=1;
   specialTimer=40;stateTimer=0;swim=0;frame=0;turn=0;eat=0;growth=0;hungerFade=0;
   walterStun=0;bought=0;dead=false;age=0;timesFed=0;speedyTimer=0;hungerWasVisible=false;
+  nativeGuppyRate?:number;
   constructor(public x:number,public y:number,r:(n:number)=>number,breederInit=false){
     // Breeder has its own six RNG draws; do not consume the base Fish rolls.
     if(breederInit){
@@ -615,8 +617,17 @@ export class Tank1Model{
   }
   private rand(n:number):number{return boundedRandom(this.random,n);}
   private globalRand(n:number):number{return nativeStreams(this.random)?.global.pick(n,'model.globalRand')??this.rand(n);}
+  private createOrdinaryGuppy(x:number,y:number):Fish{
+    const streams=nativeStreams(this.random);
+    if(!streams?.guppies)return new Fish(x,y,n=>this.globalRand(n));
+    // Native constructor receives integer coordinates. Fish::Init leaves
+    // positive-branch mVX unassigned; use the existing zero-storage assumption.
+    const f=new Fish(Math.trunc(x),Math.trunc(y),()=>0,true);
+    Object.assign(f,nativeGuppyInitialFields((n,site)=>streams.global.pick(n,site)));
+    return f;
+  }
   private spawnOrdinaryGuppy(x:number,y:number):Fish{
-    const f=new Fish(x,y,n=>this.globalRand(n));
+    const f=this.createOrdinaryGuppy(x,y);
     if(nativeStreams(this.random))this.rand(5); // Shadow
     return f;
   }
@@ -640,7 +651,7 @@ export class Tank1Model{
   private spawn(bought:boolean):Fish{
     const native=nativeStreams(this.random);
     const [x,y]=native?nativePair(native,520,20,265,105):[this.rand(520)+20,this.rand(265)+105];
-    const f=new Fish(x,y,n=>this.globalRand(n));
+    const f=this.createOrdinaryGuppy(x,y);
     if(bought){f.vy=this.rand(5)+18;f.y=30;f.bought=this.rand(10)+45;}
     if(native)this.rand(5);this.fish.push(f);return f;
   }
@@ -1110,7 +1121,28 @@ export class Tank1Model{
       }
     }
   }
+  private updateNativeGuppy(f:Fish):void{
+    const streams=nativeStreams(this.random)!;
+    const alien=this.aliens.find(a=>!(a instanceof Bilaterus));
+    tickNativeGuppy<Food>(f,{
+      paused:this.paused,invasion:this.aliens.length>0,firstAlien:alien?(alien instanceof Gus?'gus':'other'):'none',
+      order:streams.argumentOrder,global:(n,site)=>streams.global.pick(n,site),
+      foods:()=>this.food.map(ref=>({ref,x:ref.x,y:ref.y,type:ref.type,delay:ref.delay,removed:ref.removed,pickedUp:ref.pickedUp,snot:ref.snot})),
+      slurp:()=>this.runtimeSound('slurp','SLURP'),
+      removeFood:p=>{p.removed=true;f.timesFed++;const i=this.food.indexOf(p);if(i>=0)this.food.splice(i,1);},
+      grow:()=>{if(f.size===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}this.sound('GROW');},
+      crowned:()=>this.sound('CROWNED'),
+      coin:(x,y,size)=>this.coins.push(new Coin(x,y,size===1?'silver':size===2?'gold':size===3?'star':'diamond',20)),
+      bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
+      die:(x,y)=>{this.sound('DIE');this.die(f);const corpse=this.deadFish.at(-1);if(corpse){corpse.x=x;corpse.y=y;corpse.mirror=f.vx>=0;}}
+    });
+  }
   private updateFish(f:Fish):void{
+    if(f.constructor===Fish&&nativeStreams(this.random)?.guppies){
+      // Test fixtures or externally inserted guppies must supply a valid rate;
+      // actual births and purchases initialize it in createOrdinaryGuppy.
+      f.nativeGuppyRate??=Math.trunc(Math.abs(f.vx));this.updateNativeGuppy(f);return;
+    }
     const classicHunger=f.constructor===Fish||f instanceof Oscar||f instanceof Breeder||f instanceof Ultra||f instanceof Gekko;
     if(classicHunger)advanceClassicHungerPose(f,!this.alien);
     f.age++;if(!this.alien)f.hunger--;if(f.speedyTimer>0)f.speedyTimer--;

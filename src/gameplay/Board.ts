@@ -135,6 +135,14 @@ export class Board extends Widget implements ButtonListener{
       g.PopState();
     }
     drawDeadAliens(g,this.resources,m,m.tickCount);
+    for(const d of m.nativeDeadSwimmers??[]){
+      g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(d.opacity*255)));
+      const image=im(d.kind==='balrog'?'BALROG':'PSYCHOSQUID'),src=new Rect(d.frame*160,0,160,160);
+      g.DrawImageMirror(image,d.ix,d.iy,src,d.right);
+      if(d.timer>115){g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColor(new Color(255,255,255,(d.timer-115)*20));
+        for(let i=0;i<5;i++)g.DrawImageMirror(image,d.ix,d.iy,src,d.right);}
+      g.PopState();
+    }
     drawWarps(g,this.resources,m,m.tickCount);
     for(const f of m.pentas)drawClassicGroundFish(g,this.resources,f,false);
     for(const f of m.grubbers)drawClassicGroundFish(g,this.resources,f,true);
@@ -192,7 +200,8 @@ export class Board extends Widget implements ButtonListener{
       const gusFoodHit=gus&&m.tank!==5&&a.hitFlash>0;
       const row=gusFoodHit?2:psycho?(a.transition?4:(a.healing?2:0)+(a.turn?1:0)):uly&&a.launchFlash?2:(a.turn?1:0);
       const mirror=gusFoodHit||psycho&&a.transition||uly&&a.launchFlash?a.vx>=0:a.mirror;
-      const x=gus&&a.nativeGus?a.worldX??Math.trunc(a.x):a.x,y=gus&&a.nativeGus?a.worldY??Math.trunc(a.y):a.y;
+      const mapped=a.nativeSwimmer||gus&&a.nativeGus;
+      const x=mapped?a.worldX??Math.trunc(a.x):a.x,y=mapped?a.worldY??Math.trunc(a.y):a.y;
       const visible=drawAlienSprite(g,this.resources,{art,x,y,size:cell,row,frame:gusFoodHit?Math.min(9,a.hitFlash):a.frame,mirror,spawn:a.spawn,hit:a.hitFlash,
         healing:psycho&&a.healing,gusFoodHit,mini:a instanceof MiniSylv,launchFlash:a instanceof Destructor?a.launchFlash:undefined});
       if(visible&&(a instanceof Cyrax||m.hasBlip&&m.tank!==5)){

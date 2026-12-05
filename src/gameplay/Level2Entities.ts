@@ -41,6 +41,7 @@ export class Stinky{
 }
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
+  nativeSwimmer?:import('./NativeSwimmer.js').NativeSwimmerMotion;
   health:number;speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
   swim?:number;worldX?:number;worldY?:number;
   constructor(public x:number,public y:number,dir:number,readonly strong=false,readonly balrog=false){

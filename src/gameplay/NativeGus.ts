@@ -10,7 +10,7 @@ export interface NativeGusMotion {
 export function initialNativeGus(state:number):NativeGusMotion{
  return {chaseDelay:100,movementState:state,movementChange:20,steerCounter:40,targetVX:0,targetVY:0,special:0,foundFood:false};
 }
-interface GusState {
+export interface GusState {
  x:number;y:number;vx:number;vy:number;prev:number;speedMod:number;health:number;
  age:number;spawn:number;hitFlash:number;turn:number;frame:number;
  swim?:number;worldX?:number;worldY?:number;nativeGus?:NativeGusMotion;
@@ -73,37 +73,9 @@ export function tickNativeGus<F,P>(a:GusState,w:GusWorld<F,P>){
    }
   }
  }else{
-  if(n.movementState===0)n.targetVX=-1.5;
-  else if(n.movementState===1)n.targetVX=1.5;
-  else if(n.movementState===2)n.targetVY=-1.5;
-  else if(n.movementState===3)n.targetVY=1.5;
-  if(a.vy>n.targetVY)a.vy-=.1;if(a.vy<n.targetVY)a.vy+=.1;
-  if(a.vx>n.targetVX)a.vx-=.1;if(a.vx<n.targetVX)a.vx+=.1;
-  n.steerCounter++;
-  if(n.special===0&&++n.movementChange>20){
-   n.movementChange=0;if(w.seed(10,'Alien::Update/wanderChance')===0)n.movementState=w.seed(4,'Alien::Update/wanderState');
-  }
+  nativeSwimmerWander(a,n,w.seed);
  }
- a.x=Math.max(-10,Math.min(490,a.x));a.y=Math.max(85,Math.min(290,a.y));
- a.x+=a.vx/a.speedMod+push;a.y+=a.vy/a.speedMod;
- if(a.hitFlash>0)a.hitFlash--;if(n.chaseDelay>0)n.chaseDelay--;
- // Widget Move precedes animation-dependent displacement.
- a.worldX=tr(a.x);a.worldY=tr(a.y);
- if(a.prev<0&&a.vx>0)a.turn=-10;else if(a.prev>0&&a.vx<0)a.turn=10;
- if(a.turn>0)a.turn--;else if(a.turn<0)a.turn++;
- if(n.special>0&&--n.special===0)a.swim=0;
- if(n.special<=0){
-  if(a.turn===0){
-   a.swim++;
-   if(a.vx>=-1.6&&a.vx<=1.6){if(a.swim>19)a.swim=0;a.frame=tr(a.swim/2);}
-   else if(a.swim<7){a.x-=a.vx/a.speedMod*.5*.5;a.y-=a.vy/a.speedMod*.5*.5;a.frame=tr(a.swim/2);}
-   else if(a.swim<11){a.x+=a.vx/a.speedMod*.5*1.5;a.y+=a.vy/a.speedMod*.5*1.5;a.frame=tr(a.swim/2);}
-   else if(a.swim<40){a.frame=6;a.x+=a.vx/a.speedMod*.5;a.y+=a.vy/a.speedMod*.5;}
-   else if(a.swim<=50){a.frame=tr(Math.abs(a.swim-50)/2);a.x+=a.vx/a.speedMod*.5;a.y+=a.vy/a.speedMod*.5;}
-   else{a.frame=0;a.swim=0;}
-  }else a.frame=a.turn>0?9-a.turn:a.turn+10;
- }
- if(a.vx!==a.prev&&a.vx!==0&&a.prev!==0)a.prev=a.vx;
+ nativeSwimmerMove(a as GusState&{swim:number},n,push);
  if(a.health<=0)w.die();
 }
 export interface NativeGusShot {x:number;y:number;age:number;alpha:number;type:number}
@@ -119,10 +91,11 @@ export function tickGusShot(s:NativeGusShot){
  s.age++;
  if(s.type===6||s.type===7){s.y-=2;return s.age>39;}
  if(s.type===1)return s.age>10;
+ if(s.type===2)return s.age>29;
  if(s.alpha>150)s.age++;
  return s.age>19;
 }
-export function gusDeathParticles(r:Streams,x:number,y:number,bubble:(x:number,y:number)=>void,shot:(x:number,y:number,type:number)=>void){
+export function gusDeathParticles(r:Streams,x:number,y:number,bubble:(x:number,y:number)=>void,shot:(x:number,y:number,type:number)=>void,ordinary=false){
  const p=(n:number,site:string)=>r.seed.pick(n,'Alien::Remove/gus/'+site);
  const bub=(range:number,offset:number)=>{
   let a:number,b:number;
@@ -130,11 +103,11 @@ export function gusDeathParticles(r:Streams,x:number,y:number,bubble:(x:number,y
   else{a=x+offset+p(range,'bubbleX');b=y+offset+p(range,'bubbleY');}
   bubble(a,b);
  };
- for(let i=p(2,'bubbleCount')+2;i>0;i--){bub(70,30);bub(50,50);}
- for(let i=p(3,'explosionCount')+4;i>0;i--){gusRandomShot(r,x,y,50,20,3,3,shot);gusRandomShot(r,x,y,30,40,3,3,shot);}
- for(let i=p(2,'smokeCount')+2;i>0;i--){gusRandomShot(r,x,y,50,20,2,6,shot);gusRandomShot(r,x,y,30,40,2,6,shot);}
+ for(let i=p(2,'bubbleCount')+(ordinary?0:2);i>0;i--){bub(70,30);bub(50,50);}
+ for(let i=p(3,'explosionCount')+(ordinary?0:4);i>0;i--){gusRandomShot(r,x,y,50,20,3,3,shot);gusRandomShot(r,x,y,30,40,3,3,shot);}
+ for(let i=p(2,'smokeCount')+(ordinary?0:2);i>0;i--){gusRandomShot(r,x,y,50,20,2,6,shot);gusRandomShot(r,x,y,30,40,2,6,shot);}
 }
-function gusRandomShot(r:Streams,x:number,y:number,range:number,offset:number,n:number,base:number,shot:(x:number,y:number,type:number)=>void){
+export function gusRandomShot(r:Streams,x:number,y:number,range:number,offset:number,n:number,base:number,shot:(x:number,y:number,type:number)=>void){
  let sx:number,sy:number,t:number;
  const p=(v:number,site:string)=>r.seed.pick(v,'Alien::gusShot/'+site);
  if(r.argumentOrder==='rtl'){t=base+p(n,'type');sy=y+offset+p(range,'y');sx=x+offset+p(range,'x');}
@@ -152,4 +125,39 @@ export function gusFishBurst(r:Streams,x:number,y:number,large:boolean,shot:(x:n
   const offset=large?55:15,sx=x+offset+r.seed.pick(20,'Alien::OnFoodAte/shotX'),sy=y+offset+r.seed.pick(20,'Alien::OnFoodAte/shotY');
   shot(sx,sy,1);
  }
+}
+
+export function nativeSwimmerWander(a:GusState,n:NativeGusMotion,seed:(n:number,site:string)=>number){
+  if(n.movementState===0)n.targetVX=-1.5;
+  else if(n.movementState===1)n.targetVX=1.5;
+  else if(n.movementState===2)n.targetVY=-1.5;
+  else if(n.movementState===3)n.targetVY=1.5;
+  if(a.vy>n.targetVY)a.vy-=.1;if(a.vy<n.targetVY)a.vy+=.1;
+  if(a.vx>n.targetVX)a.vx-=.1;if(a.vx<n.targetVX)a.vx+=.1;
+  n.steerCounter++;
+  if(n.special===0&&++n.movementChange>20){
+   n.movementChange=0;if(seed(10,'Alien::Update/wanderChance')===0)n.movementState=seed(4,'Alien::Update/wanderState');
+  }
+}
+export function nativeSwimmerMove(a:GusState&{swim:number},n:NativeGusMotion,push:number,psycho=false,healing=false){
+ a.x=Math.max(-10,Math.min(490,a.x));a.y=Math.max(85,Math.min(290,a.y));
+ a.x+=a.vx/a.speedMod+push;a.y+=a.vy/a.speedMod;
+ if(a.hitFlash>0)a.hitFlash--;if(n.chaseDelay>0)n.chaseDelay--;
+ // Widget Move precedes animation-dependent displacement.
+ a.worldX=tr(a.x);a.worldY=tr(a.y);
+ if(a.prev<0&&a.vx>0)a.turn=-10;else if(a.prev>0&&a.vx<0)a.turn=10;
+ if(a.turn>0)a.turn--;else if(a.turn<0)a.turn++;
+ if(n.special>0&&--n.special===0)a.swim=0;
+ if(n.special<=0){
+  if(a.turn===0){
+   a.swim++;
+   if(psycho||(a.vx>=-1.6&&a.vx<=1.6)){if(a.swim>19)a.swim=0;a.frame=tr(a.swim/2);}
+   else if(a.swim<7){a.x-=a.vx/a.speedMod*.5*.5;a.y-=a.vy/a.speedMod*.5*.5;a.frame=tr(a.swim/2);}
+   else if(a.swim<11){a.x+=a.vx/a.speedMod*.5*1.5;a.y+=a.vy/a.speedMod*.5*1.5;a.frame=tr(a.swim/2);}
+   else if(a.swim<40){a.frame=6;a.x+=a.vx/a.speedMod*.5;a.y+=a.vy/a.speedMod*.5;}
+   else if(a.swim<=50){a.frame=tr(Math.abs(a.swim-50)/2);a.x+=a.vx/a.speedMod*.5;a.y+=a.vy/a.speedMod*.5;}
+   else{a.frame=0;a.swim=0;}
+  }else a.frame=a.turn>0?9-a.turn:a.turn+10;
+ }else if(psycho&&healing)a.frame=10-n.special;
+ if(a.vx!==a.prev&&a.vx!==0&&a.prev!==0)a.prev=a.vx;
 }

@@ -2,6 +2,7 @@ import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,type NativeOscarShot} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra} from './NativeUltra.js';
 import {supportsNativeCoin,initialNativeCoin,nativeCoinHit,pickupNativeCoin,tickNativeCoin,type NativeCoinMotion} from './NativeCoin.js';
+import {tickNativeSwimmer,shootNativeSwimmer,initialNativeSwimmer,initialDeadSwimmer,tickDeadSwimmer,type NativeDeadSwimmer} from './NativeSwimmer.js';
 import {tickNativeGus,initialNativeGus,spawnGusShot,tickGusShot,gusDeathParticles,gusFoodExplosion,gusFishBurst,type NativeGusShot} from './NativeGus.js';
 import {tickNativeInvasion,nativeInvasionSample,nativeAlienInitialDraws,nativeBilaterusInitialDraws,type NativeInvasionState,type SpawnKind} from './NativeInvasion.js';
 import {initialPetMotion,tickNativePet,type NativePetFrame,type PetTarget} from './NativeFishTypePet.js';
@@ -553,11 +554,13 @@ export class Tank1Model{
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
   nativeOscarShots?:NativeOscarShot[];
   nativeGusShots?:NativeGusShot[];
+  nativeDeadSwimmers?:NativeDeadSwimmer[];
+  nativeSwimmerSoundAt?:{HIT:number;ROAR3:number};
   nativeGusSoundAt?:{EXPLODE:number;EXPLOSION1:number};
   nativeCoinEarned?:number;
   nativeInvasion?:NativeInvasionState;
   nativeCoinSoundAt?:{DIAMOND:number;PEARL:number;TREASURE:number;BUZZER:number};
-  shots:{x:number;y:number;age:number;hit:boolean}[]=[];private warnings=0;
+  shots:{x:number;y:number;age:number;hit:boolean;nativeLaser?:boolean}[]=[];private warnings=0;
   private feedDelay=0;
   get eggPrice(){return this.slotPrice(11);}
   fish:Fish[]=[];food:Food[]=[];coins:Coin[]=[];deadFish:DeadFish[]=[];
@@ -582,6 +585,7 @@ export class Tank1Model{
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.pets)this.nativePunchAt=-1000;
        if(native.oscars)this.nativeOscarShots=[];
+       if(native.swimmers){this.nativeDeadSwimmers=[];this.nativeSwimmerSoundAt={HIT:-1000,ROAR3:-1000};}
        if(native.gus){this.nativeGusShots=[];this.nativeGusSoundAt={EXPLODE:-1000,EXPLOSION1:-1000};}
        if(native.invasion)this.nativeInvasion={waves:0,flash:0,jokeShown:false,awoogaAt:-1000,sonarAt:-1000,rattleAt:-1000};
        if(native.coins){this.nativeCoinEarned=0;this.nativeCoinSoundAt={DIAMOND:-1000,PEARL:-1000,TREASURE:-1000,BUZZER:-1000};}
@@ -837,9 +841,15 @@ export class Tank1Model{
   }
   shoot(x:number,y:number):boolean{
     if(this.tank===5)return this.bossShoot(x,y);
+    const nativeShot=this.aliens.some(a=>a.nativeSwimmer!==undefined);
+    if(nativeShot){x=Math.trunc(x);y=Math.trunc(y);}
     if(this.paused||(!this.alien&&!this.missiles.length)||this.alien instanceof Gus||y<=40)return false;
     let hit=false;
     for(const a of [...this.aliens]){
+      if(a.nativeSwimmer){
+        const result=this.shootNativeBoardSwimmer(a,x,y);
+        hit=hit||result.accepted;if(result.killed)break;continue;
+      }
       const healing=a instanceof Psychosquid&&a.healing;
       if(!a.shot(x,y,this.weaponLevel))continue;
       hit=true;if(!healing)this.sound('HIT');
@@ -848,7 +858,7 @@ export class Tank1Model{
     }
     for(const missile of this.missiles)if(missile.shot(x,y)){hit=true;if(missile.removed)this.sound('EXPLODE');break;}
     this.clearMissiles();
-    this.shots.push({x:x-40,y:y-40,age:0,hit});this.runtimeSound('zap','ZAP');return hit;
+    this.shots.push({x:x-40,y:y-40,age:0,hit,...(nativeShot?{nativeLaser:true}:{})});this.runtimeSound('zap','ZAP');return hit;
   }
   private spawnNativeInvader(kind:SpawnKind,x:number,y:number):void{
     const r=nativeStreams(this.random)!;
@@ -871,6 +881,7 @@ export class Tank1Model{
       // movement state. Consume it; Psychosquid uses it in idleMotion.
       a.frame=1;
       if(a instanceof Gus&&r.gus){a.nativeGus=initialNativeGus(init.state);a.worldX=Math.trunc(a.x);a.worldY=Math.trunc(a.y);}
+      if(r.swimmers&&(a instanceof Psychosquid||a.constructor===Sylv&&a.balrog)){a.nativeSwimmer=initialNativeSwimmer(init.state);a.worldX=Math.trunc(a.x);a.worldY=Math.trunc(a.y);}
       // Like the previous fish-shadow projection, assume a free shadow slot.
       // The native 40-shadow list/cap is not yet represented in this model.
       r.seed.pick(5,'Shadow::Shadow/alien');
@@ -903,6 +914,25 @@ export class Tank1Model{
     const art=a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':a instanceof Bilaterus?'BILATERUS':a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV';
     spawnAlienDeath(this,this.tickCount,art,a.x,a.y,a.frame,a.mirror,a instanceof MiniSylv||a instanceof Bilaterus?80:160);
   }
+  private nativeSwimmerSample(name:'HIT'|'ROAR3'){
+    const at=this.nativeSwimmerSoundAt!;if(this.tickCount-at[name]<3)return;
+    at[name]=this.tickCount;this.sound(name);
+  }
+  private shootNativeBoardSwimmer(a:Sylv,x:number,y:number){
+    const r=nativeStreams(this.random)!;
+    return shootNativeSwimmer(a,x,y,{
+      weapon:this.weaponLevel,seed:(n,site)=>r.seed.pick(n,site),
+      impact:(x,y)=>this.nativeGusShot(x,y,2),hitSound:()=>this.nativeSwimmerSample('HIT'),
+      healMessage:()=>{this.message='Stop shooting! Alien regains health!';this.messageTicks=500;this.emit({kind:'message',text:this.message});},
+      die:()=>this.removeAlien(a)
+    });
+  }
+  private tickNativeDeadSwimmer(d:NativeDeadSwimmer){
+    const r=nativeStreams(this.random)!;
+    if(tickDeadSwimmer(d,this.nativeDeadSwimmers!,r,
+      (x,y)=>spawnNativeBubble(this.nativeRuntime!,r,x,y),(x,y,t)=>this.nativeGusShot(x,y,t),()=>this.nativeGusSample('EXPLODE')))
+      this.nativeDeadSwimmers!.splice(this.nativeDeadSwimmers!.indexOf(d),1);
+  }
   private nativeGusSample(name:'EXPLODE'|'EXPLOSION1'){
     const at=this.nativeGusSoundAt!;if(this.tickCount-at[name]<3)return;
     at[name]=this.tickCount;this.sound(name);
@@ -912,13 +942,14 @@ export class Tank1Model{
   }
   private removeAlien(a:Sylv):void{
     if(!this.aliens.includes(a))return;
-    if(a instanceof Gus&&a.nativeGus&&this.nativeGusShots){
+    if((a instanceof Gus&&a.nativeGus||a.nativeSwimmer)&&this.nativeGusShots){
       const x=a.worldX??Math.trunc(a.x),y=a.worldY??Math.trunc(a.y),r=nativeStreams(this.random)!;
       this.coins.push(this.createBoardCoin(x+25,y+25,'diamond',20));
       this.aliens=this.aliens.filter(v=>v!==a);
       if(!this.alien&&!this.missiles.length){this.feedDelay=36;this.hold=null;}
-      gusDeathParticles(r,x,y,(x,y)=>spawnNativeBubble(this.nativeRuntime!,r,x,y),(x,y,t)=>this.nativeGusShot(x,y,t));
+      gusDeathParticles(r,x,y,(x,y)=>spawnNativeBubble(this.nativeRuntime!,r,x,y),(x,y,t)=>this.nativeGusShot(x,y,t),!!a.nativeSwimmer);
       this.nativeGusSample('EXPLODE');this.nativeGusSample('EXPLOSION1');
+      if(a.nativeSwimmer)this.nativeDeadSwimmers!.push(initialDeadSwimmer(a));
       return;
     }
     this.deathEffect(a);
@@ -1442,6 +1473,19 @@ export class Tank1Model{
     p.tick(n=>this.rand(n),!!this.alien,()=>this.sound('EEL2'));
   }
   private tickBoardAlien(a:Sylv):void{
+      if(a.nativeSwimmer&&this.nativeGusShots){
+        const r=nativeStreams(this.random)!;
+        tickNativeSwimmer(a,{
+          paused:this.paused,seed:(n,site)=>r.seed.pick(n,site),
+          fish:()=>this.alienTargets.map(ref=>({ref,x:ref.x,y:ref.y,halfSize:ref.halfSize})),
+          eat:f=>{f.dead=true;for(const xs of [this.fish,this.oscars,this.pentas,this.grubbers,this.gekkos,this.breeders,this.ultras]){const i=xs.indexOf(f as never);if(i>=0)xs.splice(i,1);}},
+          chomp:()=>this.runtimeSound('chomp','CHOMP'),
+          burst:(x,y,large)=>gusFishBurst(r,x,y,large,(x,y,t)=>this.nativeGusShot(x,y,t)),
+          roar:()=>this.nativeSwimmerSample('ROAR3'),
+          resetMessage:()=>{if(this.message==='Stop shooting! Alien regains health!')this.messageTicks=0;},
+          die:()=>this.removeAlien(a)
+        });return;
+      }
       if(a instanceof Gus&&a.nativeGus&&this.nativeGusShots){
         const r=nativeStreams(this.random)!;
         tickNativeGus(a,{
@@ -1499,7 +1543,7 @@ export class Tank1Model{
     const overlay1={},overlay2={};
     const activeFish=(xs:Fish[])=>xs.filter(f=>!f.dead);
     const collect=():object[]=>projectedSortMoves<object>({
-      overlay1,overlay2,dead:this.deadFish.filter(d=>(d.remaining??125-d.age)>0&&d.age<125),
+      overlay1,overlay2,dead:[...this.deadFish.filter(d=>(d.remaining??125-d.age)>0&&d.age<125),...(this.nativeDeadSwimmers??[])],
       pentas:activeFish(this.pentas),grubbers:activeFish(this.grubbers),food:this.food.filter(f=>!f.removed),
       fish:activeFish(this.fish),oscars:activeFish(this.oscars),gekkos:activeFish(this.gekkos),
       ultras:activeFish(this.ultras),breeders:activeFish(this.breeders),
@@ -1508,7 +1552,7 @@ export class Tank1Model{
       pets:[this.prego,this.blip,this.amp,this.gash].filter((p):p is NonNullable<typeof p>=>p!==null),
       missiles:this.missiles.filter(m=>!m.removed&&!(m instanceof EnergyBall)),
       energyBalls:this.missiles.filter(m=>!m.removed&&m instanceof EnergyBall),
-      shots:[...this.shots.filter(s=>s.age<10),...(this.nativeOscarShots??[]).filter(s=>s.age<=10),...(this.nativeGusShots??[])],coins:this.coins.filter(c=>!c.removed)
+      shots:[...this.shots.filter(s=>s.age<(s.nativeLaser?15:10)),...(this.nativeOscarShots??[]).filter(s=>s.age<=10),...(this.nativeGusShots??[])],coins:this.coins.filter(c=>!c.removed)
     });
     for(const f of this.livestock)if(f.walterStun)f.walterStun--;
     // Compare identities without allocating all sorted group arrays on each
@@ -1522,9 +1566,10 @@ export class Tank1Model{
       for(const a of this.aliens){if(!members.has(a))return false;count++;}
       for(const p of [this.prego,this.blip,this.amp,this.gash])if(p!==null){if(!members.has(p))return false;count++;}
       for(const d of this.deadFish)if((d.remaining??125-d.age)>0&&d.age<125){if(!members.has(d))return false;count++;}
-      for(const s of this.shots)if(s.age<10){if(!members.has(s))return false;count++;}
+      for(const s of this.shots)if(s.age<(s.nativeLaser?15:10)){if(!members.has(s))return false;count++;}
       for(const s of this.nativeOscarShots??[])if(s.age<=10){if(!members.has(s))return false;count++;}
       for(const s of this.nativeGusShots??[]){if(!members.has(s))return false;count++;}
+      for(const d of this.nativeDeadSwimmers??[]){if(!members.has(d))return false;count++;}
       return count===members.size;
     };
     const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall,overlay2,matches);
@@ -1542,12 +1587,13 @@ export class Tank1Model{
       else if(obj instanceof Gash)this.tickGash(obj);
       else if(obj instanceof HomingMissile||obj instanceof EnergyBall)this.tickBoardMissile(obj);
       else if(this.deadFish.includes(obj as DeadFish))this.tickBoardDead(obj as DeadFish);
+      else if(this.nativeDeadSwimmers?.includes(obj as NativeDeadSwimmer))this.tickNativeDeadSwimmer(obj as NativeDeadSwimmer);
       else if(this.shots.includes(obj as typeof this.shots[number]))(obj as typeof this.shots[number]).age++;
       else if(this.nativeOscarShots?.includes(obj as NativeOscarShot)){const shot=obj as NativeOscarShot;if(++shot.age>10)this.nativeOscarShots.splice(this.nativeOscarShots.indexOf(shot),1);}
        else if(this.nativeGusShots?.includes(obj as NativeGusShot)){const shot=obj as NativeGusShot;if(tickGusShot(shot))this.nativeGusShots.splice(this.nativeGusShots.indexOf(shot),1);}
     });
     this.clearMissiles();
-    this.shots=this.shots.filter(s=>s.age<10);
+    this.shots=this.shots.filter(s=>s.age<(s.nativeLaser?15:10));
   }
   private updateHeldInput():boolean{
     if(this.hold&&(this.alien||this.missiles.length)&&!(this.alien instanceof Gus)&&this.weaponLevel>=12&&this.tickCount-this.hold.since>=5&&this.tickCount%5===0)

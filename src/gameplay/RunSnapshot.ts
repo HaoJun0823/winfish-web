@@ -43,7 +43,7 @@ const specs:Record<string,Fields>={
  Grubber:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
  Gekko:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
  Breeder:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool,birthTicks:num,birthInterval:num,swimSpeed:optional(num)},
- Ultra:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
+ Ultra:{nativeGuppyRate:optional(num),x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool},
  BossPetTarget:{x:num,y:num,size:num,foodAte:num,hunger:num,foodNeeded:num,coinInterval:num,coinTicks:num,vx:num,vy:num,prevVX:num,speedMod:num,state:num,direction:num,specialTimer:num,stateTimer:num,swim:num,frame:num,turn:num,eat:num,growth:num,hungerFade:num,walterStun:num,bought:num,dead:bool,age:num,timesFed:num,speedyTimer:num,hungerWasVisible:bool,petId:num},
  Food:{x:num,y:num,delay:num,frameDelay:num,type:num,age:num,fade:num,removed:bool,vx:num,snot:bool,pickedUp:bool,bounced:bool,bounceRise:bool},
  Coin:{x:num,y:num,kind:choice('silver','gold','star','diamond','penta-diamond','pearl','larva','gekko-pearl','bomb','treasure','bonus-shell1','bonus-shell2','bonus-shell3','bonus-shell4'),bottomLimit:num,age:num,bottomTicks:num,fade:num,collected:bool,removed:bool,rising:bool,bounced:bool},
@@ -169,12 +169,12 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  for(const [i,node] of nodes.entries()){
   
   const state=fields(node.state,specs[node.tag],decodeRef,true);
-  if(node.tag==='Fish'||node.tag==='Oscar'){
-   const mode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-oscar-experiment'||node.tag==='Fish'&&value.rng.algorithm==='native-mt-tank4-guppy-experiment');
+  if(node.tag==='Fish'||node.tag==='Oscar'||node.tag==='Ultra'){
+   const mode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-ultra-experiment'||node.tag!=='Ultra'&&value.rng.algorithm==='native-mt-tank4-oscar-experiment'||node.tag==='Fish'&&value.rng.algorithm==='native-mt-tank4-guppy-experiment');
    if(mode!==(state.nativeGuppyRate!==undefined)||mode&&!integer(state.nativeGuppyRate,0,1000))return fail('native guppy rate');
   }
   if(['Prego','Blip','Amp','Gash'].includes(node.tag)){
-   const mode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-pet-experiment'||value.rng.algorithm==='native-mt-tank4-guppy-experiment'||value.rng.algorithm==='native-mt-tank4-oscar-experiment');
+   const mode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-pet-experiment'||value.rng.algorithm==='native-mt-tank4-guppy-experiment'||value.rng.algorithm==='native-mt-tank4-oscar-experiment'||value.rng.algorithm==='native-mt-tank4-ultra-experiment');
    const m=state.nativeMotion;
    if(mode!==(m!==undefined)||m!==undefined&&(
      !integer(m.state,-1,9)||![-1,1].includes(m.direction)||!integer(m.specialTimer,0,1000000)||
@@ -207,9 +207,9 @@ export function restoreRun(value:unknown,fallback:Random=Math.random,sound:Bonus
  if(used.size!==nodes.length)return fail('unreferenced entity');
  if(board){
   const runtime=validNativeRunState(value.rng)&&value.rng.algorithm!=='native-mt-tank4-experiment';
-  const petMode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-pet-experiment'||value.rng.algorithm==='native-mt-tank4-guppy-experiment'||value.rng.algorithm==='native-mt-tank4-oscar-experiment');
+  const petMode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-pet-experiment'||value.rng.algorithm==='native-mt-tank4-guppy-experiment'||value.rng.algorithm==='native-mt-tank4-oscar-experiment'||value.rng.algorithm==='native-mt-tank4-ultra-experiment');
   if(petMode!==(state.nativePunchAt!==undefined)||petMode&&!integer(state.nativePunchAt,-1000,state.tickCount))return fail('native pet punch timer');
-  const oscarMode=validNativeRunState(value.rng)&&value.rng.algorithm==='native-mt-tank4-oscar-experiment';
+  const oscarMode=validNativeRunState(value.rng)&&(value.rng.algorithm==='native-mt-tank4-oscar-experiment'||value.rng.algorithm==='native-mt-tank4-ultra-experiment');
    if(oscarMode!==(state.nativeOscarShots!==undefined)||oscarMode&&state.nativeOscarShots.some((s:any)=>!Number.isInteger(s.x)||!Number.isInteger(s.y)||!integer(s.age,0,10)||!integer(s.alpha,50,249)))return fail('native Oscar shots');
    if(runtime!==(state.nativeRuntime!==undefined)||runtime&&!validNativeRuntime(state.nativeRuntime,state.tickCount))return fail('native runtime state');
   if(!integer(state.level,1,5)||state.tank===5&&state.level!==1||state.mode!=='adventure'&&(state.tank===5||state.level!==5)||state.challengePrices.length!==(state.mode==='challenge'?12:0)||state.challengePrices.some((n:number)=>!integer(n,0,99999)))return fail('board config');

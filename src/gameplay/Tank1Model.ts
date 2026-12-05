@@ -1,5 +1,6 @@
 import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,type NativeOscarShot} from './NativeOscar.js';
+import {nativeUltraInitialFields,tickNativeUltra} from './NativeUltra.js';
 import {initialPetMotion,tickNativePet,type NativePetFrame,type PetTarget} from './NativeFishTypePet.js';
 import {boundedRandom,nativeStreams} from './NativeRandom.js';
 import {NativeTank4WidgetSchedule,projectedSortMoves} from './NativeTank4WidgetSchedule.js';
@@ -139,8 +140,8 @@ function applyBreederState(f:Breeder,s:BreederState):void {
 
 // Ultra.cpp:47–60,107–140,209–400,485–498.
 export class Ultra extends Fish{
-  constructor(x:number,y:number,r:(n:number)=>number){
-    super(x,y,r);this.hunger=600+r(200);this.coinInterval=200+r(250);
+  constructor(x:number,y:number,r:(n:number)=>number,nativeInit=false){
+    super(x,y,r,nativeInit);if(!nativeInit){this.hunger=600+r(200);this.coinInterval=200+r(250);}
   }
   override get halfSize(){return 80;}
   override get row(){return this.turn?2:this.eat>0?1:0;}
@@ -677,10 +678,18 @@ export class Tank1Model{
     f.y=30;f.vy=this.rand(5)+18;f.bought=45+this.rand(10);if(native)this.rand(5);this.breeders.push(f);
     if(!this.nativeRuntime){this.sound('GROW');this.sound('SPLASH');}return true;
   }
+  private createNativeUltra(x:number,y:number):Ultra{
+    const streams=nativeStreams(this.random)!;
+    const f=new Ultra(Math.trunc(x),Math.trunc(y),()=>0,true);
+    Object.assign(f,nativeUltraInitialFields((n,site)=>streams.global.pick(n,site),(n,site)=>streams.seed.pick(n,site)));
+    return f;
+  }
   buyUltra():boolean{
     if(this.paused||this.won||!this.ultraUnlocked||!this.buy(this.slotPrice(9)))return false;
-    const f=new Ultra(this.rand(460)+20,this.rand(235)+75,n=>this.rand(n));
+    const streams=nativeStreams(this.random);
+    const f=streams?.ultras?this.createNativeUltra(...nativePair(streams,520,20,265,105)):new Ultra(this.rand(460)+20,this.rand(235)+75,n=>this.rand(n));
     f.y=40;f.vy=25+this.rand(5);f.bought=45+this.rand(10);this.ultras.push(f);
+    if(streams?.ultras)this.rand(5); // native shadow; SPLASHBIG has no RNG selection.
     this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASHBIG');return true;
   }
   buyGuppy():boolean{
@@ -1163,7 +1172,25 @@ export class Tank1Model{
       die:(x,y)=>{this.sound('DIE');this.die(f);const corpse=this.deadFish.at(-1);if(corpse){corpse.x=x;corpse.y=y;corpse.mirror=f.vx>=0;}}
     });
   }
+  private updateNativeUltra(f:Ultra):void{
+    const streams=nativeStreams(this.random)!;
+    const alien=this.aliens.find(a=>!(a instanceof Bilaterus));
+    tickNativeUltra<Oscar>(f,{
+      paused:this.paused,invasion:this.aliens.length>0,firstAlien:alien?(alien instanceof Gus?'gus':'other'):'none',
+      order:streams.argumentOrder,global:(n,site)=>streams.global.pick(n,site),
+      prey:()=>this.oscars.map(ref=>({ref,x:ref.x,y:ref.y,size:ref.size,dead:ref.dead})),
+      chomp:()=>this.runtimeSound('chomp','CHOMP'),
+      burst:(x,y)=>spawnNativeOscarBurst(this.nativeOscarShots!,this.shots.length,x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder,'Ultra'),
+      removePrey:p=>{p.dead=true;f.timesFed++;const i=this.oscars.indexOf(p);if(i>=0)this.oscars.splice(i,1);},
+      treasure:(x,y)=>this.coins.push(new Coin(x,y,'treasure',20)),
+      bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
+      die:(x,y)=>{this.sound('DIE');this.die(f);const corpse=this.deadFish.at(-1);if(corpse){corpse.x=x;corpse.y=y;corpse.mirror=f.vx>=0;}}
+    });
+  }
   private updateFish(f:Fish):void{
+    if(f instanceof Ultra&&nativeStreams(this.random)?.ultras){
+      f.nativeGuppyRate??=Math.trunc(Math.abs(f.vx));this.updateNativeUltra(f);return;
+    }
     if(f instanceof Oscar&&nativeStreams(this.random)?.oscars){
       f.nativeGuppyRate??=Math.trunc(Math.abs(f.vx));this.updateNativeOscar(f);return;
     }

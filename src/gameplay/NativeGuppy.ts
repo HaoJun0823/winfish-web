@@ -30,14 +30,14 @@ export interface NativeGuppyWorld<T>{
 }
 const tr=Math.trunc;
 const towards=(a:number,b:number)=>a<b?a+1:a>b?a-1:a;
-function ordinary<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>){
+function ordinary<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>,left=10,right=540){
  const s=f.state;
  if(s===123){
   f.nativeGuppyRate=tr(Math.abs(f.vx));f.stateTimer=0;
   if(f.specialTimer>30){if(Math.abs(f.vx)>2)f.vx*=.95;if(Math.abs(f.vy)>2)f.vy*=.95;}
   if(f.specialTimer>50){
    f.specialTimer=0;f.state=w.global(9,'Fish::Update/recoverState')+1;
-   if(f.x>520||f.x<30||w.global(3,'Fish::Update/recoverDirection')===0)f.vx*=-1;
+   if(f.x>right-20||f.x<left+20||w.global(3,'Fish::Update/recoverDirection')===0)f.vx*=-1;
   }
  }else if(s===0||s===1||s===2){
   if(f.bought===0)f.vy=s===0?.5:-.5;
@@ -125,10 +125,11 @@ function animation(f:NativeGuppyState){
  if(f.growth>0)f.growth--;
  if(f.prevVX!==f.vx&&f.prevVX!==0&&f.vx!==0)f.prevVX=f.vx;
 }
-// Oscar inherits Fish::Update; only the virtual hunger/coin callbacks and
-// the lower bound/size-dependent bubble branch differ in this scope.
+// Ordinary carnivores inherit Fish::Update. The optional projection maps
+// virtual methods, bounds and type-dependent purchased-fish bubbles.
 export interface NativeFishOverrides {
  hunt:()=>boolean;coin:(x:number,y:number)=>void;bottom:number;adultBubbles:boolean;
+ left?:number;right?:number;top?:number;ultra?:boolean;animate?:()=>void;
 }
 export function tickNativeGuppy<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>,variant?:NativeFishOverrides){
  if(w.paused)return;
@@ -140,24 +141,35 @@ export function tickNativeGuppy<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>,vari
  // executes after Hungry() calls Die(true). The callback removes membership.
  let hungry=false;
  if(f.hunger<1)w.die(mx,my);else hungry=variant?variant.hunt():hunt(f,w);
- if(!hungry)ordinary(f,w);
+ if(!hungry)ordinary(f,w,variant?.left,variant?.right);
  f.specialTimer++;if(++f.stateTimer>20){
   f.stateTimer=0;if(w.global(10,'Fish::Update/stateChance')===0)f.state=w.global(9,'Fish::Update/state')+1;
  }
- if(!w.invasion&&(variant||f.size>=1)&&++f.coinTicks>=f.coinInterval){f.coinTicks=0;if(variant)variant.coin(mx+5,my+10);else w.coin(mx+5,my+10,f.size);}
+ if(!w.invasion&&(variant||f.size>=1)&&++f.coinTicks>=f.coinInterval){f.coinTicks=0;if(variant)variant.coin(mx+(variant.ultra?40:5),my+(variant.ultra?90:10));else w.coin(mx+5,my+10,f.size);}
  if(f.bought>0){f.bought--;f.vy*=.9;}
  if(f.vx===0)f.y+=1/f.speedMod;
  if(f.vx===1)f.y+=.75/f.speedMod;
  if(f.vx===2)f.y+=.5/f.speedMod;
  if(f.vx===3)f.y+=.25/f.speedMod;
- f.x=Math.max(10,Math.min(540,f.x));f.y=Math.min(variant?.bottom??370,f.y);
- if(f.bought<1||f.vy<=0)f.y=Math.max(95,f.y);
+ const left=variant?.left??10,right=variant?.right??540,bottom=variant?.bottom??370,top=variant?.top??95;
+ if(bottom<321)f.y-=.25;
+ f.x=Math.max(left,Math.min(right,f.x));f.y=Math.min(bottom,f.y);
+ if(f.bought<1||f.vy<=0)f.y=Math.max(top,f.y);
  else if(f.bought>=31&&w.global(f.bought>40?1:2,'Fish::Update/boughtBubbleChance')===0){
   if(f.size===0&&!variant?.adultBubbles){
    if(w.global(2,'Fish::Update/smallBubbleChance')){
     const x=mx+40-w.global(30,'Fish::Update/smallBubbleX'),y=my+40-w.global(30,'Fish::Update/smallBubbleY');
     w.bubble(x,y);
    }
+  }else if(variant?.ultra){
+   // Each pair of arguments follows the selected native compiler order.
+   for(const [offset,range] of [[125,120],[105,80]]){
+    let x:number,y:number;
+    if(w.order==='rtl'){y=my+offset-w.global(range,'Fish::Update/ultraBubbleY');x=mx+offset-w.global(range,'Fish::Update/ultraBubbleX');}
+    else{x=mx+offset-w.global(range,'Fish::Update/ultraBubbleX');y=my+offset-w.global(range,'Fish::Update/ultraBubbleY');}
+    w.bubble(x,y);
+   }
+   const x=mx+105-w.global(80,'Fish::Update/ultraThirdBubbleX'),y=my+105-w.global(80,'Fish::Update/ultraThirdBubbleY');w.bubble(x,y);
   }else{
    // First pair is a native two-argument expression (compiler order).
    let x:number,y:number;
@@ -167,7 +179,7 @@ export function tickNativeGuppy<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>,vari
    x=mx+45-w.global(40,'Fish::Update/secondBubbleX');y=my+45-w.global(40,'Fish::Update/secondBubbleY');w.bubble(x,y);
   }
  }
- if(f.x>535&&f.vx>.1)f.vx-=.1;if(f.x<15&&f.vx<-.1)f.vx+=.1;
- animation(f);
+ if(f.x>right-5&&f.vx>.1)f.vx-=.1;if(f.x<15&&f.vx<-.1)f.vx+=.1;
+ if(variant?.animate)variant.animate();else animation(f);
  f.x+=f.vx/f.speedMod;f.y+=f.vy/f.speedMod;
 }

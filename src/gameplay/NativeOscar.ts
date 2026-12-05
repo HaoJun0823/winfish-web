@@ -70,12 +70,12 @@ export interface NativeOscarShot {x:number;y:number;age:number;alpha:number}
 // Shot.cpp reads mShotType before assigning it. For the existing explicit
 // zero-storage convention, ctor delay is 0 and alpha consumes one seed draw.
 // The position draws occur even when Board::SpawnShot rejects at the cap.
-export function spawnNativeOscarBurst(shots:NativeOscarShot[],otherCount:number,x:number,y:number,seed:Pick,order:'rtl'|'ltr'){
- const count=seed(3,'Oscar::OnFoodAte/shotCount')+2;
+export function spawnNativeOscarBurst(shots:NativeOscarShot[],otherCount:number,x:number,y:number,seed:Pick,order:'rtl'|'ltr',species:'Oscar'|'Ultra'='Oscar'){
+ const count=seed(3,`${species}::OnFoodAte/shotCount`)+2;
  for(let i=0;i<count;i++){
   let sx:number,sy:number;
-  if(order==='rtl'){sy=y+15+seed(20,'Oscar::OnFoodAte/shotY');sx=x+15+seed(20,'Oscar::OnFoodAte/shotX');}
-  else{sx=x+15+seed(20,'Oscar::OnFoodAte/shotX');sy=y+15+seed(20,'Oscar::OnFoodAte/shotY');}
+  if(order==='rtl'){sy=y+15+seed(20,`${species}::OnFoodAte/shotY`);sx=x+15+seed(20,`${species}::OnFoodAte/shotX`);}
+  else{sx=x+15+seed(20,`${species}::OnFoodAte/shotX`);sy=y+15+seed(20,`${species}::OnFoodAte/shotY`);}
   if(shots.length+otherCount>=20)continue;
   shots.push({x:sx,y:sy,age:0,alpha:seed(200,'Shot::Shot/alpha')+50});
  }

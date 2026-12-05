@@ -1389,6 +1389,17 @@ export class Tank1Model{
     }
     return false;
   }
+  // Board::Update checks HasAnyFish before the sibling GameObjects update.
+  // In normal Adventure Tank 4, PauseGame(true) and Unk04 settle the
+  // terminal frame before Food/Fish/Pets/Coin updates. Other modes keep
+  // their previous behavior; this remains a scoped experiment.
+  private checkNativeBoardGameOver():boolean{
+    if(this.waiting||this.livestock.some(f=>!f.dead))return false;
+    this.paused=true;
+    this.money=Math.max(0,Math.min(9999999,this.money+this.pendingMoney));
+    this.hold=null;this.waiting='gameover';this.emit({kind:'gameover'});
+    return true;
+  }
   tick():void{
     if(this.paused||this.won)return;
     if(this.tank===5){this.tickFinalBattle();return;}
@@ -1452,6 +1463,12 @@ export class Tank1Model{
     if(!this.bonusAdventure&&this.tank===1&&this.level<=2&&this.tickCount===150)this.say(this.level===1?'Here are your first fish! Take good care of them!':'On this level you will meet your 1st alien opponent!','first-fish',true);
     if(!this.alien&&!this.missiles.length&&this.alienTimer===30&&this.petCopies('nostradamus').length&&this.rand(100)<50){this.alienTimer=635;this.message='Attack Postponed by Sneeze of Power!';this.messageTicks=185;this.sound('SNEEZE');}
     if(!this.nativeRuntime&&this.updateHeldInput())return;
+    // Actual native Board is brought to the back of WidgetManager, and
+    // therefore executes before its sorted GameObject siblings. Native
+    // paused siblings skip their updates; no synthetic pet birth can
+    // occur on this terminal Board frame.
+    const nativeBoardBoundary=nativeStreams(this.random)?.guppies===true;
+    if(nativeBoardBoundary&&this.checkNativeBoardGameOver())return;
     if(nativeStreams(this.random)?.widgets)this.tickProjectedWidgets();
     else{
     // Stable iteration order. Exact native mixed-widget priority ordering
@@ -1517,7 +1534,7 @@ export class Tank1Model{
     }
     this.fish=this.fish.filter(f=>!f.dead);this.oscars=this.oscars.filter(f=>!f.dead);this.pentas=this.pentas.filter(f=>!f.dead);this.grubbers=this.grubbers.filter(f=>!f.dead);this.gekkos=this.gekkos.filter(f=>!f.dead);this.breeders=this.breeders.filter(f=>!f.dead);this.ultras=this.ultras.filter(f=>!f.dead);this.food=this.food.filter(p=>!p.removed);
     this.coins=this.coins.filter(c=>!c.removed);this.deadFish=this.deadFish.filter(d=>this.hasAngie?(d.remaining??125-d.age)>0:d.age<125);
-    if(this.livestock.length===0&&!this.waiting){
+    if(!nativeBoardBoundary&&this.livestock.length===0&&!this.waiting){
       this.waiting=this.beginner?'rescue':'gameover';this.paused=true;this.hold=null;this.emit({kind:this.waiting});
     }
   }

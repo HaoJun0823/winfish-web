@@ -2,6 +2,7 @@ import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,type NativeOscarShot} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra} from './NativeUltra.js';
 import {supportsNativeCoin,initialNativeCoin,nativeCoinHit,pickupNativeCoin,tickNativeCoin,type NativeCoinMotion} from './NativeCoin.js';
+import {tickNativeInvasion,nativeInvasionSample,nativeAlienInitialDraws,nativeBilaterusInitialDraws,type NativeInvasionState,type SpawnKind} from './NativeInvasion.js';
 import {initialPetMotion,tickNativePet,type NativePetFrame,type PetTarget} from './NativeFishTypePet.js';
 import {boundedRandom,nativeStreams} from './NativeRandom.js';
 import {NativeTank4WidgetSchedule,projectedSortMoves} from './NativeTank4WidgetSchedule.js';
@@ -551,6 +552,7 @@ export class Tank1Model{
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
   nativeOscarShots?:NativeOscarShot[];
   nativeCoinEarned?:number;
+  nativeInvasion?:NativeInvasionState;
   nativeCoinSoundAt?:{DIAMOND:number;PEARL:number;TREASURE:number;BUZZER:number};
   shots:{x:number;y:number;age:number;hit:boolean}[]=[];private warnings=0;
   private feedDelay=0;
@@ -577,6 +579,7 @@ export class Tank1Model{
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.pets)this.nativePunchAt=-1000;
        if(native.oscars)this.nativeOscarShots=[];
+       if(native.invasion)this.nativeInvasion={waves:0,flash:0,jokeShown:false,awoogaAt:-1000,sonarAt:-1000,rattleAt:-1000};
        if(native.coins){this.nativeCoinEarned=0;this.nativeCoinSoundAt={DIAMOND:-1000,PEARL:-1000,TREASURE:-1000,BUZZER:-1000};}
       for(const p of start.pets){
         const pet=p.id===3?this.prego=new Prego(p.x,p.y):p.id===13?this.blip=new Blip(p.x,p.y):
@@ -843,6 +846,52 @@ export class Tank1Model{
     this.clearMissiles();
     this.shots.push({x:x-40,y:y-40,age:0,hit});this.runtimeSound('zap','ZAP');return hit;
   }
+  private spawnNativeInvader(kind:SpawnKind,x:number,y:number):void{
+    const r=nativeStreams(this.random)!;
+    const firstThen=(first:number,next:(n:number)=>number)=>{let initial=true;return(n:number)=>{if(initial){initial=false;return first;}return next(n);};};
+    let a:Sylv;
+    if(kind==='bilaterus'){
+      const b=new Bilaterus(x,y,1),initial=nativeBilaterusInitialDraws(r);
+      b.active.vx=initial.heads[0].vx;b.active.vy=-.5;
+      b.passive!.vx=initial.heads[1].vx;b.passive!.vy=-.5;
+      if(initial.swap){b.changeHead();b.active.vx=b.passive!.vx=1.5;}
+      // Parent is a Web projection of the active native head.
+      b.vx=b.active.vx;b.vy=b.active.vy;
+      a=b;
+    }else{
+      const init=nativeAlienInitialDraws(r),dir=init.dir;
+      a=kind==='gus'?new Gus(x,y,dir):kind==='destructor'?new Destructor(x,dir):kind==='ulysees'?new Ulysees(x,dir):
+        kind==='psychosquid'?new Psychosquid(x,y,dir,firstThen(init.state,n=>this.rand(n))):
+        new Sylv(x,y,dir,kind==='strong-sylv',kind==='balrog');
+      // Most current alien motion implementations do not yet use native
+      // movement state. Consume it; Psychosquid uses it in idleMotion.
+      a.frame=1;
+      // Like the previous fish-shadow projection, assume a free shadow slot.
+      // The native 40-shadow list/cap is not yet represented in this model.
+      r.seed.pick(5,'Shadow::Shadow/alien');
+    }
+    this.aliens.push(a);this.warp(a);
+    if(kind==='bilaterus')nativeInvasionSample(this.nativeInvasion!,this.tickCount,'RATTLE',name=>this.sound(name));
+    else this.sound(kind==='gus'?'GUFFAW':kind==='destructor'?'INTERFER':kind==='ulysees'?'ROAR2':kind==='psychosquid'?'ROAR3':'ROAR');
+  }
+  private tickNativeInvasionBoard():void{
+    const r=nativeStreams(this.random)!;
+    const self=this,previousWave=this.nativeInvasion!.waves;
+    // Structural projection includes private second preview coordinates.
+    tickNativeInvasion({
+      level:this.level,paused:this.paused,hasBlip:this.hasBlip,tickCount:this.tickCount,
+      get nextInvader(){return self.nextInvader;},set nextInvader(v){self.nextInvader=v;},
+      get alienTimer(){return self.alienTimer;},set alienTimer(v){self.alienTimer=v;},
+      get alienSpawnX(){return self.alienSpawnX;},set alienSpawnX(v){self.alienSpawnX=v;},
+      get alienSpawnY(){return self.alienSpawnY;},set alienSpawnY(v){self.alienSpawnY=v;},
+      get alienSpawnX2(){return self.alienSpawnX2;},set alienSpawnX2(v){self.alienSpawnX2=v;},
+      get alienSpawnY2(){return self.alienSpawnY2;},set alienSpawnY2(v){self.alienSpawnY2=v;},
+      nativeInvasion:this.nativeInvasion!,
+      get message(){return self.message;},set message(v){self.message=v;},
+      get messageTicks(){return self.messageTicks;},set messageTicks(v){self.messageTicks=v;}
+    },!!this.alien||this.missiles.length>0,r,(kind,x,y)=>this.spawnNativeInvader(kind,x,y),name=>this.sound(name));
+    if(this.nativeInvasion!.waves!==previousWave)this.hold=null;
+  }
   private warp(a:Sylv){const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);}
   private chomp(f:Fish){spawnChompEffect(this,this.tickCount,f.x,f.y,f.halfSize*2);}
   private deathEffect(a:Sylv){
@@ -859,7 +908,7 @@ export class Tank1Model{
       if(b.intercept||b.bounced)delete b.target;else this.stanleyBalls.splice(i,1);
     }
     this.sound('EXPLOSION1');
-    if(!this.aliens.length){this.alienTimer=3000;if(!this.missiles.length){this.feedDelay=36;this.hold=null;}}
+    if(!this.aliens.length){if(!this.nativeInvasion)this.alienTimer=3000;if(!this.missiles.length){this.feedDelay=36;this.hold=null;}}
   }
   private clearMissiles():void{
     const had=this.missiles.length>0;
@@ -1499,7 +1548,8 @@ export class Tank1Model{
       if(this.updateHeldInput())return;
       for(const name of nativeAmbientBubbles(this.nativeRuntime,nativeStreams(this.random)!,this.tickCount))this.sound(name);
     }
-    if(this.nextInvader!=='none'&&!this.alien&&!this.missiles.length){
+    if(this.nativeInvasion)this.tickNativeInvasionBoard();
+    else if(this.nextInvader!=='none'&&!this.alien&&!this.missiles.length){
       if(!this.bonusAdventure&&this.tank===1&&this.level===2&&this.alienTimer===277&&this.warnings<2){
         this.waiting='warning';this.paused=true;this.hold=null;this.emit({kind:'warning',tip:this.warnings++ as 0|1});return;
       }

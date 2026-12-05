@@ -90,12 +90,12 @@ export function shootNativeSwimmer(a:SwimmerState,x:number,y:number,w:SwimmerSho
  return {accepted:true,killed:false};
 }
 export interface NativeDeadSwimmer{
- kind:'balrog'|'psychosquid';x:number;y:number;ix:number;iy:number;vx:number;vy:number;
+ kind:'balrog'|'psychosquid'|'destructor'|'ulysees';x:number;y:number;ix:number;iy:number;vx:number;vy:number;
  timer:number;opacity:number;frame:number;right:boolean;
 }
-export function initialDeadSwimmer(a:SwimmerState):NativeDeadSwimmer{
+export function initialDeadSwimmer(a:SwimmerState,kind?:NativeDeadSwimmer['kind']):NativeDeadSwimmer{
  const x=tr(a.x),y=tr(a.y);
- return {kind:a.healing===undefined?'balrog':'psychosquid',x,y,ix:x,iy:y,vx:0,vy:0,timer:125,opacity:1,frame:a.frame,right:a.vx>0};
+ return {kind:kind??(a.healing===undefined?'balrog':'psychosquid'),x,y,ix:x,iy:y,vx:0,vy:0,timer:125,opacity:1,frame:a.frame,right:a.vx>0};
 }
 type Streams=NativeRunRandom['native'];
 export function tickDeadSwimmer(d:NativeDeadSwimmer,list:NativeDeadSwimmer[],r:Streams,
@@ -118,7 +118,7 @@ export function tickDeadSwimmer(d:NativeDeadSwimmer,list:NativeDeadSwimmer[],r:S
  }
  if(d.vx<=0)d.vx+=.03;else d.vx-=.03;
  if(d.vy<2)d.vy+=.05;
- d.x=Math.max(-10,Math.min(490,d.x));d.x+=d.vx;d.y+=d.vy;
+ d.x=Math.max(-10,Math.min(490,d.x));if(d.kind==='destructor'||d.kind==='ulysees')d.y=Math.min(280,d.y);d.x+=d.vx;d.y+=d.vy;
  d.ix=tr(d.x);d.iy=tr(d.y);
  return false;
 }

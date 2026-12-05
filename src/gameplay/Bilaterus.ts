@@ -6,9 +6,10 @@ import {followSegment,bilaterusKnockback} from './CombatGeometry.js';
 import {Sylv} from './Level2Entities.js';
 import type {Fish} from './Tank1Model.js';
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
-type Head={x:number;y:number;health:number;kind:0|1;vx:number;vy:number;hitFlash:number;frame:number};
+import type {BilHead as Head,BilBone,NativeBilaterusMotion} from './NativeBilaterus.js';
 export class Bilaterus extends Sylv{
-  active:Head;passive:Head|null;readonly bones:{x:number;y:number}[]=[];
+  nativeBilaterus?:NativeBilaterusMotion;
+  active:Head;passive:Head|null;readonly bones:BilBone[]=[];
   switchTicks=0;firstHeadDefeated=false;
   constructor(x:number,y:number,dir:number){
     super(x,y,dir);this.health=100;this.speedMod=.8;

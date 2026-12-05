@@ -1,3 +1,4 @@
+import {nativeBilHeadPose} from './NativeBilaterus.js';
 import {classicFoodPose} from './FoodMotion.js';
 import {stanleyFrame,interceptBallPosition,interceptionDuration} from './StanleyMotion.js';
 import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/CombatIndicatorDrawing.js';
@@ -181,6 +182,31 @@ export class Board extends Widget implements ButtonListener{
     }
     const drawAliens=()=>{for(const a of [...(m.boss?[m.boss]:[]),...m.aliens,...m.miniAliens]){
       if(a instanceof Bilaterus){
+        if(a.nativeBilaterus){
+          const head=(h:typeof a.active)=>{
+            if(a.spawn>=7)return;
+            const pose=nativeBilHeadPose(a,h),n=h.native!,src=new Rect(pose.frame*80,pose.row*80,80,80);
+            g.PushState();
+            if(a.spawn>0){
+              let ratio=Math.fround(a.spawn/7);
+              if(h===a.active){ratio=Math.fround(ratio*Math.fround(.8));ratio=Math.fround(ratio*ratio);}
+              const inset=Math.trunc(Math.fround(80*ratio));
+              g.DrawImageMirror(im('BILATERUS'),new Rect(n.ix+Math.trunc(inset/2),n.iy+Math.trunc(inset/2),80-inset,80-inset),src,pose.mirror);
+            }else{
+              g.DrawImageMirror(im('BILATERUS'),n.ix,n.iy,src,pose.mirror);
+              if(h.hitFlash){g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,h.hitFlash*25));g.DrawImageMirror(im('BILATERUS'),n.ix,n.iy,src,pose.mirror);}
+            }
+            g.PopState();
+          };
+          if(a.passive)head(a.passive);
+          if(!a.spawn)for(let i=5;i>=0;i--){
+            const b=a.bones[i],n=b.native!,prev=i===0?a.active:a.bones[i-1];
+            g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,bilaterusBoneFrame(b.x,prev.x),6+i%2);
+          }
+          head(a.active);
+          if(m.hasBlip&&!a.spawn)drawAlienHealthBar(g,this.resources,a.active.native!.ix,a.active.native!.iy,80,a.health,100,true);
+          continue;
+        }
         const drawHead=(h:typeof a.active)=>{
           g.PushState();if(h.hitFlash){g.SetColorizeImages(true);g.SetColor(new Color(255,130,130));}
           g.DrawImageMirror(im('BILATERUS'),Math.trunc(h.x),Math.trunc(h.y),new Rect(h.frame*80,(h.kind===1?2:5)*80,80,80),h.vx>0);g.PopState();
@@ -275,6 +301,10 @@ export class Board extends Widget implements ButtonListener{
         g.DrawImageCel(im('ENERGYBALL'),Math.trunc(missile.x),Math.trunc(missile.y),missile.frame%5);
         g.SetColor(new Color(100,100,255));g.DrawImageCel(im('ENERGYBALL'),Math.trunc(missile.x),Math.trunc(missile.y),5);g.PopState();
       }else g.DrawImageCel(im('MISSILE'),Math.trunc(missile.x),Math.trunc(missile.y),missile.frame);
+    }
+    for(const f of m.nativeBilFragments??[]){
+      const n=f.nativeMissile,src=new Rect(f.frame*80,(f.kind===3?6:f.kind===5?1:4)*80,80,80);
+      g.DrawImageMirror(im('BILATERUS'),n.ix,n.iy,src,f.kind!==3&&f.cycle%2===0);
     }
     for(const shot of m.shots){
       g.PushState();g.SetColorizeImages(true);

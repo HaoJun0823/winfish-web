@@ -56,36 +56,36 @@ export class NativeMTRand {
 }
 export type NativeArgumentOrder='rtl'|'ltr';
 export interface NativeRunState {
- algorithm:'native-mt-tank4-experiment'|'native-mt-tank4-runtime-experiment'|'native-mt-tank4-widget-experiment'|'native-mt-tank4-pet-experiment'|'native-mt-tank4-guppy-experiment';
+ algorithm:'native-mt-tank4-experiment'|'native-mt-tank4-runtime-experiment'|'native-mt-tank4-widget-experiment'|'native-mt-tank4-pet-experiment'|'native-mt-tank4-guppy-experiment'|'native-mt-tank4-oscar-experiment';
  argumentOrder:NativeArgumentOrder;
  seed:MTState;
  global:MTState;
 }
 export function validNativeRunState(v:unknown):v is NativeRunState{
- return object(v)&&Object.keys(v).length===4&&(v.algorithm==='native-mt-tank4-experiment'||v.algorithm==='native-mt-tank4-runtime-experiment'||v.algorithm==='native-mt-tank4-widget-experiment'||v.algorithm==='native-mt-tank4-pet-experiment'||v.algorithm==='native-mt-tank4-guppy-experiment')&&
+ return object(v)&&Object.keys(v).length===4&&(v.algorithm==='native-mt-tank4-experiment'||v.algorithm==='native-mt-tank4-runtime-experiment'||v.algorithm==='native-mt-tank4-widget-experiment'||v.algorithm==='native-mt-tank4-pet-experiment'||v.algorithm==='native-mt-tank4-guppy-experiment'||v.algorithm==='native-mt-tank4-oscar-experiment')&&
   (v.argumentOrder==='rtl'||v.argumentOrder==='ltr')&&validMTState(v.seed)&&validMTState(v.global);
 }
 export type NativeRunRandom=(()=>number)&{
- native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder;runtime:boolean;widgets:boolean;pets:boolean;guppies:boolean};
+ native:{seed:NativeMTRand;global:NativeMTRand;argumentOrder:NativeArgumentOrder;runtime:boolean;widgets:boolean;pets:boolean;guppies:boolean;oscars:boolean};
  bounded:(n:number)=>number;
  snapshotState:()=>NativeRunState;
 };
 // Inputs are independent states/seeds at Board construction, NOT an assertion
 // that identical numeric seeds reproduce a fresh native app session.
-export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl',runtime=false,widgets=false,pets=false,guppies=false):NativeRunRandom{
+export function makeNativeRunRandom(seed:number|NativeRunState,globalSeed?:number,argumentOrder:NativeArgumentOrder='rtl',runtime=false,widgets=false,pets=false,guppies=false,oscars=false):NativeRunRandom{
  if(typeof seed!=='number'){
   if(!validNativeRunState(seed))throw Error('Invalid native run state');
-  argumentOrder=seed.argumentOrder;guppies=seed.algorithm==='native-mt-tank4-guppy-experiment';pets=guppies||seed.algorithm==='native-mt-tank4-pet-experiment';widgets=pets||seed.algorithm==='native-mt-tank4-widget-experiment';runtime=widgets||seed.algorithm==='native-mt-tank4-runtime-experiment';
+  argumentOrder=seed.argumentOrder;oscars=seed.algorithm==='native-mt-tank4-oscar-experiment';guppies=oscars||seed.algorithm==='native-mt-tank4-guppy-experiment';pets=guppies||seed.algorithm==='native-mt-tank4-pet-experiment';widgets=pets||seed.algorithm==='native-mt-tank4-widget-experiment';runtime=widgets||seed.algorithm==='native-mt-tank4-runtime-experiment';
  }else if(globalSeed===undefined)throw Error('Explicit global seed required');
  if(argumentOrder!=='rtl'&&argumentOrder!=='ltr')throw Error('Invalid argument order');
  const board=new NativeMTRand(typeof seed==='number'?seed:seed.seed);
  const global=new NativeMTRand(typeof seed==='number'?globalSeed:seed.global);
  // Callable compatibility: exact [0,1) fraction, but bounded draws must use modulo.
  const random=(()=>board.next()/0x80000000) as NativeRunRandom;
- pets=pets||guppies;widgets=widgets||pets;runtime=runtime||widgets;
- random.native={seed:board,global,argumentOrder,runtime,widgets,pets,guppies};
+ guppies=guppies||oscars;pets=pets||guppies;widgets=widgets||pets;runtime=runtime||widgets;
+ random.native={seed:board,global,argumentOrder,runtime,widgets,pets,guppies,oscars};
  random.bounded=n=>board.pick(n,'model.rand');
- random.snapshotState=()=>({algorithm:guppies?'native-mt-tank4-guppy-experiment':pets?'native-mt-tank4-pet-experiment':widgets?'native-mt-tank4-widget-experiment':runtime?'native-mt-tank4-runtime-experiment':'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
+ random.snapshotState=()=>({algorithm:oscars?'native-mt-tank4-oscar-experiment':guppies?'native-mt-tank4-guppy-experiment':pets?'native-mt-tank4-pet-experiment':widgets?'native-mt-tank4-widget-experiment':runtime?'native-mt-tank4-runtime-experiment':'native-mt-tank4-experiment',argumentOrder,seed:board.snapshot(),global:global.snapshot()});
  return random;
 }
 export function nativeStreams(random:()=>number):NativeRunRandom['native']|undefined{
@@ -110,4 +110,8 @@ export function makeNativePetRandom(seed:number,globalSeed:number,order:NativeAr
 
 export function makeNativeGuppyRandom(seed:number,globalSeed:number,order:NativeArgumentOrder='rtl'):NativeRunRandom{
  return makeNativeRunRandom(seed,globalSeed,order,true,true,true,true);
+}
+
+export function makeNativeOscarRandom(seed:number,globalSeed:number,order:NativeArgumentOrder='rtl'):NativeRunRandom{
+ return makeNativeRunRandom(seed,globalSeed,order,true,true,true,true,true);
 }

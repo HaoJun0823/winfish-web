@@ -278,6 +278,11 @@ export class Board extends Widget implements ButtonListener{
     }
     drawDeathBursts(g,this.resources,m,m.tickCount);
     drawChomps(g,this.resources,m,m.tickCount);
+    for(const s of m.nativeOscarShots??[]){
+      const frame=Math.floor(s.age/2)-1;if(frame<0)continue;
+      g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,s.alpha));
+      g.DrawImageCel(this.resources.GetImageThrow('IMAGE_CHOMP'),s.x,s.y,frame);g.PopState();
+    }
     // Board::SortGameObjects: Niko pearls are above ordinary coins.
     for(const coin of m.coins)if(coin.kind!=='larva'&&coin.kind!=='pearl')drawCoin(coin);
     for(const coin of m.coins)if(coin.kind==='pearl')drawCoin(coin);

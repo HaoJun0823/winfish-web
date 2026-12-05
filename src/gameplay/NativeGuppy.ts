@@ -125,7 +125,12 @@ function animation(f:NativeGuppyState){
  if(f.growth>0)f.growth--;
  if(f.prevVX!==f.vx&&f.prevVX!==0&&f.vx!==0)f.prevVX=f.vx;
 }
-export function tickNativeGuppy<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>){
+// Oscar inherits Fish::Update; only the virtual hunger/coin callbacks and
+// the lower bound/size-dependent bubble branch differ in this scope.
+export interface NativeFishOverrides {
+ hunt:()=>boolean;coin:(x:number,y:number)=>void;bottom:number;adultBubbles:boolean;
+}
+export function tickNativeGuppy<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>,variant?:NativeFishOverrides){
  if(w.paused)return;
  const mx=tr(f.x),my=tr(f.y);
  f.age++;if(f.speedyTimer!==0)f.speedyTimer--;
@@ -134,21 +139,21 @@ export function tickNativeGuppy<T>(f:NativeGuppyState,w:NativeGuppyWorld<T>){
  // Native SafeDelete defers disposal: the rest of Fish::Update still
  // executes after Hungry() calls Die(true). The callback removes membership.
  let hungry=false;
- if(f.hunger<1)w.die(mx,my);else hungry=hunt(f,w);
+ if(f.hunger<1)w.die(mx,my);else hungry=variant?variant.hunt():hunt(f,w);
  if(!hungry)ordinary(f,w);
  f.specialTimer++;if(++f.stateTimer>20){
   f.stateTimer=0;if(w.global(10,'Fish::Update/stateChance')===0)f.state=w.global(9,'Fish::Update/state')+1;
  }
- if(!w.invasion&&f.size>=1&&++f.coinTicks>=f.coinInterval){f.coinTicks=0;w.coin(mx+5,my+10,f.size);}
+ if(!w.invasion&&(variant||f.size>=1)&&++f.coinTicks>=f.coinInterval){f.coinTicks=0;if(variant)variant.coin(mx+5,my+10);else w.coin(mx+5,my+10,f.size);}
  if(f.bought>0){f.bought--;f.vy*=.9;}
  if(f.vx===0)f.y+=1/f.speedMod;
  if(f.vx===1)f.y+=.75/f.speedMod;
  if(f.vx===2)f.y+=.5/f.speedMod;
  if(f.vx===3)f.y+=.25/f.speedMod;
- f.x=Math.max(10,Math.min(540,f.x));f.y=Math.min(370,f.y);
+ f.x=Math.max(10,Math.min(540,f.x));f.y=Math.min(variant?.bottom??370,f.y);
  if(f.bought<1||f.vy<=0)f.y=Math.max(95,f.y);
  else if(f.bought>=31&&w.global(f.bought>40?1:2,'Fish::Update/boughtBubbleChance')===0){
-  if(f.size===0){
+  if(f.size===0&&!variant?.adultBubbles){
    if(w.global(2,'Fish::Update/smallBubbleChance')){
     const x=mx+40-w.global(30,'Fish::Update/smallBubbleX'),y=my+40-w.global(30,'Fish::Update/smallBubbleY');
     w.bubble(x,y);

@@ -10,7 +10,7 @@ const out=process.argv[3];if(!out)throw Error('Usage: node tools/qa/native-rng-m
 const work=mkdtempSync(join(tmpdir(),'winfish-rng-'));
 const results={};
 try{
- for(const mode of (process.argv.includes('--guppy-rtl-only')?['guppy-rtl']:process.argv.includes('--guppy-ltr-only')?['guppy-ltr']:process.argv.includes('--guppies-only')?['guppy-rtl','guppy-ltr']:process.argv.includes('--guppies')?['default','rtl','ltr','runtime-rtl','runtime-ltr','widget-rtl','widget-ltr','pet-rtl','pet-ltr','guppy-rtl','guppy-ltr']:process.argv.includes('--pet-rtl-only')?['pet-rtl']:process.argv.includes('--pet-ltr-only')?['pet-ltr']:process.argv.includes('--pets-only')?['pet-rtl','pet-ltr']:process.argv.includes('--pets')?['default','rtl','ltr','runtime-rtl','runtime-ltr','widget-rtl','widget-ltr','pet-rtl','pet-ltr']:process.argv.includes('--widget-rtl-only')?['widget-rtl']:process.argv.includes('--widget-ltr-only')?['widget-ltr']:process.argv.includes('--widgets-only')?['widget-rtl','widget-ltr']:process.argv.includes('--widgets')?['default','rtl','ltr','runtime-rtl','runtime-ltr','widget-rtl','widget-ltr']:process.argv.includes('--runtime')?['default','rtl','ltr','runtime-rtl','runtime-ltr']:['default','rtl','ltr'])){
+ for(const mode of (process.argv.includes('--oscar-rtl-only')?['oscar-rtl']:process.argv.includes('--oscar-ltr-only')?['oscar-ltr']:process.argv.includes('--oscars-only')?['oscar-rtl','oscar-ltr']:process.argv.includes('--guppy-rtl-only')?['guppy-rtl']:process.argv.includes('--guppy-ltr-only')?['guppy-ltr']:process.argv.includes('--guppies-only')?['guppy-rtl','guppy-ltr']:process.argv.includes('--guppies')?['default','rtl','ltr','runtime-rtl','runtime-ltr','widget-rtl','widget-ltr','pet-rtl','pet-ltr','guppy-rtl','guppy-ltr']:process.argv.includes('--pet-rtl-only')?['pet-rtl']:process.argv.includes('--pet-ltr-only')?['pet-ltr']:process.argv.includes('--pets-only')?['pet-rtl','pet-ltr']:process.argv.includes('--pets')?['default','rtl','ltr','runtime-rtl','runtime-ltr','widget-rtl','widget-ltr','pet-rtl','pet-ltr']:process.argv.includes('--widget-rtl-only')?['widget-rtl']:process.argv.includes('--widget-ltr-only')?['widget-ltr']:process.argv.includes('--widgets-only')?['widget-rtl','widget-ltr']:process.argv.includes('--widgets')?['default','rtl','ltr','runtime-rtl','runtime-ltr','widget-rtl','widget-ltr']:process.argv.includes('--runtime')?['default','rtl','ltr','runtime-rtl','runtime-ltr']:['default','rtl','ltr'])){
   let target=dir;
   if(mode!=='default'){
    target=join(work,mode);
@@ -18,8 +18,8 @@ try{
    const barrel=pathToFileURL(join(dir,'dist','index.js')).href;
    writeFileSync(join(target,'package.json'),'{"type":"module"}');
    writeFileSync(join(target,'dist','index.js'),`export * from ${JSON.stringify(barrel)};
-import {makeNativeRunRandom,makeNativeRuntimeRandom,makeNativeWidgetRandom,makeNativePetRandom,makeNativeGuppyRandom} from ${JSON.stringify(barrel)};
-export const makeRunRandom=seed=>${mode.startsWith('guppy-')?'makeNativeGuppyRandom':mode.startsWith('pet-')?'makeNativePetRandom':mode.startsWith('widget-')?'makeNativeWidgetRandom':mode.startsWith('runtime-')?'makeNativeRuntimeRandom':'makeNativeRunRandom'}(seed,seed,${JSON.stringify(mode.replace(/^(runtime|widget|pet|guppy)-/,''))});`);
+import {makeNativeRunRandom,makeNativeRuntimeRandom,makeNativeWidgetRandom,makeNativePetRandom,makeNativeGuppyRandom,makeNativeOscarRandom} from ${JSON.stringify(barrel)};
+export const makeRunRandom=seed=>${mode.startsWith('oscar-')?'makeNativeOscarRandom':mode.startsWith('guppy-')?'makeNativeGuppyRandom':mode.startsWith('pet-')?'makeNativePetRandom':mode.startsWith('widget-')?'makeNativeWidgetRandom':mode.startsWith('runtime-')?'makeNativeRuntimeRandom':'makeNativeRunRandom'}(seed,seed,${JSON.stringify(mode.replace(/^(runtime|widget|pet|guppy|oscar)-/,''))});`);
   }
   results[mode]={};
   for(const feedingPolicy of ['legacy','above']){

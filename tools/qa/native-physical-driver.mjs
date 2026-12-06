@@ -21,9 +21,9 @@ export function makeResources(){
   res.loaded.set('Font:FONT_'+name,font);
  return res;
 }
-export function makePhysicalHost(m){
- const events=[],res=makeResources();
- const game=new ClassicGame({width:640,height:480,render(){throw Error('QA does not render');}},res);
+export function makePhysicalHost(m,{resources,renderer}={}){
+ const events=[],res=resources??makeResources();
+ const game=new ClassicGame(renderer??{width:640,height:480,render(){throw Error('QA does not render');}},res);
  const board=new Board(res,e=>events.push(e),()=>game.showTankMenu(),undefined,m.level,m.selectedPets,m.tank,0,false,[],3,undefined,'adventure',m);
  game.board=board;game.setScreen(board);
  const wm=game.mWidgetManager,handlers=new Map();let captured=null;

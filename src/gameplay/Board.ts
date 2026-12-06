@@ -107,6 +107,7 @@ export class Board extends Widget implements ButtonListener{
   private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
   private flush(){for(const event of this.model.drainEvents())this.event(event);}
   override Update(){
+    this.model.bindNativeDrawHost(!!this.GetManager());
     const hadCapture=this.model.nativeHasCapturedReceiver;
     if(this.model.nativeCaptureEnabled){
       const p=this.GetManager()?.mNativeCapture,at=this.GetAbsPos();if(p)this.model.syncPhysicalPointer(p.actual,p.x-at.mX,p.y-at.mY);
@@ -152,7 +153,7 @@ export class Board extends Widget implements ButtonListener{
       if(p)this.model.syncPhysicalPointer(p.actual,x,y);
     }
   }
-  override RemovedFromManager(manager:import('poplib-web').WidgetManager){super.RemovedFromManager(manager);if(this.model.nativeCaptureEnabled)this.model.cancelPointer();}
+  override RemovedFromManager(manager:import('poplib-web').WidgetManager){super.RemovedFromManager(manager);this.model.bindNativeDrawHost(false);if(this.model.nativeCaptureEnabled)this.model.cancelPointer();}
   ButtonPress(id:number):void{
     this.model.sound('BUTTONCLICK');
     if(id===0)this.model.buyGuppy();
@@ -172,6 +173,7 @@ export class Board extends Widget implements ButtonListener{
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
   override Draw(g:Graphics){
     const m=this.model,im=(name:string)=>this.im(name);
+    m.bindNativeDrawHost(!!this.GetManager());
     const bg=[1,2,4,5,6][m.tank-1];
     g.DrawImage(im('AQUARIUM'+bg),0,0);
     g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
@@ -194,6 +196,7 @@ export class Board extends Widget implements ButtonListener{
       g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
       for(const q of m.nativeCrosshairDraw!)g.DrawImageCel(im('CROSSHAIR'),q.x,q.y,q.frame);
       g.PopState();
+      if(m.nativeHostDraw){m.deliverNativeBoardDraw();this.flush();}
     }else drawFloorLighting(g,this.resources,bg,m.tickCount);
     if(m.nativeEconomy)drawNativeMoneyLabel(g,m.nativeEconomy,this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),rgb=>new Color(rgb));
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
@@ -277,6 +280,9 @@ export class Board extends Widget implements ButtonListener{
       if(a instanceof Bilaterus){
         if(a.nativeBilaterus){
           const head=(h:typeof a.active)=>{
+            // Source DrawHead updates passive facing even when the
+            // spawn animation's DrawHeadHelper emits no image.
+            if(h!==a.active)m.deliverNativeBilHeadDraw(a);
             if(a.spawn>=7)return;
             const pose=nativeBilHeadPose(a,h),n=h.native!,src=new Rect(pose.frame*80,pose.row*80,80,80);
             g.PushState();

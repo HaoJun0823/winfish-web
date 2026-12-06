@@ -25,7 +25,7 @@ export const gekkoLevelCases=[
 ];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds,{feedingPolicy='legacy',observe,makeDriver,randomFactory}={}){
+export async function runLevelMatrix(directory,selectedCases=levelCases,selectedSeeds=levelSeeds,{feedingPolicy='legacy',observe,makeDriver,randomFactory,weaponGoal=8}={}){
  if(!Object.hasOwn(feedingPolicies,feedingPolicy))throw Error('Unknown feeding policy');
  const {Tank1Model,makeRunRandom,captureRun,restoreRun,Gus,Psychosquid,Bilaterus,EnergyBall}=await import(pathToFileURL(resolve(directory,'dist/index.js')).href);
  const results=[];
@@ -85,7 +85,7 @@ export async function runLevelMatrix(directory,selectedCases=levelCases,selected
     if(m.foodQuantityUnlocked&&m.foodLimit<(spec.ultra?8:4)&&m.money>=600)act.buyFoodQuantity();
     if(m.oscarUnlocked&&m.money>=1600&&m.oscars.length<(spec.ultra?m.ultras.length*2+2:1)&&m.fish.filter(f=>f.size===0).length>=2)coverage.oscarBought=act.buyOscar()||coverage.oscarBought;
     if(spec.ultra&&m.ultraUnlocked&&m.money>=12500&&m.ultras.length<3&&m.oscars.length>=2)coverage.ultraBought=act.buyUltra()||coverage.ultraBought;
-    if(m.weaponUnlocked&&m.weaponLevel<8&&m.money>=6500)act.buyWeapon();
+    if(m.weaponUnlocked&&m.weaponLevel<weaponGoal&&m.money>=6500)act.buyWeapon();
     if(m.eggUnlocked&&m.money>=m.eggPrice+1000&&coverage.oscarBought&&(!spec.ultra||coverage.ultraBought&&coverage.treasures>0))act.buyEgg();
    }else if(spec.gekko){
     if(m.foodQualityUnlocked&&m.foodType<2&&m.money>=400)act.buyFoodQuality();

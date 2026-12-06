@@ -622,6 +622,16 @@ export class Tank1Model{
   private nativePointer?:NativePointerCapture<Tank1Model|Fish|Amp|Coin>;
   get nativeCaptureEnabled(){return !!nativeStreams(this.random)?.capture;}
   get nativeModalEnabled(){return !!nativeStreams(this.random)?.modal;}
+  private nativeDrawHostAttached=false;
+  get nativeHeldDrawEnabled(){return !!nativeStreams(this.random)?.heldDraw;}
+  get nativeHostDraw(){return this.nativeHeldDrawEnabled&&this.nativeDrawHostAttached===true;}
+  bindNativeDrawHost(attached:boolean){this.nativeDrawHostAttached=attached&&this.nativeHeldDrawEnabled;}
+  deliverNativeBoardDraw():void{
+    if(this.nativeHostDraw)nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));
+  }
+  deliverNativeBilHeadDraw(b:Bilaterus):void{
+    if(this.nativeHostDraw&&b.nativeBilaterus)nativeBilDrawSideEffect(b);
+  }
   get nativeHasCapturedReceiver(){return this.nativePointer?.captured!=null;}
   private nativePointerOrigin(ref:Tank1Model|Fish|Amp|Coin):[number,number]{
     return ref instanceof Coin?[ref.displayX,ref.displayY]:ref instanceof Fish||ref instanceof Amp?[Math.trunc(ref.x),Math.trunc(ref.y)]:[0,0];
@@ -2163,7 +2173,7 @@ export class Tank1Model{
     },visit);}finally{this.nativeShotSchedule=undefined;}
     this.clearMissiles();
     this.shots=this.shots.filter(s=>s.age<(s.nativeLaser?15:10));
-    for(const b of this.aliens)if(b instanceof Bilaterus&&b.nativeBilaterus)nativeBilDrawSideEffect(b);
+    if(!this.nativeHostDraw)for(const b of this.aliens)if(b instanceof Bilaterus&&b.nativeBilaterus)nativeBilDrawSideEffect(b);
     return schedule.order;
   }
   private updateHeldInput():boolean{
@@ -2200,7 +2210,7 @@ export class Tank1Model{
         // represented here; don't run active motion callbacks on pause.
         for(const a of this.aliens)if(a instanceof Bilaterus)for(const p of nativeBilParts(a))tickNativeBilWidget(p);
         for(const s of this.nativeMenu??[])tickNativeMenuSlot(s,true);
-        nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));
+        if(!this.nativeHostDraw)nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));
       }
     }
     if(this.paused||this.won)return;
@@ -2275,9 +2285,9 @@ export class Tank1Model{
     // occur on this terminal Board frame.
     const nativeBoardBoundary=nativeStreams(this.random)?.guppies===true;
     if(nativeBoardBoundary&&this.checkNativeBoardGameOver()){
-      if(this.nativeBoardClock)nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));return;
+      if(this.nativeBoardClock&&!this.nativeHostDraw)nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));return;
     }
-    if(nativeStreams(this.random)?.widgets){this.tickProjectedWidgets();if(this.nativeBoardClock)nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));}
+    if(nativeStreams(this.random)?.widgets){this.tickProjectedWidgets();if(this.nativeBoardClock&&!this.nativeHostDraw)nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));}
     else{
     // Stable iteration order. Exact native mixed-widget priority ordering
     // remains a separate fidelity task.

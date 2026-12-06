@@ -1,6 +1,7 @@
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
-import {nativeBilHeadPose} from './NativeBilaterus.js';
+import {drawNativeWarpQueue} from './NativeWarp.js';
+import {nativeBilHeadPose,nativeBilParts} from './NativeBilaterus.js';
 import {classicFoodPose} from './FoodMotion.js';
 import {stanleyFrame,interceptBallPosition,interceptionDuration} from './StanleyMotion.js';
 import {drawTargetMarker,drawBlipHunger,drawAlienHealthBar} from '../screens/CombatIndicatorDrawing.js';
@@ -160,7 +161,8 @@ export class Board extends Widget implements ButtonListener{
         for(let i=0;i<5;i++)g.DrawImageMirror(image,d.ix,d.iy,src,d.right);}
       g.PopState();
     }
-    drawWarps(g,this.resources,m,m.tickCount);
+    if(m.nativeWarps)drawNativeWarpQueue(g,m.nativeWarps,im,Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE);
+    else drawWarps(g,this.resources,m,m.tickCount);
     for(const f of m.pentas)drawClassicGroundFish(g,this.resources,f,false);
     for(const f of m.grubbers)drawClassicGroundFish(g,this.resources,f,true);
     for(const food of m.food){
@@ -196,7 +198,7 @@ export class Board extends Widget implements ButtonListener{
       const species=f instanceof Ultra?'ultra':f instanceof Grubber?'grubber':f instanceof Penta?'penta':f instanceof Breeder?'breeder':f instanceof Gekko?'gekko':f instanceof Oscar?'oscar':'guppy';
       drawBlipHunger(g,this.resources,species,f.x,f.y,f.hunger,f.timesFed,true,false,f.halfSize*2);
     }
-    const drawAliens=()=>{for(const a of [...(m.boss?[m.boss]:[]),...m.aliens,...m.miniAliens]){
+    const drawAliens=()=>{for(const a of [...(m.boss?[m.boss]:[]),...(m.nativeWarps?[...m.aliens.filter(a=>!(a instanceof Bilaterus)),...m.aliens.filter(a=>a instanceof Bilaterus)]:m.aliens),...m.miniAliens]){
       if(a instanceof Bilaterus){
         if(a.nativeBilaterus){
           const head=(h:typeof a.active)=>{
@@ -214,13 +216,21 @@ export class Board extends Widget implements ButtonListener{
             }
             g.PopState();
           };
-          if(a.passive)head(a.passive);
-          if(!a.spawn)for(let i=5;i>=0;i--){
-            const b=a.bones[i],n=b.native!,prev=i===0?a.active:a.bones[i-1];
-            g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,bilaterusBoneFrame(b.x,prev.x),6+i%2);
-          }
-          head(a.active);
-          if(m.hasBlip&&!a.spawn)drawAlienHealthBar(g,this.resources,a.active.native!.ix,a.active.native!.iy,80,a.health,100,true);
+           const bone=(i:number)=>{
+             if(a.spawn)return;
+             const b=a.bones[i],n=b.native!,prev=i===0?a.active:a.bones[i-1],frame=bilaterusBoneFrame(b.x,prev.x);
+             g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,frame,6+i%2);
+             if(m.nativeWarps&&n.flash>0){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,n.flash*25));g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,frame,6+i%2);g.PopState();}
+           };
+           if(a.nativeBilOrder){
+             for(const part of nativeBilParts(a)){
+               if('kind' in part){head(part);if(part===a.active&&m.hasBlip)drawAlienHealthBar(g,this.resources,part.native!.ix,part.native!.iy,80,a.health,100,true);}
+               else bone(a.bones.indexOf(part));
+             }
+           }else{
+             if(a.passive)head(a.passive);for(let i=5;i>=0;i--)bone(i);head(a.active);
+             if(m.hasBlip&&!a.spawn)drawAlienHealthBar(g,this.resources,a.active.native!.ix,a.active.native!.iy,80,a.health,100,true);
+           }
           continue;
         }
         const drawHead=(h:typeof a.active)=>{

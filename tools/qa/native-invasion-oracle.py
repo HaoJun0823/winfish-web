@@ -173,7 +173,7 @@ int main(){
 }
 """
 def main():
- p=argparse.ArgumentParser();p.add_argument('--native-source',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--compiler',default='g++');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--native-source',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--compiler',default='g++');p.add_argument('--warp-queue',action='store_true');a=p.parse_args()
  out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
  texts={};hashes=[]
  for rel,pin in PINS.items():
@@ -231,7 +231,7 @@ def main():
  with (out/'inputs.txt').open('w') as f:
   for i,c in enumerate(cs):f.write(' '.join(map(str,[i,*[int(c[k]) for k in ['level','kind','blip','timer','blocked','frames','pause','seed','globalSeed','x','y','x2','y2']]]))+'\n')
  with (out/'inputs.txt').open() as f,(out/'native.jsonl').open('w') as h:subprocess.run([str(out/'oracle')],stdin=f,stdout=h,check=True,timeout=120)
- with (out/'web.jsonl').open('w') as h:subprocess.run(['node',str(P(__file__).with_name('native-invasion-model-web.mjs')),str(out/'cases.json'),str(out/'sound-map.json')],stdout=h,check=True,timeout=120)
+ with (out/'web.jsonl').open('w') as h:subprocess.run(['node',str(P(__file__).with_name('native-invasion-model-web.mjs')),str(out/'cases.json'),str(out/'sound-map.json'),*(['--warp-queue'] if a.warp_queue else [])],stdout=h,check=True,timeout=120)
  count=matched=draws=births=warps=sounds=0;diffs=[]
  with (out/'native.jsonl').open() as f,(out/'web.jsonl').open() as h:
   for x,y in zip_longest(f,h):

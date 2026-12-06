@@ -9,6 +9,7 @@ const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 import type {BilHead as Head,BilBone,NativeBilaterusMotion} from './NativeBilaterus.js';
 export class Bilaterus extends Sylv{
   nativeBilaterus?:NativeBilaterusMotion;
+  nativeBilOrder?:number[];
   active:Head;passive:Head|null;readonly bones:BilBone[]=[];
   switchTicks=0;firstHeadDefeated=false;
   constructor(x:number,y:number,dir:number){

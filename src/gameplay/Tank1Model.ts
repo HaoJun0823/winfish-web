@@ -6,7 +6,8 @@ import {nativeBirthDelay,nativeCaptureDelay,tickNativeCaptureDelay} from './Nati
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,forNativeOscarBurst,type NativeOscarShot,type NativeOscarWorld} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra,type NativeUltraWorld} from './NativeUltra.js';
 import {supportsNativeCoin,initialNativeCoin,nativeCoinHit,pickupNativeCoin,tickNativeCoin,type NativeCoinMotion} from './NativeCoin.js';
-import {initializeNativeBilaterus,tickNativeBilaterus,shootNativeBilaterus,syncNativeBilaterus,dieNativeBilHead,nativeBilDrawSideEffect,initialNativeBilFragment,tickNativeBilFragment,removeNativeBilFragment,bilFishBurst,type NativeBilFragment} from './NativeBilaterus.js';
+import {initialNativeWarp,tickNativeWarp,type NativeWarp} from './NativeWarp.js';
+import {nativeBilParts,restackNativeBilParts,tickNativeBilWidget,type NativeBilPart,initializeNativeBilaterus,tickNativeBilaterus,shootNativeBilaterus,syncNativeBilaterus,dieNativeBilHead,nativeBilDrawSideEffect,initialNativeBilFragment,tickNativeBilFragment,removeNativeBilFragment,bilFishBurst,type NativeBilFragment} from './NativeBilaterus.js';
 import {tickNativeGround,shootNativeGround,initialNativeMissile,tickNativeMissile,shootNativeMissile,nativeMissileRemoval} from './NativeGround.js';
 import {tickNativeSwimmer,shootNativeSwimmer,initialNativeSwimmer,initialDeadSwimmer,tickDeadSwimmer,type NativeDeadSwimmer} from './NativeSwimmer.js';
 import {tickNativeGus,initialNativeGus,spawnGusShot,tickGusShot,gusDeathParticles,gusFoodExplosion,gusFishBurst,type NativeGusShot} from './NativeGus.js';
@@ -576,6 +577,7 @@ export class Tank1Model{
   private alienSpawnX2=300;private alienSpawnY2=180;nextDouble=false;
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
+  nativeWarps?:NativeWarp[];
   nativeShadows?:NativeShadow[];
   nativeDeathCounts?:{guppy:number;oscar:number;ultra:number};
   nativeShotList?:NativeShot[];
@@ -618,6 +620,7 @@ export class Tank1Model{
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.input)this.nativeInput=initialNativeInput();
        if(native.pets)this.nativePunchAt=-1000;
+       if(native.warp)this.nativeWarps=[];
        if(native.deadfish){this.nativeShadows=[];this.nativeDeathCounts={guppy:0,oscar:0,ultra:0};}
        if(native.shotQueue){this.nativeShotList=[];this.nativeAmpSoundAt={EEL1:-1000,EEL3:-1000};}
        if(native.oscars&&!native.shotQueue)this.nativeOscarShots=[];
@@ -1034,9 +1037,10 @@ export class Tank1Model{
       if(r.swimmers&&(a instanceof Psychosquid||a.constructor===Sylv&&a.balrog)){a.nativeSwimmer=initialNativeSwimmer(init.state);a.worldX=Math.trunc(a.x);a.worldY=Math.trunc(a.y);}
       // Like the previous fish-shadow projection, assume a free shadow slot.
       // The native 40-shadow list/cap is not yet represented in this model.
-      if(this.nativeShadows)this.makeNativeShadow(a,2,undefined,'Shadow::Shadow/alien');else r.seed.pick(5,'Shadow::Shadow/alien');
+      if(!r.warp){if(this.nativeShadows)this.makeNativeShadow(a,2,undefined,'Shadow::Shadow/alien');else r.seed.pick(5,'Shadow::Shadow/alien');}
     }
-    this.aliens.push(a);this.warp(a);
+    if(r.warp){this.warp(a);this.aliens.push(a);if(!(a instanceof Bilaterus))this.makeNativeShadow(a,2,undefined,'Shadow::Shadow/alien');this.nativeShotSchedule?.reconcile();}
+    else{this.aliens.push(a);this.warp(a);}
     if(kind==='bilaterus'){if(!r.bilaterus)this.nativeBilRattle();}
     else this.sound(kind==='gus'?'GUFFAW':kind==='destructor'?'INTERFER':kind==='ulysees'?'ROAR2':kind==='psychosquid'?'ROAR3':'ROAR');
   }
@@ -1058,7 +1062,25 @@ export class Tank1Model{
     },!!this.alien||this.missiles.length>0,r,(kind,x,y)=>this.spawnNativeInvader(kind,x,y),name=>this.sound(name));
     if(this.nativeInvasion!.waves!==previousWave)this.clearCombatInput();
   }
-  private warp(a:Sylv){const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);}
+  private warp(a:Sylv){
+    if(this.nativeWarps){
+      if(a instanceof MiniSylv)return;
+      const x=a instanceof Bilaterus?a.active.native?.ix??Math.trunc(a.active.x):a.worldX??Math.trunc(a.x);
+      const y=a instanceof Bilaterus?a.active.native?.iy??Math.trunc(a.active.y):a.worldY??Math.trunc(a.y);
+      this.nativeWarps.push(initialNativeWarp(x,y,a instanceof Bilaterus));return;
+    }
+    const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);
+  }
+  private tickBoardWarp(w:NativeWarp):void{
+    if(!this.nativeWarps?.includes(w))return;
+    tickNativeWarp(w,this.paused,()=>{
+      this.nativeWarps!.splice(this.nativeWarps!.indexOf(w),1);
+      this.nativeShotSchedule?.reconcile();
+    });
+  }
+  private restackBilWidgets():void{
+    if(this.nativeWarps)for(const a of this.aliens)if(a instanceof Bilaterus&&a.nativeBilOrder)restackNativeBilParts(a);
+  }
   private chomp(f:Fish){spawnChompEffect(this,this.tickCount,f.x,f.y,f.halfSize*2);}
   private deathEffect(a:Sylv){
     const art=a instanceof Cyrax?'BOSS':a instanceof MiniSylv?'MINISYLV':a instanceof Bilaterus?'BILATERUS':a instanceof Gus?'GUS':a instanceof Ulysees?'ULYSSES':a instanceof Destructor?'DESTRUCTOR':a instanceof Psychosquid?'PSYCHOSQUID':a.balrog?'BALROG':'SYLV';
@@ -1922,16 +1944,17 @@ export class Tank1Model{
   // Only for the explicit Tank 4 widget experiment. The actual model
   // callbacks are unchanged; this is the mapped Board ordering projection,
   // not a replacement for native FishTypePet/alien state machines.
-  private tickProjectedWidgets():void{
+  private tickProjectedWidgets(visit?:(obj:object,updated:boolean)=>void):readonly object[]{
     const overlay1={},overlay2={};
+    this.restackBilWidgets();
     const activeFish=(xs:Fish[])=>xs.filter(f=>!f.dead);
     const collect=():object[]=>projectedSortMoves<object>({
-      overlay1,overlay2,shadows:this.nativeShadows,dead:[...this.deadFish.filter(d=>d.nativeCorpse||(d.remaining??125-d.age)>0&&d.age<125),...(this.nativeDeadSwimmers??[])],
+      overlay1,overlay2,shadows:this.nativeShadows,warps:this.nativeWarps,dead:[...this.deadFish.filter(d=>d.nativeCorpse||(d.remaining??125-d.age)>0&&d.age<125),...(this.nativeDeadSwimmers??[])],
       pentas:activeFish(this.pentas),grubbers:activeFish(this.grubbers),food:this.food.filter(f=>!f.removed),
       fish:activeFish(this.fish),oscars:activeFish(this.oscars),gekkos:activeFish(this.gekkos),
       ultras:activeFish(this.ultras),breeders:activeFish(this.breeders),
       crowns:activeFish(this.fish).filter(f=>f.size===4),
-      aliens:this.aliens.filter(a=>!(a instanceof Bilaterus)),bilaterus:this.aliens.filter(a=>a instanceof Bilaterus),
+      aliens:this.aliens.filter(a=>!(a instanceof Bilaterus)),bilaterus:this.aliens.filter((a):a is Bilaterus=>a instanceof Bilaterus).flatMap(a=>[a,...nativeBilParts(a)]),
       pets:[this.prego,this.blip,this.amp,this.gash].filter((p):p is NonNullable<typeof p>=>p!==null),
       missiles:nativeStreams(this.random)?.bilaterus?this.missiles.filter(m=>!m.removed):this.missiles.filter(m=>!m.removed&&!(m instanceof EnergyBall)),
       energyBalls:this.nativeBilFragments??this.missiles.filter(m=>!m.removed&&m instanceof EnergyBall),
@@ -1946,7 +1969,8 @@ export class Tank1Model{
         for(const f of list)if(!f.dead){if(!members.has(f))return false;count++;}
       for(const list of [this.food,this.coins,this.missiles])
         for(const o of list)if(!o.removed){if(!members.has(o))return false;count++;}
-      for(const a of this.aliens){if(!members.has(a))return false;count++;}
+      for(const a of this.aliens){if(!members.has(a))return false;count++;if(a instanceof Bilaterus)for(const part of nativeBilParts(a)){if(!members.has(part))return false;count++;}}
+       for(const w of this.nativeWarps??[]){if(!members.has(w))return false;count++;}
       for(const p of [this.prego,this.blip,this.amp,this.gash])if(p!==null){if(!members.has(p))return false;count++;}
       for(const s of this.nativeShadows??[]){if(!members.has(s))return false;count++;}
       for(const d of this.deadFish)if(d.nativeCorpse||(d.remaining??125-d.age)>0&&d.age<125){if(!members.has(d))return false;count++;}
@@ -1958,7 +1982,7 @@ export class Tank1Model{
       for(const f of this.nativeBilFragments??[]){if(!members.has(f))return false;count++;}
       return count===members.size;
     };
-    const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall||!!this.nativeBilFragments?.includes(x as NativeBilFragment),overlay2,matches);
+    const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall||!!this.nativeBilFragments?.includes(x as NativeBilFragment),overlay2,matches,this.nativeWarps?()=>this.restackBilWidgets():undefined);
     if(this.nativeShotList)this.nativeShotSchedule=schedule;
     try{schedule.run(obj=>{
       if(obj===overlay1||obj===overlay2)return;
@@ -1974,6 +1998,8 @@ export class Tank1Model{
       else if(obj instanceof Gash)this.tickGash(obj);
       else if(obj instanceof HomingMissile||obj instanceof EnergyBall)this.tickBoardMissile(obj);
       else if(this.nativeBilFragments?.includes(obj as NativeBilFragment))this.tickBoardBilFragment(obj as NativeBilFragment);
+       else if(this.nativeWarps?.includes(obj as NativeWarp))this.tickBoardWarp(obj as NativeWarp);
+       else if(this.nativeWarps&&(obj as NativeBilPart).widgetTicks!==undefined)tickNativeBilWidget(obj as NativeBilPart);
       else if(this.nativeShadows?.includes(obj as NativeShadow)){const s=obj as NativeShadow;tickNativeShadow(s,this.nativeShadowOwner(s),this.paused);}
       else if(this.deadFish.includes(obj as DeadFish))this.tickBoardDead(obj as DeadFish);
       else if(this.nativeDeadSwimmers?.includes(obj as NativeDeadSwimmer))this.tickNativeDeadSwimmer(obj as NativeDeadSwimmer);
@@ -1981,10 +2007,11 @@ export class Tank1Model{
       else if(this.shots.includes(obj as typeof this.shots[number]))(obj as typeof this.shots[number]).age++;
       else if(this.nativeOscarShots?.includes(obj as NativeOscarShot)){const shot=obj as NativeOscarShot;if(++shot.age>10)this.nativeOscarShots.splice(this.nativeOscarShots.indexOf(shot),1);}
        else if(this.nativeGusShots?.includes(obj as NativeGusShot)){const shot=obj as NativeGusShot;if(tickGusShot(shot))this.nativeGusShots.splice(this.nativeGusShots.indexOf(shot),1);}
-    });}finally{this.nativeShotSchedule=undefined;}
+    },visit);}finally{this.nativeShotSchedule=undefined;}
     this.clearMissiles();
     this.shots=this.shots.filter(s=>s.age<(s.nativeLaser?15:10));
     for(const b of this.aliens)if(b instanceof Bilaterus&&b.nativeBilaterus)nativeBilDrawSideEffect(b);
+    return schedule.order;
   }
   private updateHeldInput():boolean{
     if(this.nativeInput){if(this.hold)nativeHeldInput(this.nativeInputWorld(this.tickCount-1),this.hold);return false;}

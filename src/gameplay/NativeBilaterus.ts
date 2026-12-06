@@ -23,15 +23,16 @@ export interface NativeBilBoneMotion {
  sample:number;delay:number;flash:number;turn:number;
 }
 export interface BilHead {
+ widgetTicks?:number;
  x:number;y:number;health:number;kind:0|1;vx:number;vy:number;hitFlash:number;frame:number;
  native?:NativeBilHeadMotion;
 }
-export interface BilBone {x:number;y:number;native?:NativeBilBoneMotion}
+export interface BilBone {widgetId?:number;widgetTicks?:number;x:number;y:number;native?:NativeBilBoneMotion}
 export interface NativeBilaterusMotion {ix:number;iy:number}
 export interface BilState {
  x:number;y:number;vx:number;vy:number;health:number;frame:number;hitFlash:number;
  age:number;spawn:number;switchTicks:number;firstHeadDefeated:boolean;
- active:BilHead;passive:BilHead|null;bones:BilBone[];nativeBilaterus?:NativeBilaterusMotion;
+ active:BilHead;passive:BilHead|null;bones:BilBone[];nativeBilaterus?:NativeBilaterusMotion;nativeBilOrder?:number[];
 }
 export function syncNativeBilaterus(b:BilState){
  const h=b.active;
@@ -42,14 +43,15 @@ export function initializeNativeBilaterus(b:BilState,x:number,y:number,r:Streams
  const draw=nativeBilaterusInitialDraws(r);
  const makeHead=(kind:0|1):BilHead=>{
   const v=draw.heads[kind];
-  return {x,y,vx:v.vx,vy:-.5,health:100,hitFlash:0,kind,frame:0,
+  return {...(r.warp?{widgetTicks:0}:{}),x,y,vx:v.vx,vy:-.5,health:100,hitFlash:0,kind,frame:0,
    native:{ix:x,iy:y,prev:v.vx<0?-1:1,targetVX:0,targetVY:0,state:v.state,change:0,steer:40,swim:0,turn:0,
    delay:100,followX:0,followY:0,followVX:0,followVY:0,sample:12,left:false,suppressTurn:false}};
  };
  b.active=makeHead(0);b.passive=makeHead(1);
- b.bones.splice(0,b.bones.length,...draw.bones.map(vx=>({x,y,native:{ix:x,iy:y,vx,vy:-.5,prev:vx<0?-1:1,followX:0,followY:0,followVX:0,followVY:0,sample:12,delay:100,flash:0,turn:0}})));
+ b.bones.splice(0,b.bones.length,...draw.bones.map((vx,i)=>({...(r.warp?{widgetId:i+2,widgetTicks:0}:{}),x,y,native:{ix:x,iy:y,vx,vy:-.5,prev:vx<0?-1:1,followX:0,followY:0,followVX:0,followVY:0,sample:12,delay:100,flash:0,turn:0}})));
  b.nativeBilaterus={ix:0,iy:0};b.spawn=15;b.age=0;b.switchTicks=0;b.firstHeadDefeated=false;
  if(draw.swap)changeNativeBilHead(b,rattle);else rattle();
+ if(r.warp)restackNativeBilParts(b);
  syncNativeBilaterus(b);
 }
 function previous(b:BilState,i:number){
@@ -223,6 +225,7 @@ export function dieNativeBilHead(b:BilState,w:BilDeathWorld){
  if(!b.firstHeadDefeated){
   w.fragment(h.native!.ix,h.native!.iy,h.kind===0?4:5);
   changeNativeBilHead(b,w.rattle);b.firstHeadDefeated=true;b.passive=null;
+  if(b.nativeBilOrder)b.nativeBilOrder=b.nativeBilOrder.filter(id=>id!==h.kind);
   syncNativeBilaterus(b);w.explode();return;
  }
  const x=b.nativeBilaterus!.ix,y=b.nativeBilaterus!.iy,r=w.r;
@@ -240,3 +243,21 @@ export function dieNativeBilHead(b:BilState,w:BilDeathWorld){
  for(let i=p(3,'shotCount')+4;i>0;i--){gusRandomShot(r,x,y,40,10,3,3,w.shot);gusRandomShot(r,x,y,20,20,3,3,w.shot);}
  w.explode();
 }
+
+export type NativeBilPart=BilHead|BilBone;
+export function nativeBilPartId(p:NativeBilPart):number{
+ return 'kind' in p?p.kind:p.widgetId!;
+}
+// Bilaterus::OrderInManagerChanged. Head swaps do not themselves invoke
+// this hook; Board sort does, including the sort at Board::Update start.
+export function restackNativeBilParts(b:BilState):void{
+ b.nativeBilOrder=[...(b.passive?[b.passive.kind]:[]),...b.bones.slice().reverse().map(q=>q.widgetId!),b.active.kind];
+}
+export function nativeBilParts(b:BilState):NativeBilPart[]{
+ if(!b.nativeBilOrder)return [];
+ const parts:NativeBilPart[]=[b.active,...(b.passive?[b.passive]:[]),...b.bones];
+ return b.nativeBilOrder.map(id=>parts.find(p=>nativeBilPartId(p)===id)!).filter(Boolean);
+}
+// The separately registered head/bone inherits GameObject::Update,
+// which ONLY calls Widget::Update. Motion stays in parent Update.
+export function tickNativeBilWidget(part:NativeBilPart):void{part.widgetTicks!++;}

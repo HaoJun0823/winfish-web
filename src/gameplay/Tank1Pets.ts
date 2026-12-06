@@ -16,6 +16,7 @@ export function defaultPets(level:number):Tank1PetId[]{
   return Array.from({length:Math.min(3,level-1)},(_,i)=>i as Tank1PetId);
 }
 export class SwimmingPet{
+  nativeShadowId?:number;
   vx=.5;vy=-.5;prev=1;turn=0;frame=0;age=0;speedMod=1.8;protected steer=0;
   nativeMotion?:NativePetMotion;
   constructor(public x:number,public y:number){}

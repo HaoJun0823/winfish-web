@@ -1,3 +1,4 @@
+import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
 import {nativeBilHeadPose} from './NativeBilaterus.js';
 import {classicFoodPose} from './FoodMotion.js';
@@ -120,6 +121,14 @@ export class Board extends Widget implements ButtonListener{
     // Shadows restored below; exact intra-list ordering still needs fidelity tests.
     drawFloorLighting(g,this.resources,bg,m.tickCount);
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
+    if(m.nativeShadows){
+      for(const s of m.nativeShadows){
+        const owner=m.nativeShadowOwner(s);if(!owner)continue;
+        const image=im('SHADOW'),pose=nativeShadowDraw(s,owner,image.mWidth,image.mHeight);
+        g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(110,83,72,pose.alpha));
+        g.SetFastStretch(false);g.DrawImageMirror(image,new Rect(pose.x,pose.y,pose.width,pose.height),new Rect(0,0,image.mWidth,image.mHeight),false);g.PopState();
+      }
+    }else{
     for(const f of m.livestock)if(!f.dead&&!m.protectedGuppy(f))drawShadow(g,this.resources,bg,f.x,f.y,f instanceof Ultra?2:f instanceof Grubber||f instanceof Penta?1:0);
     for(const d of m.deadFish)drawShadow(g,this.resources,bg,d.x,d.y,d.species==='ultra'?2:0,Math.max(0,255-Math.max(0,d.age-20)*5));
     for(let id=0;id<PET_ART.length;id++){
@@ -127,7 +136,13 @@ export class Board extends Widget implements ButtonListener{
       for(const p of m.petCopies(key))drawShadow(g,this.resources,bg,p.x,p.y,size);
     }
     for(const a of [...m.aliens,...m.miniAliens,...(m.boss?[m.boss]:[])])if(!(a instanceof Bilaterus))drawShadow(g,this.resources,bg,a.x,a.y,a instanceof MiniSylv?0:2,a.spawn?Math.max(0,Math.round((15-a.spawn)*255/15)):255);
+    }
     for(const d of m.deadFish){
+      if(d.nativeCorpse){
+        const pose=nativeCorpseDraw(d);
+        g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(...pose.rgba));
+        g.DrawImageMirror(im(pose.art),pose.x,pose.y,new Rect(pose.frame*pose.size,pose.row*pose.size,pose.size,pose.size),pose.mirror);g.PopState();continue;
+      }
       g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(255*Math.max(0,1-Math.max(0,d.age-20)/50))));
       const size=d.species==='ultra'?160:80;
       const frame=d.reviveTicks!==undefined?Math.max(0,Math.min(9,d.reviveTicks)):Math.min(9,Math.floor(d.age/2));

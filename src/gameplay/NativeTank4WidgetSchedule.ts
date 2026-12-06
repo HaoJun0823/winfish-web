@@ -8,12 +8,12 @@ import {LiveWidgetList} from 'poplib-web/widget-order';
 // ordinary guppies and again after breeders; the duplicate move matters
 // to the live cursor, even though the final order contains one entry.
 export function projectedSortMoves<T extends object>(groups:{
- overlay1:T;dead:T[];pentas:T[];grubbers:T[];food:T[];fish:T[];oscars:T[];
+ overlay1:T;shadows?:T[];dead:T[];pentas:T[];grubbers:T[];food:T[];fish:T[];oscars:T[];
  gekkos:T[];ultras:T[];breeders:T[];crowns:T[];aliens:T[];bilaterus:T[];
  pets:T[];missiles:T[];energyBalls:T[];shots:T[];coins:T[];overlay2:T;
 }):T[]{
  const q=groups;
- return [q.overlay1,...q.dead,...q.pentas,...q.grubbers,...q.food,...q.fish,...q.oscars,
+ return [q.overlay1,...(q.shadows??[]),...q.dead,...q.pentas,...q.grubbers,...q.food,...q.fish,...q.oscars,
   ...q.gekkos,...q.ultras,...q.breeders,...q.crowns,...q.aliens,...q.bilaterus,
   ...q.pets,...q.missiles,...q.energyBalls,...q.shots,...q.coins,q.overlay2];
 }

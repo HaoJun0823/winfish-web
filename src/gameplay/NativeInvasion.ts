@@ -11,7 +11,7 @@ const pairs:Partial<Record<Invader,[SpawnKind,SpawnKind]>>={
  'destructor-ulysees':['destructor','ulysees'],'balrog-bilaterus':['balrog','bilaterus']
 };
 export interface InvasionBoard {
- level:number;paused:boolean;hasBlip:boolean;nextInvader:Invader;alienTimer:number;tickCount:number;
+ level:number;paused:boolean;hasBlip:boolean;nextInvader:Invader;alienTimer:number;tickCount:number;soundTick?:number;
  alienSpawnX:number;alienSpawnY:number;alienSpawnX2:number;alienSpawnY2:number;
  nativeInvasion:NativeInvasionState;
  message:string;messageTicks:number;
@@ -22,7 +22,7 @@ export function nativeInvasionSample(s:NativeInvasionState,tick:number,name:'AWO
  s[key]=tick;sound(name);
 }
 export function tickNativeInvasion(b:InvasionBoard,blocked:boolean,r:NativeRunRandom['native'],
- spawn:(k:SpawnKind,x:number,y:number)=>void,sound:(name:string)=>void):void{
+ spawn:(k:SpawnKind,x:number,y:number)=>void,sound:(name:string)=>void,projectDraw=true):void{
  if(b.paused)return;
  const s=b.nativeInvasion;
  if(s.flash>0)s.flash--;
@@ -31,7 +31,7 @@ export function tickNativeInvasion(b:InvasionBoard,blocked:boolean,r:NativeRunRa
  if(b.alienTimer===275){
   const messages:Partial<Record<Invader,string>>={gus:'ALIEN SIGNATURE TYPE-G DETECTED',destructor:'ALIEN SIGNATURE TYPE-D DETECTED',ulysees:'ALIEN SIGNATURE TYPE-U DETECTED',psychosquid:'ALIEN SIGNATURE TYPE-P DETECTED',bilaterus:'ALIEN SIGNATURE TYPE-II DETECTED'};
   b.message=messages[b.nextInvader]??(pairs[b.nextInvader]?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING');
-  b.messageTicks=274;nativeInvasionSample(s,b.tickCount,'AWOOGA',sound);
+  b.messageTicks=274;nativeInvasionSample(s,b.soundTick??b.tickCount,'AWOOGA',sound);
   // Source unconditionally draws both pairs, including single invaders.
   b.alienSpawnX=r.seed.pick(450,'Board::Update/crosshair1X')+20;
   b.alienSpawnY=r.seed.pick(195,'Board::Update/crosshair1Y')+105;
@@ -50,12 +50,15 @@ export function tickNativeInvasion(b:InvasionBoard,blocked:boolean,r:NativeRunRa
   b.message='JUST KIDDING. ONLY TWO!';s.jokeShown=true;
  }
  }
- // Native Board::Draw mutates the stored primary Y for *every* alien type.
- // Adopt one overlay pass per active tick rather than browser draw frequency.
+ if(projectDraw)nativeInvasionDrawSideEffect(b,sound);
+}
+// Board::Draw has no mPause guard. The caller chooses the actual
+// delivered draw projection, independent from invasion timer decrement.
+export function nativeInvasionDrawSideEffect(b:InvasionBoard,sound:(name:string)=>void):void{
  if(b.hasBlip&&b.alienTimer>=1&&b.alienTimer<=225){
   b.alienSpawnY=280;
   if(b.nextInvader==='destructor-ulysees')b.alienSpawnY2=280;
-  if(b.alienTimer===225)nativeInvasionSample(s,b.tickCount,'SONAR',sound);
+  if(b.alienTimer===225)nativeInvasionSample(b.nativeInvasion,b.soundTick??b.tickCount,'SONAR',sound);
  }
 }
 export function nativeAlienInitialDraws(r:NativeRunRandom['native']){

@@ -1,5 +1,6 @@
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
+import {nativeLightingDraw,drawNativeBubbleOverlay} from './NativeBoardClock.js';
 import {drawNativeWarpQueue} from './NativeWarp.js';
 import {nativeBilHeadPose,nativeBilParts} from './NativeBilaterus.js';
 import {classicFoodPose} from './FoodMotion.js';
@@ -113,14 +114,23 @@ export class Board extends Widget implements ButtonListener{
     g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
     const wave=im('WAVE'),side=im('WAVESIDE'),cel=wave.GetAnimCel(m.tickCount);
     if(cel>=0){
-      g.DrawImageMirror(side,0,88,side.GetCelRect(cel),false);
+      g.DrawImageMirror(side,0,88,m.nativeBoardClock?wave.GetCelRect(cel):side.GetCelRect(cel),false);
       g.DrawImageCel(wave,160,88,cel);g.DrawImageCel(wave,320,88,cel);
-      g.DrawImageMirror(side,480,88,side.GetCelRect(cel),true);
+      g.DrawImageMirror(side,480,88,m.nativeBoardClock?wave.GetCelRect(cel):side.GetCelRect(cel),true);
     }
     g.PopState();
     // Board::SortGameObjects: real Niko behind livestock; effects and coins in front.
     // Shadows restored below; exact intra-list ordering still needs fidelity tests.
-    drawFloorLighting(g,this.resources,bg,m.tickCount);
+    if(m.nativeBoardClock){
+      const light=im('TANKLIGHTING');g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
+      for(const q of nativeLightingDraw(m.nativeBoardClock)){g.SetColor(new Color(255,255,255,q.alpha));g.DrawImageMirror(light,q.x,q.y,new Rect(0,0,light.mWidth,light.mHeight),q.mirror);}
+      g.PopState();g.DrawImage(im('TANKMASK'+bg),0,365);
+      // Native Board::Draw renders menu and warning marks before overlays.
+      g.DrawImage(im('MENUBAR'),0,0);
+      g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
+      for(const q of m.nativeCrosshairDraw!)g.DrawImageCel(im('CROSSHAIR'),q.x,q.y,q.frame);
+      g.PopState();
+    }else drawFloorLighting(g,this.resources,bg,m.tickCount);
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
     if(m.nativeShadows){
       for(const s of m.nativeShadows){
@@ -361,8 +371,7 @@ export class Board extends Widget implements ButtonListener{
     // Board::SortGameObjects: Niko pearls are above ordinary coins.
     for(const coin of m.coins)if(coin.kind!=='larva'&&coin.kind!=='pearl')drawCoin(coin);
     for(const coin of m.coins)if(coin.kind==='pearl')drawCoin(coin);
-    drawTankBubbles(g,this.resources,m,m.tickCount,bg);
-    g.DrawImage(im('MENUBAR'),0,0);
+    if(!m.nativeBoardClock){drawTankBubbles(g,this.resources,m,m.tickCount,bg);g.DrawImage(im('MENUBAR'),0,0);}
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());
     g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);
@@ -373,7 +382,8 @@ export class Board extends Widget implements ButtonListener{
       g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(message,x,y);
       g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0xff3232:0xb4fa5a));g.DrawString(message,x,y);
     }
-    for(const p of m.blipInvasionPreviews)
+    if(m.nativeBoardClock)drawNativeBubbleOverlay(g,m.nativeBubbleOverlay!,im('BUBBLES'),Graphics.DRAWMODE_ADDITIVE);
+    else for(const p of m.blipInvasionPreviews)
       drawTargetMarker(g,this.resources,p.x,p.y,p.kind==='bilaterus'?80:160,m.tickCount,p.phase);
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));

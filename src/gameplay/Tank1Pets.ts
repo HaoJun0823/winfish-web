@@ -254,6 +254,7 @@ export class Nimbus extends SwimmingPet{
 
 // FishTypePet.cpp:110–119,635–644,1703–1776. Three separate clicks.
 export class Amp extends SwimmingPet{
+  nativeMouseVisible?:boolean;nativeDoFinger?:boolean;
   override speedMod=.5;
   chargeTicks=300;chargeInterval=3000;clicks=0;pulse=0;
   get row(){return this.turn?1:0;}

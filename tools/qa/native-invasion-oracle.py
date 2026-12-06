@@ -173,7 +173,7 @@ int main(){
 }
 """
 def main():
- p=argparse.ArgumentParser();p.add_argument('--native-source',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--compiler',default='g++');p.add_argument('--warp-queue',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--native-source',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--compiler',default='g++');p.add_argument('--warp-queue',action='store_true');p.add_argument('--scheduled-draw',action='store_true');a=p.parse_args()
  out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
  texts={};hashes=[]
  for rel,pin in PINS.items():
@@ -217,11 +217,23 @@ def main():
  draw=extract(board,'void Board::Draw(Graphics* g)')
  tail=draw[draw.index('if (mAlienTimer < 1 || mAlienTimer > 225'): -1]
  bodies.append('void Board::drawTail(Graphics* g){'+tail+'}')
- (out/'oracle.cpp').write_text(PRE+enum+'\n'.join(bodies)+DRIVER)
+ driver=DRIVER
+ if a.scheduled_draw:
+  # Keep the old fixture as the default; change only event delivery.
+  driver=driver.replace('pause,x,y,x2,y2;','pause,x,y,x2,y2,schedule;').replace('>>x2>>y2){','>>x2>>y2>>schedule){')
+  driver=driver.replace('b.mUpdateCnt=t+1;b.mGameUpdateCnt=t+1;','b.mUpdateCnt=t+1;')
+  driver=driver.replace('b.phase();Graphics g;b.drawTail(&g);','b.mGameUpdateCnt++;b.phase();')
+  driver=driver.replace('   std::cout<<"{\\"case\\":"','   if(schedule==0||schedule==2||(schedule==1&&(t+1)%3==0)){Graphics g;b.drawTail(&g);if(schedule==2&&b.mPause){b.drawTail(&g);b.drawTail(&g);}}\n   std::cout<<"{\\"case\\":"',1)
+ (out/'oracle.cpp').write_text(PRE+enum+'\n'.join(bodies)+driver)
  cc=subprocess.run([a.compiler,'-std=c++17','-O2','-ffp-contract=off','oracle.cpp','MTRand.cpp','-o','oracle'],cwd=out,capture_output=True,text=True)
  (out/'compile.log').write_text(cc.stdout+cc.stderr)
  if cc.returncode:raise RuntimeError(cc.stderr)
- cs=cases();(out/'cases.json').write_text(json.dumps(cs))
+ cs=cases()
+ if a.scheduled_draw:
+  # Cover the timer275->spawn path and short boundary/blocked cases.
+  # Pair every case's seed/coordinates across the four schedules.
+  cs=[dict(v,schedule=schedule) for v in cs[:256] if v['timer'] in [276,225,2,1] for schedule in range(4)]
+ (out/'cases.json').write_text(json.dumps(cs))
  idmap={};cur=261
  for line in chunk.splitlines():
   item=line.strip().rstrip(',')
@@ -229,9 +241,9 @@ def main():
   if item.endswith('_ID'):cur+=1;idmap[item[6:-3]]=cur
  (out/'sound-map.json').write_text(json.dumps(idmap))
  with (out/'inputs.txt').open('w') as f:
-  for i,c in enumerate(cs):f.write(' '.join(map(str,[i,*[int(c[k]) for k in ['level','kind','blip','timer','blocked','frames','pause','seed','globalSeed','x','y','x2','y2']]]))+'\n')
+  for i,c in enumerate(cs):f.write(' '.join(map(str,[i,*[int(c[k]) for k in ['level','kind','blip','timer','blocked','frames','pause','seed','globalSeed','x','y','x2','y2']],*([c['schedule']] if a.scheduled_draw else [])]))+'\n')
  with (out/'inputs.txt').open() as f,(out/'native.jsonl').open('w') as h:subprocess.run([str(out/'oracle')],stdin=f,stdout=h,check=True,timeout=120)
- with (out/'web.jsonl').open('w') as h:subprocess.run(['node',str(P(__file__).with_name('native-invasion-model-web.mjs')),str(out/'cases.json'),str(out/'sound-map.json'),*(['--warp-queue'] if a.warp_queue else [])],stdout=h,check=True,timeout=120)
+ with (out/'web.jsonl').open('w') as h:subprocess.run(['node',str(P(__file__).with_name('native-invasion-model-web.mjs')),str(out/'cases.json'),str(out/'sound-map.json'),*(['--warp-queue'] if a.warp_queue else []),*(['--scheduled-draw'] if a.scheduled_draw else [])],stdout=h,check=True,timeout=120)
  count=matched=draws=births=warps=sounds=0;diffs=[]
  with (out/'native.jsonl').open() as f,(out/'web.jsonl').open() as h:
   for x,y in zip_longest(f,h):
@@ -240,7 +252,7 @@ def main():
    bad=[k for k in x if x[k]!=y.get(k)]
    if not bad:matched+=1
    elif len(diffs)<20:diffs.append(dict(fields=bad,native=x,web=y))
- report=dict(status='matched-scoped' if count==matched else 'mismatch',cases=len(cs),rows=count,matched=matched,rawDraws=draws,births=births,warps=warps,sounds=sounds,compiler=a.compiler,hashes=hashes,diffs=diffs,scope='Extracted Board invasion phase, Draw preview tail, SpawnAlien, Alien/Bilaterus head and bone constructors, ChangeHead helpers, Shadow and Warp creation, PlaySample. Actual Web Board phase and spawn factory. Fixed ordinary Tank4 input; no alien Update, actual OS services, full native shadow capacity, or native render frequency.')
+ report=dict(status='matched-scoped' if count==matched else 'mismatch',cases=len(cs),rows=count,matched=matched,rawDraws=draws,births=births,warps=warps,sounds=sounds,compiler=a.compiler,hashes=hashes,diffs=diffs,scope='Extracted Board invasion phase, Draw preview tail, SpawnAlien, Alien/Bilaterus head and bone constructors, ChangeHead helpers, Shadow and Warp creation, PlaySample. Actual Web Board phase and spawn factory. Fixed ordinary Tank4 input; no alien Update, actual OS services, full native shadow capacity, or native render frequency.' if not a.scheduled_draw else 'Source invasion phase, native constructor/shadow/warp calls and actual Draw tail; four explicit schedules incl no Draw, actual Web Board.DrawFrame with synthetic command resources. Other model phases and alien motion isolated.')
  (out/'report.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items() if k not in ['hashes','diffs']},indent=2))
  if diffs:print(json.dumps(diffs[0],indent=2));raise SystemExit(1)
 if __name__=='__main__':main()

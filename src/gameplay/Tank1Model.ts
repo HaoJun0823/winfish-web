@@ -6,6 +6,7 @@ import {nativeBirthDelay,nativeCaptureDelay,tickNativeCaptureDelay} from './Nati
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,forNativeOscarBurst,type NativeOscarShot,type NativeOscarWorld} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra,type NativeUltraWorld} from './NativeUltra.js';
 import {supportsNativeCoin,initialNativeCoin,nativeCoinHit,pickupNativeCoin,tickNativeCoin,type NativeCoinMotion} from './NativeCoin.js';
+import {initialNativeMessage,showNativeMessage,resetNativeMessage,nativeInvasionMessage,tickNativeMessage,unlockNativeMenuSlot,configureNativeMenuSlot,tickNativeMenuSlot,nativeMenuIds,type NativeMenuSlot,type NativeMenuId,type NativeMessage} from './NativeBoardUI.js';
 import {initialNativeBoardClock,beginNativeBoardUpdate,advanceNativeLighting,nativePreviewDraw,type NativeBoardClock} from './NativeBoardClock.js';
 import {initialNativeWarp,tickNativeWarp,type NativeWarp} from './NativeWarp.js';
 import {nativeBilParts,restackNativeBilParts,tickNativeBilWidget,type NativeBilPart,initializeNativeBilaterus,tickNativeBilaterus,shootNativeBilaterus,syncNativeBilaterus,dieNativeBilHead,nativeBilDrawSideEffect,initialNativeBilFragment,tickNativeBilFragment,removeNativeBilFragment,bilFishBurst,type NativeBilFragment} from './NativeBilaterus.js';
@@ -578,6 +579,9 @@ export class Tank1Model{
   private alienSpawnX2=300;private alienSpawnY2=180;nextDouble=false;
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
+  nativeBuyAt?:number;
+  nativeMessage?:NativeMessage;
+  nativeMenu?:NativeMenuSlot[];
   nativeBoardClock?:NativeBoardClock;
   get nativeSoundTick(){return this.nativeBoardClock?.updateTick??this.tickCount;}
   get nativeBubbleOverlay(){return this.nativeBoardClock?this.nativeRuntime!.bubbles:undefined;}
@@ -624,6 +628,7 @@ export class Tank1Model{
       const start=nativeTank4Prelude(native,this.selectedPets);
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.boardClock)this.nativeBoardClock=initialNativeBoardClock(start.lighting);
+       if(native.boardUI){this.nativeMessage=initialNativeMessage();this.nativeMenu=[];this.nativeBuyAt=-1000;}
        if(native.input)this.nativeInput=initialNativeInput();
        if(native.pets)this.nativePunchAt=-1000;
        if(native.warp)this.nativeWarps=[];
@@ -648,7 +653,7 @@ export class Tank1Model{
       const f=new Breeder(start.x,start.y,n=>this.rand(n));f.foodAte=2;this.breeders.push(f);
       this.makeNativeShadow(f,0);
       this.alienTimer=this.config.firstInvasion;
-      this.message='';this.messageTicks=0;
+      this.message='';this.messageTicks=this.nativeMessage?185:0;
       return;
     }
     if(this.selectedPets.includes(0))this.stinky=new Stinky(this.rand(520)+20);
@@ -727,6 +732,20 @@ export class Tank1Model{
     else if(name==='DIAMOND'||name==='PEARL'||name==='TREASURE')this.economySample(name);
     else this.sound(name);
   }
+  private nativeMessageWorld(){const self=this;return {nativeMessage:this.nativeMessage!,get message(){return self.message;},set message(v){self.message=v;},get messageTicks(){return self.messageTicks;},set messageTicks(v){self.messageTicks=v;}};}
+  private showBoardMessage(text:string,blink:boolean,id=-1){
+    if(showNativeMessage(this.nativeMessageWorld(),text,blink,id))this.emit({kind:'message',text});
+  }
+  private unlockBoardSlot(id:NativeMenuId){
+    if(this.nativeMenu)unlockNativeMenuSlot(this.nativeMenu,id);
+  }
+  private boardBuySample(){
+    if(this.nativeBuyAt===undefined){this.sound('BUY');return;}
+    if(this.nativeSoundTick-this.nativeBuyAt>=3){this.nativeBuyAt=this.nativeSoundTick;this.sound('BUY');}
+  }
+  private refreshBoardSlot(id:NativeMenuId){
+    if(this.nativeMenu)configureNativeMenuSlot(this.nativeMenu.find(s=>s.id===id));
+  }
   say(text:string,onceKey?:string,force=false){
     if(onceKey&&this.shown.has(onceKey))return;
     if(onceKey)this.shown.add(onceKey);
@@ -771,7 +790,7 @@ export class Tank1Model{
     const f=streams?.ultras?this.createNativeUltra(...nativePair(streams,520,20,265,105)):new Ultra(this.rand(460)+20,this.rand(235)+75,n=>this.rand(n));
     f.y=40;f.vy=25+this.rand(5);f.bought=45+this.rand(10);this.ultras.push(f);
     if(streams?.ultras)this.makeNativeShadow(f,2); // SPLASHBIG has no RNG selection.
-    this.weaponUnlocked=true;this.eggUnlocked=true;this.sound('GROW');this.sound('SPLASHBIG');return true;
+    this.weaponUnlocked=true;this.eggUnlocked=true;this.unlockBoardSlot(10);this.unlockBoardSlot(11);this.sound('GROW');this.sound('SPLASHBIG');return true;
   }
   buyGuppy():boolean{
     if(this.paused||this.won||!this.guppyUnlocked)return false;
@@ -781,19 +800,19 @@ export class Tank1Model{
   buyEgg():boolean{
     if(this.timeTrial)return !this.paused&&!this.won&&this.buyTrialPet();
     if(this.paused||this.won||!this.eggUnlocked||this.tank===5&&!this.bossDefeated||!this.buy(this.eggPrice))return false;
-    this.eggPieces++;this.sound('BUY');
+    this.eggPieces++;this.refreshBoardSlot(11);this.boardBuySample();
     if(this.challenge)this.resetChallengePrices();
-    if(this.eggPieces===1)this.say('Collect 2 more egg pieces to finish level!','first-egg',true);
+    if(!this.nativeMessage&&this.eggPieces===1)this.say('Collect 2 more egg pieces to finish level!','first-egg',true);
     if(this.eggPieces===RULES.eggPieces){if(nativeStreams(this.random)?.coins)this.money=clamp(this.money+this.pendingMoney,0,9999999);if(this.challenge){this.money=clamp(this.money+this.pendingMoney,0,9999999);for(const c of this.coins)if(c.collected)c.removed=true;}this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
     return true;
   }
   buyFoodQuality():boolean{
     if(this.paused||this.won||!this.foodQualityUnlocked||this.foodType>=2||!this.buy(this.slotPrice(2)))return false;
-    this.foodType++;if(this.tank===1&&this.level===2){this.foodQuantityUnlocked=true;this.eggUnlocked=true;}this.sound('BUY');return true;
+    this.foodType++;this.refreshBoardSlot(2);if(this.tank===1&&this.level===2){this.foodQuantityUnlocked=true;this.eggUnlocked=true;}this.boardBuySample();return true;
   }
   buyFoodQuantity():boolean{
     if(this.paused||this.won||!this.foodQuantityUnlocked||this.foodLimit>=9||!this.buy(this.slotPrice(3)))return false;
-    this.foodLimit++;this.sound('BUY');return true;
+    this.foodLimit++;this.refreshBoardSlot(3);this.boardBuySample();return true;
   }
   private createNativeOscar(x:number,y:number):Oscar{
     const streams=nativeStreams(this.random)!;
@@ -808,8 +827,8 @@ export class Tank1Model{
     f.vy=this.rand(5)+23;f.y=40;f.bought=this.rand(10)+45;this.oscars.push(f);
     if(streams?.oscars)this.makeNativeShadow(f,0);
     if(this.tank!==4||this.level>1)this.weaponUnlocked=true;
-    if(this.tank===4&&this.level>1)this.ultraUnlocked=true;
-    this.eggUnlocked=true;this.sound('GROW');this.runtimeSound('splash','SPLASH');return true;
+    if(this.tank===4&&this.level>1){this.ultraUnlocked=true;this.unlockBoardSlot(9);this.unlockBoardSlot(10);}
+    this.eggUnlocked=true;this.unlockBoardSlot(11);this.sound('GROW');this.runtimeSound('splash','SPLASH');return true;
   }
 
   buyPotion():boolean{
@@ -837,7 +856,7 @@ export class Tank1Model{
   }
   buyWeapon():boolean{
     if(this.paused||this.won||!this.weaponUnlocked||this.weaponLevel>=12||!this.buy(this.weaponPrice))return false;
-    this.weaponLevel++;this.sound('BUY');return true;
+    this.weaponLevel++;this.refreshBoardSlot(10);if(this.nativeMessage&&this.weaponLevel===12)this.showBoardMessage('Hold down mouse button for Rapid Fire!',false);this.boardBuySample();return true;
   }
   acceptWarning():void{if(this.waiting==='warning'){this.waiting=null;this.paused=false;}}
   private clearCombatInput():void{if(this.nativeInput&&this.hold){this.hold.feed=false;this.hold.laser=false;}else this.hold=null;}
@@ -1061,6 +1080,7 @@ export class Tank1Model{
       get alienSpawnX2(){return self.alienSpawnX2;},set alienSpawnX2(v){self.alienSpawnX2=v;},
       get alienSpawnY2(){return self.alienSpawnY2;},set alienSpawnY2(v){self.alienSpawnY2=v;},
       nativeInvasion:this.nativeInvasion!,
+      ...(this.nativeMessage?{warnMessage:(text:string)=>nativeInvasionMessage(this.nativeMessageWorld(),text),jokeMessage:()=>{this.message='JUST KIDDING. ONLY TWO!';if(!this.nativeMessage!.seen.includes(46))this.nativeMessage!.seen.push(46);}}:{}),
       get message(){return self.message;},set message(v){self.message=v;},
       get messageTicks(){return self.messageTicks;},set messageTicks(v){self.messageTicks=v;}
     };
@@ -1243,7 +1263,7 @@ export class Tank1Model{
     return shootNativeSwimmer(a,x,y,{
       weapon:this.weaponLevel,seed:(n,site)=>r.seed.pick(n,site),
       impact:(x,y)=>this.nativeGusShot(x,y,2),hitSound:()=>this.nativeSwimmerSample('HIT'),
-      healMessage:()=>{this.message='Stop shooting! Alien regains health!';this.messageTicks=500;this.emit({kind:'message',text:this.message});},
+      healMessage:()=>{if(this.nativeMessage)this.showBoardMessage('Stop shooting! Alien regains health!',true);else{this.message='Stop shooting! Alien regains health!';this.messageTicks=500;this.emit({kind:'message',text:this.message});}},
       die:()=>this.removeAlien(a)
     });
   }
@@ -1416,14 +1436,14 @@ export class Tank1Model{
     if(f.foodAte>=f.foodNeeded&&f.size<2){
       f.size=(f.size+1) as Size;f.foodAte=0;f.growth=10;this.sound('GROW');
       if(f instanceof Breeder){
-        if(f.size===1){f.birthTicks=900;f.foodNeeded=5+this.rand(5);this.breederUnlocked=true;}
+        if(f.size===1){f.birthTicks=900;f.foodNeeded=5+this.rand(5);this.breederUnlocked=true;this.unlockBoardSlot(1);}
         else f.birthInterval=500+this.rand(200);
         return;
       }
       if(f.size===1&&this.tank!==4&&!this.guppyUnlocked){this.guppyUnlocked=true;this.say('Your fish has grown! Good work!','first-grow',true);}
       if(f.size===2){
         if(this.tank===1&&this.level===1&&!this.eggUnlocked){this.eggUnlocked=true;this.say('Buy 3 egg pieces to complete level!','egg-unlock',true);}
-        if(this.tank===4){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}
+        if(this.tank===4){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;for(const id of [2,3,4] as const)this.unlockBoardSlot(id);}
         else if(this.tank===3){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.grubberUnlocked=true;}
         else if(this.tank===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.potionUnlocked=true;
           if(this.level===1)this.eggUnlocked=true;else this.pentaUnlocked=true;
@@ -1642,7 +1662,7 @@ export class Tank1Model{
       foods:()=>this.food.map(ref=>({ref,x:ref.x,y:ref.y,type:ref.type,delay:ref.delay,removed:ref.removed,pickedUp:ref.pickedUp,snot:ref.snot})),
       slurp:()=>this.runtimeSound('slurp','SLURP'),
       removeFood:p=>{p.removed=true;f.timesFed++;const i=this.food.indexOf(p);if(i>=0)this.food.splice(i,1);},
-      grow:()=>{if(f.size===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}this.sound('GROW');},
+      grow:()=>{if(f.size===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;for(const id of [2,3,4] as const)this.unlockBoardSlot(id);}this.sound('GROW');},
       crowned:()=>this.sound('CROWNED'),
       coin:(x,y,size)=>this.coins.push(this.createBoardCoin(x,y,size===1?'silver':size===2?'gold':size===3?'star':'diamond',20)),
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
@@ -1776,8 +1796,9 @@ export class Tank1Model{
     const slot=this.config.slotX;
     const keys=['guppyUnlocked','breederUnlocked','foodQualityUnlocked','foodQuantityUnlocked','oscarUnlocked','potionUnlocked','pentaUnlocked','grubberUnlocked','gekkoUnlocked','ultraUnlocked','weaponUnlocked','eggUnlocked'] as const;
     let changed=false;
-    for(const [id,key] of keys.entries())if(id in slot&&!this[key]){this[key]=true;changed=true;}
-    if(changed)this.sound('SONAR');
+    if(this.nativeMenu&&keys.some((key,id)=>id in slot&&!this[key]))nativeInvasionSample(this.nativeInvasion!,this.nativeSoundTick,'SONAR',name=>this.sound(name));
+    for(const [id,key] of keys.entries())if(id in slot&&!this[key]){this[key]=true;if(this.nativeMenu&&nativeMenuIds.includes(id as NativeMenuId))this.unlockBoardSlot(id as NativeMenuId);changed=true;}
+    if(changed&&!this.nativeMenu)this.sound('SONAR');
   }
   private tickBlip(p:Blip):void{
     if(p.nativeMotion){this.tickNativeFishTypePet(p);return;}
@@ -1875,7 +1896,7 @@ export class Tank1Model{
           chomp:()=>this.runtimeSound('chomp','CHOMP'),
           burst:(x,y,large)=>gusFishBurst(r,x,y,large,(x,y,t)=>this.nativeGusShot(x,y,t)),
           roar:()=>this.nativeSwimmerSample('ROAR3'),
-          resetMessage:()=>{if(this.message==='Stop shooting! Alien regains health!')this.messageTicks=0;},
+          resetMessage:()=>{if(this.nativeMessage)resetNativeMessage(this.nativeMessageWorld(),-1);else if(this.message==='Stop shooting! Alien regains health!')this.messageTicks=0;},
           die:()=>this.removeAlien(a)
         });return;
       }
@@ -1957,7 +1978,7 @@ export class Tank1Model{
     this.restackBilWidgets();
     const activeFish=(xs:Fish[])=>xs.filter(f=>!f.dead);
     const collect=():object[]=>projectedSortMoves<object>({
-      overlay1,overlay2,shadows:this.nativeShadows,warps:this.nativeWarps,dead:[...this.deadFish.filter(d=>d.nativeCorpse||(d.remaining??125-d.age)>0&&d.age<125),...(this.nativeDeadSwimmers??[])],
+      overlay1,overlay2,message:this.nativeMessage,shadows:this.nativeShadows,warps:this.nativeWarps,dead:[...this.deadFish.filter(d=>d.nativeCorpse||(d.remaining??125-d.age)>0&&d.age<125),...(this.nativeDeadSwimmers??[])],
       pentas:activeFish(this.pentas),grubbers:activeFish(this.grubbers),food:this.food.filter(f=>!f.removed),
       fish:activeFish(this.fish),oscars:activeFish(this.oscars),gekkos:activeFish(this.gekkos),
       ultras:activeFish(this.ultras),breeders:activeFish(this.breeders),
@@ -1973,6 +1994,8 @@ export class Tank1Model{
     // ordinary update. Rebuild the full projection only after a change.
     const matches=(members:ReadonlySet<object>):boolean=>{
       let count=2; // overlays
+       if(this.nativeMessage){if(!members.has(this.nativeMessage))return false;count++;}
+       for(const s of this.nativeMenu??[]){if(!members.has(s))return false;count++;}
       for(const list of [this.pentas,this.grubbers,this.fish,this.oscars,this.gekkos,this.ultras,this.breeders])
         for(const f of list)if(!f.dead){if(!members.has(f))return false;count++;}
       for(const list of [this.food,this.coins,this.missiles])
@@ -1990,10 +2013,12 @@ export class Tank1Model{
       for(const f of this.nativeBilFragments??[]){if(!members.has(f))return false;count++;}
       return count===members.size;
     };
-    const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall||!!this.nativeBilFragments?.includes(x as NativeBilFragment),overlay2,matches,this.nativeWarps?()=>this.restackBilWidgets():undefined);
+    const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall||!!this.nativeBilFragments?.includes(x as NativeBilFragment),overlay2,matches,this.nativeWarps?()=>this.restackBilWidgets():undefined,()=>this.nativeMenu??[]);
     if(this.nativeShotList)this.nativeShotSchedule=schedule;
     try{schedule.run(obj=>{
       if(obj===overlay1||obj===overlay2)return;
+       if(obj===this.nativeMessage){tickNativeMessage(this.nativeMessageWorld(),this.paused);return;}
+       if(this.nativeMenu?.includes(obj as NativeMenuSlot)){tickNativeMenuSlot(obj as NativeMenuSlot,this.paused);return;}
       if(obj instanceof Penta)this.updatePenta(obj);
       else if(obj instanceof Grubber)this.updateGrubber(obj);
       else if(obj instanceof Fish)this.updateFish(obj);
@@ -2048,6 +2073,7 @@ export class Tank1Model{
         // Only the independent Bilaterus siblings' base updates are
         // represented here; don't run active motion callbacks on pause.
         for(const a of this.aliens)if(a instanceof Bilaterus)for(const p of nativeBilParts(a))tickNativeBilWidget(p);
+        for(const s of this.nativeMenu??[])tickNativeMenuSlot(s,true);
         nativeInvasionDrawSideEffect(this.nativeInvasionWorld(),name=>this.sound(name));
       }
     }
@@ -2061,7 +2087,7 @@ export class Tank1Model{
     if(this.challenge&&this.tickCount===150){this.message='Can you fend off the increasingly hungry aliens?';this.messageTicks=197;}
     if(this.timeTrial&&this.tickCount===150){this.message='How much money can you earn before time runs out?';this.messageTicks=197;}
     if(this.prestoCooldown)this.prestoCooldown--;if(this.prestoWalterCooldown)this.prestoWalterCooldown--;
-    this.presto?.tick(n=>this.rand(n));if(this.messageTicks>0)this.messageTicks--;if(!this.nativeBoardClock&&this.feedDelay>0)this.feedDelay--;
+    this.presto?.tick(n=>this.rand(n));if(!this.nativeMessage&&this.messageTicks>0)this.messageTicks--;if(!this.nativeBoardClock&&this.feedDelay>0)this.feedDelay--;
     if(this.nativeRuntime){
       if(this.updateHeldInput())return;
       if(this.nativeBoardClock)advanceNativeLighting(this.nativeBoardClock);

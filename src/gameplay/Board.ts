@@ -1,5 +1,6 @@
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
+import {drawNativeMenuSlot,nativeMenuMaxed,drawNativeMessage} from './NativeBoardUI.js';
 import {nativeLightingDraw,drawNativeBubbleOverlay} from './NativeBoardClock.js';
 import {drawNativeWarpQueue} from './NativeWarp.js';
 import {nativeBilHeadPose,nativeBilParts} from './NativeBilaterus.js';
@@ -28,9 +29,15 @@ class ShopButton extends ButtonWidget{
     this.mDownImage=resources.GetImageThrow('IMAGE_MENUBTND2');
   }
   finishReveal(){this.unlockTicks=0;}
-  override Update(){if(!this.board.paused){super.Update();if(this.unlockTicks>0)this.unlockTicks--;}}
+  syncNativeVisibility(){if(this.board.nativeMenu){this.mMouseVisible=!nativeMenuMaxed(this.slot,this.board);this.mDoFinger=this.mMouseVisible;}}
+  override Update(){if(this.board.nativeMenu){super.Update();this.syncNativeVisibility();return;}if(!this.board.paused){super.Update();if(this.unlockTicks>0)this.unlockTicks--;}}
   override Draw(g:Graphics){
     const im=(name:string)=>this.resources.GetImageThrow('IMAGE_'+name);
+    if(this.board.nativeMenu){
+      const state=this.board.nativeMenu.find(s=>s.id===this.slot);
+      if(!state)return;
+      drawNativeMenuSlot(g,state,this.board,im,name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),()=>super.Draw(g),text=>lt(this.resources,text));return;
+    }
     if(this.unlockTicks<7){
       super.Draw(g);
       if(this.slot===11)g.DrawImageCel(im('EGGPIECES'),7,3,this.board.timeTrial?2:Math.min(2,this.board.eggPieces));
@@ -57,7 +64,7 @@ class ShopButton extends ButtonWidget{
     g.DrawImage(im('MENUBUTTONREFLECTION'),0,0);
   }
   private challengeLabel(){const b=this.board,id=this.slot;if(id===2&&b.foodType>=2||id===3&&b.foodLimit>=9||id===10&&b.weaponLevel>=12)return 'MAX';if(id===5&&b.potionArmed)return 'READY';return '$'+b.slotPrice(id);}
-  override MouseDown(x:number,y:number,count:number){if(!this.board.paused)super.MouseDown(x,y,count);}
+  override MouseDown(x:number,y:number,count:number){if(!this.board.paused&&(!this.board.nativeMenu||this.mMouseVisible))super.MouseDown(x,y,count);}
 }
 export class Board extends Widget implements ButtonListener{
   readonly model:Tank1Model;
@@ -83,6 +90,14 @@ export class Board extends Widget implements ButtonListener{
     this.model.tick();this.syncSlots();this.flush();this.MarkDirty();
   }
   private syncSlots(restored=false){
+    if(this.model.nativeMenu){
+      for(const s of this.model.nativeMenu){
+        let b=this.slots.get(s.id);
+        if(!b){b=new ShopButton(this.resources,this.model,s.id,this);this.slots.set(s.id,b);this.AddWidget(b);}
+        b.syncNativeVisibility();
+      }
+      return;
+    }
     for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[1,this.model.breederUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[4,this.model.oscarUnlocked],[5,this.model.potionUnlocked],[6,this.model.pentaUnlocked],[7,this.model.grubberUnlocked],[8,this.model.gekkoUnlocked],[9,this.model.ultraUnlocked],[10,this.model.weaponUnlocked],[11,this.model.eggUnlocked]] as const){
       if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);if(restored)b.finishReveal();}
     }
@@ -104,7 +119,7 @@ export class Board extends Widget implements ButtonListener{
     else if(id===7)this.model.buyGrubber();
     else if(id===8)this.model.buyGekko();
     else if(id===10)this.model.buyWeapon();
-    this.flush();
+    if(this.model.nativeMenu)this.syncSlots();this.flush();
   }
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
   override Draw(g:Graphics){
@@ -376,7 +391,9 @@ export class Board extends Widget implements ButtonListener{
     g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());
     g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);
     if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(tr(this.resources,'Time Remaining: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),465,470);}
-    if(m.messageTicks>0){
+    if(m.nativeMessage){
+      drawNativeMessage(g,{nativeMessage:m.nativeMessage,message:m.message,messageTicks:m.messageTicks},name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),text=>lt(this.resources,text));
+    }else if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
       const message=lt(this.resources,m.message),x=92+Math.trunc((460-outline.StringWidth(message))/2),y=448+outline.GetAscent();
       g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(message,x,y);

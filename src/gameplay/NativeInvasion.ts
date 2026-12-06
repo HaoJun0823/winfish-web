@@ -14,7 +14,7 @@ export interface InvasionBoard {
  level:number;paused:boolean;hasBlip:boolean;nextInvader:Invader;alienTimer:number;tickCount:number;soundTick?:number;
  alienSpawnX:number;alienSpawnY:number;alienSpawnX2:number;alienSpawnY2:number;
  nativeInvasion:NativeInvasionState;
- message:string;messageTicks:number;
+ message:string;messageTicks:number;warnMessage?:(text:string)=>void;jokeMessage?:()=>void;
 }
 export function nativeInvasionSample(s:NativeInvasionState,tick:number,name:'AWOOGA'|'SONAR'|'RATTLE',sound:(name:string)=>void){
  const key=name==='AWOOGA'?'awoogaAt':name==='SONAR'?'sonarAt':'rattleAt';
@@ -30,8 +30,8 @@ export function tickNativeInvasion(b:InvasionBoard,blocked:boolean,r:NativeRunRa
  --b.alienTimer;
  if(b.alienTimer===275){
   const messages:Partial<Record<Invader,string>>={gus:'ALIEN SIGNATURE TYPE-G DETECTED',destructor:'ALIEN SIGNATURE TYPE-D DETECTED',ulysees:'ALIEN SIGNATURE TYPE-U DETECTED',psychosquid:'ALIEN SIGNATURE TYPE-P DETECTED',bilaterus:'ALIEN SIGNATURE TYPE-II DETECTED'};
-  b.message=messages[b.nextInvader]??(pairs[b.nextInvader]?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING');
-  b.messageTicks=274;nativeInvasionSample(s,b.soundTick??b.tickCount,'AWOOGA',sound);
+  const text=messages[b.nextInvader]??(pairs[b.nextInvader]?'MULTIPLE ALIEN SIGNATURES DETECTED':'ENEMY APPROACHING');
+  if(b.warnMessage)b.warnMessage(text);else{b.message=text;b.messageTicks=274;}nativeInvasionSample(s,b.soundTick??b.tickCount,'AWOOGA',sound);
   // Source unconditionally draws both pairs, including single invaders.
   b.alienSpawnX=r.seed.pick(450,'Board::Update/crosshair1X')+20;
   b.alienSpawnY=r.seed.pick(195,'Board::Update/crosshair1Y')+105;
@@ -47,7 +47,7 @@ export function tickNativeInvasion(b:InvasionBoard,blocked:boolean,r:NativeRunRa
   b.nextInvader=b.level===3?(single?'gus':'psycho-balrog'):(single?'bilaterus':'destructor-ulysees');
   s.waves++;b.alienTimer=3000;
  }else if(b.alienTimer===100&&b.level===4&&pairs[b.nextInvader]&&!s.jokeShown){
-  b.message='JUST KIDDING. ONLY TWO!';s.jokeShown=true;
+  if(b.jokeMessage)b.jokeMessage();else b.message='JUST KIDDING. ONLY TWO!';s.jokeShown=true;
  }
  }
  if(projectDraw)nativeInvasionDrawSideEffect(b,sound);

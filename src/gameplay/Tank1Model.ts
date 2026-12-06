@@ -1,6 +1,7 @@
 import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {initialCorpse,tickNativeCorpse,attachNativeShadow,removeNativeShadow,transferNativeShadow,tickNativeShadow,type NativeCorpse,type NativeShadow,type ShadowOwner} from './NativeDeadFish.js';
 import {spawnNativeShot,tickNativeShot,type NativeShot} from './NativeShot.js';
+import {NativePointerCapture} from 'poplib-web/pointer-capture';
 import {initialNativeInput,nativeBoardMouseDown,nativeFishMouseDown,nativeCoinOverlaps,nativeHeldInput,type NativeInputWorld,type NativeInputState,type NativeHeldInput,type InputTarget} from './NativeInput.js';
 import {nativeBirthDelay,nativeCaptureDelay,tickNativeCaptureDelay} from './NativeProtection.js';
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,forNativeOscarBurst,type NativeOscarShot,type NativeOscarWorld} from './NativeOscar.js';
@@ -346,6 +347,7 @@ export class Tank1Model{
   }
   rightClick(x:number,y:number):boolean{
     if(this.paused||this.won)return false;
+    if(this.nativeCaptureEnabled){this.pointerDown(x,y,-1);this.pointerUp(x,y,-1);return false;}
     if(this.nativeInput){
       x=Math.trunc(x);y=Math.trunc(y);
       if(this.nativeVisibility){const h=this.nativeTankReceiver(x,y);if(h&&(h.kind!=='board'||y>40))this.sound('TAPGLASS');return false;}
@@ -617,6 +619,43 @@ export class Tank1Model{
   private events:TankEvent[]=[];private shown=new Set<string>();
   private waiting:'loan'|'rescue'|'gameover'|'warning'|null=null;
   private hold:NativeHeldInput|null=null;
+  private nativePointer?:NativePointerCapture<Tank1Model|Fish|Amp|Coin>;
+  get nativeCaptureEnabled(){return !!nativeStreams(this.random)?.capture;}
+  get nativeHasCapturedReceiver(){return this.nativePointer?.captured!=null;}
+  private nativePointerOrigin(ref:Tank1Model|Fish|Amp|Coin):[number,number]{
+    return ref instanceof Coin?[ref.displayX,ref.displayY]:ref instanceof Fish||ref instanceof Amp?[Math.trunc(ref.x),Math.trunc(ref.y)]:[0,0];
+  }
+  private capturePointer(){
+    return this.nativePointer??=new NativePointerCapture<Tank1Model|Fish|Amp|Coin>({
+      hit:(x,y)=>this.nativeTankReceiver(x,y),
+      local:(ref,x,y)=>{const [ox,oy]=this.nativePointerOrigin(ref);return [x-ox,y-oy];},
+      enter:()=>{},leave:()=>{},move:()=>{},drag:()=>{},
+      down:(ref,lx,ly,count)=>{
+        const [ox,oy]=this.nativePointerOrigin(ref),x=ox+lx,y=oy+ly;
+        if(count>=0)this.hold??={x:this.nativePointer!.x,y:this.nativePointer!.y,since:this.tickCount};
+        if(ref instanceof Coin){this.nativeInputCoin(ref,x,y,count);return;}
+        if(ref instanceof Amp){
+          if(count<0){this.nativeInputWorld().right(x,y);return;}
+          // A captured button-down bypasses geometry, as in HandleMouseDown.
+          if(ref.ready&&this.nativeClickAmp(ref,Math.trunc(ref.x),Math.trunc(ref.y)))return;
+          nativeBoardMouseDown(this.nativeInputWorld(),x,y,count);return;
+        }
+        if(ref instanceof Fish){nativeFishMouseDown(this.nativeInputWorld(),x,y,ref.x,ref.y,count);return;}
+        nativeBoardMouseDown(this.nativeInputWorld(),x,y,count);
+      },
+      // FishTypePet inherits Fish::MouseUp. Coin inherits the inert base
+      // release, so its forwarded Board latch is cleared by physical-left
+      // testing on the next active Board update instead.
+      up:ref=>{if(!(ref instanceof Coin))this.hold=null;}
+    });
+  }
+  cancelPointer():void{this.nativePointer?.cancel();this.hold=null;}
+  private refreshNativePointer(){this.nativePointer?.rehup();}
+  syncPhysicalPointer(actual:number,x:number,y:number):void{
+    if(!this.nativeCaptureEnabled||!this.nativePointer)return;
+    this.nativePointer.actual=actual;this.nativePointer.x=Math.trunc(x);this.nativePointer.y=Math.trunc(y);
+  }
+
   nativeInput?:NativeInputState;
   private nativeCoinForwarding=false;
   private nativeRuntime?:NativeRuntimeState;
@@ -1026,8 +1065,9 @@ export class Tank1Model{
     this.food.push(new Food(placement.x,placement.y,delay,this.rand(2)+3,potion?3:this.foodType));
     if(potion)this.potionArmed=false;else this.sound('DROPFOOD');return true;
   }
-  pointerDown(x:number,y:number):void{
+  pointerDown(x:number,y:number,count=1,hostLocal?:readonly [number,number]):void{
     if(this.paused||this.won)return;
+    if(this.nativeCaptureEnabled){const p=this.capturePointer();p.down(x,y,count,hostLocal);if(this.hold){this.hold.x=p.x;this.hold.y=p.y;}return;}
     if(this.nativeInput){this.nativeInputPointerDown(x,y);return;}
     if(this.tank===5&&this.boss){this.bossShoot(x,y);return;}
     // Board::SortGameObjects puts real coins above fish-type pets.
@@ -1219,7 +1259,7 @@ export class Tank1Model{
     if(f.dead)return;
     if(death&&playDieSound)this.nativeGroundSample('DIE');
     for(const m of [...this.missiles])if(m!==ownMissile&&m.nativeMissile&&m.target===f&&!m.removed)this.removeNativeMissile(m);
-    f.dead=true;this.markNativeVisibilityDirty();
+    this.nativePointer?.disable(f);f.dead=true;this.markNativeVisibilityDirty();
     for(const xs of [this.fish,this.oscars,this.pentas,this.grubbers,this.gekkos,this.breeders,this.ultras]){const i=xs.indexOf(f as never);if(i>=0)xs.splice(i,1);}
     if(death){
       const species:FishSpecies=f instanceof Ultra?'ultra':f instanceof Breeder?'breeder':f instanceof Oscar?'oscar':f instanceof Gekko?'gekko':f instanceof Grubber?'grubber':f instanceof Penta?'penta':'guppy';
@@ -1380,9 +1420,12 @@ export class Tank1Model{
     for(let i=this.stanleyBalls.length-1;i>=0;i--)if(this.stanleyBalls[i].intercept?.removed)this.stanleyBalls.splice(i,1);
     if(!nativeStreams(this.random)?.protection&&had&&!this.missiles.length&&!this.alien){this.feedDelay=36;this.clearCombatInput();this.setNativeVisibility(true);}
   }
-  pointerMove(x:number,y:number):void{if(this.hold){this.hold.x=x;this.hold.y=y;}}
-  pointerUp():void{this.hold=null;}
-  setPaused(value:boolean):void{if(!this.waiting&&!this.won){if(this.nativeEconomy&&this.paused&&!value)refreshNativeMoneyLabel(this.nativeEconomyWorld());this.paused=value;}this.hold=null;}
+  pointerMove(x:number,y:number):void{if(this.nativeCaptureEnabled)this.capturePointer().move(x,y);if(this.hold){this.hold.x=x;this.hold.y=y;}}
+  pointerUp(x?:number,y?:number,count=1):void{
+    if(this.nativeCaptureEnabled){const p=this.capturePointer();p.up(x??p.x,y??p.y,count);if(this.hold){this.hold.x=p.x;this.hold.y=p.y;}return;}
+    this.hold=null;
+  }
+  setPaused(value:boolean):void{if(!this.waiting&&!this.won){if(this.nativeEconomy&&this.paused&&!value)refreshNativeMoneyLabel(this.nativeEconomyWorld());this.paused=value;}if(this.nativeCaptureEnabled)this.cancelPointer();else this.hold=null;}
   acceptLoan():void{if(this.waiting!=='loan')return;this.money+=100;this.waiting=null;this.paused=false;}
   acceptRescue():void{if(this.waiting!=='rescue')return;this.spawn(true);this.waiting=null;this.paused=false;}
 
@@ -1865,7 +1908,7 @@ export class Tank1Model{
       if(this.nativeEconomy){
         // Coin::Remove precedes ReceiveMoney. The actual ordinary list
         // loses the coin before the money label is refreshed.
-        if(coin.removed){const i=this.coins.indexOf(coin);if(i>=0)this.coins.splice(i,1);this.markNativeVisibilityDirty();}
+        if(coin.removed){this.nativePointer?.disable(coin);const i=this.coins.indexOf(coin);if(i>=0)this.coins.splice(i,1);this.markNativeVisibilityDirty();}
         if(credit>0)nativeBoardReceipt(this.nativeEconomyWorld(),credit);
       }else{
         this.money=Math.min(9999999,this.money+credit);
@@ -2109,7 +2152,13 @@ export class Tank1Model{
     return schedule.order;
   }
   private updateHeldInput():boolean{
-    if(this.nativeInput){if(this.hold)nativeHeldInput(this.nativeInputWorld(this.tickCount-1),this.hold);return false;}
+    if(this.nativeInput){
+      if(this.nativeCaptureEnabled&&this.hold){
+        if(!(this.nativePointer?.actual&&this.nativePointer.actual&1))this.hold=null;
+        else if(this.nativePointer){this.hold.x=this.nativePointer.x;this.hold.y=this.nativePointer.y;}
+      }
+      if(this.hold)nativeHeldInput(this.nativeInputWorld(this.tickCount-1),this.hold);return false;
+    }
     if(this.hold&&(this.alien||this.missiles.length)&&!(this.alien instanceof Gus)&&this.weaponLevel>=12&&this.tickCount-this.hold.since>=5&&this.tickCount%5===0)
       this.shoot(this.hold.x,this.hold.y);
     else if(this.hold&&this.tickCount-this.hold.since>=8&&this.tickCount%(16-this.foodLimit)===0){
@@ -2142,7 +2191,7 @@ export class Tank1Model{
     if(this.paused||this.won)return;
     if(this.tank===5){this.tickFinalBattle();return;}
     this.tickCount++;
-    this.refreshNativeVisibility();
+    this.refreshNativeVisibility();this.refreshNativePointer();
     if(this.nativeRuntime)updateNativeBubbles(this.nativeRuntime,nativeStreams(this.random)!);
     // Native source compares the integer elapsed seconds using a strict >.
     if(this.timeTrial&&Math.floor(this.tickCount*28/1000)>this.trialDuration){this.finishTimeTrial();return;}

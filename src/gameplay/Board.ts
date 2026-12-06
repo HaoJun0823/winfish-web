@@ -1,3 +1,4 @@
+import {NativeTooltip,nativeSlotTooltip} from './NativeTooltip.js';
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
 import {drawNativeMoneyLabel,drawNativeMoneyFlash} from './NativeSettlement.js';
@@ -15,7 +16,7 @@ import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer,drawClassicBree
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
-import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type ButtonListener} from 'poplib-web';
+import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type Image,type Font,type ButtonListener} from 'poplib-web';
 import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
@@ -23,11 +24,13 @@ import {Gus,Psychosquid} from './Level2Entities.js';
 import {Tank1Model,RULES,Grubber,Penta,Breeder,Ultra,Oscar,Gekko,PET_ART,type TankEvent,type Random,type AdventureLevel} from './Tank1Model.js';
 class ShopButton extends ButtonWidget{
   private unlockTicks=8;
+  private readonly nativeTooltip?:NativeTooltip;
   constructor(private readonly resources:ResourceManager,private readonly board:Tank1Model,private readonly slot:0|1|2|3|4|5|6|7|8|9|10|11,listener:ButtonListener){
     super(slot,listener);this.Resize(board.config.slotX[slot],3,58,60);this.mClip=false;this.mDoFinger=true;
     this.mButtonImage=resources.GetImageThrow('IMAGE_MENUBTNU');
     this.mOverImage=resources.GetImageThrow('IMAGE_MENUBTNO');
     this.mDownImage=resources.GetImageThrow('IMAGE_MENUBTND2');
+    if(board.nativeCaptureEnabled)this.nativeTooltip=new NativeTooltip(lt(resources,nativeSlotTooltip[slot]??''),resources.GetFontThrow('FONT_TINYBOLD'));
   }
   finishReveal(){this.unlockTicks=0;}
   syncNativeVisibility(){if(this.board.nativeMenu){this.mMouseVisible=!nativeMenuMaxed(this.slot,this.board);this.mDoFinger=this.mMouseVisible;}}
@@ -37,7 +40,7 @@ class ShopButton extends ButtonWidget{
     if(this.board.nativeMenu){
       const state=this.board.nativeMenu.find(s=>s.id===this.slot);
       if(!state)return;
-      drawNativeMenuSlot(g,state,this.board,im,name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),()=>super.Draw(g),text=>lt(this.resources,text));return;
+      drawNativeMenuSlot<Image,Font,Color>(g,state,this.board,im,name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),()=>super.Draw(g),text=>lt(this.resources,text));return;
     }
     if(this.unlockTicks<7){
       super.Draw(g);
@@ -65,7 +68,13 @@ class ShopButton extends ButtonWidget{
     g.DrawImage(im('MENUBUTTONREFLECTION'),0,0);
   }
   private challengeLabel(){const b=this.board,id=this.slot;if(id===2&&b.foodType>=2||id===3&&b.foodLimit>=9||id===10&&b.weaponLevel>=12)return 'MAX';if(id===5&&b.potionArmed)return 'READY';return '$'+b.slotPrice(id);}
-  override MouseDown(x:number,y:number,count:number){if(!this.board.paused&&(!this.board.nativeMenu||this.mMouseVisible))super.MouseDown(x,y,count);}
+  override MouseEnter(){super.MouseEnter();this.nativeTooltip?.show(this);}
+  override MouseLeave(){super.MouseLeave();this.nativeTooltip?.hide();}
+  override RemovedFromManager(manager:import('poplib-web').WidgetManager){super.RemovedFromManager(manager);this.nativeTooltip?.hide();}
+  override MouseDown(x:number,y:number,count:number){
+    if(!this.board.paused&&(!this.board.nativeMenu||this.mMouseVisible))super.MouseDown(x,y,count);
+    this.nativeTooltip?.hide();
+  }
 }
 export class Board extends Widget implements ButtonListener{
   readonly model:Tank1Model;
@@ -87,8 +96,13 @@ export class Board extends Widget implements ButtonListener{
   private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
   private flush(){for(const event of this.model.drainEvents())this.event(event);}
   override Update(){
-    if(!this.mIsDown)this.model.pointerUp();
-    this.model.tick();this.syncSlots();this.flush();this.MarkDirty();
+    const hadCapture=this.model.nativeHasCapturedReceiver;
+    if(this.model.nativeCaptureEnabled){
+      const p=this.GetManager()?.mNativeCapture,at=this.GetAbsPos();if(p)this.model.syncPhysicalPointer(p.actual,p.x-at.mX,p.y-at.mY);
+    }else if(!this.mIsDown)this.model.pointerUp();
+    this.model.tick();
+    if(hadCapture&&!this.model.nativeHasCapturedReceiver)this.GetManager()?.ReleaseProjectedCapture(this);
+    this.syncSlots();this.flush();this.MarkDirty();
   }
   private syncSlots(restored=false){
     if(this.model.nativeMenu){
@@ -103,9 +117,20 @@ export class Board extends Widget implements ButtonListener{
       if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);if(restored)b.finishReveal();}
     }
   }
-  override MouseDown(x:number,y:number,count=1){if(count<0){if(this.model.rightClick(x,y))this.openPresto?.();}else this.model.pointerDown(x,y);this.flush();}
+  private physicalPoint(x:number,y:number):[number,number]{
+    const p=this.GetManager()?.mNativeCapture;
+    if(!p)return [x,y];const at=this.GetAbsPos();return [p.x-at.mX,p.y-at.mY];
+  }
+  override MouseDown(x:number,y:number,count=1){if(this.model.nativeCaptureEnabled){
+    const p=this.GetManager()?.mNativeCapture;
+    // The outer manager knows menu/dialog hits absent from the ordinary
+    // tank projection. Preserve native second-down local coordinates.
+    const local=this.model.nativeHasCapturedReceiver&&p?.over&&p.over!==this?[x,y] as const:undefined;
+    this.model.pointerDown(...this.physicalPoint(x,y),count,local);this.flush();return;}if(count<0){if(this.model.rightClick(x,y))this.openPresto?.();}else this.model.pointerDown(x,y);this.flush();}
+  syntheticRightClick(x:number,y:number){this.model.rightClick(x,y);this.flush();}
   override MouseDrag(x:number,y:number){this.model.pointerMove(x,y);}
-  override MouseUp(){this.model.pointerUp();}
+  override MouseUp(x:number,y:number,count=1){this.model.pointerUp(x,y,count);}
+  override RemovedFromManager(manager:import('poplib-web').WidgetManager){super.RemovedFromManager(manager);if(this.model.nativeCaptureEnabled)this.model.cancelPointer();}
   ButtonPress(id:number):void{
     this.model.sound('BUTTONCLICK');
     if(id===0)this.model.buyGuppy();
@@ -395,7 +420,7 @@ export class Board extends Widget implements ButtonListener{
     g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);
     if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(tr(this.resources,'Time Remaining: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),465,470);}
     if(m.nativeMessage){
-      drawNativeMessage(g,{nativeMessage:m.nativeMessage,message:m.message,messageTicks:m.messageTicks},name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),text=>lt(this.resources,text));
+      drawNativeMessage<Image,Font,Color>(g,{nativeMessage:m.nativeMessage,message:m.message,messageTicks:m.messageTicks},name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),text=>lt(this.resources,text));
     }else if(m.messageTicks>0){
       const outline=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14OUTLINE'),body=this.resources.GetFontThrow('FONT_CONTINUUMBOLD14');
       const message=lt(this.resources,m.message),x=92+Math.trunc((460-outline.StringWidth(message))/2),y=448+outline.GetAscent();

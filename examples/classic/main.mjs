@@ -462,7 +462,7 @@ boot.addEventListener('click',async()=>{
   renderer.canvas.addEventListener('pointerdown',unlockAudio,{capture:true});
   game.SetBackgrounded(nativeBackgrounded||isBackgrounded(document));
   renderer.canvas.addEventListener('contextmenu',e=>{
-    e.preventDefault();if(touchMode)return;const pos=logicalPoint(renderer.canvas,e.clientX,e.clientY);if(pos)game?.RightClick(...pos);
+    e.preventDefault();if(touchMode||game?.mWidgetManager.mNativeCapture)return;const pos=logicalPoint(renderer.canvas,e.clientX,e.clientY);if(pos)game?.RightClick(...pos);
   });
   renderer.canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&touchMode){touchMode=false;syncTouchControls();}updateCursor();});
   renderer.canvas.addEventListener('pointerdown',()=>{dragging=true;updateCursor();});

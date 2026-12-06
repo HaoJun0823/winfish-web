@@ -160,6 +160,7 @@ export class ClassicGame extends WinFishApp{
     this.lastRunSave=-1;
     this.stopFishVoices();
     if(this.current)this.mWidgetManager.RemoveWidget(this.current);
+    this.mWidgetManager.EnableNativeCapture(screen instanceof Board&&screen.model.nativeCaptureEnabled);
     this.current=screen;this.mWidgetManager.AddWidget(screen);this.syncAudio();
   }
   async Boot(onTitle?:()=>void):Promise<void>{
@@ -480,6 +481,7 @@ export class ClassicGame extends WinFishApp{
         this.closeModal();if(id>=0)model.morphPresto(id);screen.paused=false;
       },this.click);this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);return;
     }
+    if(this.board&&!this.modal&&this.board.model.nativeCaptureEnabled){this.board.syntheticRightClick(x,y);return;}
     if(this.board&&!this.modal&&y>40){this.board.MouseDown(x,y,-1);return;}
   }
   private showEnding(){this.setScreen(new InterludeScreen(this.resources,this.profile.bossCasualties??[],()=>this.showSelector(),name=>this.playSound(name)));this.options.onScreen?.('ending');this.status('Adventure completed — Presto unlocked!');}

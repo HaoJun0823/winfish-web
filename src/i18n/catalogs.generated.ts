@@ -865,7 +865,14 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Shell drops: {0}": "Shell drops: {0}",
     "ON": "ON",
     "OFF": "OFF",
-    "Not owned": "Not owned"
+    "Not owned": "Not owned",
+    "buy breeder": "buy breeder",
+    "upgrade food quality": "upgrade food quality",
+    "upgrade food quantity": "upgrade food quantity",
+    "buy carnivore": "buy carnivore",
+    "buy ultravore": "buy ultravore",
+    "upgrade weapon": "upgrade weapon",
+    "buy egg piece": "buy egg piece"
   },
   "zh-CN": {
     "Start Adventure": "开始冒险",
@@ -1732,7 +1739,14 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Shell drops: {0}": "贝壳掉落：{0}",
     "ON": "开启",
     "OFF": "关闭",
-    "Not owned": "未购买"
+    "Not owned": "未购买",
+    "buy breeder": "购买繁殖鱼",
+    "upgrade food quality": "升级鱼食品质",
+    "upgrade food quantity": "升级鱼食数量",
+    "buy carnivore": "购买食肉鱼",
+    "buy ultravore": "购买超级食肉鱼",
+    "upgrade weapon": "升级武器",
+    "buy egg piece": "购买蛋壳碎片"
   },
   "zh-TW": {
     "Start Adventure": "開始冒險",
@@ -2599,6 +2613,13 @@ export const catalogs: Record<string,Record<string,string>> = {
     "Shell drops: {0}": "貝殼掉落：{0}",
     "ON": "開啟",
     "OFF": "關閉",
-    "Not owned": "未購買"
+    "Not owned": "未購買",
+    "buy breeder": "購買繁殖魚",
+    "upgrade food quality": "升級魚食品質",
+    "upgrade food quantity": "升級魚食數量",
+    "buy carnivore": "購買食肉魚",
+    "buy ultravore": "購買超級食肉魚",
+    "upgrade weapon": "升級武器",
+    "buy egg piece": "購買蛋殼碎片"
   }
 };

@@ -863,5 +863,12 @@
   "Shell drops: {0}": "贝壳掉落：{0}",
   "ON": "开启",
   "OFF": "关闭",
-  "Not owned": "未购买"
+  "Not owned": "未购买",
+  "buy breeder": "购买繁殖鱼",
+  "upgrade food quality": "升级鱼食品质",
+  "upgrade food quantity": "升级鱼食数量",
+  "buy carnivore": "购买食肉鱼",
+  "buy ultravore": "购买超级食肉鱼",
+  "upgrade weapon": "升级武器",
+  "buy egg piece": "购买蛋壳碎片"
 }

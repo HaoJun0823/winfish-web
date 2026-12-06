@@ -863,5 +863,12 @@
   "Shell drops: {0}": "貝殼掉落：{0}",
   "ON": "開啟",
   "OFF": "關閉",
-  "Not owned": "未購買"
+  "Not owned": "未購買",
+  "buy breeder": "購買繁殖魚",
+  "upgrade food quality": "升級魚食品質",
+  "upgrade food quantity": "升級魚食數量",
+  "buy carnivore": "購買食肉魚",
+  "buy ultravore": "購買超級食肉魚",
+  "upgrade weapon": "升級武器",
+  "buy egg piece": "購買蛋殼碎片"
 }

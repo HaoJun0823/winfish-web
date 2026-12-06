@@ -863,5 +863,12 @@
   "Shell drops: {0}": "Shell drops: {0}",
   "ON": "ON",
   "OFF": "OFF",
-  "Not owned": "Not owned"
+  "Not owned": "Not owned",
+  "buy breeder": "buy breeder",
+  "upgrade food quality": "upgrade food quality",
+  "upgrade food quantity": "upgrade food quantity",
+  "buy carnivore": "buy carnivore",
+  "buy ultravore": "buy ultravore",
+  "upgrade weapon": "upgrade weapon",
+  "buy egg piece": "buy egg piece"
 }

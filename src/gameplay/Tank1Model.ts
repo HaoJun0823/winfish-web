@@ -621,6 +621,7 @@ export class Tank1Model{
   private hold:NativeHeldInput|null=null;
   private nativePointer?:NativePointerCapture<Tank1Model|Fish|Amp|Coin>;
   get nativeCaptureEnabled(){return !!nativeStreams(this.random)?.capture;}
+  get nativeModalEnabled(){return !!nativeStreams(this.random)?.modal;}
   get nativeHasCapturedReceiver(){return this.nativePointer?.captured!=null;}
   private nativePointerOrigin(ref:Tank1Model|Fish|Amp|Coin):[number,number]{
     return ref instanceof Coin?[ref.displayX,ref.displayY]:ref instanceof Fish||ref instanceof Amp?[Math.trunc(ref.x),Math.trunc(ref.y)]:[0,0];
@@ -1425,7 +1426,15 @@ export class Tank1Model{
     if(this.nativeCaptureEnabled){const p=this.capturePointer();p.up(x??p.x,y??p.y,count);if(this.hold){this.hold.x=p.x;this.hold.y=p.y;}return;}
     this.hold=null;
   }
-  setPaused(value:boolean):void{if(!this.waiting&&!this.won){if(this.nativeEconomy&&this.paused&&!value)refreshNativeMoneyLabel(this.nativeEconomyWorld());this.paused=value;}if(this.nativeCaptureEnabled)this.cancelPointer();else this.hold=null;}
+  setPaused(value:boolean):void{
+    if(this.nativeModalEnabled){
+      // Board::PauseGame only clears the two held flags on transition
+      // back to active. WidgetManager owns synthetic capture release.
+      if(this.waiting||this.won||this.paused===value)return;
+      if(!value){this.hold=null;if(this.nativeEconomy)refreshNativeMoneyLabel(this.nativeEconomyWorld());}
+      this.paused=value;return;
+    }
+    if(!this.waiting&&!this.won){if(this.nativeEconomy&&this.paused&&!value)refreshNativeMoneyLabel(this.nativeEconomyWorld());this.paused=value;}if(this.nativeCaptureEnabled)this.cancelPointer();else this.hold=null;}
   acceptLoan():void{if(this.waiting!=='loan')return;this.money+=100;this.waiting=null;this.paused=false;}
   acceptRescue():void{if(this.waiting!=='rescue')return;this.spawn(true);this.waiting=null;this.paused=false;}
 

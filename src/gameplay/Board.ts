@@ -129,7 +129,13 @@ export class Board extends Widget implements ButtonListener{
     this.model.pointerDown(...this.physicalPoint(x,y),count,local);this.flush();return;}if(count<0){if(this.model.rightClick(x,y))this.openPresto?.();}else this.model.pointerDown(x,y);this.flush();}
   syntheticRightClick(x:number,y:number){this.model.rightClick(x,y);this.flush();}
   override MouseDrag(x:number,y:number){this.model.pointerMove(x,y);}
-  override MouseUp(x:number,y:number,count=1){this.model.pointerUp(x,y,count);}
+  override MouseUp(x:number,y:number,count=1){
+    this.model.pointerUp(x,y,count);
+    if(this.model.nativeModalEnabled){
+      const p=this.GetManager()?.mNativeCapture;
+      if(p)this.model.syncPhysicalPointer(p.actual,x,y);
+    }
+  }
   override RemovedFromManager(manager:import('poplib-web').WidgetManager){super.RemovedFromManager(manager);if(this.model.nativeCaptureEnabled)this.model.cancelPointer();}
   ButtonPress(id:number):void{
     this.model.sound('BUTTONCLICK');

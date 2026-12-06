@@ -253,7 +253,7 @@ int main(){
 """
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--native-source',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--compiler',default='g++');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--native-source',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--compiler',default='g++');p.add_argument('--shot-queue',action='store_true');a=p.parse_args()
  out=a.out.resolve();out.mkdir(parents=True,exist_ok=False);texts={};hashes=[]
  for rel,pin in PINS.items():
   raw=(a.native_source/rel).read_bytes();norm=raw.replace(b'\r\n',b'\n');assert hashlib.sha256(norm).hexdigest()==pin,rel
@@ -331,7 +331,7 @@ def main():
    data=[i,*[c[k] for k in ['action','source','vt','exotic','delay','paused','seed','globalSeed','kind','energy','cap','battle','other','x','y']]]
    f.write(' '.join(map(str,data))+'\n')
  with (out/'inputs.txt').open() as f,(out/'native.jsonl').open('w') as h:subprocess.run([str(out/'oracle')],stdin=f,stdout=h,check=True,timeout=120)
- with (out/'web.jsonl').open('w') as h:subprocess.run(['node',str(P(__file__).with_name('native-protection-model-web.mjs')),str(out/'cases.json'),str(out/'sound-map.json'),order],stdout=h,check=True,timeout=120)
+ with (out/'web.jsonl').open('w') as h:subprocess.run(['node',str(P(__file__).with_name('native-protection-model-web.mjs')),str(out/'cases.json'),str(out/'sound-map.json'),order,*(['--shot-queue'] if a.shot_queue else [])],stdout=h,check=True,timeout=120)
  count=matched=seedN=globalN=eventsN=0;err=0;diffs=[]
  with (out/'native.jsonl').open() as f,(out/'web.jsonl').open() as h:
   for x,y in zip_longest(f,h):

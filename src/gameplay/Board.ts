@@ -1,3 +1,4 @@
+import {drawNativeShotQueue} from './NativeShot.js';
 import {nativeBilHeadPose} from './NativeBilaterus.js';
 import {classicFoodPose} from './FoodMotion.js';
 import {stanleyFrame,interceptBallPosition,interceptionDuration} from './StanleyMotion.js';
@@ -306,6 +307,7 @@ export class Board extends Widget implements ButtonListener{
       const n=f.nativeMissile,src=new Rect(f.frame*80,(f.kind===3?6:f.kind===5?1:4)*80,80,80);
       g.DrawImageMirror(im('BILATERUS'),n.ix,n.iy,src,f.kind!==3&&f.cycle%2===0);
     }
+    if(m.nativeShotList)drawNativeShotQueue(g,m.nativeShotList,m.weaponLevel,im,rgba=>new Color(...rgba),Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE);
     for(const shot of m.shots){
       g.PushState();g.SetColorizeImages(true);
       const frame=Math.max(0,shot.age-1),x=Math.trunc(shot.x),y=Math.trunc(shot.y);

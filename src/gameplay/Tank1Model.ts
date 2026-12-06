@@ -1,4 +1,5 @@
 import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
+import {initialNativeInput,nativeBoardMouseDown,nativeFishMouseDown,nativeCoinOverlaps,nativeHeldInput,type NativeInputWorld,type NativeInputState,type NativeHeldInput,type InputTarget} from './NativeInput.js';
 import {nativeBirthDelay,nativeCaptureDelay,tickNativeCaptureDelay} from './NativeProtection.js';
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,type NativeOscarShot,type NativeOscarWorld} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra,type NativeUltraWorld} from './NativeUltra.js';
@@ -336,6 +337,13 @@ export class Tank1Model{
   }
   rightClick(x:number,y:number):boolean{
     if(this.paused||this.won)return false;
+    if(this.nativeInput){
+      x=Math.trunc(x);y=Math.trunc(y);
+      const coins=[...this.coins].reverse(),c=coins.find(c=>c.kind==='pearl'&&c.hit(x,y))??coins.find(c=>c.kind!=='larva'&&c.kind!=='pearl'&&c.hit(x,y));
+      if(c){this.nativeInputCoin(c,x,y,-1);return false;}
+      if(y>40||(!this.aliens.length&&!this.missiles.length&&this.nativeFishReceiver(x,y)))this.sound('TAPGLASS');
+      return false;
+    }
     const p=this.prestoPet,w=this.prestoId===16?160:80,h=this.prestoId===16?60:80;
     if(p&&x>=p.x&&x<p.x+w&&y>=p.y&&y<p.y+h){
       if(this.prestoCooldown){this.sound('BUZZER');this.message='Recharging...';this.messageTicks=75;return false;}
@@ -582,7 +590,9 @@ export class Tank1Model{
   message='Welcome to the Insaniquarium!';messageTicks=185;
   private events:TankEvent[]=[];private shown=new Set<string>();
   private waiting:'loan'|'rescue'|'gameover'|'warning'|null=null;
-  private hold:{x:number;y:number;since:number}|null=null;
+  private hold:NativeHeldInput|null=null;
+  nativeInput?:NativeInputState;
+  private nativeCoinForwarding=false;
   private nativeRuntime?:NativeRuntimeState;
   private nativePunchAt?:number;
   constructor(private readonly random:Random=Math.random,readonly level:AdventureLevel=1,pets?:readonly number[],readonly tank:TankId=1,readonly bossLosses=0,readonly bonusAdventure=false,unlockedPets?:readonly number[],limit=3,readonly mode:'adventure'|'time-trial'|'challenge'='adventure'){
@@ -598,6 +608,7 @@ export class Tank1Model{
           this.selectedPets.some(id=>![3,13,16,17].includes(id)))throw Error('Native RNG experiment supports only ordinary Adventure 4-3/4-4 with Prego, Blip, Amp or Gash');
       const start=nativeTank4Prelude(native,this.selectedPets);
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
+       if(native.input)this.nativeInput=initialNativeInput();
        if(native.pets)this.nativePunchAt=-1000;
        if(native.oscars)this.nativeOscarShots=[];
        if(native.bilaterus)this.nativeBilFragments=[];
@@ -809,7 +820,99 @@ export class Tank1Model{
     this.weaponLevel++;this.sound('BUY');return true;
   }
   acceptWarning():void{if(this.waiting==='warning'){this.waiting=null;this.paused=false;}}
+  private clearCombatInput():void{if(this.nativeInput&&this.hold){this.hold.feed=false;this.hold.laser=false;}else this.hold=null;}
+  private nativeInputWorld(tick=this.tickCount):NativeInputWorld{
+    const ordinary=():InputTarget[]=>this.aliens.filter(a=>!(a instanceof Bilaterus)).map(a=>({
+      ix:a.worldX??Math.trunc(a.x),iy:a.worldY??Math.trunc(a.y),width:160,height:160,gus:a instanceof Gus,
+      shot:(x,y)=>{
+        if(a instanceof Destructor&&a.nativeGround){const r=this.shootNativeBoardGround(a,x,y);return {accepted:r.accepted,stop:r.killed};}
+        // Gus can be hit by a held laser or a later ordinary-Alien slot.
+        // It shares the ordinary non-psycho Alien::Shot damage branch.
+        if(a.nativeSwimmer||a instanceof Gus&&a.nativeGus){const r=this.shootNativeBoardSwimmer(a,x,y);return {accepted:r.accepted,stop:r.killed};}
+        const accepted=a.shot(x,y,this.weaponLevel),stop=accepted&&a.health<=0;
+        if(stop)this.removeAlien(a);return {accepted,stop};
+      }
+    }));
+    const bilaterus=():InputTarget[]=>this.aliens.filter((a):a is Bilaterus=>a instanceof Bilaterus).map(a=>({
+      ix:a.active.native?.ix??Math.trunc(a.active.x),iy:a.active.native?.iy??Math.trunc(a.active.y),width:80,height:80,
+      shot:(x,y)=>{const accepted=this.shootNativeBoardBilaterus(a,x,y);return {accepted,stop:accepted};}
+    }));
+    const missiles=():InputTarget[]=>this.missiles.filter(m=>!m.removed).map(m=>({
+      ix:m.nativeMissile?.ix??Math.trunc(m.x),iy:m.nativeMissile?.iy??Math.trunc(m.y),width:80,height:80,
+      shot:(x,y)=>{const accepted=shootNativeMissile(m,x,y,(x,y,t)=>this.nativeGusShot(x,y,t),()=>this.removeNativeMissile(m));return {accepted,stop:accepted};}
+    }));
+    return {state:this.nativeInput!,tick,foodLimit:this.foodLimit,weapon:this.weaponLevel,
+      getDelay:()=>this.feedDelay,setDelay:n=>{this.feedDelay=n;},ordinary,bilaterus,missiles,
+      buyFood:buzzer=>{if(this.money+this.pendingMoney<RULES.foodPrice){if(buzzer)this.economySample('BUZZER');return false;}this.money-=RULES.foodPrice;return true;},
+      potion:()=>this.potionArmed,drop:(x,y,d)=>this.nativeInputDrop(x,y,d),
+      laser:(x,y,hit)=>this.shots.push({x,y,age:0,hit,nativeLaser:true}),zap:()=>this.runtimeSound('zap','ZAP'),
+      arm:kind=>{if(this.hold)this.hold[kind]=true;},right:()=>this.sound('TAPGLASS')
+    };
+  }
+  private nativeInputDrop(x:number,y:number,delay:number,tick=this.tickCount):boolean{
+    const live=this.food.filter(f=>!f.removed&&!f.snot);
+    if(live.length>=this.foodLimit){
+      if(!this.potionArmed&&!this.aliens.length)this.money=Math.min(9999999,this.money+RULES.foodPrice);
+      return false;
+    }
+    const potion=this.potionArmed;
+    const f=new Food(x,y,delay,this.rand(2)+3,potion?3:this.foodType);
+    if(potion)this.potionArmed=false;
+    else if(tick-this.nativeInput!.dropSoundAt>=3){this.nativeInput!.dropSoundAt=tick;this.sound('DROPFOOD');}
+    this.food.push(f);
+    return true;
+  }
+  private nativeFishReceiver(x:number,y:number):Fish|undefined{
+    return [...this.fish.filter(f=>f.size===4).reverse(),...this.breeders.slice().reverse(),...this.fish.slice().reverse()].find(f=>!f.dead&&classicFishHit(x,y,f));
+  }
+  private nativeInputFood(x:number,y:number,auto=false):boolean{
+    if(this.paused||this.won)return false;
+    x=Math.trunc(x);y=Math.trunc(y);
+    const w=this.nativeInputWorld();
+    if(auto){
+      // Explicit public auto-feed helper, not a synthetic pointer latch.
+      if(w.ordinary().length||w.bilaterus().length||w.missiles().length||x<31||x>586||y<61||y>399||!w.buyFood(false))return false;
+      return w.drop(x-10,y-10,20);
+    }
+    const first=w.ordinary()[0];
+    if(w.bilaterus().length||w.missiles().length||first){
+      if(!first?.gus)return false;
+      return nativeBoardMouseDown(w,x,y).dropped;
+    }
+    const f=this.nativeFishReceiver(x,y);
+    return f?nativeFishMouseDown(w,x,y,f.x,f.y):nativeBoardMouseDown(w,x,y).dropped;
+  }
+  private nativeInputCoin(coin:Coin,x:number,y:number,count=1):void{
+    // Coin::MouseDown checks negative clicks before pickup/guard checks.
+    if(count<0){this.nativeInputWorld().right(x,y);return;}
+    if(coin.removed||coin.collected)return;
+    const ix=coin.nativeMotion?.ix??Math.trunc(coin.x),iy=coin.nativeMotion?.iy??Math.trunc(coin.y);
+    if(!this.nativeCoinForwarding&&nativeCoinOverlaps(this.nativeInputWorld(),x,y)){
+      this.nativeCoinForwarding=true;
+      try{nativeBoardMouseDown(this.nativeInputWorld(),x-ix,y-iy);}finally{this.nativeCoinForwarding=false;}
+    }
+    this.collectPointerCoin(coin);
+  }
+  private nativeInputPointerDown(x:number,y:number):void{
+    x=Math.trunc(x);y=Math.trunc(y);
+    this.hold={x,y,since:this.tickCount};
+    const coins=[...this.coins].reverse();
+    const front=coins.find(c=>c.kind==='pearl'&&c.hit(x,y))??coins.find(c=>c.kind!=='larva'&&c.kind!=='pearl'&&c.hit(x,y));
+    if(front){this.nativeInputCoin(front,x,y);return;}
+    const battle=this.aliens.length>0||this.missiles.some(m=>!m.removed);
+    if(!battle)for(const p of this.petCopies('amp'))if(p.click(x,y,name=>this.sound(name),()=>this.dischargeAmp(p)))return;
+    const f=this.food.find(f=>f.snot&&!f.pickedUp&&!f.removed&&x>=Math.trunc(f.x)&&x<Math.trunc(f.x)+40&&y>=Math.trunc(f.y)&&y<Math.trunc(f.y)+40);
+    if(f){f.pickedUp=true;this.runtimeSound('points','POINTS');return;}
+    const larva=coins.find(c=>c.kind==='larva'&&c.hit(x,y));
+    if(larva){this.collectPointerCoin(larva);return;}
+    if(!battle){
+      const fish=this.nativeFishReceiver(x,y);
+      if(fish){nativeFishMouseDown(this.nativeInputWorld(),x,y,fish.x,fish.y);return;}
+    }
+    nativeBoardMouseDown(this.nativeInputWorld(),x,y);
+  }
   dropFood(x:number,y:number,auto=false):boolean{
+    if(this.nativeInput)return this.nativeInputFood(x,y,auto);
     if(this.tank===5)return false;
     const gus=this.alien instanceof Gus;
     x=Math.trunc(x);y=Math.trunc(y);
@@ -833,6 +936,7 @@ export class Tank1Model{
   }
   pointerDown(x:number,y:number):void{
     if(this.paused||this.won)return;
+    if(this.nativeInput){this.nativeInputPointerDown(x,y);return;}
     if(this.tank===5&&this.boss){this.bossShoot(x,y);return;}
     // Board::SortGameObjects puts real coins above fish-type pets.
     // Larvae are represented by Coin here but belong to the lower larva layer.
@@ -857,6 +961,7 @@ export class Tank1Model{
     this.runtimeCoinSound(coin.kind);
   }
   shoot(x:number,y:number):boolean{
+    if(this.nativeInput){if(this.paused||this.won||!this.aliens.length&&!this.missiles.length)return false;return nativeBoardMouseDown(this.nativeInputWorld(),x,y).hit;}
     if(this.tank===5)return this.bossShoot(x,y);
     const bils=this.aliens.filter((a):a is Bilaterus=>a instanceof Bilaterus&&a.nativeBilaterus!==undefined);
     const nativeShot=bils.length>0||this.aliens.some(a=>a.nativeSwimmer!==undefined||a instanceof Destructor&&a.nativeGround!==undefined)||this.missiles.some(m=>m.nativeMissile!==undefined);
@@ -940,7 +1045,7 @@ export class Tank1Model{
       get message(){return self.message;},set message(v){self.message=v;},
       get messageTicks(){return self.messageTicks;},set messageTicks(v){self.messageTicks=v;}
     },!!this.alien||this.missiles.length>0,r,(kind,x,y)=>this.spawnNativeInvader(kind,x,y),name=>this.sound(name));
-    if(this.nativeInvasion!.waves!==previousWave)this.hold=null;
+    if(this.nativeInvasion!.waves!==previousWave)this.clearCombatInput();
   }
   private warp(a:Sylv){const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);}
   private chomp(f:Fish){spawnChompEffect(this,this.tickCount,f.x,f.y,f.halfSize*2);}
@@ -970,7 +1075,7 @@ export class Tank1Model{
       coin:(x,y)=>this.coins.push(this.createBoardCoin(x,y,'diamond',20)),
       finish:()=>{
         this.aliens=this.aliens.filter(a=>a!==b);
-        if(!this.alien&&!this.missiles.some(m=>!m.removed)){this.feedDelay=36;this.hold=null;}
+        if(!this.alien&&!this.missiles.some(m=>!m.removed)){this.feedDelay=36;this.clearCombatInput();}
       },
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,nativeStreams(this.random)!,x,y),
       shot:(x,y,t)=>this.nativeGusShot(x,y,t)
@@ -1019,7 +1124,7 @@ export class Tank1Model{
     if(m.removed)return;
     m.removed=true;
     if(nativeStreams(this.random)?.protection){const i=this.missiles.indexOf(m);if(i>=0)this.missiles.splice(i,1);}
-    if(!this.aliens.length&&!this.missiles.some(v=>!v.removed)){this.feedDelay=36;this.hold=null;}
+    if(!this.aliens.length&&!this.missiles.some(v=>!v.removed)){this.feedDelay=36;this.clearCombatInput();}
     nativeMissileRemoval(m,nativeStreams(this.random)!,(x,y,t)=>this.nativeGusShot(x,y,t),name=>{
       if(name==='EXPLODE')this.nativeGusSample(name);else this.nativeGroundSample(name);
     });
@@ -1096,7 +1201,7 @@ export class Tank1Model{
       const x=a.worldX??Math.trunc(a.x),y=a.worldY??Math.trunc(a.y),r=nativeStreams(this.random)!;
       this.coins.push(this.createBoardCoin(x+25,y+25,'diamond',20));
       this.aliens=this.aliens.filter(v=>v!==a);
-      if(!this.alien&&!this.missiles.length){this.feedDelay=36;this.hold=null;}
+      if(!this.alien&&!this.missiles.length){this.feedDelay=36;this.clearCombatInput();}
       gusDeathParticles(r,x,y,(x,y)=>spawnNativeBubble(this.nativeRuntime!,r,x,y),(x,y,t)=>this.nativeGusShot(x,y,t),!!(a.nativeSwimmer||a instanceof Destructor&&a.nativeGround));
       this.nativeGusSample('EXPLODE');this.nativeGusSample('EXPLOSION1');
       if(a.nativeSwimmer||a instanceof Destructor&&a.nativeGround)this.nativeDeadSwimmers!.push(initialDeadSwimmer(a,a instanceof Ulysees?'ulysees':a instanceof Destructor?'destructor':undefined));
@@ -1110,14 +1215,14 @@ export class Tank1Model{
       if(b.intercept||b.bounced)delete b.target;else this.stanleyBalls.splice(i,1);
     }
     this.sound('EXPLOSION1');
-    if(!this.aliens.length){if(!this.nativeInvasion)this.alienTimer=3000;if(!this.missiles.length){this.feedDelay=36;this.hold=null;}}
+    if(!this.aliens.length){if(!this.nativeInvasion)this.alienTimer=3000;if(!this.missiles.length){this.feedDelay=36;this.clearCombatInput();}}
   }
   private clearMissiles():void{
     const had=this.missiles.length>0;
     for(const m of [...this.missiles])if(m.nativeMissile&&!m.removed&&(m.target.dead||!this.livestock.includes(m.target)))this.removeNativeMissile(m);
     this.missiles=this.missiles.filter(m=>!m.removed);
     for(let i=this.stanleyBalls.length-1;i>=0;i--)if(this.stanleyBalls[i].intercept?.removed)this.stanleyBalls.splice(i,1);
-    if(!nativeStreams(this.random)?.protection&&had&&!this.missiles.length&&!this.alien){this.feedDelay=36;this.hold=null;}
+    if(!nativeStreams(this.random)?.protection&&had&&!this.missiles.length&&!this.alien){this.feedDelay=36;this.clearCombatInput();}
   }
   pointerMove(x:number,y:number):void{if(this.hold){this.hold.x=x;this.hold.y=y;}}
   pointerUp():void{this.hold=null;}
@@ -1789,6 +1894,7 @@ export class Tank1Model{
     for(const b of this.aliens)if(b instanceof Bilaterus&&b.nativeBilaterus)nativeBilDrawSideEffect(b);
   }
   private updateHeldInput():boolean{
+    if(this.nativeInput){if(this.hold)nativeHeldInput(this.nativeInputWorld(this.tickCount-1),this.hold);return false;}
     if(this.hold&&(this.alien||this.missiles.length)&&!(this.alien instanceof Gus)&&this.weaponLevel>=12&&this.tickCount-this.hold.since>=5&&this.tickCount%5===0)
       this.shoot(this.hold.x,this.hold.y);
     else if(this.hold&&this.tickCount-this.hold.since>=8&&this.tickCount%(16-this.foodLimit)===0){

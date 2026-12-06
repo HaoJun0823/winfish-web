@@ -79,6 +79,17 @@ class ShopButton extends ButtonWidget{
 export class Board extends Widget implements ButtonListener{
   readonly model:Tank1Model;
   private slots=new Map<number,ShopButton>();
+  // Source SortGameObjects moves live objects above previously attached
+  // menu slots. Newly unlocked slots can temporarily be in front until
+  // the next source sort. Keep this conservative host projection local.
+  private nativeSortedSlots=new Set<number>();
+  private markNativeSortedSlots(){
+    if(this.model.nativeModalEnabled)for(const id of this.slots.keys())this.nativeSortedSlots.add(id);
+  }
+  override NativeChildHitOverride(child:Widget,x:number,y:number):boolean{
+    return this.model.nativeModalEnabled&&child instanceof ShopButton&&
+      this.nativeSortedSlots.has(child.mId)&&this.model.nativeHasForegroundReceiver(x,y);
+  }
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
     private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure',restored?:Tank1Model){
@@ -100,6 +111,7 @@ export class Board extends Widget implements ButtonListener{
     if(this.model.nativeCaptureEnabled){
       const p=this.GetManager()?.mNativeCapture,at=this.GetAbsPos();if(p)this.model.syncPhysicalPointer(p.actual,p.x-at.mX,p.y-at.mY);
     }else if(!this.mIsDown)this.model.pointerUp();
+    if(!this.model.paused&&!this.model.won)this.markNativeSortedSlots();
     this.model.tick();
     if(hadCapture&&!this.model.nativeHasCapturedReceiver)this.GetManager()?.ReleaseProjectedCapture(this);
     this.syncSlots();this.flush();this.MarkDirty();
@@ -110,6 +122,10 @@ export class Board extends Widget implements ButtonListener{
         let b=this.slots.get(s.id);
         if(!b){b=new ShopButton(this.resources,this.model,s.id,this);this.slots.set(s.id,b);this.AddWidget(b);}
         b.syncNativeVisibility();
+        // A restored slot with at least two delivered Widget updates is
+        // treated as settled by the existing sorted-model checkpoint
+        // projection; exact native mid-frame sibling order is not saved.
+        if(restored&&this.model.nativeModalEnabled&&s.widgetUpdates>=2)this.nativeSortedSlots.add(s.id);
       }
       return;
     }
@@ -140,12 +156,12 @@ export class Board extends Widget implements ButtonListener{
   ButtonPress(id:number):void{
     this.model.sound('BUTTONCLICK');
     if(id===0)this.model.buyGuppy();
-    else if(id===1)this.model.buyBreeder();
-    else if(id===9)this.model.buyUltra();
+    else if(id===1){if(this.model.buyBreeder())this.markNativeSortedSlots();}
+    else if(id===9){if(this.model.buyUltra())this.markNativeSortedSlots();}
     else if(id===11)this.model.buyEgg();
     else if(id===2)this.model.buyFoodQuality();
     else if(id===3)this.model.buyFoodQuantity();
-    else if(id===4)this.model.buyOscar();
+    else if(id===4){if(this.model.buyOscar())this.markNativeSortedSlots();}
     else if(id===5)this.model.buyPotion();
     else if(id===6)this.model.buyPenta();
     else if(id===7)this.model.buyGrubber();

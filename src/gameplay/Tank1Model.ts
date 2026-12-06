@@ -973,6 +973,12 @@ export class Tank1Model{
   private refreshNativeVisibility(){
     if(this.nativeVisibility)nativeRefreshVisibility(this.nativeVisibility,this.fish,this.breeders,this.amp);
   }
+  // UI projection only: reuse the exact ordinary receiver lookup.
+  nativeHasForegroundReceiver(x:number,y:number):boolean{
+    if(!this.nativeModalEnabled)return false;
+    const hit=this.nativeTankReceiver(Math.trunc(x),Math.trunc(y));
+    return !!hit&&hit.ref!==this;
+  }
   private nativeTankReceiver(x:number,y:number){
     // Filter the source sorted sibling projection to the ordinary Tank4
     // widgets that can receive mouse input. Alien/missile/effect widgets

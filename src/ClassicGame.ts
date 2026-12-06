@@ -414,7 +414,7 @@ export class ClassicGame extends WinFishApp{
         this.board=null;this.closeModal();this.showBonusResults(result.reward,false,undefined,undefined,result);return;
       }
       const m=this.board.model;
-      recordAdventureResult(this.profile,m.tank,m.level,m.tank===5?m.survivingPets.length:m.elapsedSeconds,this.adventureRecords);
+      recordAdventureResult(this.profile,m.tank,m.level,m.tank===5?m.survivingPets.length:(m.nativeEnd?.scoreSeconds??m.elapsedSeconds),this.adventureRecords);
       try{saveAdventureRecords(this.adventureRecords,this.options.storage);}catch(e){this.status('Adventure records storage failed: '+String(e));}
       if(this.profile.finishedGame){
         if(this.profile.tank===5){

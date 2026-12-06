@@ -6,6 +6,7 @@ import {nativeBirthDelay,nativeCaptureDelay,tickNativeCaptureDelay} from './Nati
 import {nativeOscarInitialFields,tickNativeOscar,spawnNativeOscarBurst,forNativeOscarBurst,type NativeOscarShot,type NativeOscarWorld} from './NativeOscar.js';
 import {nativeUltraInitialFields,tickNativeUltra,type NativeUltraWorld} from './NativeUltra.js';
 import {supportsNativeCoin,initialNativeCoin,nativeCoinHit,pickupNativeCoin,tickNativeCoin,type NativeCoinMotion} from './NativeCoin.js';
+import {initialNativeEconomy,refreshNativeMoneyLabel,nativeBoardBuy,nativeBoardReceipt,nativeBoardCapacityRefund,tickNativeMoneyFlash,settleNativeBoard,type NativeEconomy,type NativeBoardEnd} from './NativeSettlement.js';
 import {initialNativeMessage,showNativeMessage,resetNativeMessage,nativeInvasionMessage,tickNativeMessage,unlockNativeMenuSlot,configureNativeMenuSlot,tickNativeMenuSlot,nativeMenuIds,type NativeMenuSlot,type NativeMenuId,type NativeMessage} from './NativeBoardUI.js';
 import {initialNativeBoardClock,beginNativeBoardUpdate,advanceNativeLighting,nativePreviewDraw,type NativeBoardClock} from './NativeBoardClock.js';
 import {initialNativeWarp,tickNativeWarp,type NativeWarp} from './NativeWarp.js';
@@ -579,6 +580,8 @@ export class Tank1Model{
   private alienSpawnX2=300;private alienSpawnY2=180;nextDouble=false;
   get alien():Sylv|null{return this.aliens[0]??null;}
   set alien(value:Sylv|null){this.aliens=value?[value]:[];}
+  nativeEconomy?:NativeEconomy;
+  nativeEnd?:NativeBoardEnd;
   nativeBuyAt?:number;
   nativeMessage?:NativeMessage;
   nativeMenu?:NativeMenuSlot[];
@@ -629,6 +632,7 @@ export class Tank1Model{
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.boardClock)this.nativeBoardClock=initialNativeBoardClock(start.lighting);
        if(native.boardUI){this.nativeMessage=initialNativeMessage();this.nativeMenu=[];this.nativeBuyAt=-1000;}
+       if(native.settlement)this.nativeEconomy=initialNativeEconomy(this.money);
        if(native.input)this.nativeInput=initialNativeInput();
        if(native.pets)this.nativePunchAt=-1000;
        if(native.warp)this.nativeWarps=[];
@@ -760,7 +764,18 @@ export class Tank1Model{
     if(native)this.makeNativeShadow(f,0);this.fish.push(f);return f;
   }
   get pendingMoney(){return this.coins.reduce((sum,c)=>sum+(c.collected&&!c.removed?c.value:0),0);}
+  private nativeEconomyWorld(){
+    const self=this;
+    return {get money(){return self.money;},set money(v:number){self.money=v;},get pendingMoney(){return self.pendingMoney;},
+      get earned(){return self.nativeCoinEarned!;},set earned(v:number){self.nativeCoinEarned=v;},
+      economy:this.nativeEconomy!,buzzer:()=>this.economySample('BUZZER')};
+  }
+  private markNativeMeal(){if(this.nativeEconomy)this.nativeEconomy.saveEligible=true;}
+  private finishNativeSettlement(reason:NativeBoardEnd['reason']){
+    if(!this.nativeEnd)this.nativeEnd=settleNativeBoard(this.nativeEconomyWorld(),reason,this.tickCount);
+  }
   private buy(price:number):boolean{
+    if(this.nativeEconomy)return nativeBoardBuy(this.nativeEconomyWorld(),price,true);
     if(this.money+this.pendingMoney<price){
       this.economySample('BUZZER');
       if(this.beginner&&this.money===0&&!this.waiting){
@@ -803,7 +818,7 @@ export class Tank1Model{
     this.eggPieces++;this.refreshBoardSlot(11);this.boardBuySample();
     if(this.challenge)this.resetChallengePrices();
     if(!this.nativeMessage&&this.eggPieces===1)this.say('Collect 2 more egg pieces to finish level!','first-egg',true);
-    if(this.eggPieces===RULES.eggPieces){if(nativeStreams(this.random)?.coins)this.money=clamp(this.money+this.pendingMoney,0,9999999);if(this.challenge){this.money=clamp(this.money+this.pendingMoney,0,9999999);for(const c of this.coins)if(c.collected)c.removed=true;}this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
+    if(this.eggPieces===RULES.eggPieces){if(this.nativeEconomy)this.finishNativeSettlement('won');else if(nativeStreams(this.random)?.coins)this.money=clamp(this.money+this.pendingMoney,0,9999999);if(this.challenge){this.money=clamp(this.money+this.pendingMoney,0,9999999);for(const c of this.coins)if(c.collected)c.removed=true;}this.won=true;this.paused=true;this.hold=null;this.emit({kind:'won'});}
     return true;
   }
   buyFoodQuality():boolean{
@@ -882,7 +897,7 @@ export class Tank1Model{
     }));
     return {state:this.nativeInput!,tick,foodLimit:this.foodLimit,weapon:this.weaponLevel,
       getDelay:()=>this.feedDelay,setDelay:n=>{this.feedDelay=n;},ordinary,bilaterus,missiles,
-      buyFood:buzzer=>{if(this.money+this.pendingMoney<RULES.foodPrice){if(buzzer)this.economySample('BUZZER');return false;}this.money-=RULES.foodPrice;return true;},
+      buyFood:buzzer=>{if(this.nativeEconomy)return nativeBoardBuy(this.nativeEconomyWorld(),RULES.foodPrice,buzzer);if(this.money+this.pendingMoney<RULES.foodPrice){if(buzzer)this.economySample('BUZZER');return false;}this.money-=RULES.foodPrice;return true;},
       potion:()=>this.potionArmed,drop:(x,y,d)=>this.nativeInputDrop(x,y,d),
       laser:(x,y,hit)=>{if(this.nativeShotList)this.spawnUnifiedShot(x,y,0,true);else this.shots.push({x,y,age:0,hit,nativeLaser:true});},zap:()=>this.runtimeSound('zap','ZAP'),
       arm:kind=>{if(this.hold)this.hold[kind]=true;},right:()=>this.sound('TAPGLASS')
@@ -891,7 +906,8 @@ export class Tank1Model{
   private nativeInputDrop(x:number,y:number,delay:number,tick=this.nativeSoundTick):boolean{
     const live=this.food.filter(f=>!f.removed&&!f.snot);
     if(live.length>=this.foodLimit){
-      if(!this.potionArmed&&!this.aliens.length)this.money=Math.min(9999999,this.money+RULES.foodPrice);
+      if(this.nativeEconomy)nativeBoardCapacityRefund(this.nativeEconomyWorld(),this.potionArmed,!!this.aliens.length,RULES.foodPrice);
+      else if(!this.potionArmed&&!this.aliens.length)this.money=Math.min(9999999,this.money+RULES.foodPrice);
       return false;
     }
     const potion=this.potionArmed;
@@ -1328,7 +1344,7 @@ export class Tank1Model{
   }
   pointerMove(x:number,y:number):void{if(this.hold){this.hold.x=x;this.hold.y=y;}}
   pointerUp():void{this.hold=null;}
-  setPaused(value:boolean):void{if(!this.waiting&&!this.won)this.paused=value;this.hold=null;}
+  setPaused(value:boolean):void{if(!this.waiting&&!this.won){if(this.nativeEconomy&&this.paused&&!value)refreshNativeMoneyLabel(this.nativeEconomyWorld());this.paused=value;}this.hold=null;}
   acceptLoan():void{if(this.waiting!=='loan')return;this.money+=100;this.waiting=null;this.paused=false;}
   acceptRescue():void{if(this.waiting!=='rescue')return;this.spawn(true);this.waiting=null;this.paused=false;}
 
@@ -1409,6 +1425,7 @@ export class Tank1Model{
   }
   private ate(f:Fish,food:Food):void{
     const wasHungry=(f.constructor===Fish||f instanceof Breeder)&&f.hungryVisible;
+    this.markNativeMeal();
     food.removed=true;f.timesFed++;
     if(f instanceof Breeder||f.constructor===Fish)this.runtimeSound('slurp','SLURP');else this.sound('SLURP');
     if(food.snot){
@@ -1660,7 +1677,7 @@ export class Tank1Model{
       paused:this.paused,invasion:this.aliens.length>0,firstAlien:alien?(alien instanceof Gus?'gus':'other'):'none',
       order:streams.argumentOrder,global:(n,site)=>streams.global.pick(n,site),
       foods:()=>this.food.map(ref=>({ref,x:ref.x,y:ref.y,type:ref.type,delay:ref.delay,removed:ref.removed,pickedUp:ref.pickedUp,snot:ref.snot})),
-      slurp:()=>this.runtimeSound('slurp','SLURP'),
+      slurp:()=>{this.runtimeSound('slurp','SLURP');this.markNativeMeal();},
       removeFood:p=>{p.removed=true;f.timesFed++;const i=this.food.indexOf(p);if(i>=0)this.food.splice(i,1);},
       grow:()=>{if(f.size===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;for(const id of [2,3,4] as const)this.unlockBoardSlot(id);}this.sound('GROW');},
       crowned:()=>this.sound('CROWNED'),
@@ -1676,7 +1693,7 @@ export class Tank1Model{
       paused:this.paused,invasion:this.aliens.length>0,firstAlien:alien?(alien instanceof Gus?'gus':'other'):'none',
       order:streams.argumentOrder,global:(n,site)=>streams.global.pick(n,site),
       prey:()=>this.fish.map(ref=>({ref,x:ref.x,y:ref.y,size:ref.size,dead:ref.dead,...(streams.protection?{delay:this.captureDelay(ref)}:{})})),
-      chomp:()=>this.runtimeSound('chomp','CHOMP'),
+      chomp:()=>{this.runtimeSound('chomp','CHOMP');this.markNativeMeal();},
       burst:(x,y)=>{if(this.nativeShotList)forNativeOscarBurst(x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder,'Oscar',(sx,sy)=>this.nativeGusShot(sx,sy,1));
        else spawnNativeOscarBurst(this.nativeOscarShots!,this.shots.length+(this.nativeGusShots?.length??0),x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder);},
       removePrey:p=>{if(streams.protection){this.nativeRemoveFish(p);f.timesFed++;return;}p.dead=true;f.timesFed++;const i=this.fish.indexOf(p);if(i>=0)this.fish.splice(i,1);},
@@ -1693,7 +1710,7 @@ export class Tank1Model{
       paused:this.paused,invasion:this.aliens.length>0,firstAlien:alien?(alien instanceof Gus?'gus':'other'):'none',
       order:streams.argumentOrder,global:(n,site)=>streams.global.pick(n,site),
       prey:()=>this.oscars.map(ref=>({ref,x:ref.x,y:ref.y,size:ref.size,dead:ref.dead,...(streams.protection?{delay:this.captureDelay(ref)}:{})})),
-      chomp:()=>this.runtimeSound('chomp','CHOMP'),
+      chomp:()=>{this.markNativeMeal();this.runtimeSound('chomp','CHOMP');},
       burst:(x,y)=>{if(this.nativeShotList)forNativeOscarBurst(x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder,'Ultra',(sx,sy)=>this.nativeGusShot(sx,sy,1));
        else spawnNativeOscarBurst(this.nativeOscarShots!,this.shots.length+(this.nativeGusShots?.length??0),x,y,(n,site)=>streams.seed.pick(n,site),streams.argumentOrder, 'Ultra');},
       removePrey:p=>{if(streams.protection){this.nativeRemoveFish(p);f.timesFed++;return;}p.dead=true;f.timesFed++;const i=this.oscars.indexOf(p);if(i>=0)this.oscars.splice(i,1);},
@@ -1807,8 +1824,15 @@ export class Tank1Model{
   private tickBoardCoin(coin:Coin):void{
     if(!coin.removed){
       const credit=coin.tick(this.petCopies('seymour').length>0);
-      this.money=Math.min(9999999,this.money+credit);
-      if(coin.nativeMotion&&this.nativeCoinEarned!==undefined)this.nativeCoinEarned+=credit;
+      if(this.nativeEconomy){
+        // Coin::Remove precedes ReceiveMoney. The actual ordinary list
+        // loses the coin before the money label is refreshed.
+        if(coin.removed){const i=this.coins.indexOf(coin);if(i>=0)this.coins.splice(i,1);}
+        if(credit>0)nativeBoardReceipt(this.nativeEconomyWorld(),credit);
+      }else{
+        this.money=Math.min(9999999,this.money+credit);
+        if(coin.nativeMotion&&this.nativeCoinEarned!==undefined)this.nativeCoinEarned+=credit;
+      }
       if(coin.kind==='bomb'&&!coin.collected&&!coin.removed&&coin.age>30){
         const victim=this.livestock.find(f=>!f.dead&&coin.x+36>f.x+10&&coin.x+36<f.x+70&&coin.y+36>f.y+10&&coin.y+36<f.y+70);
         if(victim){victim.dead=true;coin.removed=true;this.sound('EXPLODE');}
@@ -2062,7 +2086,7 @@ export class Tank1Model{
   private checkNativeBoardGameOver():boolean{
     if(this.waiting||this.livestock.some(f=>!f.dead))return false;
     this.paused=true;
-    this.money=Math.max(0,Math.min(9999999,this.money+this.pendingMoney));
+    if(this.nativeEconomy)this.finishNativeSettlement('gameover');else this.money=Math.max(0,Math.min(9999999,this.money+this.pendingMoney));
     this.hold=null;this.waiting='gameover';this.emit({kind:'gameover'});
     return true;
   }
@@ -2090,6 +2114,7 @@ export class Tank1Model{
     this.presto?.tick(n=>this.rand(n));if(!this.nativeMessage&&this.messageTicks>0)this.messageTicks--;if(!this.nativeBoardClock&&this.feedDelay>0)this.feedDelay--;
     if(this.nativeRuntime){
       if(this.updateHeldInput())return;
+      if(this.nativeEconomy)tickNativeMoneyFlash(this.nativeEconomy);
       if(this.nativeBoardClock)advanceNativeLighting(this.nativeBoardClock);
       for(const name of nativeAmbientBubbles(this.nativeRuntime,nativeStreams(this.random)!,this.nativeSoundTick))this.sound(name);
     }

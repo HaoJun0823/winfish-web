@@ -1,5 +1,6 @@
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
+import {drawNativeMoneyLabel,drawNativeMoneyFlash} from './NativeSettlement.js';
 import {drawNativeMenuSlot,nativeMenuMaxed,drawNativeMessage} from './NativeBoardUI.js';
 import {nativeLightingDraw,drawNativeBubbleOverlay} from './NativeBoardClock.js';
 import {drawNativeWarpQueue} from './NativeWarp.js';
@@ -142,10 +143,12 @@ export class Board extends Widget implements ButtonListener{
       g.PopState();g.DrawImage(im('TANKMASK'+bg),0,365);
       // Native Board::Draw renders menu and warning marks before overlays.
       g.DrawImage(im('MENUBAR'),0,0);
+      if(m.nativeEconomy)drawNativeMoneyFlash(g,m.nativeEconomy,()=>im('MONEYFLASH'));
       g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
       for(const q of m.nativeCrosshairDraw!)g.DrawImageCel(im('CROSSHAIR'),q.x,q.y,q.frame);
       g.PopState();
     }else drawFloorLighting(g,this.resources,bg,m.tickCount);
+    if(m.nativeEconomy)drawNativeMoneyLabel(g,m.nativeEconomy,this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),rgb=>new Color(rgb));
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
     if(m.nativeShadows){
       for(const s of m.nativeShadows){
@@ -388,7 +391,7 @@ export class Board extends Widget implements ButtonListener{
     for(const coin of m.coins)if(coin.kind==='pearl')drawCoin(coin);
     if(!m.nativeBoardClock){drawTankBubbles(g,this.resources,m,m.tickCount,bg);g.DrawImage(im('MENUBAR'),0,0);}
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
-    g.SetFont(f);g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());
+    g.SetFont(f);if(!m.nativeEconomy){g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());}
     g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);
     if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(tr(this.resources,'Time Remaining: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),465,470);}
     if(m.nativeMessage){

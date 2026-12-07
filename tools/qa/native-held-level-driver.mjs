@@ -11,8 +11,12 @@ import {makeRenderCommandResources,makeCommandTrace} from './native-render-comma
 
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const names={m:'pointermove',d:'pointerdown',u:'pointerup',c:'pointercancel'};
-export function makeHeldTraceHost(m,{record=true,rendered=false,snapshotHash=hash}={}){
+export function makeHeldTraceHost(m,{record=true,rendered=false,snapshotHash=hash,onDraw=null}={}){
  const paint=rendered?makeCommandTrace():null;
+ if(paint&&onDraw){
+  const original=paint.renderer.render.bind(paint.renderer);
+  paint.renderer.render=commands=>{onDraw(commands);original(commands);};
+ }
  const host=makePhysicalHost(m,paint?{renderer:paint.renderer,resources:makeRenderCommandResources()}:undefined),mp=m.capturePointer(),commands=[],checkpoints=[],events=[];
  const drawing=rendered?{draws:0,pausedDraws:0,zeroUpdateDraws:0,maxUpdatesBetweenDraws:0,checkpoints:[],sonarDraws:0,primaryChanges:0,secondaryChanges:0,passiveChanges:0}:null;
  let lastDrawUpdate=0;

@@ -424,9 +424,11 @@ boot.addEventListener('click',async()=>{
    audioMessage(available===CLASSIC_MUSIC_NAMES.length?'Local MO3-derived music cues found.':'Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');
   }
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
-  if(globalThis.__WINFISH_PORTABLE_AUDIO__||new URLSearchParams(location.search).get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480);
-  else try{renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0});}
-  catch(e){console.warn('Pixi renderer:',e);renderer=new CanvasReferenceRenderer(640,480);audioMessage('PixiJS unavailable. Using Canvas2D rendering.');}
+  const rendererParams=new URLSearchParams(location.search);
+  const sampling=rendererParams.get('sampling')==='native'?'native-accelerated':'legacy';
+  if(globalThis.__WINFISH_PORTABLE_AUDIO__||rendererParams.get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480,sampling);
+  else try{renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0,sampling});}
+  catch(e){console.warn('Pixi renderer:',e);renderer=new CanvasReferenceRenderer(640,480,sampling);audioMessage('PixiJS unavailable. Using Canvas2D rendering.');}
   gameShell.hidden=false;$('game').hidden=false;$('game').appendChild(renderer.canvas);
   document.body?.classList.add('playing');
   const effect=new FramePresenter(renderer.canvas,gameElement,e=>{console.warn('Display filter:',e);applyDisplay({filter:'smooth'});message('Display filter unavailable. Using smooth scaling.');});

@@ -400,7 +400,9 @@ boot.addEventListener('click',async()=>{
   // Validate the selected resource root before saving/replacing a live
   // game or creating a new profile. A wrong folder is recoverable.
   const choice=folderChoice??{files:folder.files,label:folderLabel(folder.files),handle:null};
-  const source=new DirectoryAssetSource(choice.files,choice.paths);
+  const rendererParams=new URLSearchParams(location.search);
+  const decodePolicy=rendererParams.get('renderer')==='native-pixels'&&rendererParams.get('decode')==='native'?'native-straight':'browser';
+  const source=new DirectoryAssetSource(choice.files,choice.paths,decodePolicy);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
   refreshProfiles(playerName());
   try{flushSession();}catch(e){message('Could not switch game: '+e.message);return;}
@@ -424,7 +426,6 @@ boot.addEventListener('click',async()=>{
    audioMessage(available===CLASSIC_MUSIC_NAMES.length?'Local MO3-derived music cues found.':'Background music requires local preparation: python3 tools/prepare_music.py GAME_ROOT.');
   }
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
-  const rendererParams=new URLSearchParams(location.search);
   const sampling=rendererParams.get('sampling')==='native'?'native-accelerated':'legacy';
   const textureProfile=rendererParams.get('texture-profile');
   if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480,

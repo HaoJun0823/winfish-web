@@ -1,4 +1,5 @@
 import {NativeTooltip,nativeSlotTooltip} from './NativeTooltip.js';
+import {drawNativeOrdinaryFish,drawNativeOrdinaryPet,drawNativeOrdinaryAlien,type NativeFishArt,type NativeOrdinaryAlienArt} from './NativeTank4Draw.js';
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
 import {drawNativeMoneyLabel,drawNativeMoneyFlash} from './NativeSettlement.js';
@@ -171,8 +172,14 @@ export class Board extends Widget implements ButtonListener{
     if(this.model.nativeMenu)this.syncSlots();this.flush();
   }
   ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
-  override Draw(g:Graphics){
+  protected override DrawModalSelf(g:Graphics,drawChild:(w:Widget)=>void):void{
+    if(this.model.nativeHeldDrawEnabled)this.drawScene(g,drawChild);else super.DrawModalSelf(g,drawChild);
+  }
+  override Draw(g:Graphics){this.drawScene(g);}
+  private drawScene(g:Graphics,drawChild?:(w:Widget)=>void){
     const m=this.model,im=(name:string)=>this.im(name);
+    const nativeDraw=m.nativeHeldDrawEnabled;
+    const levelLabel=()=>{g.SetFont(this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'));g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);};
     m.bindNativeDrawHost(!!this.GetManager());
     const bg=[1,2,4,5,6][m.tank-1];
     g.DrawImage(im('AQUARIUM'+bg),0,0);
@@ -193,12 +200,20 @@ export class Board extends Widget implements ButtonListener{
       // Native Board::Draw renders menu and warning marks before overlays.
       g.DrawImage(im('MENUBAR'),0,0);
       if(m.nativeEconomy)drawNativeMoneyFlash(g,m.nativeEconomy,()=>im('MONEYFLASH'));
+      if(nativeDraw)levelLabel();
       g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
       for(const q of m.nativeCrosshairDraw!)g.DrawImageCel(im('CROSSHAIR'),q.x,q.y,q.frame);
       g.PopState();
       if(m.nativeHostDraw){m.deliverNativeBoardDraw();this.flush();}
     }else drawFloorLighting(g,this.resources,bg,m.tickCount);
+    if(drawChild)for(const child of this.mWidgets)if(child instanceof ButtonWidget&&child.mId===123)drawChild(child);
     if(m.nativeEconomy)drawNativeMoneyLabel(g,m.nativeEconomy,this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),rgb=>new Color(rgb));
+    if(drawChild)for(const child of this.mWidgets)if(child instanceof ShopButton&&this.nativeSortedSlots.has(child.mId))drawChild(child);
+    // Newly attached unsorted slots remain in the normal late-child pass.
+    const drawFish=(kind:NativeFishArt,f:typeof m.fish[number])=>{
+      const missile=m.missiles.find(q=>!q.removed&&q.target===f);
+      drawNativeOrdinaryFish(g,this.resources,kind,f,m.hasBlip,missile?.age);
+    };
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
     if(m.nativeShadows){
       for(const s of m.nativeShadows){
@@ -251,7 +266,7 @@ export class Board extends Widget implements ButtonListener{
     const drawSwimmer=(f:typeof m.fish[number])=>{
       const whale=m.activeWadsworth;
       if(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)return;
-      drawClassicSwimmer(g,this.resources,f);
+      if(nativeDraw)drawFish(f instanceof Oscar?'oscar':'guppy',f);else drawClassicSwimmer(g,this.resources,f);
     }
     for(const f of m.fish)if(f.size!==4)drawSwimmer(f);
     for(const f of m.oscars)drawSwimmer(f);
@@ -267,10 +282,10 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const coin of m.coins)if(coin.kind==='larva')drawCoin(coin);
     for(const f of m.gekkos)drawClassicGekko(g,this.resources,f);
-    for(const f of m.ultras)drawClassicUltra(g,this.resources,f);
-    for(const f of m.breeders)drawClassicBreeder(g,this.resources,f);
+    for(const f of m.ultras)if(nativeDraw)drawFish('ultra',f);else drawClassicUltra(g,this.resources,f);
+    for(const f of m.breeders)if(nativeDraw)drawFish('breeder',f);else drawClassicBreeder(g,this.resources,f);
     for(const f of m.fish)if(f.size===4)drawSwimmer(f);
-    if(m.hasBlip)for(const f of m.livestock){
+    if(m.hasBlip&&!nativeDraw)for(const f of m.livestock){
       const whale=m.activeWadsworth;
       if(f.dead||whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)continue;
       const species=f instanceof Ultra?'ultra':f instanceof Grubber?'grubber':f instanceof Penta?'penta':f instanceof Breeder?'breeder':f instanceof Gekko?'gekko':f instanceof Oscar?'oscar':'guppy';
@@ -335,6 +350,11 @@ export class Board extends Widget implements ButtonListener{
       const mirror=gusFoodHit||psycho&&a.transition||uly&&a.launchFlash?a.vx>=0:a.mirror;
       const mapped=a.nativeSwimmer||gus&&a.nativeGus||a instanceof Destructor&&a.nativeGround;
       const x=mapped?a.worldX??Math.trunc(a.x):a.x,y=mapped?a.worldY??Math.trunc(a.y):a.y;
+      if(nativeDraw&&mapped){
+        drawNativeOrdinaryAlien(g,this.resources,art as NativeOrdinaryAlienArt,{x,y,vx:a.vx,turn:a.turn,frame:a.frame,spawn:a.spawn,hitFlash:a.hitFlash,health:a.health,
+          special:a instanceof Destructor?a.launchFlash:psycho?a.transition:0,healing:psycho&&a.healing},m.hasBlip);
+        continue;
+      }
       const visible=drawAlienSprite(g,this.resources,{art,x,y,size:cell,row,frame:gusFoodHit?Math.min(9,a.hitFlash):a.frame,mirror,spawn:a.spawn,hit:a.hitFlash,
         healing:psycho&&a.healing,gusFoodHit,mini:a instanceof MiniSylv,launchFlash:a instanceof Destructor?a.launchFlash:undefined});
       if(visible&&(a instanceof Cyrax||m.hasBlip&&m.tank!==5)){
@@ -349,7 +369,7 @@ export class Board extends Widget implements ButtonListener{
     for(const p of m.petCopies('rhubarb')){g.DrawImageCel(im('RHUBARB'),Math.trunc(p.x),p.y,p.frame,p.row);}
     for(const p of m.petCopies('niko').filter(p=>p!==m.niko)){g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);}
     for(const p of m.petCopies('itchy')){g.DrawImageMirror(im('ITCHY'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
-    for(const p of m.petCopies('prego')){g.DrawImageMirror(im('PREGO'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.birthFrame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('prego')){if(nativeDraw)drawNativeOrdinaryPet(g,this.resources,'PREGO',p,!!m.alien);else g.DrawImageMirror(im('PREGO'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.birthFrame*80,p.row*80,80,80),p.mirror);}
     for(const p of m.petCopies('zorf')){g.DrawImageMirror(im('ZORF'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     for(const p of m.petCopies('vert')){g.DrawImageCel(im('VERT'),Math.trunc(p.x),Math.trunc(p.y),p.frame,0);}
     for(const p of m.petCopies('meryl')){g.DrawImageMirror(im('MERYL'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
@@ -362,9 +382,10 @@ export class Board extends Widget implements ButtonListener{
       if(p.battle){g.PushState();g.SetColorizeImages(true);g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
         g.SetColor(new Color(255,255,0,Math.trunc(Math.abs(p.light)*255)));g.DrawImageMirror(im('GUMBOLIGHT'),x,y,src,p.mirror);g.PopState();}
     }
-    for(const p of m.petCopies('blip')){g.DrawImageMirror(im('BLIP'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('blip')){if(nativeDraw)drawNativeOrdinaryPet(g,this.resources,'BLIP',p,!!m.alien);else g.DrawImageMirror(im('BLIP'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     for(const p of m.petCopies('nimbus')){g.DrawImageMirror(im('NIMBUS'),Math.trunc(p.x),p.y,new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     for(const p of m.petCopies('amp')){
+      if(nativeDraw){drawNativeOrdinaryPet(g,this.resources,'AMP',p,!!m.alien);continue;}
       const x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*160,p.row*60,160,60);
       g.DrawImageMirror(im('AMP'),x,y,src,p.mirror);
       if(p.ready||p.chargeTicks<0&&!m.alien){
@@ -373,7 +394,7 @@ export class Board extends Widget implements ButtonListener{
         g.DrawImageMirror(im('AMPCHARGE'),x,y,src,p.mirror);g.PopState();
       }
     }
-    for(const p of m.petCopies('gash')){g.DrawImageMirror(im('GASH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
+    for(const p of m.petCopies('gash')){if(nativeDraw)drawNativeOrdinaryPet(g,this.resources,'GASH',p,!!m.alien);else g.DrawImageMirror(im('GASH'),Math.trunc(p.x),Math.trunc(p.y),new Rect(p.frame*80,p.row*80,80,80),p.mirror);}
     for(const p of m.petCopies('angie')){
       const x=Math.trunc(p.x),y=Math.trunc(p.y),src=new Rect(p.frame*80,p.row*80,80,80);
       g.DrawImageMirror(im('ANGIE'),x,y,src,p.mirror);
@@ -400,7 +421,7 @@ export class Board extends Widget implements ButtonListener{
     if(m.tank===5)drawAliens();
     for(const missile of m.missiles){
       const f=missile.target,whale=m.activeWadsworth;
-      if(!missile.removed&&!f.dead&&!(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8))
+      if(!nativeDraw&&!missile.removed&&!f.dead&&!(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8))
         drawTargetMarker(g,this.resources,f.x,f.y,f.halfSize*2,missile.age);
       if(missile instanceof EnergyBall){
         g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
@@ -445,7 +466,7 @@ export class Board extends Widget implements ButtonListener{
     if(!m.nativeBoardClock){drawTankBubbles(g,this.resources,m,m.tickCount,bg);g.DrawImage(im('MENUBAR'),0,0);}
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);if(!m.nativeEconomy){g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());}
-    g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);
+    if(!nativeDraw)levelLabel();
     if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(tr(this.resources,'Time Remaining: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),465,470);}
     if(m.nativeMessage){
       drawNativeMessage<Image,Font,Color>(g,{nativeMessage:m.nativeMessage,message:m.message,messageTicks:m.messageTicks},name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),text=>lt(this.resources,text));

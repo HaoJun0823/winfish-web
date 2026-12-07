@@ -31,7 +31,7 @@ for(const [id,c] of cases.entries()){
  }else{
   let text=descriptors.get(c.path);if(!text){text=readFileSync(join(dir,'assets',c.path),'utf8');descriptors.set(c.path,text);}
   const source={readText:async()=>null,readPixels:async path=>/^(base|shadow|small)\.png$/.test(path)?pixels(32,24,c.variant,path.includes('shadow')?53:path.includes('small')?97:11):null};
-  const make=p=>new Image(p.width,p.height,new NativeTextureAtlas(p,native64PaletteTextureCaps,0,true,true));
+  const make=(p,pal=true)=>new Image(p.width,p.height,new NativeTextureAtlas(p,native64PaletteTextureCaps,0,true,pal));
   const loader=new ImageLoader(source,(p,path)=>{const i=make(p);i.mFilePath=path;return i;},undefined,false,make);
   const f=await loadNativeLayeredImageFont(text,c.path,loader);
   f.SetPointSize(c.point);f.SetScale(c.scale);f.SetForceScaledImagesWhite(!!c.white);

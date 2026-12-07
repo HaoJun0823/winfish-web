@@ -440,7 +440,7 @@ boot.addEventListener('click',async()=>{
   presenter=effect;effect.set(display);
   const draw=renderer.render.bind(renderer);
   renderer.render=commands=>{draw(commands);if(presenter===effect)effect.draw();};
-  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec));
+  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec),rendererParams.get('renderer')==='native-pixels'&&rendererParams.get('font')==='native');
   {
    const family=ui.locale==='zh-TW'?'"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif':'"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
    glyphCache=new BrowserGlyphCache(renderer,family);

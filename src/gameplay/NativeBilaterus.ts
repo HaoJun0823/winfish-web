@@ -192,7 +192,7 @@ export function shootNativeBilaterus(b:BilState,x:number,y:number,weapon:number,
  impact(x-40,y-40);return true;
 }
 export interface NativeBilFragment {
- kind:3|4|5;x:number;y:number;vx:number;vy:number;age:number;shield:number;frame:number;cycle:number;nativeMissile:{ix:number;iy:number;variant:number};removed:boolean;
+ kind:3|4|5;x:number;y:number;vx:number;vy:number;age:number;shield:number;frame:number;cycle:number;nativeMissile:{ix:number;iy:number;variant:number;drawRank?:number};removed:boolean;
 }
 export function initialNativeBilFragment(x:number,y:number,kind:3|4|5,r:Streams):NativeBilFragment{
  const variant=r.global.pick(4,'Missle::Missle/variant'),vx=[-6,-5,-4,4,5,6][r.seed.pick(6,'Missle::Missle/targetlessVX')],vy=[-6,-5,-4,4,4,4][r.seed.pick(6,'Missle::Missle/targetlessVY')];

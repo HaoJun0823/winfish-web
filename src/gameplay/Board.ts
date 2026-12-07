@@ -85,12 +85,13 @@ export class Board extends Widget implements ButtonListener{
   // menu slots. Newly unlocked slots can temporarily be in front until
   // the next source sort. Keep this conservative host projection local.
   private nativeSortedSlots=new Set<number>();
+  private nativeSlotIsSorted(id:number):boolean{return this.model.nativeDynamicDrawEnabled?this.model.nativeSlotSettled(id):this.nativeSortedSlots.has(id);}
   private markNativeSortedSlots(){
-    if(this.model.nativeModalEnabled)for(const id of this.slots.keys())this.nativeSortedSlots.add(id);
+    if(this.model.nativeModalEnabled&&!this.model.nativeDynamicDrawEnabled)for(const id of this.slots.keys())this.nativeSortedSlots.add(id);
   }
   override NativeChildHitOverride(child:Widget,x:number,y:number):boolean{
     return this.model.nativeModalEnabled&&child instanceof ShopButton&&
-      this.nativeSortedSlots.has(child.mId)&&this.model.nativeHasForegroundReceiver(x,y);
+      this.nativeSlotIsSorted(child.mId)&&this.model.nativeHasForegroundReceiver(x,y);
   }
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
@@ -128,7 +129,7 @@ export class Board extends Widget implements ButtonListener{
         // A restored slot with at least two delivered Widget updates is
         // treated as settled by the existing sorted-model checkpoint
         // projection; exact native mid-frame sibling order is not saved.
-        if(restored&&this.model.nativeModalEnabled&&s.widgetUpdates>=2)this.nativeSortedSlots.add(s.id);
+        if(restored&&this.model.nativeModalEnabled&&!this.model.nativeDynamicDrawEnabled&&s.widgetUpdates>=2)this.nativeSortedSlots.add(s.id);
       }
       return;
     }
@@ -209,7 +210,7 @@ export class Board extends Widget implements ButtonListener{
     }else drawFloorLighting(g,this.resources,bg,m.tickCount);
     if(drawChild)for(const child of this.mWidgets)if(child instanceof ButtonWidget&&child.mId===123)drawChild(child);
     if(m.nativeEconomy)drawNativeMoneyLabel(g,m.nativeEconomy,this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),rgb=>new Color(rgb));
-    if(drawChild)for(const child of this.mWidgets)if(child instanceof ShopButton&&this.nativeSortedSlots.has(child.mId))drawChild(child);
+    if(drawChild)for(const child of this.mWidgets)if(child instanceof ShopButton&&this.nativeSlotIsSorted(child.mId))drawChild(child);
     // Newly attached unsorted slots remain in the normal late-child pass.
     const drawFish=(kind:NativeFishArt,f:typeof m.fish[number])=>{
       drawNativeOrdinaryFish(g,this.resources,kind,f,m.hasBlip,m.nativeTargetPhase(f));
@@ -419,13 +420,21 @@ export class Board extends Widget implements ButtonListener{
       if(m.prestoCooldown){g.PushState();g.ClipRect(x+Math.floor(w*(360-m.prestoCooldown)/360),y-f.GetAscent(),w,f.GetHeight());g.SetColor(new Color(0xff3333));g.DrawString(lt(this.resources,'Presto'),x,y);g.PopState();}
     }
     if(m.tank===5)drawAliens();
+    const drawMappedMissile=(missile:typeof m.missiles[number])=>{
+      if(!missile.removed&&missile.nativeMissile)drawNativeProjectile(g,this.resources,missile instanceof EnergyBall?'energy':'missile',
+        missile.nativeMissile.ix,missile.nativeMissile.iy,missile.frame,missile instanceof EnergyBall&&missile.reflected);
+    };
+    const drawMappedFragment=(f:NonNullable<typeof m.nativeBilFragments>[number])=>{
+      if(!f.removed)drawNativeProjectile(g,this.resources,f.kind===3?'bone':f.kind===4?'head1':'head2',
+        f.nativeMissile.ix,f.nativeMissile.iy,f.frame,true,f.cycle);
+    };
     for(const missile of m.missiles){
+      if(m.nativeDynamicDrawEnabled&&missile.nativeMissile?.drawRank!==undefined)continue;
       const f=missile.target,whale=m.activeWadsworth;
       if(!nativeDraw&&!missile.removed&&!f.dead&&!(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8))
         drawTargetMarker(g,this.resources,f.x,f.y,f.halfSize*2,missile.age);
       if(nativeDraw&&missile.nativeMissile){
-        if(!missile.removed)drawNativeProjectile(g,this.resources,missile instanceof EnergyBall?'energy':'missile',
-          missile.nativeMissile.ix,missile.nativeMissile.iy,missile.frame,missile instanceof EnergyBall&&missile.reflected);
+        drawMappedMissile(missile);
         continue;
       }
       if(missile instanceof EnergyBall){
@@ -437,8 +446,7 @@ export class Board extends Widget implements ButtonListener{
     }
     for(const f of m.nativeBilFragments??[]){
       if(nativeDraw){
-        if(!f.removed)drawNativeProjectile(g,this.resources,f.kind===3?'bone':f.kind===4?'head1':'head2',
-          f.nativeMissile.ix,f.nativeMissile.iy,f.frame,true,f.cycle);
+        if(!m.nativeDynamicDrawEnabled||f.nativeMissile.drawRank===undefined)drawMappedFragment(f);
         continue;
       }
       const n=f.nativeMissile,src=new Rect(f.frame*80,(f.kind===3?6:f.kind===5?1:4)*80,80,80);
@@ -486,7 +494,14 @@ export class Board extends Widget implements ButtonListener{
       g.SetFont(outline);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0x641414:0x004b00));g.DrawString(message,x,y);
       g.SetFont(body);g.SetColor(new Color((m.message==='ENEMY APPROACHING'||m.message==='MULTIPLE ALIEN SIGNATURES DETECTED'||m.message==='ALIEN SIGNATURE TYPE-G DETECTED'||m.message==='ALIEN SIGNATURE TYPE-D DETECTED'||m.message==='ALIEN SIGNATURE TYPE-P DETECTED'||m.message==='ALIEN SIGNATURE TYPE-U DETECTED'||m.message==='ALIEN SIGNATURE TYPE-B DETECTED')?0xff3232:0xb4fa5a));g.DrawString(message,x,y);
     }
-    if(m.nativeBoardClock)drawNativeBubbleOverlay(g,m.nativeBubbleOverlay!,im('BUBBLES'),Graphics.DRAWMODE_ADDITIVE);
+    if(m.nativeDynamicDrawEnabled){
+      for(const e of m.nativeDrawTail){
+        if(e.kind==='overlay')drawNativeBubbleOverlay(g,m.nativeBubbleOverlay!,im('BUBBLES'),Graphics.DRAWMODE_ADDITIVE);
+        else if(e.kind==='missile')drawMappedMissile(e.ref);
+        else if(e.kind==='fragment')drawMappedFragment(e.ref);
+        else{const b=this.slots.get(e.ref.id);if(b&&drawChild)drawChild(b);}
+      }
+    }else if(m.nativeBoardClock)drawNativeBubbleOverlay(g,m.nativeBubbleOverlay!,im('BUBBLES'),Graphics.DRAWMODE_ADDITIVE);
     else for(const p of m.blipInvasionPreviews)
       drawTargetMarker(g,this.resources,p.x,p.y,p.kind==='bilaterus'?80:160,m.tickCount,p.phase);
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){

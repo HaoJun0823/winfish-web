@@ -91,7 +91,7 @@ export function shootNativeGround(a:GroundState,x:number,y:number,weapon:number,
  if(a.health<=0){die();return {accepted:true,killed:true};}
  a.hitFlash=10;return {accepted:true,killed:false};
 }
-export interface NativeMissileMotion {ix:number;iy:number;variant:number}
+export interface NativeMissileMotion {ix:number;iy:number;variant:number;drawRank?:number}
 export function initialNativeMissile(x:number,y:number,r:NativeRunRandom['native']):NativeMissileMotion{
  return {ix:Math.trunc(x),iy:Math.trunc(y),variant:r.global.pick(4,'Missle::Missle/variant')};
 }

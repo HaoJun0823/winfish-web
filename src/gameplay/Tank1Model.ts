@@ -1,5 +1,6 @@
 import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
 import {advanceNativeTargetMarker,nativeTargetMarkerTimer} from './NativeTargetMarker.js';
+import {nativeDrawTail,sortNativeDrawTail,appendNativeDrawTail,type NativeDrawOrder} from './NativeDynamicDraw.js';
 import {initialCorpse,tickNativeCorpse,attachNativeShadow,removeNativeShadow,transferNativeShadow,tickNativeShadow,type NativeCorpse,type NativeShadow,type ShadowOwner} from './NativeDeadFish.js';
 import {spawnNativeShot,tickNativeShot,type NativeShot} from './NativeShot.js';
 import {NativePointerCapture} from 'poplib-web/pointer-capture';
@@ -594,6 +595,7 @@ export class Tank1Model{
   nativeBuyAt?:number;
   nativeMessage?:NativeMessage;
   nativeMenu?:NativeMenuSlot[];
+  nativeDrawOrder?:NativeDrawOrder;
   nativeBoardClock?:NativeBoardClock;
   get nativeSoundTick(){return this.nativeBoardClock?.updateTick??this.tickCount;}
   get nativeBubbleOverlay(){return this.nativeBoardClock?this.nativeRuntime!.bubbles:undefined;}
@@ -627,6 +629,12 @@ export class Tank1Model{
   get nativeModalEnabled(){return !!nativeStreams(this.random)?.modal;}
   private nativeDrawHostAttached=false;
   get nativeHeldDrawEnabled(){return !!nativeStreams(this.random)?.heldDraw;}
+  get nativeDynamicDrawEnabled(){return !!nativeStreams(this.random)?.dynamicDraw;}
+  get nativeDrawTail(){return nativeDrawTail(this);}
+  nativeSlotSettled(id:number):boolean{
+    const s=this.nativeMenu?.find(s=>s.id===id);return !!s&&s.drawRank===undefined;
+  }
+  private sortNativeDrawOrder():void{sortNativeDrawTail(this);}
   private nativeTargetAttached(f:Fish):boolean{
     // Reflected native energy balls retain their target pointer until
     // removal. Targetless Bilaterus fragments are a separate list.
@@ -698,6 +706,7 @@ export class Tank1Model{
        if(native.runtime)this.nativeRuntime=createNativeRuntime(start.bubbles);
        if(native.boardClock)this.nativeBoardClock=initialNativeBoardClock(start.lighting);
        if(native.boardUI){this.nativeMessage=initialNativeMessage();this.nativeMenu=[];this.nativeBuyAt=-1000;}
+       if(native.dynamicDraw)this.nativeDrawOrder={drawRank:0};
        if(native.settlement)this.nativeEconomy=initialNativeEconomy(this.money);
        if(native.visibility)this.nativeVisibility=initialNativeVisibility();
        if(native.input)this.nativeInput=initialNativeInput();
@@ -778,7 +787,7 @@ export class Tank1Model{
   private spawnOrdinaryGuppy(x:number,y:number):Fish{
     const f=this.createOrdinaryGuppy(x,y);
     if(nativeStreams(this.random))this.makeNativeShadow(f,0);
-    return f;
+    this.sortNativeDrawOrder();return f;
   }
   private emit(e:TankEvent){this.events.push(e);}
   drainEvents():TankEvent[]{return this.events.splice(0);}
@@ -788,7 +797,7 @@ export class Tank1Model{
     for(const name of nativeSound(this.nativeRuntime,nativeStreams(this.random)!,this.nativeSoundTick,kind))this.sound(name);
   }
   private createBoardCoin(x:number,y:number,kind:CoinKind,bottomLimit=150):Coin{
-    this.markNativeVisibilityDirty();
+    this.markNativeVisibilityDirty();this.sortNativeDrawOrder();
     if(nativeStreams(this.random)?.coins&&supportsNativeCoin(kind)){
       const n=initialNativeCoin(x,y),c=new Coin(n.ix,n.iy,kind,20);
       c.nativeMotion=n;return c;
@@ -811,7 +820,10 @@ export class Tank1Model{
     if(showNativeMessage(this.nativeMessageWorld(),text,blink,id))this.emit({kind:'message',text});
   }
   private unlockBoardSlot(id:NativeMenuId){
-    if(this.nativeMenu)unlockNativeMenuSlot(this.nativeMenu,id);
+    if(this.nativeMenu){
+      const old=this.nativeMenu.find(s=>s.id===id),slot=unlockNativeMenuSlot(this.nativeMenu,id);
+      if(!old&&slot)appendNativeDrawTail(this,slot,false);
+    }
   }
   private boardBuySample(){
     if(this.nativeBuyAt===undefined){this.sound('BUY');return;}
@@ -831,7 +843,7 @@ export class Tank1Model{
     const [x,y]=native?nativePair(native,520,20,265,105):[this.rand(520)+20,this.rand(265)+105];
     const f=this.createOrdinaryGuppy(x,y);
     if(bought){f.vy=this.rand(5)+18;f.y=30;f.bought=this.rand(10)+45;}
-    if(native)this.makeNativeShadow(f,0);this.fish.push(f);return f;
+    if(native)this.makeNativeShadow(f,0);this.fish.push(f);this.sortNativeDrawOrder();return f;
   }
   get pendingMoney(){return this.coins.reduce((sum,c)=>sum+(c.collected&&!c.removed?c.value:0),0);}
   private nativeEconomyWorld(){
@@ -861,7 +873,7 @@ export class Tank1Model{
     const [x,y]=native?nativePair(native,520,20,265,105):[this.rand(520)+20,this.rand(265)+105];
     const f=new Breeder(x,y,n=>this.rand(n));
     if(this.nativeVisibility){f.nativeMouseVisible=nativeInitialFishVisible(true,!!this.aliens.length);this.markNativeVisibilityDirty();}
-    f.y=30;f.vy=this.rand(5)+18;f.bought=45+this.rand(10);if(native)this.makeNativeShadow(f,0);this.breeders.push(f);
+    f.y=30;f.vy=this.rand(5)+18;f.bought=45+this.rand(10);if(native)this.makeNativeShadow(f,0);this.breeders.push(f);this.sortNativeDrawOrder();
     if(!this.nativeRuntime){this.sound('GROW');this.sound('SPLASH');}return true;
   }
   private createNativeUltra(x:number,y:number):Ultra{
@@ -876,6 +888,7 @@ export class Tank1Model{
     const f=streams?.ultras?this.createNativeUltra(...nativePair(streams,520,20,265,105)):new Ultra(this.rand(460)+20,this.rand(235)+75,n=>this.rand(n));
     f.y=40;f.vy=25+this.rand(5);f.bought=45+this.rand(10);this.ultras.push(f);
     if(streams?.ultras)this.makeNativeShadow(f,2); // SPLASHBIG has no RNG selection.
+    this.sortNativeDrawOrder();
     this.weaponUnlocked=true;this.eggUnlocked=true;this.unlockBoardSlot(10);this.unlockBoardSlot(11);this.sound('GROW');this.sound('SPLASHBIG');return true;
   }
   buyGuppy():boolean{
@@ -912,6 +925,7 @@ export class Tank1Model{
     const f=streams?.oscars?this.createNativeOscar(...nativePair(streams,520,20,265,105)):new Oscar(this.rand(520)+20,this.rand(265)+105,n=>this.rand(n));
     f.vy=this.rand(5)+23;f.y=40;f.bought=this.rand(10)+45;this.oscars.push(f);
     if(streams?.oscars)this.makeNativeShadow(f,0);
+    this.sortNativeDrawOrder();
     if(this.tank!==4||this.level>1)this.weaponUnlocked=true;
     if(this.tank===4&&this.level>1){this.ultraUnlocked=true;this.unlockBoardSlot(9);this.unlockBoardSlot(10);}
     this.eggUnlocked=true;this.unlockBoardSlot(11);this.sound('GROW');this.runtimeSound('splash','SPLASH');return true;
@@ -985,7 +999,7 @@ export class Tank1Model{
     const f=new Food(x,y,delay,this.rand(2)+3,potion?3:this.foodType);
     if(potion)this.potionArmed=false;
     else if(tick-this.nativeInput!.dropSoundAt>=3){this.nativeInput!.dropSoundAt=tick;this.sound('DROPFOOD');}
-    this.food.push(f);this.markNativeVisibilityDirty();
+    this.food.push(f);this.markNativeVisibilityDirty();this.sortNativeDrawOrder();
     return true;
   }
   private markNativeVisibilityDirty(){if(this.nativeVisibility)this.nativeVisibility.dirty=true;}
@@ -1186,7 +1200,7 @@ export class Tank1Model{
       // The native 40-shadow list/cap is not yet represented in this model.
       if(!r.warp){if(this.nativeShadows)this.makeNativeShadow(a,2,undefined,'Shadow::Shadow/alien');else r.seed.pick(5,'Shadow::Shadow/alien');}
     }
-    if(r.warp){this.warp(a);this.aliens.push(a);if(!(a instanceof Bilaterus))this.makeNativeShadow(a,2,undefined,'Shadow::Shadow/alien');this.nativeShotSchedule?.reconcile();}
+    if(r.warp){this.warp(a);this.aliens.push(a);if(!(a instanceof Bilaterus))this.makeNativeShadow(a,2,undefined,'Shadow::Shadow/alien');this.sortNativeDrawOrder();this.nativeShotSchedule?.reconcile();}
     else{this.aliens.push(a);this.warp(a);}
     this.markNativeVisibilityDirty();this.setNativeVisibility(false);
     if(kind==='bilaterus'){if(!r.bilaterus)this.nativeBilRattle();}
@@ -1218,7 +1232,7 @@ export class Tank1Model{
       if(a instanceof MiniSylv)return;
       const x=a instanceof Bilaterus?a.active.native?.ix??Math.trunc(a.active.x):a.worldX??Math.trunc(a.x);
       const y=a instanceof Bilaterus?a.active.native?.iy??Math.trunc(a.active.y):a.worldY??Math.trunc(a.y);
-      this.nativeWarps.push(initialNativeWarp(x,y,a instanceof Bilaterus));return;
+      this.nativeWarps.push(initialNativeWarp(x,y,a instanceof Bilaterus));this.sortNativeDrawOrder();return;
     }
     const p=a instanceof Bilaterus?a.active:a;spawnWarpEffect(this,this.tickCount,p.x,p.y,a instanceof Bilaterus);
   }
@@ -1242,7 +1256,7 @@ export class Tank1Model{
   }
   private spawnNativeBilFragment(x:number,y:number,kind:3|4|5){
     const f=initialNativeBilFragment(x,y,kind,nativeStreams(this.random)!);
-    this.nativeBilFragments!.push(f);return f;
+    this.nativeBilFragments!.push(f);appendNativeDrawTail(this,f.nativeMissile,true);return f;
   }
   private tickBoardBilFragment(f:NativeBilFragment){
     tickNativeBilFragment(f,this.paused,()=>{
@@ -1298,7 +1312,7 @@ export class Tank1Model{
         d.nativeCorpse=initialCorpse(d.x,d.y,f.vx,f.vy,f.speedMod,type);
         transferNativeShadow(f,d);
       }
-      this.deadFish.push(d);
+      this.deadFish.push(d);this.sortNativeDrawOrder();
     }else this.removeOwnedShadow(f);
     if(this.nativeDeathCounts){if(f.constructor===Fish)this.nativeDeathCounts.guppy++;else if(f instanceof Oscar)this.nativeDeathCounts.oscar++;else if(f instanceof Ultra)this.nativeDeathCounts.ultra++;}
     if(this.nativeShadows)this.nativeShotSchedule?.reconcile();
@@ -1326,7 +1340,7 @@ export class Tank1Model{
   private spawnNativeMissile(x:number,y:number,f:Fish,energy:boolean){
     const m=energy?new EnergyBall(x,y,f):new HomingMissile(x,y,f);
     m.nativeMissile=initialNativeMissile(x,y,nativeStreams(this.random)!);
-    this.missiles.push(m);return m;
+    this.missiles.push(m);appendNativeDrawTail(this,m.nativeMissile,true);return m;
   }
   private removeNativeMissile(m:HomingMissile){
     if(m.removed)return;
@@ -1405,7 +1419,7 @@ export class Tank1Model{
     const s=spawnNativeShot(this.nativeShotList!,x,y,type,(n,site)=>r.seed.pick(n,site),laser);
     // SpawnShot / SpawnLaserShot sort immediately. Reconcile at each
     // accepted creation, not merely at the end of the producer callback.
-    if(s){this.nativeShotSchedule?.reconcile();if(laser&&this.nativeInput){this.nativeInput.lastLaserX=s.x+40;this.nativeInput.lastLaserY=s.y+40;}}
+    if(s){this.sortNativeDrawOrder();this.nativeShotSchedule?.reconcile();if(laser&&this.nativeInput){this.nativeInput.lastLaserX=s.x+40;this.nativeInput.lastLaserY=s.y+40;}}
     return s;
   }
   private removeUnifiedShot(s:NativeShot):void{
@@ -1429,7 +1443,7 @@ export class Tank1Model{
       if(!this.alien&&!this.missiles.length){this.feedDelay=36;this.clearCombatInput();this.setNativeVisibility(true);}
       gusDeathParticles(r,x,y,(x,y)=>spawnNativeBubble(this.nativeRuntime!,r,x,y),(x,y,t)=>this.nativeGusShot(x,y,t),!!(a.nativeSwimmer||a instanceof Destructor&&a.nativeGround));
       this.nativeGusSample('EXPLODE');this.nativeGusSample('EXPLOSION1');
-      if(a.nativeSwimmer||a instanceof Destructor&&a.nativeGround)this.nativeDeadSwimmers!.push(initialDeadSwimmer(a,a instanceof Ulysees?'ulysees':a instanceof Destructor?'destructor':undefined));
+      if(a.nativeSwimmer||a instanceof Destructor&&a.nativeGround){this.nativeDeadSwimmers!.push(initialDeadSwimmer(a,a instanceof Ulysees?'ulysees':a instanceof Destructor?'destructor':undefined));this.sortNativeDrawOrder();}
       return;
     }
     this.deathEffect(a);
@@ -2244,6 +2258,7 @@ export class Tank1Model{
       if(this.nativeBoardClock)advanceNativeLighting(this.nativeBoardClock);
       for(const name of nativeAmbientBubbles(this.nativeRuntime,nativeStreams(this.random)!,this.nativeSoundTick))this.sound(name);
     }
+    this.sortNativeDrawOrder();
     if(this.nativeInvasion)this.tickNativeInvasionBoard();
     else if(this.nextInvader!=='none'&&!this.alien&&!this.missiles.length){
       if(!this.bonusAdventure&&this.tank===1&&this.level===2&&this.alienTimer===277&&this.warnings<2){

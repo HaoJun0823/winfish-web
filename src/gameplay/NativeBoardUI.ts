@@ -43,7 +43,7 @@ export function nativeMessagePose(b:MessageBoard,width:number,ascent:number,font
 export const nativeMenuIds=[1,2,3,4,9,10,11] as const;
 export type NativeMenuId=typeof nativeMenuIds[number];
 export interface NativeMenuSlot{
- id:NativeMenuId;hatch:number;activeUpdates:number;widgetUpdates:number;
+ id:NativeMenuId;hatch:number;activeUpdates:number;widgetUpdates:number;drawRank?:number;
 }
 export interface NativeMenuWorld{
  foodType:number;foodLimit:number;weaponLevel:number;eggPieces:number;tickCount:number;
@@ -52,7 +52,7 @@ export interface NativeMenuWorld{
 export function unlockNativeMenuSlot(list:NativeMenuSlot[],id:NativeMenuId,animate=true){
  if(!nativeMenuIds.includes(id))return undefined;
  const old=list.find(s=>s.id===id);if(old)return old;
- const s={id,hatch:animate?8:0,activeUpdates:0,widgetUpdates:0};
+ const s:NativeMenuSlot={id,hatch:animate?8:0,activeUpdates:0,widgetUpdates:0};
  list.push(s);return s;
 }
 export function configureNativeMenuSlot(s:NativeMenuSlot|undefined,animate=true){

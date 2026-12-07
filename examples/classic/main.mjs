@@ -2,7 +2,7 @@ import {normalizeDisplay,readDisplay,writeDisplay,FramePresenter,isTouchPointer,
 import {PageAquarium} from './page-aquarium.mjs';
 import {readGameZip} from './zip-assets.mjs';
 import {FOLDER_LABEL_KEY,folderLabel,isBackgrounded,readAuthorizedDirectory,storedDirectory,rememberDirectory,cursorKind,originalCursors} from './local-assets.mjs';
-import {PixiRenderer,CanvasReferenceRenderer,NativePixelReferenceRenderer,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont,ImageLoader,Image} from 'poplib-web';
+import {PixiRenderer,CanvasReferenceRenderer,NativePixelReferenceRenderer,native64TextureCaps,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont,ImageLoader,Image} from 'poplib-web';
 import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,openmptMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile,cleanDisplayName,PROJECT_VERSION,PROJECT_URL} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
@@ -426,7 +426,7 @@ boot.addEventListener('click',async()=>{
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
   const rendererParams=new URLSearchParams(location.search);
   const sampling=rendererParams.get('sampling')==='native'?'native-accelerated':'legacy';
-  if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480);
+  if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480,rendererParams.get('texture-profile')==='native64'?native64TextureCaps:undefined);
   else if(globalThis.__WINFISH_PORTABLE_AUDIO__||rendererParams.get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480,sampling);
   else try{renderer=await PixiRenderer.create(await import('pixi.js'),640,480,{backgroundColor:0,sampling});}
   catch(e){console.warn('Pixi renderer:',e);renderer=new CanvasReferenceRenderer(640,480,sampling);audioMessage('PixiJS unavailable. Using Canvas2D rendering.');}

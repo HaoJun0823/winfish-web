@@ -11,9 +11,9 @@ async def main():
  ap=argparse.ArgumentParser()
  ap.add_argument('--winfish',type=P,required=True);ap.add_argument('--poplib',type=P,required=True)
  ap.add_argument('--geometry',type=P,required=True);ap.add_argument('--out',type=P,required=True)
- ap.add_argument('--chromium',default='/usr/bin/chromium');a=ap.parse_args()
+ ap.add_argument('--chromium',default='/usr/bin/chromium');ap.add_argument('--texture-pieces',action='store_true');a=ap.parse_args()
  a.out.mkdir(parents=True,exist_ok=False)
- entry='winfish-web/tools/qa/native-pixel-browser.mjs';modules={}
+ entry='winfish-web/tools/qa/'+('native-texture-browser.mjs' if a.texture_pieces else 'native-pixel-browser.mjs');modules={}
  roots={'winfish-web':a.winfish.resolve(),'poplib-web':a.poplib.resolve()}
  def collect(key):
   if key in modules:return
@@ -24,7 +24,7 @@ async def main():
    else:raise ValueError('Unexpected external module: '+spec)
  collect(entry)
  rows=json.loads((a.geometry/'cases.json').read_text())
- raw=json.loads((a.geometry/'native.jsonl').open().readline())['texture']
+ raw=json.loads((a.geometry/'native.jsonl').open().readline())['atlases' if a.texture_pieces else 'texture']
  async with async_playwright() as pw:
   browser=await pw.chromium.launch(executable_path=a.chromium,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
   try:
@@ -39,6 +39,7 @@ async def main():
     }
     const m=await import(url(entry));const r=await m.runRasterBrowser(rows,raw);
     for(const key of ['referenceBytes','canvasBytes']){
+     if(!r[key])continue;
      const bytes=r[key];delete r[key];let parts=[];
      for(let i=0;i<bytes.length;i+=32768)parts.push(String.fromCharCode(...bytes.subarray(i,i+32768)));
      r[key+'Base64']=btoa(parts.join(''));
@@ -48,6 +49,7 @@ async def main():
    }""",dict(modules=modules,entry=entry,rows=rows,raw=raw))
   finally:await browser.close()
  for key,name in [('referenceBytes','reference-browser.rgba'),('canvasBytes','canvas-browser.rgba')]:
+  if key+'Base64' not in result:continue
   data=base64.b64decode(result.pop(key+'Base64'))
   (a.out/name).write_bytes(data);result[key+'Sha256']=hashlib.sha256(data).hexdigest()
  result['modules']={key:hashlib.sha256(text.encode()).hexdigest() for key,text in modules.items()}

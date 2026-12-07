@@ -15,7 +15,7 @@ export interface NativeFishDrawState{
 export function nativeOrdinaryMirror(vx:number,prev:number,turn:number){
  return turn!==0?turn>0:!(vx<0||Math.trunc(vx)===0&&prev<0);
 }
-export function drawNativeOrdinaryFish(g:Graphics,res:ResourceManager,kind:NativeFishArt,f:NativeFishDrawState,blip:boolean,targetAge?:number){
+export function drawNativeOrdinaryFish(g:Graphics,res:ResourceManager,kind:NativeFishArt,f:NativeFishDrawState,blip:boolean,targetTimer?:number){
  const hungryVisible=f.hunger<301&&f.hungerFade===0;
  const mirror=nativeOrdinaryMirror(f.vx,f.prevVX,f.turn),x=Math.trunc(f.x),y=Math.trunc(f.y);
  // The base helpers implement the source's signed growth offsets and
@@ -29,10 +29,8 @@ export function drawNativeOrdinaryFish(g:Graphics,res:ResourceManager,kind:Nativ
   if(kind==='breeder')drawClassicBreeder(g,res,pose);
   else if(kind==='ultra')drawClassicUltra(g,res,pose);
   else drawClassicSwimmer(g,res,pose);
-  // Native DrawCrosshair is part of each target's Draw, before its
-  // hunger icon. The existing Web missile-age phase is retained until
-  // the separate per-object mCrosshairAnimationTimer is migrated.
-  if(targetAge!==undefined)drawTargetMarker(g,res,x,y,kind==='ultra'?160:80,targetAge);
+  // The source phase belongs to the fish and freezes when detached.
+  if(targetTimer!==undefined)drawTargetMarker(g,res,x,y,kind==='ultra'?160:80,targetTimer);
   // Native mTimesFedToday is VT-only. Web timesFed is a lifetime
   // coverage counter, so must not gate ordinary adventure markers.
   if(blip&&f.hunger<500){

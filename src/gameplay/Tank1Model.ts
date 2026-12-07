@@ -1,4 +1,5 @@
 import {nativeGuppyInitialFields,tickNativeGuppy} from './NativeGuppy.js';
+import {advanceNativeTargetMarker,nativeTargetMarkerTimer} from './NativeTargetMarker.js';
 import {initialCorpse,tickNativeCorpse,attachNativeShadow,removeNativeShadow,transferNativeShadow,tickNativeShadow,type NativeCorpse,type NativeShadow,type ShadowOwner} from './NativeDeadFish.js';
 import {spawnNativeShot,tickNativeShot,type NativeShot} from './NativeShot.js';
 import {NativePointerCapture} from 'poplib-web/pointer-capture';
@@ -59,6 +60,8 @@ export type TankEvent={kind:'sound';name:string}|{kind:'message';text:string}|
 const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x));
 const approach=(x:number,target:number,d:number)=>x<target?Math.min(target,x+d):Math.max(target,x-d);
 export class Fish {
+  // Ordinary held-draw experiment. Absent is the native initial zero.
+  nativeCrosshairTimer?:number;
   nativeShadowId?:number;
   size:Size=0;foodAte=0;hunger:number;foodNeeded:number;coinInterval:number;coinTicks=0;
   vx:number;vy=-0.5;prevVX:number;speedMod:number;state:number;direction=1;
@@ -624,6 +627,15 @@ export class Tank1Model{
   get nativeModalEnabled(){return !!nativeStreams(this.random)?.modal;}
   private nativeDrawHostAttached=false;
   get nativeHeldDrawEnabled(){return !!nativeStreams(this.random)?.heldDraw;}
+  private nativeTargetAttached(f:Fish):boolean{
+    // Reflected native energy balls retain their target pointer until
+    // removal. Targetless Bilaterus fragments are a separate list.
+    return !f.dead&&this.missiles.some(q=>!q.removed&&q.target===f);
+  }
+  nativeTargetPhase(f:Fish):number|undefined{return nativeTargetMarkerTimer(f,this.nativeTargetAttached(f));}
+  private tickNativeTargetPhase(f:Fish):void{
+    if(this.nativeHeldDrawEnabled&&!this.paused)advanceNativeTargetMarker(f,this.nativeTargetAttached(f));
+  }
   get nativeHostDraw(){return this.nativeHeldDrawEnabled&&this.nativeDrawHostAttached===true;}
   bindNativeDrawHost(attached:boolean){this.nativeDrawHostAttached=attached&&this.nativeHeldDrawEnabled;}
   deliverNativeBoardDraw():void{
@@ -1630,7 +1642,7 @@ export class Tank1Model{
   }
   private updateBreeder(f:Breeder):void{
     const s=readBreederState(f),c=this.breederContext(f,s);
-    tickBreeder(s,c);applyBreederState(f,s);
+    tickBreeder(s,c);applyBreederState(f,s);this.tickNativeTargetPhase(f);
   }
   private chase(f:Fish):boolean{
     if(f instanceof Breeder)return this.chaseBreeder(f);
@@ -1791,6 +1803,7 @@ export class Tank1Model{
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
       die:(x,y)=>this.nativeStarvation(f,x,y)
     });
+    this.tickNativeTargetPhase(f);
   }
   private nativeOscarContext(f:Oscar):NativeOscarWorld<Fish>{
     const streams=nativeStreams(this.random)!;
@@ -1808,7 +1821,7 @@ export class Tank1Model{
       die:(x,y)=>this.nativeStarvation(f,x,y)
     };
   }
-  private updateNativeOscar(f:Oscar):void{tickNativeOscar(f,this.nativeOscarContext(f));}
+  private updateNativeOscar(f:Oscar):void{tickNativeOscar(f,this.nativeOscarContext(f));this.tickNativeTargetPhase(f);}
   private nativeUltraContext(f:Ultra):NativeUltraWorld<Oscar>{
     const streams=nativeStreams(this.random)!;
     const alien=this.aliens.find(a=>!(a instanceof Bilaterus));
@@ -1825,7 +1838,7 @@ export class Tank1Model{
       die:(x,y)=>this.nativeStarvation(f,x,y)
     };
   }
-  private updateNativeUltra(f:Ultra):void{tickNativeUltra(f,this.nativeUltraContext(f));}
+  private updateNativeUltra(f:Ultra):void{tickNativeUltra(f,this.nativeUltraContext(f));this.tickNativeTargetPhase(f);}
   private updateFish(f:Fish):void{
     if(nativeStreams(this.random)?.protection){if(this.paused||f.dead)return;tickNativeCaptureDelay(f);}
     else if(f.nativeMissileProtection&&f.nativeMissileProtection>0)f.nativeMissileProtection--;

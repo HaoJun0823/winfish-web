@@ -11,7 +11,7 @@ import {makeRenderCommandResources,makeCommandTrace} from './native-render-comma
 
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const names={m:'pointermove',d:'pointerdown',u:'pointerup',c:'pointercancel'};
-export function makeHeldTraceHost(m,{record=true,rendered=false}={}){
+export function makeHeldTraceHost(m,{record=true,rendered=false,snapshotHash=hash}={}){
  const paint=rendered?makeCommandTrace():null;
  const host=makePhysicalHost(m,paint?{renderer:paint.renderer,resources:makeRenderCommandResources()}:undefined),mp=m.capturePointer(),commands=[],checkpoints=[],events=[];
  const drawing=rendered?{draws:0,pausedDraws:0,zeroUpdateDraws:0,maxUpdatesBetweenDraws:0,checkpoints:[],sonarDraws:0,primaryChanges:0,secondaryChanges:0,passiveChanges:0}:null;
@@ -56,7 +56,7 @@ export function makeHeldTraceHost(m,{record=true,rendered=false}={}){
   if(record){const last=commands.at(-1);if(last?.[0]==='t')last[1]++;else commands.push(['t',1]);}
   if(host.wm.mNativeCapture.actual&1)tally.heldFrames++;
   host.tick();tally.frames++;tally.activeFrames+=m.tickCount-before;tally.pausedFrames+=+paused;
-  if(tally.frames%600===0&&!m.won&&m.livestock.length)checkpoints.push([tally.frames,m.tickCount,hash(captureRun(m))]);
+  if(tally.frames%600===0&&!m.won&&m.livestock.length)checkpoints.push([tally.frames,m.tickCount,snapshotHash(captureRun(m))]);
   phase='input';return result;
  }
  function draw(){
@@ -79,7 +79,7 @@ export function makeHeldTraceHost(m,{record=true,rendered=false}={}){
   assert.ok(!closed);closed=true;
   const report={tally,checkpoints,rngHash:rngHash.digest('hex'),eventHash:eventHash.digest('hex'),
    final:{tick:m.tickCount,paused:m.paused,won:m.won,money:m.money,pending:m.pendingMoney,eggs:m.eggPieces,weapon:m.weaponLevel,
-    livestock:m.livestock.map(f=>[f.constructor.name,f.x,f.y,f.hunger,f.size,f.timesFed]),food:m.food.map(f=>[f.x,f.y,f.delay,f.frameDelay]),rng:hash(m.random.snapshotState()),activeHash:!m.won&&m.livestock.length?hash(captureRun(m)):null}};
+    livestock:m.livestock.map(f=>[f.constructor.name,f.x,f.y,f.hunger,f.size,f.timesFed]),food:m.food.map(f=>[f.x,f.y,f.delay,f.frameDelay]),rng:hash(m.random.snapshotState()),activeHash:!m.won&&m.livestock.length?snapshotHash(captureRun(m)):null}};
   if(paint)report.draw={...drawing,commands:paint.summary()};
   r.seed.trace=undefined;r.global.trace=undefined;host.close();return report;
  }

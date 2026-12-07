@@ -1,5 +1,6 @@
 import {NativeTooltip,nativeSlotTooltip} from './NativeTooltip.js';
 import {drawNativeOrdinaryFish,drawNativeOrdinaryPet,drawNativeOrdinaryAlien,type NativeFishArt,type NativeOrdinaryAlienArt} from './NativeTank4Draw.js';
+import {drawNativeProjectile} from './NativeProjectileDraw.js';
 import {nativeCorpseDraw,nativeShadowDraw} from './NativeDeadFish.js';
 import {drawNativeShotQueue} from './NativeShot.js';
 import {drawNativeMoneyLabel,drawNativeMoneyFlash} from './NativeSettlement.js';
@@ -211,8 +212,7 @@ export class Board extends Widget implements ButtonListener{
     if(drawChild)for(const child of this.mWidgets)if(child instanceof ShopButton&&this.nativeSortedSlots.has(child.mId))drawChild(child);
     // Newly attached unsorted slots remain in the normal late-child pass.
     const drawFish=(kind:NativeFishArt,f:typeof m.fish[number])=>{
-      const missile=m.missiles.find(q=>!q.removed&&q.target===f);
-      drawNativeOrdinaryFish(g,this.resources,kind,f,m.hasBlip,missile?.age);
+      drawNativeOrdinaryFish(g,this.resources,kind,f,m.hasBlip,m.nativeTargetPhase(f));
     };
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
     if(m.nativeShadows){
@@ -423,6 +423,11 @@ export class Board extends Widget implements ButtonListener{
       const f=missile.target,whale=m.activeWadsworth;
       if(!nativeDraw&&!missile.removed&&!f.dead&&!(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8))
         drawTargetMarker(g,this.resources,f.x,f.y,f.halfSize*2,missile.age);
+      if(nativeDraw&&missile.nativeMissile){
+        if(!missile.removed)drawNativeProjectile(g,this.resources,missile instanceof EnergyBall?'energy':'missile',
+          missile.nativeMissile.ix,missile.nativeMissile.iy,missile.frame,missile instanceof EnergyBall&&missile.reflected);
+        continue;
+      }
       if(missile instanceof EnergyBall){
         g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
         g.SetColor(missile.reflected?new Color(175,175,50):new Color(100,100,255,55));
@@ -431,6 +436,11 @@ export class Board extends Widget implements ButtonListener{
       }else g.DrawImageCel(im('MISSILE'),Math.trunc(missile.x),Math.trunc(missile.y),missile.frame);
     }
     for(const f of m.nativeBilFragments??[]){
+      if(nativeDraw){
+        if(!f.removed)drawNativeProjectile(g,this.resources,f.kind===3?'bone':f.kind===4?'head1':'head2',
+          f.nativeMissile.ix,f.nativeMissile.iy,f.frame,true,f.cycle);
+        continue;
+      }
       const n=f.nativeMissile,src=new Rect(f.frame*80,(f.kind===3?6:f.kind===5?1:4)*80,80,80);
       g.DrawImageMirror(im('BILATERUS'),n.ix,n.iy,src,f.kind!==3&&f.cycle%2===0);
     }

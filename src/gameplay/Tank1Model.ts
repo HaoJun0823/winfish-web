@@ -63,6 +63,7 @@ const approach=(x:number,target:number,d:number)=>x<target?Math.min(target,x+d):
 export class Fish {
   // Ordinary held-draw experiment. Absent is the native initial zero.
   nativeCrosshairTimer?:number;
+  nativeCrownPending?:true;
   nativeShadowId?:number;
   size:Size=0;foodAte=0;hunger:number;foodNeeded:number;coinInterval:number;coinTicks=0;
   vx:number;vy=-0.5;prevVX:number;speedMod:number;state:number;direction=1;
@@ -634,7 +635,24 @@ export class Tank1Model{
   nativeSlotSettled(id:number):boolean{
     const s=this.nativeMenu?.find(s=>s.id===id);return !!s&&s.drawRank===undefined;
   }
-  private sortNativeDrawOrder():void{sortNativeDrawTail(this);}
+  get nativeCrownOrderEnabled(){return !!nativeStreams(this.random)?.crownOrder;}
+  nativeCrownInFront(f:Fish):boolean{
+    return f.size===4&&(!this.nativeCrownOrderEnabled||!f.nativeCrownPending);
+  }
+  private nativeCrowned(f:Fish):void{
+    if(this.nativeCrownOrderEnabled)f.nativeCrownPending=true;
+    this.sound('CROWNED');
+  }
+  private sortNativeDrawOrder():void{
+    sortNativeDrawTail(this);
+    if(this.nativeCrownOrderEnabled){
+      for(const f of this.fish)delete f.nativeCrownPending;
+      // Native BringToFront(parent) synchronously invokes the Bilaterus
+      // OrderInManagerChanged callback. This includes input-time sorts,
+      // not just the next UpdateFrame's projected scheduler.
+      this.restackBilWidgets();
+    }
+  }
   private nativeTargetAttached(f:Fish):boolean{
     // Reflected native energy balls retain their target pointer until
     // removal. Targetless Bilaterus fragments are a separate list.
@@ -1023,13 +1041,13 @@ export class Tank1Model{
     const fish=(f:Fish,kind:'fish'|'breeder')=>q.push({ref:f,kind,x:f.x,y:f.y,width:80,height:80,mouseVisible:!f.dead&&f.nativeMouseVisible===true});
     for(const f of this.fish)fish(f,'fish');
     for(const f of this.breeders)fish(f,'breeder');
-    for(const f of this.fish)if(f.size===4)fish(f,'fish');
+    for(const f of this.fish)if(this.nativeCrownInFront(f))fish(f,'fish');
     if(this.amp){const a=this.amp;q.push({ref:a,kind:'amp',x:a.x,y:a.y,width:160,height:55,mouseVisible:a.nativeMouseVisible===true});}
     for(const c of this.coins)q.push({ref:c,kind:'coin',x:c.displayX,y:c.displayY,width:72,height:72,mouseVisible:!c.removed&&!c.collected});
     return nativeReceiverAt(q,x,y);
   }
   private nativeFishReceiver(x:number,y:number):Fish|undefined{
-    return [...this.fish.filter(f=>f.size===4).reverse(),...this.breeders.slice().reverse(),...this.fish.slice().reverse()].find(f=>!f.dead&&(!this.nativeVisibility||f.nativeMouseVisible===true)&&classicFishHit(x,y,f));
+    return [...this.fish.filter(f=>this.nativeCrownInFront(f)).reverse(),...this.breeders.slice().reverse(),...this.fish.slice().reverse()].find(f=>!f.dead&&(!this.nativeVisibility||f.nativeMouseVisible===true)&&classicFishHit(x,y,f));
   }
   private nativeInputFood(x:number,y:number,auto=false):boolean{
     if(this.paused||this.won)return false;
@@ -1599,7 +1617,7 @@ export class Tank1Model{
         }else if(this.level>=3){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;}
         if(this.tank===1&&this.level===2&&!this.foodQualityUnlocked){this.foodQualityUnlocked=true;this.say('Upgrade Food Quality to make food more nourishing!','quality-unlock',true);}
       }
-    }else if(!(f instanceof Breeder)&&(f.size===2||f.size===3)&&f.foodAte>=f.foodNeeded*15){f.size=4;this.sound('CROWNED');}
+    }else if(!(f instanceof Breeder)&&(f.size===2||f.size===3)&&f.foodAte>=f.foodNeeded*15){f.size=4;this.nativeCrowned(f);}
   }
   private breederContext(f:Breeder,s:BreederState):BreederContext {
     const w=breederWorld();
@@ -1812,7 +1830,7 @@ export class Tank1Model{
       slurp:()=>{this.runtimeSound('slurp','SLURP');this.markNativeMeal();},
       removeFood:p=>{p.removed=true;this.markNativeVisibilityDirty();f.timesFed++;const i=this.food.indexOf(p);if(i>=0)this.food.splice(i,1);},
       grow:()=>{if(f.size===2){this.foodQualityUnlocked=true;this.foodQuantityUnlocked=true;this.oscarUnlocked=true;for(const id of [2,3,4] as const)this.unlockBoardSlot(id);}this.sound('GROW');},
-      crowned:()=>this.sound('CROWNED'),
+      crowned:()=>this.nativeCrowned(f),
       coin:(x,y,size)=>this.coins.push(this.createBoardCoin(x,y,size===1?'silver':size===2?'gold':size===3?'star':'diamond',20)),
       bubble:(x,y)=>spawnNativeBubble(this.nativeRuntime!,streams,x,y),
       die:(x,y)=>this.nativeStarvation(f,x,y)
@@ -2132,14 +2150,14 @@ export class Tank1Model{
   // not a replacement for native FishTypePet/alien state machines.
   private tickProjectedWidgets(visit?:(obj:object,updated:boolean)=>void):readonly object[]{
     const overlay1={},overlay2={};
-    this.restackBilWidgets();
+    if(!this.nativeCrownOrderEnabled)this.restackBilWidgets();
     const activeFish=(xs:Fish[])=>xs.filter(f=>!f.dead);
     const collect=():object[]=>projectedSortMoves<object>({
       overlay1,overlay2,message:this.nativeMessage,shadows:this.nativeShadows,warps:this.nativeWarps,dead:[...this.deadFish.filter(d=>d.nativeCorpse||(d.remaining??125-d.age)>0&&d.age<125),...(this.nativeDeadSwimmers??[])],
       pentas:activeFish(this.pentas),grubbers:activeFish(this.grubbers),food:this.food.filter(f=>!f.removed),
       fish:activeFish(this.fish),oscars:activeFish(this.oscars),gekkos:activeFish(this.gekkos),
       ultras:activeFish(this.ultras),breeders:activeFish(this.breeders),
-      crowns:activeFish(this.fish).filter(f=>f.size===4),
+      crowns:activeFish(this.fish).filter(f=>this.nativeCrownInFront(f)),
       aliens:this.aliens.filter(a=>!(a instanceof Bilaterus)),bilaterus:this.aliens.filter((a):a is Bilaterus=>a instanceof Bilaterus).flatMap(a=>[a,...nativeBilParts(a)]),
       pets:[this.prego,this.blip,this.amp,this.gash].filter((p):p is NonNullable<typeof p>=>p!==null),
       missiles:nativeStreams(this.random)?.bilaterus?this.missiles.filter(m=>!m.removed):this.missiles.filter(m=>!m.removed&&!(m instanceof EnergyBall)),
@@ -2170,7 +2188,7 @@ export class Tank1Model{
       for(const f of this.nativeBilFragments??[]){if(!members.has(f))return false;count++;}
       return count===members.size;
     };
-    const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall||!!this.nativeBilFragments?.includes(x as NativeBilFragment),overlay2,matches,this.nativeWarps?()=>this.restackBilWidgets():undefined,()=>this.nativeMenu??[]);
+    const schedule=new NativeTank4WidgetSchedule(collect,x=>x instanceof HomingMissile||x instanceof EnergyBall||!!this.nativeBilFragments?.includes(x as NativeBilFragment),overlay2,matches,this.nativeWarps&&!this.nativeCrownOrderEnabled?()=>this.restackBilWidgets():undefined,()=>this.nativeMenu??[]);
     if(this.nativeShotList)this.nativeShotSchedule=schedule;
     try{schedule.run(obj=>{
       if(obj===overlay1||obj===overlay2)return;

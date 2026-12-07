@@ -269,7 +269,7 @@ export class Board extends Widget implements ButtonListener{
       if(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)return;
       if(nativeDraw)drawFish(f instanceof Oscar?'oscar':'guppy',f);else drawClassicSwimmer(g,this.resources,f);
     }
-    for(const f of m.fish)if(f.size!==4)drawSwimmer(f);
+    for(const f of m.fish)if(!m.nativeCrownInFront(f))drawSwimmer(f);
     for(const f of m.oscars)drawSwimmer(f);
     const drawCoin=(coin:typeof m.coins[number])=>{
       g.PushState();if(coin.fade){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(coin.fade*255/5)));}
@@ -285,7 +285,7 @@ export class Board extends Widget implements ButtonListener{
     for(const f of m.gekkos)drawClassicGekko(g,this.resources,f);
     for(const f of m.ultras)if(nativeDraw)drawFish('ultra',f);else drawClassicUltra(g,this.resources,f);
     for(const f of m.breeders)if(nativeDraw)drawFish('breeder',f);else drawClassicBreeder(g,this.resources,f);
-    for(const f of m.fish)if(f.size===4)drawSwimmer(f);
+    for(const f of m.fish)if(m.nativeCrownInFront(f))drawSwimmer(f);
     if(m.hasBlip&&!nativeDraw)for(const f of m.livestock){
       const whale=m.activeWadsworth;
       if(f.dead||whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)continue;

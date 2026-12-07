@@ -11,9 +11,9 @@ async def main():
  ap=argparse.ArgumentParser()
  ap.add_argument('--winfish',type=P,required=True);ap.add_argument('--poplib',type=P,required=True)
  ap.add_argument('--geometry',type=P,required=True);ap.add_argument('--out',type=P,required=True)
- ap.add_argument('--chromium',default='/usr/bin/chromium');ap.add_argument('--texture-pieces',action='store_true');a=ap.parse_args()
+ ap.add_argument('--chromium',default='/usr/bin/chromium');ap.add_argument('--texture-pieces',action='store_true');ap.add_argument('--automatic-palette',action='store_true');a=ap.parse_args()
  a.out.mkdir(parents=True,exist_ok=False)
- entry='winfish-web/tools/qa/'+('native-texture-browser.mjs' if a.texture_pieces else 'native-pixel-browser.mjs');modules={}
+ entry='winfish-web/tools/qa/'+('native-palette-browser.mjs' if a.automatic_palette else 'native-texture-browser.mjs' if a.texture_pieces else 'native-pixel-browser.mjs');modules={}
  roots={'winfish-web':a.winfish.resolve(),'poplib-web':a.poplib.resolve()}
  def collect(key):
   if key in modules:return
@@ -24,7 +24,7 @@ async def main():
    else:raise ValueError('Unexpected external module: '+spec)
  collect(entry)
  rows=json.loads((a.geometry/'cases.json').read_text())
- raw=json.loads((a.geometry/'native.jsonl').open().readline())['atlases' if a.texture_pieces else 'texture']
+ raw=json.loads((a.geometry/'native.jsonl').open().readline())['atlases' if a.texture_pieces or a.automatic_palette else 'texture']
  async with async_playwright() as pw:
   browser=await pw.chromium.launch(executable_path=a.chromium,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
   try:

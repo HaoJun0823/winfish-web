@@ -14,6 +14,7 @@ export function rasterCase(c,image){
  case 3:g.DrawImageMirror(image,d,s,true);break;
  case 4:g.DrawImageF(image,c.dx+.25,c.dy+.75,s);break;
  case 5:g.DrawImageRotated(image,c.dx,c.dy,c.angle,s);break;
+ case 6:g.DrawImageRotatedF(image,c.dx+.5,c.dy+.5,c.angle,s);break;
  default:throw Error('Unknown raster op');
  }
  return g.commands;

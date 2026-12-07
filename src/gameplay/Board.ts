@@ -235,7 +235,8 @@ export class Board extends Widget implements ButtonListener{
     for(const d of m.deadFish){
       if(d.nativeCorpse){
         const pose=nativeCorpseDraw(d);
-        g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(...pose.rgba));
+        g.PushState();if(m.nativeCrownOrderEnabled)g.ClipRect(Math.trunc(d.x),Math.trunc(d.y),pose.size,pose.size);
+        g.SetColorizeImages(true);g.SetColor(new Color(...pose.rgba));
         g.DrawImageMirror(im(pose.art),pose.x,pose.y,new Rect(pose.frame*pose.size,pose.row*pose.size,pose.size,pose.size),pose.mirror);g.PopState();continue;
       }
       g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.round(255*Math.max(0,1-Math.max(0,d.age-20)/50))));
@@ -248,14 +249,15 @@ export class Board extends Widget implements ButtonListener{
     }
     drawDeadAliens(g,this.resources,m,m.tickCount);
     for(const d of m.nativeDeadSwimmers??[]){
-      g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(d.opacity*255)));
+      g.PushState();if(m.nativeCrownOrderEnabled)g.ClipRect(d.ix,d.iy,160,160);
+      g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,Math.trunc(d.opacity*255)));
       const image=im(d.kind==='balrog'?'BALROG':d.kind==='destructor'?'DESTRUCTOR':d.kind==='ulysees'?'ULYSSES':'PSYCHOSQUID'),src=new Rect(d.frame*160,0,160,160);
       g.DrawImageMirror(image,d.ix,d.iy,src,d.right);
       if(d.timer>115){g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColor(new Color(255,255,255,(d.timer-115)*20));
         for(let i=0;i<5;i++)g.DrawImageMirror(image,d.ix,d.iy,src,d.right);}
       g.PopState();
     }
-    if(m.nativeWarps)drawNativeWarpQueue(g,m.nativeWarps,im,Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE);
+    if(m.nativeWarps)drawNativeWarpQueue(g,m.nativeWarps,im,Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE,m.nativeCrownOrderEnabled);
     else drawWarps(g,this.resources,m,m.tickCount);
     for(const f of m.pentas)drawClassicGroundFish(g,this.resources,f,false);
     for(const f of m.grubbers)drawClassicGroundFish(g,this.resources,f,true);
@@ -316,8 +318,20 @@ export class Board extends Widget implements ButtonListener{
            const bone=(i:number)=>{
              if(a.spawn)return;
              const b=a.bones[i],n=b.native!,prev=i===0?a.active:a.bones[i-1],frame=bilaterusBoneFrame(b.x,prev.x);
-             g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,frame,6+i%2);
-             if(m.nativeWarps&&n.flash>0){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,n.flash*25));g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,frame,6+i%2);g.PopState();}
+             // DrawBoneHelper blits the entire atlas at a negative
+             // offset inside an 80x80 clipped Widget. An explicit
+             // source rectangle is the equivalent visible subimage.
+             if(m.nativeCrownOrderEnabled){
+               g.PushState();try{
+                 g.ClipRect(n.ix,n.iy,80,80);
+                 const src=new Rect(frame*80,(6+i%2)*80,80,80),image=im('BILATERUS');
+                 g.DrawImage(image,n.ix,n.iy,src);
+                 if(n.flash>0){g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,n.flash*25));g.DrawImage(image,n.ix,n.iy,src);}
+               }finally{g.PopState();}
+             }else{
+               g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,frame,6+i%2);
+               if(m.nativeWarps&&n.flash>0){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,n.flash*25));g.DrawImageCel(im('BILATERUS'),n.ix,n.iy,frame,6+i%2);g.PopState();}
+             }
            };
            if(a.nativeBilOrder){
              for(const part of nativeBilParts(a)){
@@ -452,7 +466,7 @@ export class Board extends Widget implements ButtonListener{
       const n=f.nativeMissile,src=new Rect(f.frame*80,(f.kind===3?6:f.kind===5?1:4)*80,80,80);
       g.DrawImageMirror(im('BILATERUS'),n.ix,n.iy,src,f.kind!==3&&f.cycle%2===0);
     }
-    if(m.nativeShotList)drawNativeShotQueue(g,m.nativeShotList,m.weaponLevel,im,rgba=>new Color(...rgba),Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE);
+    if(m.nativeShotList)drawNativeShotQueue(g,m.nativeShotList,m.weaponLevel,im,rgba=>new Color(...rgba),Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE,m.nativeCrownOrderEnabled);
     for(const shot of m.shots){
       g.PushState();g.SetColorizeImages(true);
       const frame=Math.max(0,shot.age-1),x=Math.trunc(shot.x),y=Math.trunc(shot.y);

@@ -21,13 +21,13 @@ export function nativeWarpDraw(w:NativeWarp){
 }
 
 interface WarpPainter<I,M>{
- PushState():void;PopState():void;SetDrawMode(mode:M):void;
+ PushState():void;PopState():void;SetDrawMode(mode:M):void;ClipRect(x:number,y:number,w:number,h:number):void;
  DrawImageCel(image:I,x:number,y:number,frame:number):void;
 }
-export function drawNativeWarpQueue<I,M>(g:WarpPainter<I,M>,list:readonly NativeWarp[],image:(name:string)=>I,normal:M,additive:M):void{
+export function drawNativeWarpQueue<I,M>(g:WarpPainter<I,M>,list:readonly NativeWarp[],image:(name:string)=>I,normal:M,additive:M,widgetClip=false):void{
  for(const w of list)for(const d of nativeWarpDraw(w)){
   g.PushState();
-  try{g.SetDrawMode(d.additive?additive:normal);g.DrawImageCel(image(d.art),d.x,d.y,d.frame);}
+  try{if(widgetClip)g.ClipRect(w.x,w.y,100,220);g.SetDrawMode(d.additive?additive:normal);g.DrawImageCel(image(d.art),d.x,d.y,d.frame);}
   finally{g.PopState();}
  }
 }

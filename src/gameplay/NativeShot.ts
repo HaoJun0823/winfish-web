@@ -68,15 +68,16 @@ export function nativeShotDraw(s:NativeShot,weapon:number):NativeShotDraw[]{
 }
 
 interface ShotPainter<I,C,M>{
- PushState():void;PopState():void;SetColorizeImages(v:boolean):void;
+ PushState():void;PopState():void;SetColorizeImages(v:boolean):void;ClipRect(x:number,y:number,w:number,h:number):void;
  SetColor(c:C):void;SetDrawMode(mode:M):void;
  DrawImageCel(image:I,x:number,y:number,frame:number,row?:number):void;
 }
 export function drawNativeShotQueue<I,C,M>(g:ShotPainter<I,C,M>,list:readonly NativeShot[],weapon:number,
- image:(name:string)=>I,color:(rgba:NativeShotDraw['rgba'])=>C,normal:M,additive:M):void{
+ image:(name:string)=>I,color:(rgba:NativeShotDraw['rgba'])=>C,normal:M,additive:M,widgetClip=false):void{
  for(const shot of list)for(const d of nativeShotDraw(shot,weapon)){
   g.PushState();
   try{
+   if(widgetClip){const [w,h]=nativeShotSize(shot.type);g.ClipRect(shot.x,shot.y,w,h);}
    g.SetColorizeImages(true);g.SetColor(color(d.rgba));g.SetDrawMode(d.additive?additive:normal);
    if(d.row===null)g.DrawImageCel(image(d.image),d.x,d.y,d.frame);
    else g.DrawImageCel(image(d.image),d.x,d.y,d.frame,d.row);

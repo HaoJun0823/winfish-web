@@ -345,6 +345,7 @@ function dispose(flush=true){
  if(game)game.Stop();
  presenter?.dispose();presenter=undefined;
  if(renderer)renderer.render([]);
+ game?.mWidgetManager.ReleaseOwnedFonts();
  resources?.Dispose();glyphCache?.Dispose();sounds?.Dispose();music?.Dispose();
  if(document.fullscreenElement===gameShell&&document.exitFullscreen)void document.exitFullscreen().catch(()=>{});
  if(game)game.Shutdown();else renderer?.destroy();
@@ -441,8 +442,10 @@ boot.addEventListener('click',async()=>{
   const effect=new FramePresenter(renderer.canvas,gameElement,e=>{console.warn('Display filter:',e);applyDisplay({filter:'smooth'});message('Display filter unavailable. Using smooth scaling.');});
   presenter=effect;effect.set(display);
   const draw=renderer.render.bind(renderer);
-  renderer.render=commands=>{draw(commands);if(presenter===effect)effect.draw();};
-  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec),nativeReference&&rendererParams.get('font')==='native',rendererParams.get('renderer')==='native-software'&&rendererParams.get('shared-images')==='native');
+  const managedSharedImages=rendererParams.get('renderer')==='native-software'&&rendererParams.get('shared-images')==='native';
+  const imageLoader=createBrowserImageLoader(source,renderer);
+  renderer.render=commands=>{draw(commands);if(presenter===effect)effect.draw();if(managedSharedImages)imageLoader.cleanRetiredFontAtlases();};
+  resources=new ResourceManager(imageLoader,spec=>sounds.LoadSound(spec),nativeReference&&rendererParams.get('font')==='native',managedSharedImages);
   {
    const family=ui.locale==='zh-TW'?'"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif':'"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
    glyphCache=new BrowserGlyphCache(renderer,family);

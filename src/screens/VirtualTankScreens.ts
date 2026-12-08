@@ -128,7 +128,7 @@ export class VirtualTankScreen extends VirtualScreen{
   this.foodSelector=new VirtualFoodSelector(this.res,this.model,()=>this.closeFoodSelector(),this.click);
   this.AddWidget(this.foodSelector);
  }
- closeFoodSelector(){if(this.foodSelector){this.RemoveWidget(this.foodSelector);this.foodSelector=null;}}
+ closeFoodSelector(){if(this.foodSelector){this.RemoveWidget(this.foodSelector);this.foodSelector.ReleaseOwnedFonts();this.foodSelector=null;}}
  ButtonDepress(id:number){this.hold=null;if(id!==3)this.closeFoodSelector();this.action(ACTIONS[id]);}
  override MouseDown(x:number,y:number){if(this.observation){this.stopObservation?.();return;}if(this.paused)return;if(this.model.collect(x,y)||this.model.clickPet(x,y)||this.model.shoot(x,y))return;if(this.model.dropFood(x,y))this.hold={x,y};}
  override MouseMove(x:number,y:number){if(this.hold)this.hold={x,y};}

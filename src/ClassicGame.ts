@@ -161,7 +161,7 @@ export class ClassicGame extends WinFishApp{
     this.lastRunSave=-1;
     this.stopFishVoices();
     if(this.mWidgetManager.mNativeModal&&this.modal)this.closeModal();
-    if(this.current)this.mWidgetManager.RemoveWidget(this.current);
+    if(this.current){this.mWidgetManager.RemoveWidget(this.current);if(this.current!==screen)this.current.ReleaseOwnedFonts();}
     this.mWidgetManager.EnableNativeModal(screen instanceof Board&&screen.model.nativeModalEnabled);
     this.mWidgetManager.EnableNativeCapture(screen instanceof Board&&screen.model.nativeCaptureEnabled);
     this.current=screen;this.mWidgetManager.AddWidget(screen);
@@ -505,7 +505,7 @@ export class ClassicGame extends WinFishApp{
     if(!this.modal)return;
     const modal=this.modal,manager=this.mWidgetManager,resume=this.modalResumeBoard;
     this.modal=null;this.modalResumeBoard=null;
-    manager.RemoveWidget(modal);
+    manager.RemoveWidget(modal);modal.ReleaseOwnedFonts();
     if(manager.mNativeModal){
       manager.RemoveBaseModal(modal);
       if(this.current instanceof Board&&!manager.mBaseModalWidget)manager.SetFocus(this.current);

@@ -2,7 +2,7 @@ import {normalizeDisplay,readDisplay,writeDisplay,FramePresenter,isTouchPointer,
 import {PageAquarium} from './page-aquarium.mjs';
 import {readGameZip} from './zip-assets.mjs';
 import {FOLDER_LABEL_KEY,folderLabel,isBackgrounded,readAuthorizedDirectory,storedDirectory,rememberDirectory,cursorKind,originalCursors} from './local-assets.mjs';
-import {PixiRenderer,CanvasReferenceRenderer,NativePixelReferenceRenderer,native64TextureCaps,native64PaletteTextureCaps,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont,ImageLoader,Image} from 'poplib-web';
+import {PixiRenderer,CanvasReferenceRenderer,NativePixelReferenceRenderer,NativeSoftwareReferenceRenderer,native64TextureCaps,native64PaletteTextureCaps,DirectoryAssetSource,createBrowserImageLoader,ResourceManager,BrowserSoundManager,WebAudioSoundManager,BrowserMusicPlayer,OpenmptMusicPlayer,ButtonWidget,BrowserGlyphCache,UnicodeFallbackFont,ImageLoader,Image} from 'poplib-web';
 import {ClassicGame,exportBackup,parseBackup,importBackup,parseStoryText,parseFishBiographyCatalog,loadFishSongs,CLASSIC_MUSIC_NAMES,classicMusicCue,openmptMusicCue,defaultClassicSettings,ProfileManager,Localizer,browserLocale,resolveLocale,validLocale,loadProfile,saveProfile,cleanDisplayName,PROJECT_VERSION,PROJECT_URL} from '/dist/index.js';
 const $=id=>document.getElementById(id);
 const folder=$('folder'),boot=$('boot'),status=$('status'),name=$('name');
@@ -401,7 +401,8 @@ boot.addEventListener('click',async()=>{
   // game or creating a new profile. A wrong folder is recoverable.
   const choice=folderChoice??{files:folder.files,label:folderLabel(folder.files),handle:null};
   const rendererParams=new URLSearchParams(location.search);
-  const decodePolicy=rendererParams.get('renderer')==='native-pixels'&&rendererParams.get('decode')==='native'?'native-straight':'browser';
+  const nativeReference=['native-pixels','native-software'].includes(rendererParams.get('renderer'));
+  const decodePolicy=nativeReference&&rendererParams.get('decode')==='native'?'native-straight':'browser';
   const source=new DirectoryAssetSource(choice.files,choice.paths,decodePolicy);
   if(!source.getFile('properties/resources.xml'))throw new Error('Select the game root containing properties/resources.xml.');
   refreshProfiles(playerName());
@@ -428,7 +429,8 @@ boot.addEventListener('click',async()=>{
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
   const sampling=rendererParams.get('sampling')==='native'?'native-accelerated':'legacy';
   const textureProfile=rendererParams.get('texture-profile');
-  if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480,
+  if(rendererParams.get('renderer')==='native-software')renderer=new NativeSoftwareReferenceRenderer(640,480,rendererParams.get('software-format')??'xrgb8888');
+  else if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480,
     textureProfile==='native64-palette'?native64PaletteTextureCaps:textureProfile==='native64'?native64TextureCaps:undefined,
     textureProfile==='native64-palette');
   else if(globalThis.__WINFISH_PORTABLE_AUDIO__||rendererParams.get('renderer')==='canvas')renderer=new CanvasReferenceRenderer(640,480,sampling);
@@ -440,7 +442,7 @@ boot.addEventListener('click',async()=>{
   presenter=effect;effect.set(display);
   const draw=renderer.render.bind(renderer);
   renderer.render=commands=>{draw(commands);if(presenter===effect)effect.draw();};
-  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec),rendererParams.get('renderer')==='native-pixels'&&rendererParams.get('font')==='native');
+  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec),nativeReference&&rendererParams.get('font')==='native');
   {
    const family=ui.locale==='zh-TW'?'"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif':'"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
    glyphCache=new BrowserGlyphCache(renderer,family);

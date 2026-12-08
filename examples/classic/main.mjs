@@ -429,7 +429,7 @@ boot.addEventListener('click',async()=>{
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
   const sampling=rendererParams.get('sampling')==='native'?'native-accelerated':'legacy';
   const textureProfile=rendererParams.get('texture-profile');
-  if(rendererParams.get('renderer')==='native-software')renderer=new NativeSoftwareReferenceRenderer(640,480,rendererParams.get('software-format')??'xrgb8888');
+  if(rendererParams.get('renderer')==='native-software')renderer=new NativeSoftwareReferenceRenderer(640,480,rendererParams.get('software-format')??'xrgb8888',{nativeResourceLifecycle:rendererParams.get('software-resources')==='raw-ddimage'});
   else if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480,
     textureProfile==='native64-palette'?native64PaletteTextureCaps:textureProfile==='native64'?native64TextureCaps:undefined,
     textureProfile==='native64-palette');

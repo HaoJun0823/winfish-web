@@ -429,7 +429,7 @@ boot.addEventListener('click',async()=>{
   fishSongs=await loadFishSongs(source,e=>console.warn('Fish song:',e));
   const sampling=rendererParams.get('sampling')==='native'?'native-accelerated':'legacy';
   const textureProfile=rendererParams.get('texture-profile');
-  if(rendererParams.get('renderer')==='native-software')renderer=new NativeSoftwareReferenceRenderer(640,480,rendererParams.get('software-format')??'xrgb8888',{nativeResourceLifecycle:rendererParams.get('software-resources')==='raw-ddimage'});
+  if(rendererParams.get('renderer')==='native-software')renderer=new NativeSoftwareReferenceRenderer(640,480,rendererParams.get('software-format')??'xrgb8888',{nativeResourceLifecycle:rendererParams.get('software-resources')==='raw-ddimage',nativeIndexedResources:rendererParams.get('software-resources')==='indexed-ddimage'});
   else if(rendererParams.get('renderer')==='native-pixels')renderer=new NativePixelReferenceRenderer(640,480,
     textureProfile==='native64-palette'?native64PaletteTextureCaps:textureProfile==='native64'?native64TextureCaps:undefined,
     textureProfile==='native64-palette');
@@ -442,7 +442,7 @@ boot.addEventListener('click',async()=>{
   presenter=effect;effect.set(display);
   const draw=renderer.render.bind(renderer);
   renderer.render=commands=>{draw(commands);if(presenter===effect)effect.draw();};
-  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec),nativeReference&&rendererParams.get('font')==='native');
+  resources=new ResourceManager(createBrowserImageLoader(source,renderer),spec=>sounds.LoadSound(spec),nativeReference&&rendererParams.get('font')==='native',rendererParams.get('renderer')==='native-software'&&rendererParams.get('shared-images')==='native');
   {
    const family=ui.locale==='zh-TW'?'"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif':'"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
    glyphCache=new BrowserGlyphCache(renderer,family);

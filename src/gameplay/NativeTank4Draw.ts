@@ -2,6 +2,7 @@
 // Ordinary Adventure 4-3/4-4. Mapped source drawing, not VT/invisibility,
 // special colors, zombie mode or fish-song callbacks.
 import {Graphics,Color,Rect,type ResourceManager} from 'poplib-web';
+import {drawZombieFish} from '../screens/ClassicExtrasDrawing.js';
 import {drawClassicSwimmer,drawClassicBreeder,drawClassicUltra} from '../screens/ClassicEffectDrawing.js';
 import {drawAlienSprite} from '../screens/AlienSpriteDrawing.js';
 import {drawAlienHealthBar,drawTargetMarker} from '../screens/CombatIndicatorDrawing.js';
@@ -15,7 +16,7 @@ export interface NativeFishDrawState{
 export function nativeOrdinaryMirror(vx:number,prev:number,turn:number){
  return turn!==0?turn>0:!(vx<0||Math.trunc(vx)===0&&prev<0);
 }
-export function drawNativeOrdinaryFish(g:Graphics,res:ResourceManager,kind:NativeFishArt,f:NativeFishDrawState,blip:boolean,targetTimer?:number){
+export function drawNativeOrdinaryFish(g:Graphics,res:ResourceManager,kind:NativeFishArt,f:NativeFishDrawState,blip:boolean,targetTimer?:number,owner?:object){
  const hungryVisible=f.hunger<301&&f.hungerFade===0;
  const mirror=nativeOrdinaryMirror(f.vx,f.prevVX,f.turn),x=Math.trunc(f.x),y=Math.trunc(f.y);
  // The base helpers implement the source's signed growth offsets and
@@ -26,7 +27,7 @@ export function drawNativeOrdinaryFish(g:Graphics,res:ResourceManager,kind:Nativ
   growth:kind==='oscar'||kind==='breeder'&&f.size===3?0:f.growth};
  g.PushState();
  try{
-  if(kind==='breeder')drawClassicBreeder(g,res,pose);
+  if(owner&&drawZombieFish(g,res,owner,kind,pose)){}else if(kind==='breeder')drawClassicBreeder(g,res,pose);
   else if(kind==='ultra')drawClassicUltra(g,res,pose);
   else drawClassicSwimmer(g,res,pose);
   // The source phase belongs to the fish and freezes when detached.

@@ -138,6 +138,7 @@ function fields(v:any,s:Fields,reference:RefCodec,decode:boolean):Data{
 function unique(a:any[],key:string){if(new Set(a).size!==a.length)fail(key);}
 export function captureRun(model:Tank1Model|BonusRound):RunSnapshot{
  const isBoard=model instanceof Tank1Model;
+ if(isBoard&&model.isSandbox)throw Error('Sandbox runs cannot be saved');
  if(isBoard&&(model.won||model.trialFinished||(model as any).waiting==='gameover')||!isBoard&&model.finished)throw Error('Terminal runs cannot be saved');
  const entities:RunSnapshot['entities']=[],ids=new Map<object,number>();
  const encodeRef:RefCodec=(value,tags)=>{

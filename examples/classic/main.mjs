@@ -80,7 +80,7 @@ const pageAquarium=new PageAquarium($('page-aquarium'),e=>console.warn('Page aqu
  }
 });
 pageAquarium.set(display);
-const gameShell=$('game-shell'),displayDialog=$('display-dialog');
+const gameShell=$('game-shell'),displayDialog=$('display-dialog'),giveDialog=$('give-dialog');
 touchMode=globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches??false;
 
 $('project-version').textContent='v'+PROJECT_VERSION;
@@ -221,7 +221,7 @@ function armSecondary(value){if(secondaryInput)secondaryInput.arm(value);else sh
 function resetSecondary(){secondaryInput?.reset();showSecondaryArmed(false);}
 // Pending asynchronous requests are distinct from the owner of an open
 // modal. A queued DOM close event has no session identity of its own.
-let displayRequest=null,displayLease=null,fullscreenRequest=null,hostRequestEpoch=0;
+let displayRequest=null,displayLease=null,fullscreenRequest=null,giveLease=null,hostRequestEpoch=0;
 function hostRequest(){return {game,input:secondaryInput,epoch:hostRequestEpoch};}
 function currentHost(request){return request.game===game&&request.input===secondaryInput;}
 function invalidateHostRequests(){hostRequestEpoch++;displayRequest=fullscreenRequest=null;}
@@ -229,14 +229,47 @@ function releaseDisplayLease(){
  const lease=displayLease;displayLease=null;
  if(lease&&currentHost(lease))lease.game?.SetHostSettingsOpen?.(false);
 }
+function closeGiveDialog(){
+ const lease=giveLease;
+ try{if(giveDialog.open)giveDialog.close();}
+ finally{
+  if(!giveDialog.open&&lease&&giveLease===lease){
+   giveLease=null;
+   const panel=$('shell-transfer');$('transfer-home').appendChild(panel);panel.open=lease.wasOpen;
+   if(currentHost(lease))lease.game?.SetHostSettingsOpen?.(false);
+  }
+ }
+}
+function openGiveDialog(){
+ if(!game||busy||pageExiting||pageSuspended||retirement.blocked||displayDialog.open||fishDialog.open||giveDialog.open||displayRequest||fullscreenRequest||observationFlight||game.IsObserving?.())return;
+ if(saveBlocked()){message('Saved game writes are blocked');return;}
+ const request={...hostRequest(),wasOpen:$('shell-transfer').open};
+ try{
+  // Refresh from the same coordinated storage used by the setup form.
+  const source=loadProfile(game.profile.name,appStorage);
+  if(!source.finishedGame&&source.tank===1)throw Error('Complete the first tank before transferring shells.');
+  refreshProfiles(source.name);
+  $('transfer-status').textContent='';
+  giveLease=request;resetSecondary();request.game.SetHostSettingsOpen(true);
+  if(giveLease!==request||!currentHost(request)||request.epoch!==hostRequestEpoch||pageExiting||pageSuspended){if(giveLease===request)closeGiveDialog();return;}
+  const panel=$('shell-transfer');$('give-panel').appendChild(panel);panel.open=true;
+  giveDialog.showModal();$('transfer-to').focus();
+ }catch(error){
+  try{closeGiveDialog();}catch(cleanup){console.warn('Transfer dialog cleanup:',cleanup);}
+  blockStorageWrites(error);message(ui.text(error?.message??String(error)));
+ }
+}
+$('give-close').addEventListener('click',closeGiveDialog);
+giveDialog.addEventListener('cancel',e=>{e.preventDefault();closeGiveDialog();});
+giveDialog.addEventListener('close',()=>{if(!giveDialog.open)closeGiveDialog();});
 function openDisplaySettings(){
- if(pageExiting||pageSuspended||busy||observationFlight||game?.IsObserving?.()||fishDialog.open||displayDialog.open||displayRequest)return;
+ if(pageExiting||pageSuspended||busy||observationFlight||game?.IsObserving?.()||fishDialog.open||displayDialog.open||giveDialog.open||displayRequest)return;
  const request=hostRequest();displayRequest=request;fullscreenRequest=null;
  // Dialog outside a fullscreen subtree must not be hidden behind it.
  const show=()=>{
   if(displayRequest!==request)return;
   displayRequest=null;
-  if(pageExiting||pageSuspended||busy||!currentHost(request)||game?.IsObserving?.()||displayDialog.open||fishDialog.open)return;
+  if(pageExiting||pageSuspended||busy||!currentHost(request)||game?.IsObserving?.()||displayDialog.open||fishDialog.open||giveDialog.open)return;
   let value;try{value=request.game?.GetSettings?.()??(profiles.selected?loadProfile(profiles.selected,appStorage).settings:undefined)??defaultClassicSettings();}
   catch(e){message(ui.t('Save failed: {0}',e.message??String(e)));return;}
   // Native close may already have happened while its event is pending.
@@ -397,14 +430,16 @@ function refreshProfiles(preferred=profiles.selected??playerName()){
 
 }
 $('transfer-confirm').addEventListener('click',()=>{
- if(busy||saveBlocked())return;
+ if(busy||pageExiting||pageSuspended||retirement.blocked||saveBlocked()||giveDialog.open&&(!giveLease||!currentHost(giveLease)||giveLease.epoch!==hostRequestEpoch))return;
  const from=game?.profile.name??profiles.selected,to=$('transfer-to').value,raw=$('transfer-amount').value;
+ const owner=hostRequest(),lease=giveLease;
  const result=$('transfer-status');
  try{
   if(!from||!to)throw Error('Choose a player');
   if(!/^\d+$/.test(raw)||Number(raw)<1||!Number.isSafeInteger(Number(raw)))throw Error('Enter a positive whole number of shells.');
   const amount=Number(raw);
   if(!window.confirm(ui.t('Transfer {0} shells from {1} to {2}?',amount,from,to)))return;
+  if(pageExiting||pageSuspended||busy||saveBlocked()||retirement.blocked||!currentHost(owner)||owner.epoch!==hostRequestEpoch||giveLease!==lease||lease&&!giveDialog.open||from!==(game?.profile.name??profiles.selected))return;
   flushSession();
   const transfer=profiles.transferShells(from,to,amount);
   // Dispose without saving the stale active profile, then reload on demand.
@@ -566,7 +601,7 @@ function observationCurrent(view){
 }
 const observationTools=$('observation-tools'),observationStart=$('observe-start'),observationStop=$('observe-stop'),gameElement=$('game');
 function screenChanged(screen){
- invalidateHostRequests();closeDisplaySettings();finishFishName(null);resetSecondary();
+ invalidateHostRequests();closeGiveDialog();closeDisplaySettings();finishFishName(null);resetSecondary();
  const active=screen==='virtual-tank',observing=screen==='virtual-observe';
  observationTools.hidden=!(active||observing);observationStart.disabled=!active;observationStop.disabled=!observing;
  if(!observing)retireObservationView();
@@ -574,7 +609,7 @@ function screenChanged(screen){
  if(screen==='title')message('Loading classic assets…');
 }
 observationStart.addEventListener('click',()=>{
- if(pageExiting||pageSuspended||busy||displayDialog.open||fishDialog.open||displayRequest||fullscreenRequest||observationFlight||!game||game.IsObserving?.())return;
+ if(pageExiting||pageSuspended||busy||displayDialog.open||fishDialog.open||giveDialog.open||displayRequest||fullscreenRequest||observationFlight||!game||game.IsObserving?.())return;
  const owner=game;
  const options={rotateBackdrops:$('observe-rotate').checked,periodicDim:$('observe-dim').checked,showShells:$('observe-shells').checked,sound:$('observe-sound').checked};
  if(!owner.BeginObservation(options)){message('Return to the aquarium and close any dialog before observing.');return;}
@@ -617,13 +652,16 @@ document.addEventListener('fullscreenchange',()=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&game?.IsObserving()){e.preventDefault();game.EndObservation();return;}
- if(e.key==='Escape'&&expanded&&!displayDialog.open&&!fishDialog.open){e.preventDefault();setExpanded(false);return;}
- if(game&&!busy&&!fishDialog.open&&!displayDialog.open&&fullscreenShortcut(e)){e.preventDefault();toggleFullscreen();}
+ if(e.key==='Escape'&&expanded&&!displayDialog.open&&!fishDialog.open&&!giveDialog.open){e.preventDefault();setExpanded(false);return;}
+ if(game&&!busy&&!fishDialog.open&&!displayDialog.open&&!giveDialog.open&&fullscreenShortcut(e)){e.preventDefault();toggleFullscreen();return;}
+ const target=e.target,tag=target?.tagName;
+ if(!game||busy||pageExiting||pageSuspended||fishDialog.open||displayDialog.open||giveDialog.open||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||target?.isContentEditable||['INPUT','TEXTAREA','SELECT','BUTTON','A'].includes(tag))return;
+ if(game.HandleKey?.(e.key))e.preventDefault();
 });
 let nameRequest=null;
 const fishDialog=$('fish-name-dialog'),fishInput=$('fish-name-input');
 function requestFishName(initial,complete){
- if(nameRequest||pageExiting||pageSuspended||displayDialog.open){complete(null);return;}
+ if(nameRequest||pageExiting||pageSuspended||displayDialog.open||giveDialog.open){complete(null);return;}
  const request={...hostRequest(),complete};nameRequest=request;
  try{
   resetSecondary();fishInput.value=initial;$('fish-name-error').textContent='';
@@ -660,6 +698,7 @@ window.addEventListener('winfish-native-foreground',()=>{nativeBackgrounded=fals
 window.__winfishHandleBack=()=>{
  if(busy){cancelLoading();return true;}
  if(fishDialog.open){finishFishName(null);return true;}
+ if(giveDialog.open){closeGiveDialog();return true;}
  if(displayDialog.open){closeDisplaySettings();return true;}
  if(game?.IsObserving()){game.EndObservation();return true;}
  if(!observationFlight&&document.fullscreenElement===gameShell){void document.exitFullscreen?.();return true;}
@@ -690,7 +729,7 @@ function updateCursor(){
 
 function setExpanded(value){expanded=value;gameShell.classList?.toggle('expanded',value);}
 function toggleFullscreen(){
- if(!game||busy||pageExiting||pageSuspended||observationFlight||displayDialog.open||fishDialog.open||displayRequest)return false;
+ if(!game||busy||pageExiting||pageSuspended||observationFlight||displayDialog.open||fishDialog.open||giveDialog.open||displayRequest)return false;
  // Some hosts update fullscreenElement before settling the promise.
  // Once the requested DOM state is reached, a fresh toggle is valid.
  if(fullscreenRequest){
@@ -722,7 +761,7 @@ function bindClassicInput(boundCanvas,boundGame){
  const controller=new AbortController();
  let closed=false;
  const current=()=>!closed&&!controller.signal.aborted&&game===boundGame&&renderer?.canvas===boundCanvas&&!pageExiting&&!retirement.blocked;
- const allowed=()=>current()&&!busy&&!pageSuspended&&!nativeBackgrounded&&!isBackgrounded(document)&&!displayDialog.open&&!fishDialog.open&&!boundGame.IsObserving?.();
+ const allowed=()=>current()&&!busy&&!pageSuspended&&!nativeBackgrounded&&!isBackgrounded(document)&&!displayDialog.open&&!fishDialog.open&&!giveDialog.open&&!boundGame.IsObserving?.();
  const auxiliary=new SecondaryInput(boundCanvas,{
   canStart:allowed,beforeAction:()=>{boundGame.CancelInput();dragging=false;updateCursor();},
   onAction:(x,y)=>{if(allowed())boundGame.RightClick(x,y);},
@@ -802,7 +841,7 @@ function dispose(flush=true){
  const detachUI=()=>{
   const errors=[],attempt=fn=>{try{fn();}catch(error){errors.push(error);}};
   attempt(retireObservationView);
-  attempt(closeDisplaySettings);attempt(()=>setExpanded(false));attempt(()=>showSetup(true));
+  attempt(closeGiveDialog);attempt(closeDisplaySettings);attempt(()=>setExpanded(false));attempt(()=>showSetup(true));
   gameShell.hidden=true;document.body?.classList.remove('playing');$('game').hidden=true;dragging=false;
   cursors={};attempt(()=>showSecondaryArmed(false));attempt(()=>{if(fishDialog.open)fishDialog.close();});
   attempt(()=>screenChanged('disposed'));attempt(()=>$('game').replaceChildren());
@@ -1003,7 +1042,7 @@ boot.addEventListener('click',async()=>{
    }
   },
     playerName:selected.name,persistRuns:true,language:ui.locale,storyText,storyTextLocale,fishBios,fishSongs,
-    requestFishName:ownedCallback(session,requestFishName),openProject:ownedCallback(session,openProject),cursorAvailable:()=>currentSession(session)&&!touchMode,
+    requestFishName:ownedCallback(session,requestFishName),requestShellTransfer:ownedCallback(session,openGiveDialog),openProject:ownedCallback(session,openProject),cursorAvailable:()=>currentSession(session)&&!touchMode,
     playSample:ownedCallback(session,(id,opts)=>audio.sounds.PlaySample(id,opts)),stopSampleGroup:group=>audio.sounds.StopGroup(group),stopSamples:()=>audio.sounds.StopAll(),
     onMusic:ownedCallback(session,cue=>audio.music.Play(cue?(audio.music instanceof OpenmptMusicPlayer?openmptMusicCue(cue):classicMusicCue(cue)):null)),onMusicPause:ownedCallback(session,paused=>audio.music.SetPaused(paused)),onAudioPause:ownedCallback(session,paused=>audio.sounds.SetPaused(paused)),onSettings:ownedCallback(session,applySettings),toggleFullscreen:ownedCallback(session,toggleFullscreen),onStatus:ownedCallback(session,message),
     onScreen:ownedCallback(session,screenChanged)
@@ -1049,7 +1088,7 @@ window.addEventListener('pagehide',e=>{
   // A failing checkpoint must not prevent the remaining suspension
   // boundaries. Do not treat a failed write as a successful save.
   const attempt=(phase,fn)=>{try{fn();}catch(error){console.warn('Page suspension ('+phase+'):',error);blockStorageWrites(error);}};
-  attempt('input',resetSecondary);
+  attempt('input',resetSecondary);attempt('transfer dialog',closeGiveDialog);
   attempt('observation',retireObservationView);
   attempt('asset requests',()=>{invalidateAssetReads();clearPending();syncFolderControls();});
   if(!busy&&!saveBlocked()&&!retirement.blocked)attempt('checkpoint',()=>game?.SaveCurrentCheckpoint());

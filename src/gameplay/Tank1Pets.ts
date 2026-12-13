@@ -265,7 +265,7 @@ export class Nimbus extends SwimmingPet{
   tick(coins:readonly Coin[],food:readonly Food[],battle:boolean,hasPenta:boolean,rand:(n:number)=>number){
     this.age++;
     const cs=coins.filter(c=>!c.removed&&!c.collected&&!c.bounced&&c.kind!=='bomb'&&c.kind!=='larva'&&c.kind!=='pearl'&&(!hasPenta||c.kind!=='star'));
-    const fs=battle?[]:food.filter(f=>!f.removed&&!f.bounced&&f.type<3);
+    const fs=battle?[]:food.filter(f=>!f.removed&&!f.pickedUp&&!f.bounced&&f.type<3);
     const options=[...cs.map(c=>({x:c.x,y:c.y,half:36})),...fs.map(f=>({x:f.x,y:f.y,half:20}))];
     if(options.length){
       const d=(o:{x:number;y:number;half:number})=>(o.x+o.half-this.x-40)**2+(o.y+o.half-this.y-40)**2;

@@ -21,6 +21,7 @@ export function storedProfileNames(storage:Pick<ProfileDirectoryStorage,'length'
  }
  return [...names].sort((a,b)=>folded(a).localeCompare(folded(b))||a.localeCompare(b));
 }
+export function canTransferShells(profile:Pick<ClassicProfile,'finishedGame'|'tank'>){return profile.finishedGame||profile.tank!==1;}
 export class ProfileManager{
  constructor(private readonly storage:ProfileDirectoryStorage){}
  names(){return storedProfileNames(this.storage);}
@@ -62,7 +63,7 @@ export class ProfileManager{
   this.require(from);this.require(to);
   if(from===to)throw Error('Choose a different player.');
   const source=loadProfile(from,this.storage),target=loadProfile(to,this.storage);
-  if(!source.finishedGame&&source.tank===1)throw Error('Complete the first tank before transferring shells.');
+  if(!canTransferShells(source))throw Error('Complete the first tank before transferring shells.');
   if(!Number.isSafeInteger(amount)||amount<=0)throw Error('Enter a positive whole number of shells.');
   if(source.shells<amount)throw Error('Not enough shells.');
   if(target.shells+amount>9999999)throw Error('The recipient would exceed the shell limit.');

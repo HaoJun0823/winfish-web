@@ -60,6 +60,8 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 #game-shell:is(:fullscreen,.expanded) .game-toolbar button{min-height:34px;padding:5px 9px}
 #display-dialog{width:min(94vw,760px);max-height:90dvh;overflow-y:auto;background:#102e43;color:#edf8f9;border:1px solid #80a8b2;border-radius:18px;padding:clamp(16px,3vw,25px);box-shadow:0 20px 80px #00111ecc}
 #display-dialog::backdrop{background:#00111ebd;backdrop-filter:blur(3px)}
+#give-dialog{width:min(92vw,460px);max-height:90dvh;overflow:auto;background:#102e43;color:#edf8f9;border:1px solid #80a8b2;border-radius:18px;padding:22px;box-shadow:0 20px 80px #00111ecc}
+#give-dialog::backdrop{background:#00111ebd}
 .settings-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
 .settings-heading h2{margin:0;font-size:25px}
 .settings-heading button{background:#f0cb80;color:#173649;min-width:85px}
@@ -149,7 +151,7 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 <button type="button" id="export-session-diagnostic" hidden disabled data-i18n="Export session diagnostic">Export session diagnostic</button>
 <p id="session-diagnostic-status" role="status" aria-live="polite"></p>
 <button type="button" id="cancel-load" hidden disabled data-i18n="Cancel loading">Cancel loading</button>
-<details id="shell-transfer">
+<div id="transfer-home"><details id="shell-transfer">
 <summary data-i18n="Transfer shells">Transfer shells</summary>
 <p data-i18n="Complete the first tank before transferring shells.">Complete the first tank before transferring shells.</p>
 <p id="transfer-source"></p>
@@ -158,8 +160,8 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 <label for="transfer-amount" data-i18n="Transfer amount">Transfer amount</label>
 <input id="transfer-amount" type="number" min="1" max="9999999" step="1" value="100">
 <button id="transfer-confirm" type="button" data-i18n="Transfer shells">Transfer shells</button>
-<p id="transfer-status" role="status"></p>
-</details>
+<p id="transfer-status" role="status" aria-live="polite"></p>
+</details></div>
 <details id="data-tools" style="margin-top:16px">
 <summary data-i18n="Players &amp; saves">Players &amp; saves</summary>
 <p data-i18n="Export the selected player&#x27;s saved checkpoint and all local leaderboards. No original game files are included.">Export the selected player's saved checkpoint and all local leaderboards. No original game files are included.</p>
@@ -235,7 +237,7 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 <button type="button" id="fullscreen-button" data-i18n="Fullscreen">Fullscreen</button>
 <button type="button" id="touch-action" aria-pressed="false" hidden data-i18n="Pet ability">Pet ability</button>
 <button type="button" id="back-setup" data-i18n="Back to setup">Back to setup</button>
-</div><div id="game" hidden></div><p id="audio-status" role="status" data-i18n="Original MO3 music is decoded locally via WASM.">Original MO3 music is decoded locally via WASM.</p>
+</div><div id="game" hidden></div><dialog id="give-dialog" aria-labelledby="give-title"><h2 id="give-title" data-i18n="Transfer shells">Transfer shells</h2><div id="give-panel"></div><button id="give-close" type="button" data-i18n="Cancel">Cancel</button></dialog><p id="audio-status" role="status" data-i18n="Original MO3 music is decoded locally via WASM.">Original MO3 music is decoded locally via WASM.</p>
 </div><p id="status" role="status" data-i18n="Select the folder containing properties/resources.xml.">Select the folder containing properties/resources.xml.</p>
 <p id="storage-notice" role="alert" hidden data-i18n="Persistent storage is unavailable. Export your save before closing this page.">Persistent storage is unavailable. Export your save before closing this page.</p>
 <footer>WinFish Web · AGPL-3.0 · <a href="https://github.com/HaoJun0823/winfish-web" data-project-link target="_blank" rel="noopener noreferrer" data-i18n="Source code">Source code</a><br>This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/).</footer>

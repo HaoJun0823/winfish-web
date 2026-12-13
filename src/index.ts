@@ -5,6 +5,9 @@ export * from './screens/GameSelector.js';
 export * from './screens/NoticeDialog.js';
 export * from './gameplay/Tank1Model.js';
 export * from './gameplay/Board.js';
+export * from './gameplay/ClassicExtras.js';
+export * from './gameplay/Sandbox.js';
+export * from './screens/SandboxControls.js';
 export * from './screens/TankMenu.js';
 
 export * from './gameplay/Profile.js';

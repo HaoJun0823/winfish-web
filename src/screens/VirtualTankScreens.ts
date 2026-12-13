@@ -1,3 +1,4 @@
+import {drawClassicBackdrop,drawZombieFish,drawClassicManualBubbles,drawClassicExtraNotice,type ZombieSpecies} from './ClassicExtrasDrawing.js';
 import {drawTargetMarker,drawBlipHunger} from './CombatIndicatorDrawing.js';
 import {missileFrame} from '../gameplay/CombatGeometry.js';
 import {drawVirtualCombatEffects} from './VirtualCombatEffectsDrawing.js';
@@ -13,12 +14,13 @@ import {drawFloorLighting,drawShadow,petShadow,drawBubbulator,drawTankBubbles,dr
 import {drawWarps,drawChomps} from './ClassicEffectDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
-import {Widget,ButtonWidget,DialogButton,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
+import {Widget,ButtonWidget,DialogButton,HyperlinkWidget,Graphics,Color,Rect,ResourceManager,type ButtonListener} from 'poplib-web';
 import {VirtualTankModel,VIRTUAL_NAMES,type VirtualFish,type VirtualOffer,type VirtualSpecies,type VirtualColor,type ShellValue} from '../gameplay/VirtualTank.js';
 import {VT_ATTRACTOR_COORDS,vtAlienSize,hasVirtualThreat} from '../gameplay/VirtualCombat.js';
 import {renderedFishPalette} from '../gameplay/VirtualColors.js';
 import {fishBiography,type FishBiographyCatalog} from '../gameplay/VirtualBiography.js';
 import {wrapLines} from './GameSelector.js';
+import {wrapLocalContent} from './LocalContentLayout.js';
 import {fishVisibility,specialLabel,NAMED_DEFINITIONS} from '../gameplay/VirtualSpecialFish.js';
 import {PET_ART} from '../gameplay/Tank1Model.js';
 const ART:Record<VirtualSpecies,[string,number,number]>={guppy:['SMALLSWIM',0,80],oscar:['SMALLSWIM',4,80],penta:['STARCATCHER',0,80],grubber:['GRUBBER',0,80],gekko:['GEKKO',0,80],breeder:['BREEDER',6,80],ultra:['ULTRA',0,160],bi:['BILATERUS',2,80],ball:['BALLS',0,50],sylvester:['MINISYLV',0,80]};
@@ -130,7 +132,7 @@ export class VirtualTankScreen extends VirtualScreen{
  }
  closeFoodSelector(){if(this.foodSelector){const selector=this.foodSelector;this.foodSelector=null;this.RemoveWidget(selector);this.ReleaseDetachedFonts(selector);}}
  ButtonDepress(id:number){this.hold=null;if(id!==3)this.closeFoodSelector();this.action(ACTIONS[id]);}
- override MouseDown(x:number,y:number){if(this.observation){this.stopObservation?.();return;}if(this.paused)return;if(this.model.collect(x,y)||this.model.clickPet(x,y)||this.model.shoot(x,y))return;if(this.model.dropFood(x,y))this.hold={x,y};}
+ override MouseDown(x:number,y:number){if(this.observation){this.stopObservation?.();return;}if(this.paused)return;if(this.model.collect(x,y)||this.model.clickPet(x,y)||this.model.shoot(x,y)||this.model.tapSingingFish(x,y))return;if(this.model.dropFood(x,y))this.hold={x,y};}
  override MouseMove(x:number,y:number){if(this.hold)this.hold={x,y};}
  override MouseUp(){this.hold=null;}
 
@@ -148,10 +150,10 @@ export class VirtualTankScreen extends VirtualScreen{
   if(!this.paused){if(this.hold&&this.model.data.tick%15===0)this.model.dropFood(this.hold.x,this.hold.y);this.model.tick();this.sync();}this.MarkDirty();}
  override Draw(g:Graphics){
   const d=this.model.data,im=(s:string)=>this.im(s);
-  g.DrawImage(im('AQUARIUM'+d.background),0,0);
-  g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);const wave=im('WAVE'),frame=wave.GetAnimCel(d.tick);
+  const water=drawClassicBackdrop(g,this.model,im('AQUARIUM'+d.background),d.tick);
+  if(water){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);const wave=im('WAVE'),frame=wave.GetAnimCel(d.tick);
   if(frame>=0){g.DrawImageMirror(im('WAVESIDE'),0,88,im('WAVESIDE').GetCelRect(frame),false);g.DrawImageCel(wave,160,88,frame);g.DrawImageCel(wave,320,88,frame);g.DrawImageMirror(im('WAVESIDE'),480,88,im('WAVESIDE').GetCelRect(frame),true);}g.PopState();
-  drawFloorLighting(g,this.res,d.background,d.tick);
+  drawFloorLighting(g,this.res,d.background,d.tick);}
   if(this.model.bubbulatorVisible)drawBubbulator(g,this.res,d.background,d.tick);
   drawAlienAttractor(g,this.res,d.background,d.attractorOn,d.combat);
   if(d.pets.includes(1))drawVirtualPet(g,this.res,this.model,1);
@@ -161,11 +163,12 @@ export class VirtualTankScreen extends VirtualScreen{
    const [x,y]=this.model.petPosition(whaleSlot);
    return Math.abs(f.x-x)<8&&Math.abs(f.y-y)<8;
   };
-  for(const f of this.model.activeFish)if(!ownedSheltered(f))drawShadow(g,this.res,d.background,f.x,f.y,f.species==='ultra'||f.species==='sylvester'&&f.size>=2?2:f.species==='penta'||f.species==='grubber'?1:0,fishVisibility(f));
+  if(water){for(const f of this.model.activeFish)if(!ownedSheltered(f))drawShadow(g,this.res,d.background,f.x,f.y,f.species==='ultra'||f.species==='sylvester'&&f.size>=2?2:f.species==='penta'||f.species==='grubber'?1:0,fishVisibility(f));
   for(const p of d.food)if(!p.sheltered&&['guppy','oscar','ultra'].includes(p.diet)){const half=p.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,p.x-half,p.y-half,p.diet==='ultra'?2:0);}
   for(const c of d.corpses??[]){const half=c.diet==='ultra'?80:40;drawShadow(g,this.res,d.background,c.x-half,c.y-half,c.diet==='ultra'?2:0);}
   for(const slot of d.pets){const id=slot===19?d.prestoForm:slot,size=petShadow(id),[x,y]=this.petPosition(slot);if(size!==null)drawShadow(g,this.res,d.background,x,y,size);}
   if(d.combat.alien&&d.combat.alien.kind!=='bilaterus'){const a=d.combat.alien;drawShadow(g,this.res,d.background,a.x,a.y,2,Math.min(255,Math.round(a.age*255/15)));}
+  }
   drawDeadAliens(g,this.res,this.model,d.tick);
   drawVirtualPetNotes(g,this.res,this.model);
   drawWarps(g,this.res,this.model,d.tick);
@@ -176,14 +179,17 @@ export class VirtualTankScreen extends VirtualScreen{
    const hungry=!this.observation&&!fade&&ownedHungryVisible(f,d.alwaysShowHungry);
    const visualSize=f.species==='ball'?50:w,scale=ownedFishGrowthScale(f),width=Math.max(1,Math.trunc(visualSize*scale));
    const x=f.x+(w-width)/2,y=f.y+(w-width)/2;
+   const zombie=['guppy','oscar','breeder','ultra','penta','grubber','gekko'].includes(f.species)&&drawZombieFish(g,this.res,this.model,f.species as ZombieSpecies,{x:f.x,y:f.y,size:f.size,mirror:ownedFishMirror(f),hungryVisible:hungry,alpha});
    const draw=(h:boolean,opacity:number,glow=false)=>{
     g.PushState();if(glow)g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
     drawFish(g,this.res,f.species,f.size,f.color,f.tint,f.frame,x,y,width,ownedFishMirror(f),h,opacity,!h&&f.specialId==='kilgore',f.palette,d.tick+f.id*13,f.biVariant,a,(f.screamTicks??0)>100);
     g.PopState();
    };
-   draw(hungry,alpha);
-   if(fade&&['guppy','oscar','breeder','penta','grubber','gekko','ultra'].includes(f.species))draw(true,Math.floor(alpha*fade/5));
-   if(f.specialId==='cookie'&&a?.grow&&Math.floor(a.grow/8)%2===0)draw(hungry,alpha,true);
+   if(!zombie){
+    draw(hungry,alpha);
+    if(fade&&['guppy','oscar','breeder','penta','grubber','gekko','ultra'].includes(f.species))draw(true,Math.floor(alpha*fade/5));
+    if(f.specialId==='cookie'&&a?.grow&&Math.floor(a.grow/8)%2===0)draw(hungry,alpha,true);
+   }
    if(f.songTicks&&alpha>0)this.label(g,'Singing',f.x+w/2,f.y-6,'TINY',new Color(0xffe3a1));
    if(!this.observation&&alpha>0)drawBlipHunger(g,this.res,f.species,f.x,f.y,f.hunger,f.fedToday,this.model.petForms.includes(13),d.alwaysShowHungry,w);
    if(!this.observation&&d.showNames&&alpha>0)this.label(g,f.name,f.x+w/2,f.y+w-3,'JUNGLEFEVER10OUTLINE',hungry?new Color(0xd6cf29):Color.White,'center',true);
@@ -273,6 +279,7 @@ export class VirtualTankScreen extends VirtualScreen{
   }
 
   drawTankBubbles(g,this.res,this.model,d.tick,d.background,this.model.bubbulatorVisible);
+  drawClassicManualBubbles(g,this.res,this.model,d.tick);drawClassicExtraNotice(g,this.res,this.model,d.tick);
   if(this.observation){
    // Source screensaver dimensions retained. This Web preview is explicitly
    // isolated and never changes the player's real wallet or ownership.
@@ -336,18 +343,35 @@ export class VirtualStoreScreen extends VirtualScreen{
  }
 }
 export class VirtualFishScreen extends VirtualScreen{
- selected=-1;private renameButton:DialogButton;private sellButton:DialogButton;private visibilityButton:DialogButton;private allButton:DialogButton;private bioButton:DialogButton;private bioMode=false;
+ selected=-1;private renameButton:DialogButton;private sellButton:DialogButton;private visibilityButton:DialogButton;private allButton:DialogButton;private bioButton:DialogButton;private bioMode=false;biographyPage=0;private bioLines:string[]=[];private bioTownOverflow=false;private readonly bioPrev:HyperlinkWidget;private readonly bioNext:HyperlinkWidget;
  constructor(res:ResourceManager,model:VirtualTankModel,click:()=>void,private readonly rename:(id:number)=>void,private readonly sell:(id:number)=>void,private readonly back:()=>void,private readonly catalog?:FishBiographyCatalog){
   super(res,model,click);this.button(99,'Back',525,4,80);this.renameButton=this.button(100,'Rename',365,398,112);this.sellButton=this.button(101,'Sell',489,398,112);
   this.visibilityButton=this.button(102,'Hide',365,438,112);this.allButton=this.button(103,'Hide All',489,438,112);this.bioButton=this.button(104,'Biography',365,363,236);
+  this.bioPrev=this.pageLink(105,'Previous page',354);this.bioNext=this.pageLink(106,'Next page',502);
   this.selected=model.data.fish[0]?.id??-1;this.sync();
  }
- private sync(){const selected=this.model.data.fish.find(f=>f.id===this.selected),enabled=!!selected;this.renameButton.SetDisabled(!enabled);this.sellButton.SetDisabled(!enabled);this.visibilityButton.SetDisabled(!enabled);this.bioButton.SetDisabled(!enabled);this.visibilityButton.mLabel=lt(this.res,selected?.hidden?'Show':'Hide');this.allButton.mLabel=lt(this.res,this.model.activeFish.length?'Hide All':'Show All');this.allButton.SetDisabled(!this.model.data.fish.length);this.bioButton.mLabel=lt(this.res,this.bioMode?'Fish Details':'Biography');}
- ButtonDepress(id:number){if(id===99)this.back();else if(id===100)this.rename(this.selected);else if(id===101)this.sell(this.selected);else if(id===102){const f=this.model.data.fish.find(f=>f.id===this.selected);if(f)this.model.setFishShown(f.id,!!f.hidden);}else if(id===103)this.model.setAllFishShown(this.model.activeFish.length===0);else if(id===104)this.bioMode=!this.bioMode;this.sync();}
- override MouseDown(x:number,y:number){
-  if(x>=18&&x<330&&y>=48&&y<448){const col=Math.floor((x-18)/78),row=Math.floor((y-48)/80),f=this.model.data.fish[row*4+col];this.selected=f?.id??-1;this.sync();}
+ private pageLink(id:number,label:string,x:number){
+  const b=new HyperlinkWidget(id,this);b.mLabel=lt(this.res,label);b.SetFont(this.res.GetFontThrow('FONT_TINY'));b.Resize(x,343,112,18);this.AddWidget(b);return b;
  }
- override Update(){if(!this.model.data.fish.some(f=>f.id===this.selected))this.selected=this.model.data.fish[0]?.id??-1;this.sync();this.MarkDirty();}
+ get biographyPageCount(){return Math.max(1,Math.ceil(this.bioLines.length/5));}
+ visibleBiographyLines(){return this.bioLines.slice(this.biographyPage*5,this.biographyPage*5+5);}
+ private layoutBiography(){
+  const f=this.model.data.fish.find(f=>f.id===this.selected),font=this.res.GetFontThrow('FONT_TINY');
+  const info=f&&this.bioMode?fishBiography(f,this.catalog,localizer(this.res)):undefined;
+  const town=info?tr(this.res,'Hometown: {0}',info.town):'';
+  this.bioTownOverflow=font.StringWidth(town)>258;
+  this.bioLines=info?wrapLocalContent(font,(this.bioTownOverflow?town+'\n':'')+info.notes,258):[];
+  this.biographyPage=Math.min(this.biographyPage,this.biographyPageCount-1);
+  const visible=this.bioMode&&!!f&&this.biographyPageCount>1;
+  for(const b of [this.bioPrev,this.bioNext])if(b.mVisible!==visible)b.SetVisible(visible);
+  this.bioPrev.SetDisabled(this.biographyPage===0);this.bioNext.SetDisabled(this.biographyPage===this.biographyPageCount-1);
+ }
+ private sync(){const selected=this.model.data.fish.find(f=>f.id===this.selected),enabled=!!selected;this.renameButton.SetDisabled(!enabled);this.sellButton.SetDisabled(!enabled);this.visibilityButton.SetDisabled(!enabled);this.bioButton.SetDisabled(!enabled);this.visibilityButton.mLabel=lt(this.res,selected?.hidden?'Show':'Hide');this.allButton.mLabel=lt(this.res,this.model.activeFish.length?'Hide All':'Show All');this.allButton.SetDisabled(!this.model.data.fish.length);this.bioButton.mLabel=lt(this.res,this.bioMode?'Fish Details':'Biography');this.layoutBiography();}
+ ButtonDepress(id:number){if(id===99)this.back();else if(id===100)this.rename(this.selected);else if(id===101)this.sell(this.selected);else if(id===102){const f=this.model.data.fish.find(f=>f.id===this.selected);if(f)this.model.setFishShown(f.id,!!f.hidden);}else if(id===103)this.model.setAllFishShown(this.model.activeFish.length===0);else if(id===104){this.bioMode=!this.bioMode;this.biographyPage=0;}else if(id===105||id===106)this.biographyPage=Math.max(0,Math.min(this.biographyPageCount-1,this.biographyPage+(id===105?-1:1)));this.sync();}
+ override MouseDown(x:number,y:number){
+  if(x>=18&&x<330&&y>=48&&y<448){const col=Math.floor((x-18)/78),row=Math.floor((y-48)/80),f=this.model.data.fish[row*4+col];this.selected=f?.id??-1;this.biographyPage=0;this.sync();}
+ }
+ override Update(){if(!this.model.data.fish.some(f=>f.id===this.selected)){this.selected=this.model.data.fish[0]?.id??-1;this.biographyPage=0;}this.sync();this.MarkDirty();}
  override Draw(g:Graphics){
   this.title(g,'Your Fish');
   for(let i=0;i<this.model.capacity;i++){
@@ -362,13 +386,13 @@ export class VirtualFishScreen extends VirtualScreen{
    this.label(g,f.name,484,202,'JUNGLEFEVER15OUTLINE',new Color(0xffc800),'center',true);
 
    if(this.bioMode){
-    const info=fishBiography(f,this.catalog);
+    const info=fishBiography(f,this.catalog,localizer(this.res));
     this.label(g,tr(this.res,'{0}: {1}',lt(this.res,info.label),info.date),484,223,'TINY',new Color(0xffcf66));
-    this.label(g,tr(this.res,'Hometown: {0}',lt(this.res,info.town)),484,241,'TINY');
+    this.label(g,this.bioTownOverflow?lt(this.res,'Hometown in notes'):tr(this.res,'Hometown: {0}',info.town),484,241,'TINY',Color.White,'center',true);
     this.label(g,info.mood,484,259,'JUNGLEFEVER10OUTLINE',new Color(0xffcf66));
     this.label(g,'Additional Notes',484,277,'TINY',new Color(0xffcf66));
-    const font=this.res.GetFontThrow('FONT_TINY');
-    wrapLines(font,lt(this.res,info.notes),258).slice(0,6).forEach((line,i)=>this.label(g,line,484,292+i*10,'TINY'));
+    this.visibleBiographyLines().forEach((line,i)=>this.label(g,line,484,292+i*10,'TINY',Color.White,'center',true));
+    if(this.biographyPageCount>1)this.label(g,`${this.biographyPage+1}/${this.biographyPageCount}`,484,355,'TINY');
    }else{
    this.label(g,f.specialId?NAMED_DEFINITIONS[f.specialId].name+' - '+lt(this.res,VIRTUAL_NAMES[f.species]):lt(this.res,VIRTUAL_NAMES[f.species]),484,225);
    const attributes=localizeParts(this.res,specialLabel(f));if(attributes)this.label(g,attributes,484,238,'TINY',new Color(0xffe1a2));

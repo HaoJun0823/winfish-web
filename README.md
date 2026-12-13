@@ -51,7 +51,7 @@ Standalone HTML and the static website are independent package jobs after
 common source and gameplay verification. Real assets and target-device
 acceptance remain separate from automated model/build tests.
 See [campaign continuity](docs/web-campaign-continuity.zh-CN.md) and
-[release delivery](docs/web-portable-release.zh-CN.md).
+[release delivery](docs/web-portable-release.zh-CN.md). See also the [Classic First memo](docs/classic-first-memo.zh-CN.md) and [Sandbox controls](docs/sandbox.zh-CN.md). Sandbox unlocks after six bonus purchases and never settles normal progress or records. The [classic hidden commands](docs/classic-extras.zh-CN.md) preserve the normal simulation and save graph. See [full collection and shell transfer acceptance](docs/full-collection.zh-CN.md) for the complete postgame path. [Virtual Tank continuity](docs/virtual-continuity.zh-CN.md) covers the default saved RNG and a normal-action 30-day care trajectory. [Special-fish and pet combinations](docs/virtual-pet-combos.zh-CN.md) records the full-capacity extension. [Local story, biography and song content](docs/local-content-completeness.zh-CN.md) describes complete text pagination and local asset boundaries. [Combat checkpoint pressure](docs/virtual-combat-checkpoints.zh-CN.md) records the completed-frame save contract and full-capacity battle coverage.
 
 ## Develop
 

@@ -74,7 +74,7 @@ export class FishSongLibrary{
   const all=[...this.songs.values()].sort((a,b)=>a.file.localeCompare(b.file));
   if(kind==='kilgore')return all.find(s=>has(s,'kilgore'));
   const test=all.find(s=>has(s,'test'));if(test)return test;
-  const pool=all.filter(s=>!has(s,'long')&&(kind==='ludwig'?has(s,'beethoven')||has(s,'beethovenrare'):kind==='santa'?has(s,'santa')||has(s,'santarare'):!has(s,'beethovenrare')&&!has(s,'santarare')));
+  const pool=all.filter(s=>!has(s,'long')&&!has(s,'kilgore')&&(kind==='ludwig'?has(s,'beethoven')||has(s,'beethovenrare'):kind==='santa'?has(s,'santa')||has(s,'santarare'):!has(s,'beethovenrare')&&!has(s,'santarare')));
   if(!pool.length)return undefined;
   const chosen=pool[((seed+ordinal)%pool.length+pool.length)%pool.length];
   if(ordinal>0&&ordinal%5===0&&has(chosen,'short')&&(kind==='ludwig'||!has(chosen,'beethoven')))return this.songs.get(chosen.properties.short+'_long.txt')??chosen;

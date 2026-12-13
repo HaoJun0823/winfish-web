@@ -1,3 +1,6 @@
+import {drawClassicBackdrop,drawZombieFish,drawClassicManualBubbles,drawClassicExtraNotice} from '../screens/ClassicExtrasDrawing.js';
+import {hasExtra,EXTRA} from './ClassicExtras.js';
+import {SandboxModel} from './Sandbox.js';
 import {NativeTooltip,nativeSlotTooltip} from './NativeTooltip.js';
 import {drawNativeOrdinaryFish,drawNativeOrdinaryPet,drawNativeOrdinaryAlien,type NativeFishArt,type NativeOrdinaryAlienArt} from './NativeTank4Draw.js';
 import {drawNativeProjectile} from './NativeProjectileDraw.js';
@@ -19,7 +22,7 @@ import {drawWarps,drawChomps,drawClassicGekko,drawClassicSwimmer,drawClassicBree
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Tank 1-1 through Tank 5-1 classic board: original resource IDs, sprite rectangles and HUD coordinates.
-import {Widget,ButtonWidget,Graphics,ResourceManager,Color,Rect,type Image,type Font,type ButtonListener} from 'poplib-web';
+import {Widget,ButtonWidget,DialogButton,Graphics,ResourceManager,Color,Rect,type Image,type Font,type ButtonListener} from 'poplib-web';
 import {Cyrax,MiniSylv} from './Cyrax.js';
 import {Bilaterus} from './Bilaterus.js';
 import {Destructor,Ulysees,EnergyBall} from './Destructor.js';
@@ -96,7 +99,7 @@ export class Board extends Widget implements ButtonListener{
   }
   constructor(private readonly resources:ResourceManager,
     private readonly event:(event:TankEvent)=>void,
-    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure',restored?:Tank1Model){
+    private readonly openMenu:()=>void,random?:Random,level:AdventureLevel=1,pets?:readonly number[],tank:1|2|3|4|5=1,bossLosses=0,bonusAdventure=false,unlocked?:readonly number[],petLimit=3,private readonly openPresto?:()=>void,mode:'adventure'|'time-trial'|'challenge'='adventure',restored?:Tank1Model,private readonly openSandbox?:()=>void){
     super();this.Resize(0,0,640,480);this.model=restored??new Tank1Model(random,level,pets,tank,bossLosses,bonusAdventure,unlocked,petLimit,mode);
     const res=this.resources;
     const b=new class extends ButtonWidget{
@@ -106,7 +109,14 @@ export class Board extends Widget implements ButtonListener{
         g.SetFont(f);g.SetColor(new Color(0xffeda1));g.DrawString(label,50-Math.floor(f.StringWidth(label)/2),19);
       }
     }(123,this);b.mDoFinger=true;b.Resize(525,3,101,29);
-    b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);if(restored)this.syncSlots(true);
+    b.mButtonImage=this.im('BLANK');b.mOverImage=this.im('OPTIONSBUTTON');b.mDownImage=this.im('OPTIONSBUTTOND');this.AddWidget(b);
+    if(this.model.isSandbox&&openSandbox){
+      const image=this.im('DIALOGBUTTON'),cw=Math.trunc(image.mWidth/3),button=new DialogButton(image,124,this);
+      button.mNormalRect=new Rect(0,0,cw,image.mHeight);button.mOverRect=new Rect(cw,0,cw,image.mHeight);button.mDownRect=new Rect(2*cw,0,cw,image.mHeight);
+      button.mLabel=lt(res,'Sandbox controls');button.mDoFinger=true;button.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
+      button.SetColor(0,new Color(0xffff64));button.SetColor(1,Color.White);button.Resize(298,3,216,image.mHeight);this.AddWidget(button);
+    }
+    if(restored)this.syncSlots(true);
   }
   private im(name:string){return this.resources.GetImageThrow('IMAGE_'+name);}
   private flush(){for(const event of this.model.drainEvents())this.event(event);}
@@ -135,6 +145,7 @@ export class Board extends Widget implements ButtonListener{
       return;
     }
     for(const [id,unlocked] of [[0,this.model.guppyUnlocked],[1,this.model.breederUnlocked],[2,this.model.foodQualityUnlocked],[3,this.model.foodQuantityUnlocked],[4,this.model.oscarUnlocked],[5,this.model.potionUnlocked],[6,this.model.pentaUnlocked],[7,this.model.grubberUnlocked],[8,this.model.gekkoUnlocked],[9,this.model.ultraUnlocked],[10,this.model.weaponUnlocked],[11,this.model.eggUnlocked]] as const){
+      if(this.model.isSandbox&&![2,3,5,10].includes(id))continue;
       if(unlocked&&!this.slots.has(id)){const b=new ShopButton(this.resources,this.model,id,this);this.slots.set(id,b);this.AddWidget(b);if(restored)b.finishReveal();}
     }
   }
@@ -174,7 +185,7 @@ export class Board extends Widget implements ButtonListener{
     else if(id===10)this.model.buyWeapon();
     if(this.model.nativeMenu)this.syncSlots();this.flush();
   }
-  ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();}
+  ButtonDepress(id:number){if(id===123&&!this.model.won)this.openMenu();else if(id===124&&!this.model.paused)this.openSandbox?.();}
   protected override DrawModalSelf(g:Graphics,drawChild:(w:Widget)=>void):void{
     if(this.model.nativeHeldDrawEnabled)this.drawScene(g,drawChild);else super.DrawModalSelf(g,drawChild);
   }
@@ -182,24 +193,24 @@ export class Board extends Widget implements ButtonListener{
   private drawScene(g:Graphics,drawChild?:(w:Widget)=>void){
     const m=this.model,im=(name:string)=>this.im(name);
     const nativeDraw=m.nativeHeldDrawEnabled;
-    const levelLabel=()=>{g.SetFont(this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'));g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);};
+    const levelLabel=()=>{g.SetFont(this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'));g.SetColor(new Color(0xa58c50));g.DrawString(lt(this.resources,m.isSandbox?'Sandbox':m.timeTrial?'Time Trial':m.challenge?'Challenge':'Tank '+m.tank+'-'+m.level),15,470);};
     m.bindNativeDrawHost(!!this.GetManager());
-    const bg=[1,2,4,5,6][m.tank-1];
-    g.DrawImage(im('AQUARIUM'+bg),0,0);
-    g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
+    const bg=m instanceof SandboxModel?m.background:[1,2,4,5,6][m.tank-1];
+    const water=drawClassicBackdrop(g,m,im('AQUARIUM'+bg),m.tickCount);
+    if(water){g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);
     const wave=im('WAVE'),side=im('WAVESIDE'),cel=wave.GetAnimCel(m.tickCount);
     if(cel>=0){
       g.DrawImageMirror(side,0,88,m.nativeBoardClock?wave.GetCelRect(cel):side.GetCelRect(cel),false);
       g.DrawImageCel(wave,160,88,cel);g.DrawImageCel(wave,320,88,cel);
       g.DrawImageMirror(side,480,88,m.nativeBoardClock?wave.GetCelRect(cel):side.GetCelRect(cel),true);
     }
-    g.PopState();
+    g.PopState();}
     // Board::SortGameObjects: real Niko behind livestock; effects and coins in front.
     // Shadows restored below; exact intra-list ordering still needs fidelity tests.
     if(m.nativeBoardClock){
-      const light=im('TANKLIGHTING');g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
+      if(water){const light=im('TANKLIGHTING');g.PushState();g.SetDrawMode(Graphics.DRAWMODE_ADDITIVE);g.SetColorizeImages(true);
       for(const q of nativeLightingDraw(m.nativeBoardClock)){g.SetColor(new Color(255,255,255,q.alpha));g.DrawImageMirror(light,q.x,q.y,new Rect(0,0,light.mWidth,light.mHeight),q.mirror);}
-      g.PopState();g.DrawImage(im('TANKMASK'+bg),0,365);
+      g.PopState();g.DrawImage(im('TANKMASK'+bg),0,365);}
       // Native Board::Draw renders menu and warning marks before overlays.
       g.DrawImage(im('MENUBAR'),0,0);
       if(m.nativeEconomy)drawNativeMoneyFlash(g,m.nativeEconomy,()=>im('MONEYFLASH'));
@@ -208,23 +219,23 @@ export class Board extends Widget implements ButtonListener{
       for(const q of m.nativeCrosshairDraw!)g.DrawImageCel(im('CROSSHAIR'),q.x,q.y,q.frame);
       g.PopState();
       if(m.nativeHostDraw){m.deliverNativeBoardDraw();this.flush();}
-    }else drawFloorLighting(g,this.resources,bg,m.tickCount);
+    }else if(water)drawFloorLighting(g,this.resources,bg,m.tickCount);
     if(drawChild)for(const child of this.mWidgets)if(child instanceof ButtonWidget&&child.mId===123)drawChild(child);
     if(m.nativeEconomy)drawNativeMoneyLabel(g,m.nativeEconomy,this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),rgb=>new Color(rgb));
     if(drawChild)for(const child of this.mWidgets)if(child instanceof ShopButton&&this.nativeSlotIsSorted(child.mId))drawChild(child);
     // Newly attached unsorted slots remain in the normal late-child pass.
     const drawFish=(kind:NativeFishArt,f:typeof m.fish[number])=>{
-      drawNativeOrdinaryFish(g,this.resources,kind,f,m.hasBlip,m.nativeTargetPhase(f));
+      drawNativeOrdinaryFish(g,this.resources,kind,f,m.hasBlip,m.nativeTargetPhase(f),m);
     };
     if(m.niko){const p=m.niko;g.DrawImageCel(im('NIKO'),p.x,p.y,p.frame,p.row);if(bg===3)g.DrawImage(im('NIKOTOWER'),p.x+4,p.y+67);}
-    if(m.nativeShadows){
+    if(water&&m.nativeShadows){
       for(const s of m.nativeShadows){
         const owner=m.nativeShadowOwner(s);if(!owner)continue;
         const image=im('SHADOW'),pose=nativeShadowDraw(s,owner,image.mWidth,image.mHeight);
         g.PushState();g.SetColorizeImages(true);g.SetColor(new Color(110,83,72,pose.alpha));
         g.SetFastStretch(false);g.DrawImageMirror(image,new Rect(pose.x,pose.y,pose.width,pose.height),new Rect(0,0,image.mWidth,image.mHeight),false);g.PopState();
       }
-    }else{
+    }else if(water){
     for(const f of m.livestock)if(!f.dead&&!m.protectedGuppy(f))drawShadow(g,this.resources,bg,f.x,f.y,f instanceof Ultra?2:f instanceof Grubber||f instanceof Penta?1:0);
     for(const d of m.deadFish)drawShadow(g,this.resources,bg,d.x,d.y,d.species==='ultra'?2:0,Math.max(0,255-Math.max(0,d.age-20)*5));
     for(let id=0;id<PET_ART.length;id++){
@@ -260,8 +271,8 @@ export class Board extends Widget implements ButtonListener{
     }
     if(m.nativeWarps)drawNativeWarpQueue(g,m.nativeWarps,im,Graphics.DRAWMODE_NORMAL,Graphics.DRAWMODE_ADDITIVE,m.nativeCrownOrderEnabled);
     else drawWarps(g,this.resources,m,m.tickCount);
-    for(const f of m.pentas)drawClassicGroundFish(g,this.resources,f,false);
-    for(const f of m.grubbers)drawClassicGroundFish(g,this.resources,f,true);
+    for(const f of m.pentas)if(!drawZombieFish(g,this.resources,m,'penta',f))drawClassicGroundFish(g,this.resources,f,false);
+    for(const f of m.grubbers)if(!drawZombieFish(g,this.resources,m,'grubber',f))drawClassicGroundFish(g,this.resources,f,true);
     for(const food of m.food){
       const pose=classicFoodPose(food);
       g.PushState();if(pose.alpha!==255){g.SetColorizeImages(true);g.SetColor(new Color(255,255,255,pose.alpha));}
@@ -270,7 +281,7 @@ export class Board extends Widget implements ButtonListener{
     const drawSwimmer=(f:typeof m.fish[number])=>{
       const whale=m.activeWadsworth;
       if(whale&&m.protectedGuppy(f)&&Math.abs(f.x-whale.x)<8&&Math.abs(f.y-whale.y)<8)return;
-      if(nativeDraw)drawFish(f instanceof Oscar?'oscar':'guppy',f);else drawClassicSwimmer(g,this.resources,f);
+      if(nativeDraw)drawFish(f instanceof Oscar?'oscar':'guppy',f);else if(!drawZombieFish(g,this.resources,m,f instanceof Oscar?'oscar':'guppy',f))drawClassicSwimmer(g,this.resources,f);
     }
     for(const f of m.fish)if(!m.nativeCrownInFront(f))drawSwimmer(f);
     for(const f of m.oscars)drawSwimmer(f);
@@ -285,9 +296,9 @@ export class Board extends Widget implements ButtonListener{
       }else g.DrawImageCel(im('MONEY'),coin.displayX,coin.displayY,coin.frame,coin.row);g.PopState();
     }
     for(const coin of m.coins)if(coin.kind==='larva')drawCoin(coin);
-    for(const f of m.gekkos)drawClassicGekko(g,this.resources,f);
-    for(const f of m.ultras)if(nativeDraw)drawFish('ultra',f);else drawClassicUltra(g,this.resources,f);
-    for(const f of m.breeders)if(nativeDraw)drawFish('breeder',f);else drawClassicBreeder(g,this.resources,f);
+    for(const f of m.gekkos)if(!drawZombieFish(g,this.resources,m,'gekko',f))drawClassicGekko(g,this.resources,f);
+    for(const f of m.ultras)if(nativeDraw)drawFish('ultra',f);else if(!drawZombieFish(g,this.resources,m,'ultra',f))drawClassicUltra(g,this.resources,f);
+    for(const f of m.breeders)if(nativeDraw)drawFish('breeder',f);else if(!drawZombieFish(g,this.resources,m,'breeder',f))drawClassicBreeder(g,this.resources,f);
     for(const f of m.fish)if(m.nativeCrownInFront(f))drawSwimmer(f);
     if(m.hasBlip&&!nativeDraw)for(const f of m.livestock){
       const whale=m.activeWadsworth;
@@ -503,6 +514,7 @@ export class Board extends Widget implements ButtonListener{
     const f=this.resources.GetFontThrow('FONT_CONTINUUMBOLD12'),money=String(m.money);
     g.SetFont(f);if(!m.nativeEconomy){g.SetColor(new Color(0x6efa6e));g.DrawString(money,615-f.StringWidth(money),40+f.GetAscent());}
     if(!nativeDraw)levelLabel();
+    if(!m.timeTrial&&hasExtra(m,EXTRA.time)){const t=m.elapsedSeconds;g.SetColor(new Color(0xa58c50));g.DrawString(tr(this.resources,'Time: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),540,470);}
     if(m.timeTrial){const t=m.secondsRemaining;g.DrawString(tr(this.resources,'Time Remaining: {0}',`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`),465,470);}
     if(m.nativeMessage){
       drawNativeMessage<Image,Font,Color>(g,{nativeMessage:m.nativeMessage,message:m.message,messageTicks:m.messageTicks},name=>this.resources.GetFontThrow('FONT_'+name),rgb=>new Color(rgb),text=>lt(this.resources,text));
@@ -522,6 +534,7 @@ export class Board extends Widget implements ButtonListener{
     }else if(m.nativeBoardClock)drawNativeBubbleOverlay(g,m.nativeBubbleOverlay!,im('BUBBLES'),Graphics.DRAWMODE_ADDITIVE);
     else for(const p of m.blipInvasionPreviews)
       drawTargetMarker(g,this.resources,p.x,p.y,p.kind==='bilaterus'?80:160,m.tickCount,p.phase);
+    drawClassicManualBubbles(g,this.resources,m,m.tickCount);drawClassicExtraNotice(g,this.resources,m,m.tickCount);
     if(m.beginner&&m.guppyUnlocked&&!m.eggUnlocked&&m.fish.length===2){
       g.DrawImage(im('HELPARROW'),40,70);g.SetFont(this.resources.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));
       g.SetColor(new Color(0x6efa6e));g.DrawString(lt(this.resources,'Click here to'),65,95);g.DrawString(lt(this.resources,'buy fish!'),83,107);

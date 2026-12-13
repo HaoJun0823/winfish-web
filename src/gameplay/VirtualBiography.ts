@@ -1,4 +1,4 @@
-import {validLocale,type Locale} from '../i18n/Localizer.js';
+import {Localizer,validLocale,type Locale} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {VirtualFish} from './VirtualTank.js';
 export interface FishBiographySeed{town:number;likes:[number,number,number];happiest:number;}
@@ -28,12 +28,12 @@ export function parseFishBiographyCatalog(text:string):FishBiographyCatalog{
  if(v?.format!=='winfish-fish-bios'||v.version!==1||v.language!==undefined&&!validLocale(v.language)||!valid(v.hometowns,375)||!valid(v.likes,331))throw Error('Invalid fish biography catalog');
  return {format:v.format,version:1,...(v.language!==undefined?{language:v.language}:{}),hometowns:[...v.hometowns],likes:[...v.likes]};
 }
-export function fishBiography(f:VirtualFish,catalog?:FishBiographyCatalog){
+export function fishBiography(f:VirtualFish,catalog?:FishBiographyCatalog,language=new Localizer()){
  const b=f.bio??makeFishBiographySeed(f),d=new Date(f.boughtAt);
  const date=Number.isFinite(d.getTime())?`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getDate()} ${d.getFullYear()}`:'Unknown';
- const attributes=(f.traits??[]).map(t=>traitLike[t]);if(f.exoticDiet)attributes.push(f.diet);
+ const attributes=(f.traits??[]).map(t=>language.t(traitLike[t]));if(f.exoticDiet)attributes.push(language.t(f.diet));
  const interests=b.likes.map(i=>catalog?.likes[i]??'');
- if(attributes.length)interests[2]=attributes.length>1?'being different':attributes[0];
- const notes=f.specialId?namedNotes[f.specialId]:catalog?`Likes ${interests[0]}, ${interests[1]}, and ${interests[2]}.`:attributes.length?`Likes ${attributes.join(', ')}. Original interests require the local biography catalog.`:'Import the local biography catalog to view original interests.';
- return {date,label:f.born?'Date of Birth':'Purchase Date',town:f.specialId?namedTowns[f.specialId]:catalog?.hometowns[b.town]??'Not loaded',mood:f.mood===6?happiest[b.happiest%5]:normalMood[f.mood]??'Unknown',notes};
+ if(attributes.length)interests[2]=attributes.length>1?language.t('being different'):attributes[0];
+ const notes=f.specialId?language.t(namedNotes[f.specialId]):catalog?language.t('Likes {0}, {1}, and {2}.',...interests):attributes.length?language.t('Likes {0}. Original interests require the local biography catalog.',attributes.join(', ')):language.t('Import the local biography catalog to view original interests.');
+ return {date,label:language.t(f.born?'Date of Birth':'Purchase Date'),town:f.specialId?language.t(namedTowns[f.specialId]):catalog?.hometowns[b.town]??language.t('Not loaded'),mood:language.t(f.mood===6?happiest[b.happiest%5]:normalMood[f.mood]??'Unknown'),notes};
 }

@@ -32,8 +32,8 @@ WinFish Web 是《Insaniquarium Deluxe》（怪怪水族馆）的非官方开源
 作为发布门槛。独立 HTML 和普通静态网站分别构建、核验和传输；
 共同的源码/玩法验证失败仍阻止所有平台交付。实际设备与商业游戏资源
 是否通过验收，必须根据真实测试记录判断。
-详见[完整冒险验收](docs/web-campaign-continuity.zh-CN.md)和
-[发布交付说明](docs/web-portable-release.zh-CN.md)。
+详见[后续开发备忘录](docs/classic-first-memo.zh-CN.md)、[完整冒险验收](docs/web-campaign-continuity.zh-CN.md)和
+[发布交付说明](docs/web-portable-release.zh-CN.md)。购买六项额外奖励后，可进入[沙盒模式](docs/sandbox.zh-CN.md)；沙盒不影响正式存档。 [经典隐藏指令与气泡](docs/classic-extras.zh-CN.md)可在普通鱼缸体验，偏好与正式玩法状态独立。 [完整收藏与贝壳转移验收](docs/full-collection.zh-CN.md)记录从新档案到金杯的实际玩法流程。 [虚拟鱼缸经营与续跑](docs/virtual-continuity.zh-CN.md)记录默认随机流与30天经营验收。 [特殊鱼与宠物组合](docs/virtual-pet-combos.zh-CN.md)记录满容量经营扩展验收。 [故事、小传与本地曲库](docs/local-content-completeness.zh-CN.md)记录内容分页及合法资源验收边界。 [复杂战斗与完整帧存档](docs/virtual-combat-checkpoints.zh-CN.md)记录满容量弹体及自动存档边界。
 
 ## 当前进度
 

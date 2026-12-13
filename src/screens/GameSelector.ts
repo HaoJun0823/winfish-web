@@ -1,10 +1,11 @@
+import {sandboxUnlocked} from '../gameplay/Sandbox.js';
 import {PROJECT_NAME,PROJECT_VERSION,PROJECT_LICENSE} from '../i18n/build-info.generated.js';
 import {earnedTrophy} from '../gameplay/AdventureRecords.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // Source reference: WinFish/GameSelector.cpp and WinFishCommon.cpp (button layouts).
 import {Widget,ButtonWidget,DialogButton,Graphics,ResourceManager,Color,Rect,Font,type ButtonListener} from 'poplib-web';
-export type SelectorAction='adventure'|'virtual-tank'|'options'|'quit'|'hall-of-fame'|'help'|'time-trial'|'challenge';
+export type SelectorAction='adventure'|'virtual-tank'|'options'|'quit'|'hall-of-fame'|'help'|'time-trial'|'challenge'|'sandbox';
 export interface SelectorProfile{name:string;tank:number;level:number;finishedGame:boolean;shells:number;bonusItemId?:number;stories?:number[];}
 const LARGE_LABEL=new Color(0xfff000),LARGE_HOVER=new Color(200,200,255);
 const modes:readonly [number,SelectorAction,string,number,number,number,number,string,string][]=[
@@ -63,6 +64,12 @@ export class GameSelector extends Widget implements ButtonListener{
       b.mTextOffsetX=-2;b.mDoFinger=true;b.mLabel=lt(this.res,label);
       b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.SetColor(0,LARGE_LABEL);b.SetColor(1,Color.White);
       b.Resize(x,y,w,ch);this.register(b,action);
+    }
+    if(sandboxUnlocked(profile)){
+      const image=this.im('DIALOGBUTTON'),b=new DialogButton(image,10,this),cw=Math.trunc(image.mWidth/3),ch=image.mHeight;
+      b.mNormalRect=new Rect(0,0,cw,ch);b.mOverRect=new Rect(cw,0,cw,ch);b.mDownRect=new Rect(cw*2,0,cw,ch);
+      b.mLabel=lt(res,'Sandbox');b.mDoFinger=true;b.SetFont(res.GetFontThrow('FONT_JUNGLEFEVER10OUTLINE'));b.SetColor(0,LARGE_LABEL);b.SetColor(1,Color.White);
+      b.Resize(325,443,127,ch);this.register(b,'sandbox');
     }
     this.updateAdventureLabel();
   }

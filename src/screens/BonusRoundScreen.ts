@@ -1,3 +1,4 @@
+import {drawClassicBackdrop,drawClassicManualBubbles,drawClassicExtraNotice} from './ClassicExtrasDrawing.js';
 import {tr,lt,localizer,localizeParts} from '../i18n/Localizer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import {Widget,Graphics,ResourceManager,Color} from 'poplib-web';
@@ -11,7 +12,7 @@ export class BonusRoundScreen extends Widget{
   override Update(){this.model.tick();this.MarkDirty();if(this.model.finished&&!this.completed){this.completed=true;this.done(this.model.reward);}}
   override Draw(g:Graphics){
     const m=this.model,im=(id:string)=>this.res.GetImageThrow('IMAGE_'+id);
-    g.DrawImage(im('AQUARIUM'+[1,2,4,5][m.tank-1]),0,0);g.DrawImage(im('MENUBAR'),0,0);
+    drawClassicBackdrop(g,m,im('AQUARIUM'+[1,2,4,5][m.tank-1]),m.tickCount);g.DrawImage(im('MENUBAR'),0,0);
     const text=(s:string,x:number,y:number,font:string,color:Color,center=false)=>{s=lt(this.res,s);
       const f=this.res.GetFontThrow(font);g.SetFont(f);g.SetColor(color);g.DrawString(s,center?x-Math.trunc(f.StringWidth(s)/2):x,y);
     };
@@ -28,6 +29,7 @@ export class BonusRoundScreen extends Widget{
       const alpha=Math.max(0,Math.floor((50-n.age)*255/50));
       if(alpha>0)text(value,Math.trunc(n.x)+5,Math.trunc(n.y)+this.res.GetFontThrow('FONT_JUNGLEFEVER15OUTLINE').GetHeight(),'FONT_JUNGLEFEVER15OUTLINE',new Color([0xaaaaaa,0xfddc41,0x29e7ff,0x88ff88,0xffff00][n.kind],alpha));
     }
+    drawClassicManualBubbles(g,this.res,m,m.tickCount);drawClassicExtraNotice(g,this.res,m,m.tickCount);
     text('Bonus Round',15,470,'FONT_CONTINUUMBOLD12',new Color(0xa58c50));
     text('Time Remaining: 0:'+String(m.remaining).padStart(2,'0'),465,470,'FONT_CONTINUUMBOLD12',new Color(0xa58c50));
     text(String(m.reward),315,416,'FONT_CONTINUUMBOLD14',new Color(0xf0a33b),true);

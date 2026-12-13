@@ -15,16 +15,18 @@ test('A fading ordinary pellet remains eligible until removed, regardless of alp
  p.pickedUp=false;p.snot=true;
  assert.equal(ordinaryPelletEligible(p,false),false);assert.equal(ordinaryPelletEligible(p,true),true);
 });
-test('Both ordinary fish adapters can consume a fading pellet before it is removed',()=>{
- for(const Species of [Fish,Breeder]){
-  const m=new Tank1Model(makeRunRandom(17),3,[],4),f=new Species(200,372,()=>0);
+test('Both ordinary fish adapters eat a still-live fading pellet, not an expired pellet',()=>{
+ // Food::Update precedes Fish/Breeder Update: fade=1 expires, fade=2
+ // leaves one tick. Place the pellet strictly inside both mouth rectangles.
+ for(const Species of [Fish,Breeder])for(const fade of [1,2]){
+  const m=new Tank1Model(makeRunRandom(17),3,[],4),f=new Species(200,370,()=>0);
   Object.assign(f,{hunger:200,vx:0,vy:0,specialTimer:0});
   m.fish=Species===Fish?[f]:[];m.breeders=Species===Breeder?[f]:[];
-  const p=new Food(220,411,0,3);p.fade=1;m.food=[p];
+  const p=new Food(220,401,0,3);p.fade=fade;m.food=[p];
   const copy=restoreRun(JSON.parse(JSON.stringify(captureRun(m))));
   m.tick();copy.tick();
-  assert.equal(f.timesFed,1);assert.ok(p.removed);
-  assert.equal(m.food.length,0);
+  assert.equal(f.timesFed,fade===2?1:0,`${Species.name} fade=${fade}`);
+  assert.equal(p.removed,true);assert.equal(m.food.length,0);
   assert.deepEqual(captureRun(copy),captureRun(m));
  }
 });
@@ -44,9 +46,18 @@ test('Reference placement selects the board when the above-fish click misses its
  assert.equal(singleBreederFoodPlacement(344.1,307.1,f).widget,'breeder');
  assert.equal(singleBreederFoodPlacement(424.1,307.1,f).widget,'board');
 });
-test('Actual above-policy first drop and corrected reference agree without changing the player',async()=>{
+test('Ordinary above-policy input, placement, pellet consumption and hunger agree within the Web model',async()=>{
  const t=await traceFirstMeal(repo,408,{seed:2026,feedingPolicy:'above'});
- assert.equal(t.firstMealTick,9);
- assert.equal(t.drops[0].referenceWidget,'board');
- assert.deepEqual(t.drops[0].nativeReference,{...t.drops[0].actual,allowed:true});
+ assert.ok(Number.isInteger(t.firstMealTick)&&t.firstMealTick>0);
+ const d=t.drops[0];
+ assert.equal(d.referenceWidget,'board');
+ assert.equal(d.actual.delay,0);
+ assert.deepEqual(d.nativeReference,{...d.actual,allowed:true});
+ const placed=t.rows.find(r=>r.tick===d.tick+1);
+ assert.ok(placed.food.some(p=>p.x===d.actual.x&&p.y===d.actual.y+1.5&&p.delay===0));
+ const before=t.rows.find(r=>r.tick===t.firstMealTick-1),after=t.rows.find(r=>r.tick===t.firstMealTick);
+ assert.equal(before.breeders[0].timesFed,0);
+ assert.equal(after.breeders[0].timesFed,1);
+ assert.ok(after.breeders[0].hunger>before.breeders[0].hunger);
+ assert.ok(after.food.length<before.food.length);
 });

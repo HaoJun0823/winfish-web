@@ -8,6 +8,7 @@ import type {Fish} from './Tank1Model.js';
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
 // Missle.cpp: constructor, ChaseTarget, CheckCollision, Shot, UpdateAnimations.
 export class HomingMissile{
+  nativeMissile?:import('./NativeGround.js').NativeMissileMotion;
   vx=0;vy=0;age=0;shield=15;removed=false;frame=1;
   constructor(public x:number,public y:number,readonly target:Fish){}
   shot(x:number,y:number):boolean{
@@ -31,6 +32,7 @@ export class HomingMissile{
 // Alien.cpp:98-107,304-350,FindObjectToShoot. Ground-based opponent,
 // attacks with missiles, never kills by the ordinary Sylv contact rule.
 export class Destructor extends Sylv{
+  nativeGround?:import('./NativeGus.js').NativeGusMotion;
   protected override get motionKind():OrdinaryAlienKind{return 'destructor';}
   protected override get poseSpecial(){return Math.max(0,this.launchFlash-1);}
   protected override get resetPoseSwim(){return this.launchFlash===1;}

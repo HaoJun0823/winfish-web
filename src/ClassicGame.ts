@@ -71,12 +71,54 @@ export class ClassicGame extends WinFishApp{
   private title:TitleScreen|null=null;
   private current:Widget|null=null;
   private modal:Widget|null=null;
+  private modalResumeBoard:Board|null=null;
   private board:Board|null=null;
   private virtual:VirtualTankModel|null=null;
   private observing=false;
   private backgrounded=false;private hostSettingsOpen=false;private observationSound=true;
   private musicCue:ClassicMusicName|null|undefined;private audioPaused:boolean|undefined;private musicPaused:boolean|undefined;private gameAudioPaused=false;
   private booting=false;private booted=false;
+  private closing=false;private closePromise?:Promise<void>;
+  private checkOpen(){if(this.closing||this.mShutdown)throw Error('ClassicGame closing or shut down');}
+  /** Resource-owning close for the browser host. Stop consumers first;
+   * wait for the active ResourceManager operation; release host-owned
+   * glyph/audio adapters before destroying the renderer. The first
+   * call owns the optional cleanup callback. */
+  CloseAsync(beforeRendererDestroy?:()=>void|Promise<void>):Promise<void>{
+    if(this.closePromise)return this.closePromise;
+    if(this.mShutdown)return Promise.resolve();
+    // Publish the terminal operation before invoking any external cleanup.
+    // In particular a reentrant host callback must not start a second close.
+    let complete!:()=>void,fail!:(error:unknown)=>void;
+    this.closePromise=new Promise<void>((resolve,reject)=>{complete=resolve;fail=reject;});
+    this.closing=true;
+    const errors:unknown[]=[];
+    const attempt=(fn:()=>void)=>{try{fn();}catch(error){errors.push(error);}};
+    attempt(()=>this.Stop());
+    attempt(()=>this.DetachInput());
+    attempt(()=>this.mWidgetManager.ReleaseOwnedFonts());
+    errors.push(...this.mWidgetManager.fontReleaseErrors);
+    const finish=async()=>{
+      try{await this.resources.DisposeAsync();}catch(error){errors.push(error);}
+      try{await beforeRendererDestroy?.();}catch(error){errors.push(error);}
+      // The above already performs AppBase's Stop/input/font phases.
+      // Do not repeat fallible release operations through super.Shutdown().
+      this.mShutdown=true;
+      try{await (this.renderer.destroyAsync??this.renderer.destroy)?.call(this.renderer);}catch(error){errors.push(error);}
+      if(errors.length)throw new AggregateError(errors,'ClassicGame close failed');
+    };
+    void finish().then(complete,fail);
+    return this.closePromise;
+  }
+  override Shutdown():void{
+    if(this.mShutdown)return;
+    if(this.booting||this.closing)throw Error('Use CloseAsync while ClassicGame is loading or closing');
+    super.Shutdown();
+  }
+  override Init():void{this.checkOpen();super.Init();}
+  override Start():void{this.checkOpen();super.Start();}
+  override BindInput(canvas:HTMLCanvasElement):void{this.checkOpen();super.BindInput(canvas);}
+  override DrawFrame():void{if(!this.closing&&!this.mShutdown)super.DrawFrame();}
   private lastRunSave=-1;
   constructor(renderer:Renderer,readonly resources:ResourceManager,private readonly options:ClassicGameOptions={}){
     super(renderer,resources);
@@ -90,15 +132,16 @@ export class ClassicGame extends WinFishApp{
   GetLanguage():Locale{return localizer(this.resources).locale;}
   GetSettings():ClassicSettings{return {...(this.profile.settings??defaultClassicSettings())};}
   ApplySettings(patch:Partial<ClassicSettings>){
+    if(this.closing||this.mShutdown)return;
     const settings=validateClassicSettings({...this.GetSettings(),...patch});this.profile.settings=settings;
     this.options.onSettings?.({...settings});this.saveCheckpoint();this.syncAudio();
   }
   SetHostSettingsOpen(open:boolean){
-    if(this.hostSettingsOpen===open)return;this.hostSettingsOpen=open;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();
+    if(this.closing||this.mShutdown||this.hostSettingsOpen===open)return;this.hostSettingsOpen=open;this.ResetTiming();this.CancelInput();this.syncAudio();
     if(open&&this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   SetBackgrounded(hidden:boolean){
-    if(this.backgrounded===hidden)return;this.backgrounded=hidden;this.ResetTiming();this.mWidgetManager.CancelPointer();this.syncAudio();if(hidden&&this.options.persistRuns)this.SaveCurrentCheckpoint();
+    if(this.closing||this.mShutdown||this.backgrounded===hidden)return;this.backgrounded=hidden;this.ResetTiming();this.CancelInput();this.syncAudio();if(hidden&&this.options.persistRuns)this.SaveCurrentCheckpoint();
   }
   private stopFishVoices(){
     for(let i=0;i<20;i++)this.options.stopSampleGroup?.('fish-'+i);
@@ -137,12 +180,12 @@ export class ClassicGame extends WinFishApp{
     if(cue!==this.musicCue){this.musicCue=cue;this.options.onMusic?.(cue);}
   }
   override UpdateFrame(){
-    if(this.hostSettingsOpen||this.backgrounded&&this.GetSettings().pauseOnBlur)return;
+    if(this.closing||this.mShutdown||this.hostSettingsOpen||this.backgrounded&&this.GetSettings().pauseOnBlur)return;
     super.UpdateFrame();this.syncAudio();
     if(this.options.persistRuns){const model=this.activeRun();if(model&&model.tickCount!==this.lastRunSave&&model.tickCount%180===0)this.SaveCurrentCheckpoint();}
   }
   OpenSettings(fromPause=false){
-    if(this.modal||this.observing||!this.current)return false;
+    if(this.closing||this.mShutdown||this.modal||this.observing||!this.current)return false;
     const board=this.current instanceof Board?this.current:null,virtual=this.current instanceof VirtualTankScreen?this.current:null;
     const wasPaused=board?.model.paused??false,wasVirtualPaused=virtual?.paused??false;
     if(board)board.model.setPaused(true);if(virtual)virtual.paused=true;this.stopFishVoices();
@@ -152,36 +195,46 @@ export class ClassicGame extends WinFishApp{
       else{if(board)board.model.setPaused(wasPaused);if(virtual)virtual.paused=wasVirtualPaused;}
       this.syncAudio();
     },this.options.toggleFullscreen,this.options.cursorAvailable?.()??true);
-    this.mWidgetManager.AddWidget(this.modal);this.syncAudio();return true;
+    this.addModal();this.syncAudio();return true;
   }
   private status(message:string){this.options.onStatus?.(lt(this.resources,message));}
   private click=()=>{const id=this.resources.GetSound('SOUND_BUTTONCLICK');if(id>=0)this.options.playSample?.(id);};
   private setScreen(screen:Widget):void{
     this.lastRunSave=-1;
     this.stopFishVoices();
-    if(this.current)this.mWidgetManager.RemoveWidget(this.current);
-    this.current=screen;this.mWidgetManager.AddWidget(screen);this.syncAudio();
+    if(this.mWidgetManager.mNativeModal&&this.modal)this.closeModal();
+    if(this.current){this.mWidgetManager.RemoveWidget(this.current);if(this.current!==screen)this.mWidgetManager.ReleaseDetachedFonts(this.current);}
+    this.mWidgetManager.EnableNativeModal(screen instanceof Board&&screen.model.nativeModalEnabled);
+    this.mWidgetManager.EnableNativeCapture(screen instanceof Board&&screen.model.nativeCaptureEnabled);
+    this.current=screen;this.mWidgetManager.AddWidget(screen);
+    if(this.mWidgetManager.mNativeModal)this.mWidgetManager.SetFocus(screen);
+    this.syncAudio();
   }
   async Boot(onTitle?:()=>void):Promise<void>{
+    this.checkOpen();
     if(this.booting||this.booted)throw new Error('ClassicGame already initialized');
     this.booting=true;
     try{
-      if(!await this.LoadResourceManifest()||!await this.LoadInitResources())
-        throw new Error(this.resources.GetErrorText());
-      if(!await this.resources.LoadImage('IMAGE_STINKY'))throw new Error(this.resources.GetErrorText());
-      await prepareTitleMask(this.resources);
+      const manifest=await this.LoadResourceManifest();this.checkOpen();
+      if(!manifest)throw new Error(this.resources.GetErrorText());
+      const init=await this.LoadInitResources();this.checkOpen();
+      if(!init)throw new Error(this.resources.GetErrorText());
+      const stinky=await this.resources.LoadImage('IMAGE_STINKY');this.checkOpen();
+      if(!stinky)throw new Error(this.resources.GetErrorText());
+      await prepareTitleMask(this.resources);this.checkOpen();
       this.title=new TitleScreen(this.resources,()=>this.showSelector(),this.click);
-      this.setScreen(this.title);this.options.onScreen?.('title');onTitle?.();
+      this.setScreen(this.title);this.checkOpen();this.options.onScreen?.('title');this.checkOpen();onTitle?.();this.checkOpen();
       const groups=['Register','LoadingThread'];
       const total=groups.reduce((sum,group)=>sum+this.resources.GetNumResources(group),0);
       let done=0;
       for(const group of groups){
-        if(!await this.resources.LoadResources(group,{onProgress:p=>{
-          this.title?.SetLoadingProgress((done+p.loaded)/Math.max(1,total));
-        }}))throw new Error(this.resources.GetErrorText());
+        const loaded=await this.resources.LoadResources(group,{onProgress:p=>{
+          if(!this.closing&&!this.mShutdown)this.title?.SetLoadingProgress((done+p.loaded)/Math.max(1,total));
+        }});this.checkOpen();
+        if(!loaded)throw new Error(this.resources.GetErrorText());
         done+=this.resources.GetNumResources(group);
       }
-      await prepareTankMasks(this.resources);
+      await prepareTankMasks(this.resources);this.checkOpen();
       this.booted=true;this.title.SetLoadingProgress(1,true);
       this.status('Classic resources loaded. Select Play.');
     }finally{this.booting=false;}
@@ -221,6 +274,7 @@ export class ClassicGame extends WinFishApp{
   /** Capture an unfinished run at an update boundary. Terminal events never
    * leave a resumable copy behind. The entire checkpoint is one storage write. */
   SaveCurrentCheckpoint():boolean{
+    if(this.closing||this.mShutdown)return false;
     const model=this.activeRun();
     if(!model||!this.options.persistRuns)return this.saveCheckpoint();
     if(model instanceof Tank1Model&&(model.won||(model as any).waiting==='gameover')||model instanceof BonusRound&&model.finished)return this.saveCheckpoint();
@@ -245,7 +299,7 @@ export class ClassicGame extends WinFishApp{
       if(mode==='adventure'){if(beginBonusAdventure(this.profile))this.saveCheckpoint();this.startTank();}
       else this.showTrialTanks(mode==='challenge');
     });
-    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);return true;
+    this.modal.mZOrder=100;this.addModal();return true;
   }
   private resumeRun(snapshot:RunSnapshot){
     const model=restoreRun(snapshot,this.options.random??makeRunRandom(),(name,options)=>this.playSound(name,options));
@@ -314,14 +368,18 @@ export class ClassicGame extends WinFishApp{
     }
   }
   private askFishName(initial:string,complete:(name:string|null)=>void){
-    const current=this.current,m=this.virtual;
-    const done=(name:string|null)=>{if(this.current===current&&this.virtual===m)complete(name);};
+    if(this.closing||this.mShutdown)return;
+    const current=this.current,m=this.virtual;let consumed=false;
+    const done=(name:string|null)=>{
+      if(consumed)return;consumed=true;
+      if(!this.closing&&!this.mShutdown&&this.current===current&&this.virtual===m)complete(name);
+    };
     if(this.options.requestFishName)this.options.requestFishName(initial,done);else done(initial);
   }
   private virtualConfirm(title:string,text:string,yes:()=>void){
     if(this.modal)return;
     this.modal=new NoticeDialog(this.resources,title,text,()=>{this.closeModal();yes();},'Yes',()=>this.closeModal());
-    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+    this.modal.mZOrder=100;this.addModal();
   }
   private virtualBuy(slot:number){
     const m=this.virtual;if(!m||this.modal)return;const problem=m.purchaseProblem(slot);
@@ -346,7 +404,7 @@ export class ClassicGame extends WinFishApp{
           this.modal=new NoticeDialog(this.resources,'Select More Pets?',
             `Are you sure you want to continue without selecting ${petLimit(this.profile)} pets?`,
             ()=>{this.closeModal();resume();},'Yes',()=>this.closeModal());
-          this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+          this.modal.mZOrder=100;this.addModal();
         },petLimit(this.profile)));
       this.options.onScreen?.('pets');return;
     }
@@ -365,7 +423,7 @@ export class ClassicGame extends WinFishApp{
           this.modal=new NoticeDialog(this.resources,'Select More Pets?',
             `Are you sure you want to continue to the next level without selecting ${petLimit(this.profile)} pets?`,
             ()=>{this.closeModal();resume();},'Yes',()=>this.closeModal());
-          this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+          this.modal.mZOrder=100;this.addModal();
         },petLimit(this.profile)));
       this.options.onScreen?.('pets');this.status('Choose your pets.');return;
     }
@@ -377,6 +435,7 @@ export class ClassicGame extends WinFishApp{
   }
   private playSound(name:string,options?:SampleOptions):void{const id=this.resources.GetSound('SOUND_'+name);if(id>=0)this.options.playSample?.(id,options);}
   private tankEvent(event:TankEvent):void{
+    if(this.closing||this.mShutdown)return;
     if(this.board&&(event.kind==='won'||event.kind==='gameover'||event.kind==='times-up'))this.clearRun(this.board.model.mode);
     if(event.kind==='sound'){this.playSound(event.name);return;}
     if(event.kind==='message')return;
@@ -414,7 +473,7 @@ export class ClassicGame extends WinFishApp{
         this.board=null;this.closeModal();this.showBonusResults(result.reward,false,undefined,undefined,result);return;
       }
       const m=this.board.model;
-      recordAdventureResult(this.profile,m.tank,m.level,m.tank===5?m.survivingPets.length:m.elapsedSeconds,this.adventureRecords);
+      recordAdventureResult(this.profile,m.tank,m.level,m.tank===5?m.survivingPets.length:(m.nativeEnd?.scoreSeconds??m.elapsedSeconds),this.adventureRecords);
       try{saveAdventureRecords(this.adventureRecords,this.options.storage);}catch(e){this.status('Adventure records storage failed: '+String(e));}
       if(this.profile.finishedGame){
         if(this.profile.tank===5){
@@ -434,6 +493,7 @@ export class ClassicGame extends WinFishApp{
     }
   }
   private saveCheckpoint():boolean{
+    if(this.closing||this.mShutdown)return false;
     try{return saveProfile(this.profile,this.options.storage);}
     catch(e){this.status('Profile storage failed: '+String(e));return false;}
   }
@@ -455,7 +515,7 @@ export class ClassicGame extends WinFishApp{
         this.modal=new NoticeDialog(this.resources,'Confirm Purchase',`Would you like to buy this Bonus ${item.pet===null?'Upgrade':'Pet'} for ${item.price.toLocaleString('en-US')} Shells?`,()=>{
           this.closeModal();if(purchaseBonus(this.profile,id)){this.saveCheckpoint();screen.confirmBought();}
         },'BUY',()=>this.closeModal());
-        this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+        this.modal.mZOrder=100;this.addModal();
       },name=>this.playSound(name),final,survivors,trial,challenge);
     this.setScreen(screen);this.options.onScreen?.('bonus-results');this.status(`Bonus Reward: ${reward} Shells. Total: ${this.profile.shells} Shells.`);
   }
@@ -470,20 +530,43 @@ export class ClassicGame extends WinFishApp{
     this.modal=new PrestoDialog(this.resources,this.profile.unlockedPets,id=>{
       this.closeModal();if(id>=0)this.board?.model.morphPresto(id);
     },this.click);
-    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+    this.modal.mZOrder=100;this.addModal();
   }
 
   RightClick(x:number,y:number){
+    if(this.closing||this.mShutdown)return;
     if(this.virtual&&!this.observing&&this.current instanceof VirtualTankScreen&&!this.modal&&this.current.isPrestoAt(x,y)){
       const screen=this.current,model=this.virtual;screen.paused=true;
       this.modal=new PrestoDialog(this.resources,this.profile.unlockedPets,id=>{
         this.closeModal();if(id>=0)model.morphPresto(id);screen.paused=false;
-      },this.click);this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);return;
+      },this.click);this.modal.mZOrder=100;this.addModal();return;
     }
+    if(this.board&&!this.modal&&this.board.model.nativeCaptureEnabled){this.board.syntheticRightClick(x,y);return;}
     if(this.board&&!this.modal&&y>40){this.board.MouseDown(x,y,-1);return;}
   }
   private showEnding(){this.setScreen(new InterludeScreen(this.resources,this.profile.bossCasualties??[],()=>this.showSelector(),name=>this.playSound(name)));this.options.onScreen?.('ending');this.status('Adventure completed — Presto unlocked!');}
-  private closeModal():void{if(this.modal){this.mWidgetManager.RemoveWidget(this.modal);this.modal=null;}}
+  private addModal():void{
+    if(!this.modal)return;
+    const modal=this.modal,manager=this.mWidgetManager;
+    manager.AddWidget(modal);
+    if(manager.mNativeModal){
+      manager.AddBaseModal(modal);
+      if(this.current instanceof Board&&!this.current.model.paused){
+        this.modalResumeBoard=this.current;this.current.model.setPaused(true);
+      }
+    }
+  }
+  private closeModal():void{
+    if(!this.modal)return;
+    const modal=this.modal,manager=this.mWidgetManager,resume=this.modalResumeBoard;
+    this.modal=null;this.modalResumeBoard=null;
+    manager.RemoveWidget(modal);manager.ReleaseDetachedFonts(modal);
+    if(manager.mNativeModal){
+      manager.RemoveBaseModal(modal);
+      if(this.current instanceof Board&&!manager.mBaseModalWidget)manager.SetFocus(this.current);
+      if(resume&&resume===this.current)resume.model.setPaused(false);
+    }
+  }
   private showTankMenu():void{
     if(!this.board||this.modal)return;
     this.board.model.setPaused(true);
@@ -495,13 +578,13 @@ export class ClassicGame extends WinFishApp{
       else if(action==='restart'){const mode=this.board?.model.mode;if(mode)this.clearRun(mode);if(this.trialTank)this.startTimeTrial(this.trialTank,this.board?.model.selectedPets);else this.startTank(this.options.persistRuns?this.board?.model.selectedPets:undefined);}
       else {if(this.options.persistRuns&&!this.SaveCurrentCheckpoint()){this.showTankMenu();return;}this.showSelector();}
     });
-    this.mWidgetManager.AddWidget(this.modal);
+    this.addModal();
   }
   private notice(title:string,message:string,after:()=>void=()=>{},label='OK'):void{
     if(this.modal)return;
     this.modal=new NoticeDialog(this.resources,title,message,()=>{
       this.closeModal();this.click();after();
     },label);
-    this.modal.mZOrder=100;this.mWidgetManager.AddWidget(this.modal);
+    this.modal.mZOrder=100;this.addModal();
   }
 }

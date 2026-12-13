@@ -1,3 +1,4 @@
+import {initialPetMotion,tickNativePet,type NativePetMotion,type NativePetFrame} from './NativeFishTypePet.js';
 import {ampPointerHit} from './PetPointer.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 import type {Coin,Fish,Food,DeadFish} from './Tank1Model.js';
@@ -15,7 +16,9 @@ export function defaultPets(level:number):Tank1PetId[]{
   return Array.from({length:Math.min(3,level-1)},(_,i)=>i as Tank1PetId);
 }
 export class SwimmingPet{
+  nativeShadowId?:number;
   vx=.5;vy=-.5;prev=1;turn=0;frame=0;age=0;speedMod=1.8;protected steer=0;
+  nativeMotion?:NativePetMotion;
   constructor(public x:number,public y:number){}
   get mirror(){return this.turn?this.turn>0:this.prev>0;}
   protected wander(rand:(n:number)=>number){
@@ -72,11 +75,41 @@ export class Prego extends SwimmingPet{
 // FishTypePet.cpp:67-71,567-615,1629-1637.
 export class Zorf extends SwimmingPet{
   foodTicks=0;
+  // Only parity matters for the ordinary-board Brinkley cadence. Old
+  // checkpoints without this optional field start at the native zero.
+  brinkleyParity?:number;
   override speedMod=3;
   get row(){return this.turn?1:0;}
-  tick(rand:(n:number)=>number,hungry:boolean,battle:boolean,drop:(x:number,y:number,dir:number)=>void){
-    this.age++;this.wander(rand);this.move();this.y=Math.min(this.y,270);
-    if(!battle&&++this.foodTicks>=65&&hungry){this.foodTicks=-10;drop(this.x+15,this.y+10,this.vx<0?-1:1);}
+  tick(rand:(n:number,site?:string)=>number,hungry:boolean,battle:boolean,drop:(x:number,y:number,dir:number)=>void,classic?:{brinkley:boolean;morphed?:boolean}){
+    if(classic){
+      // Existing Web constructors and old snapshots do not contain the
+      // native movement state. Adopt a deterministic neutral-state bridge
+      // once, without extra constructor RNG or discarding continuous x/y.
+      if(!this.nativeMotion){
+        this.nativeMotion=initialPetMotion(this.x,this.y,0);
+        this.nativeMotion.vxAbs=Math.trunc(Math.abs(this.vx));
+        this.nativeMotion.swim=this.turn===0?Math.max(0,Math.min(19,Math.trunc(this.frame)*2)):0;
+      }
+      const p:NativePetFrame={id:4,x:Math.trunc(this.x),y:Math.trunc(this.y),vx:this.vx,vy:this.vy,
+        prev:this.prev,turn:this.turn,frame:this.frame,age:this.age,speedMod:this.speedMod,
+        motion:this.nativeMotion,coinTimer:this.foodTicks,coinInterval:65,eating:0,pulse:0};
+      const unused=()=>{throw new Error('Unexpected Zorf world callback');};
+      tickNativePet(p,{gameTick:0,paused:false,rand:(n,site)=>rand(n,site),battle:()=>battle,
+        fish:unused,aliens:unused,reveal:unused,birth:unused,ready:unused,damage:unused,eat:unused,zorfMorphed:classic.morphed,
+        zorfDrop:q=>{
+          if(++q.coinTimer<65)return;
+          if(classic.brinkley)this.brinkleyParity=((this.brinkleyParity??0)+1)%2;
+          if(hungry||(classic.brinkley&&this.brinkleyParity===0)){
+            q.coinTimer=-10;drop(q.x+15,q.y+10,q.vx<0?-1:1);
+          }else if(classic.brinkley)q.coinTimer=0;
+        }});
+      this.x=p.x;this.y=p.y;this.vx=p.vx;this.vy=p.vy;this.prev=p.prev;
+      this.turn=p.turn;this.frame=p.frame;this.age=p.age;this.foodTicks=p.coinTimer;
+    }else{
+      // Keep the existing boss/special-mode approximation separate.
+      this.age++;this.wander(rand);this.move();this.y=Math.min(this.y,270);
+      if(!battle&&++this.foodTicks>=65&&hungry){this.foodTicks=-10;drop(this.x+15,this.y+10,this.vx<0?-1:1);}
+    }
   }
 }
 // OtherTypePet.cpp:66-67,480-489,639-650,715-741,1058-1079.
@@ -251,6 +284,7 @@ export class Nimbus extends SwimmingPet{
 
 // FishTypePet.cpp:110–119,635–644,1703–1776. Three separate clicks.
 export class Amp extends SwimmingPet{
+  nativeMouseVisible?:boolean;nativeDoFinger?:boolean;
   override speedMod=.5;
   chargeTicks=300;chargeInterval=3000;clicks=0;pulse=0;
   get row(){return this.turn?1:0;}
@@ -325,21 +359,33 @@ export class Presto extends SwimmingPet{
 export class Brinkley extends SwimmingPet{
   fed=0;chew=0;
   get row(){return this.turn?1:0;}
-  tick(food:Food[],battle:boolean,rand:(n:number)=>number,drop:(tier:number,x:number,y:number)=>void,sound:(n:string)=>void){
-    this.age++;if(this.chew)this.chew--;
-    const options=food.filter(f=>!f.removed&&f.type<3&&!f.snot);
-    if(!battle&&options.length){
-      const d=(f:Food)=>(f.x+20-this.x-40)**2+(f.y+20-this.y-40)**2;
-      const f=options.reduce((a,b)=>d(a)<=d(b)?a:b);
-      const dx=f.x+20-this.x-40,dy=f.y+20-this.y-40;
-      if(dx&&Math.sign(dx)*this.vx<3)this.vx+=Math.sign(dx)*.6;
-      if(dy&&Math.sign(dy)*this.vy<3)this.vy+=Math.sign(dy)*.6;
-      if(this.x+40>f.x+5&&this.x+40<f.x+35&&this.y+40>f.y&&this.y+40<f.y+35){
-        f.removed=true;this.chew=45;this.fed++;sound('SLURP');
-        if(this.fed%3===0)drop(this.fed%135===0?4:this.fed%45===0?3:this.fed%15===0?2:1,this.x+5,this.y-10);
-      }
-    }else this.wander(rand);
-    this.move();
+  tick(food:Food[],battle:boolean,rand:(n:number,site?:string)=>number,drop:(tier:number,x:number,y:number)=>void,sound:(n:string)=>void){
+    // Match Zorf's neutral-state Web migration policy, not a new native
+    // constructor RNG sequence. Persist the continuous position thereafter.
+    if(!this.nativeMotion){
+      this.nativeMotion=initialPetMotion(this.x,this.y,0);
+      this.nativeMotion.vxAbs=Math.trunc(Math.abs(this.vx));
+      this.nativeMotion.swim=this.turn===0?Math.max(0,Math.min(39,Math.trunc(this.frame)*4)):0;
+    }
+    const p:NativePetFrame={id:20,x:Math.trunc(this.x),y:Math.trunc(this.y),vx:this.vx,vy:this.vy,
+      prev:this.prev,turn:this.turn,frame:this.frame,age:this.age,speedMod:this.speedMod,
+      motion:this.nativeMotion,coinTimer:this.chew,coinInterval:0,eating:0,pulse:0};
+    const unused=()=>{throw new Error('Unexpected Brinkley world callback');};
+    tickNativePet<Food>(p,{gameTick:0,paused:false,rand:(n,site)=>rand(n,site),battle:()=>battle,
+      fish:unused,aliens:unused,reveal:unused,birth:unused,ready:unused,damage:unused,eat:unused,
+      brinkley:{
+        // The reference sees the live Board list, including potion,
+        // delayed, fading and exotic food. Removed Web objects are tombstones.
+        foods:()=>food.filter(f=>!f.removed).map(ref=>({ref,x:Math.trunc(ref.x),y:Math.trunc(ref.y)})),
+        consume:(f,q)=>{
+          sound('SLURP');f.removed=true;
+          const i=food.indexOf(f);if(i>=0)food.splice(i,1);
+          this.fed++;
+          if(this.fed%3===0)drop(this.fed%135===0?4:this.fed%45===0?3:this.fed%15===0?2:1,q.x+5,q.y-10);
+        }
+      }});
+    this.x=p.x;this.y=p.y;this.vx=p.vx;this.vy=p.vy;this.prev=p.prev;this.turn=p.turn;
+    this.frame=p.frame;this.age=p.age;this.chew=p.coinTimer;
   }
 }
 export class Nostradamus extends SwimmingPet{
@@ -347,8 +393,9 @@ export class Nostradamus extends SwimmingPet{
   constructor(x:number,y:number,readonly interval:number){super(x,y);}
   get row(){return this.turn?1:0;}
   tick(rand:(n:number)=>number,battle:boolean,drop:(x:number,y:number)=>void){
-    this.age++;this.wander(rand);this.move();
-    if(!battle&&++this.dropTicks>=this.interval){this.dropTicks=0;drop(this.x+15,this.y+10);}
+    this.age++;this.wander(rand);
+    if(!battle&&++this.dropTicks>=this.interval){this.dropTicks=0;drop(Math.trunc(this.x)+15,Math.trunc(this.y)+10);}
+    this.move();
   }
 }
 export class Stanley extends SwimmingPet{

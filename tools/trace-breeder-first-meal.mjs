@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Diagnostic prefix of tests/tank4-final.test.mjs::play (Tank4-3, seed2026).
+// Diagnostic opening of the archived Tank4 player, with selectable aim policies.
 // Stops at the original initial starvation boundary. Not a native oracle.
 import {resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';

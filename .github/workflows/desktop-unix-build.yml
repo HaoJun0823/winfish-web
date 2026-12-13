@@ -11,11 +11,17 @@ on:
       arch:
         required: true
         type: string
+    outputs:
+      transfer_sha:
+        description: SHA256 of the exact successful transfer receipt
+        value: ${{ jobs.package.outputs.transfer_sha }}
 permissions:
   contents: read
 jobs:
   package:
     runs-on: ${{ inputs.runner }}
+    outputs:
+      transfer_sha: ${{ steps.seal.outputs.transfer_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +40,11 @@ jobs:
           npm ci
           npm run build
           npm run stage:client -- packaging/windows/web
+      - name: Verify native staged payload provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/qa/prepare-native-client-proof.py packaging/windows/web --out "$RUNNER_TEMP/winfish-native-proof" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --npm-cache "$(npm config get cache)"
       - name: Package desktop client
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -51,12 +62,33 @@ jobs:
             npm install --prefix packaging/windows --no-audit --no-fund
           fi
           npm run "package:$BUILD_PLATFORM" --prefix packaging/windows -- "--$BUILD_ARCH"
+      - name: Seal verified artifact transfer
+        id: seal
+        env:
+          BUILD_PLATFORM: ${{ inputs.platform }}
+          BUILD_ARCH: ${{ inputs.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET="$BUILD_PLATFORM-$BUILD_ARCH"
+          if [[ "$BUILD_PLATFORM" == mac ]]; then TARGET="macos-$BUILD_ARCH"; fi
+          PROOF="$RUNNER_TEMP/winfish-native-proof"
+          PROOF_SHA=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$PROOF/receipt.json")
+          MANIFEST_SHA=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifestSha256"])' "$PROOF/stage-provenance.json")
+          python3 -B tools/qa/verify-desktop-asar.py packaging/windows/release --target "$TARGET" --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --manifest-sha256 "$MANIFEST_SHA" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --npm-cache "$(npm config get cache)" > "$PROOF/desktop-provenance.json"
+          python3 -B tools/qa/release-transfer.py seal packaging/windows/release --target "$TARGET" --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --out "$RUNNER_TEMP/winfish-transfer" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: winfish-${{ inputs.platform }}-${{ inputs.arch }}
           if-no-files-found: error
+          path: ${{ runner.temp }}/winfish-transfer/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-${{ inputs.platform }}-${{ inputs.arch }}-proof
           path: |
-            packaging/windows/release/*.AppImage
-            packaging/windows/release/*.tar.gz
-            packaging/windows/release/*.dmg
-            packaging/windows/release/*.zip
+            ${{ runner.temp }}/winfish-native-proof/receipt.json
+            ${{ runner.temp }}/winfish-native-proof/typescript-inventory.json
+            ${{ runner.temp }}/winfish-native-proof/*-source.zip
+            ${{ runner.temp }}/winfish-native-proof/*-portable.html
+            ${{ runner.temp }}/winfish-native-proof/*-provenance.json
+          if-no-files-found: error

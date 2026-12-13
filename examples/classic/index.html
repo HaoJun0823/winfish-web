@@ -29,7 +29,7 @@ button:disabled{opacity:.45;cursor:default}#boot{background:linear-gradient(#ffe
 #game:fullscreen canvas{width:min(100vw,133.333vh);height:min(100vh,75vw);object-fit:contain}
 #game canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
 #observation-tools{border:1px solid #45606b;border-radius:10px;padding:12px;margin:12px 0}#observation-tools label{display:inline-flex;align-items:center;gap:5px;margin:5px 14px 7px 0}
-#status,#audio-status,#folder-status{font-size:13px;overflow-wrap:anywhere}#profile-status:empty,#data-status:empty,#fish-name-error:empty,#save-preview:empty{display:none}
+#status,#audio-status,#folder-status{font-size:13px;overflow-wrap:anywhere}#save-coordination-status:empty,#storage-fault:empty,#session-status:empty,#session-diagnostic-status:empty,#folder-label-status:empty,#folder-memory-status:empty,#profile-status:empty,#data-status:empty,#fish-name-error:empty,#save-preview:empty{display:none}
 #fish-name-dialog{width:min(92vw,390px);color:#fff1bc;border:5px solid #d7aa59;border-radius:20px;padding:22px;background:linear-gradient(145deg,#3c3590,#1b2868);box-shadow:0 0 0 2px #704327,0 20px 80px #000a}
 #fish-name-dialog::backdrop{background:#001221aa;backdrop-filter:blur(2px)}
 #fish-name-dialog label{font-size:19px;font-weight:700;color:#ffdf85}
@@ -94,12 +94,28 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 </style>
-<script type="importmap">{"imports":{"poplib-web":"/framework/index.js","pixi.js":"/vendor/pixi.mjs"}}</script>
+<script type="importmap">{"imports":{"poplib-web":"/framework/index.js","poplib-web/pointer-capture":"/framework/pointer-capture.js","poplib-web/widget-order":"/framework/widget-order.js","pixi.js":"/vendor/pixi.mjs"}}</script>
 </head>
 <body>
 <div id="page-aquarium" hidden aria-hidden="true"></div>
 <header><div class="brand"><div class="brand-mark" aria-hidden="true"><img src="/examples/classic/fish-mark.svg" alt="" width="42" height="42"></div><div><h1>WinFish Web</h1><div class="meta"><span id="project-version">v0.25.43</span> · AGPL-3.0</div></div></div><nav><a href="https://github.com/HaoJun0823/winfish-web" data-project-link target="_blank" rel="noopener noreferrer">GitHub</a><button id="settings-toggle" type="button" data-i18n="Options">Options</button></nav></header>
 <section id="setup">
+<p id="storage-fault" role="alert"></p>
+<p id="save-coordination-status" role="status" aria-live="polite"></p>
+<div id="recovery-actions" hidden><div class="actions">
+<button id="recovery-restore" type="button" disabled data-i18n="Restore previous saved data">Restore previous saved data</button>
+<button id="recovery-keep" type="button" disabled data-i18n="Keep complete transaction">Keep complete transaction</button>
+</div></div>
+<details id="recovery-tools"><summary data-i18n="Saved data diagnostics">Saved data diagnostics</summary>
+<p data-i18n="Read-only inspection and raw recovery exports are separate from playable backups. Keep these files private.">Read-only inspection and raw recovery exports are separate from playable backups. Keep these files private.</p>
+<div class="actions">
+<button id="inspect-saves" type="button" data-i18n="Inspect saved data">Inspect saved data</button>
+<button id="export-recovery-journal" type="button" data-i18n="Export raw recovery journal">Export raw recovery journal</button>
+<button id="export-recovery-report" type="button" data-i18n="Export raw save diagnostic">Export raw save diagnostic</button>
+</div>
+<p id="recovery-export-status" role="status" aria-live="polite"></p>
+<div id="recovery-diagnostic-details" hidden><p id="recovery-diagnostic-summary"></p><ul id="recovery-diagnostic-list" style="overflow-wrap:anywhere;max-height:16rem;overflow:auto"></ul></div>
+</details><p id="session-status"  role="status" aria-live="polite"></p>
 <h2 data-i18n="Start game">Start game</h2>
 <p data-i18n="Select your game files and a player to begin.">Select your game files and a player to begin.</p>
 <div class="launch"><div class="panel"><h3 data-i18n="Game data">Game data</h3>
@@ -109,12 +125,12 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 </select>
 <p data-i18n="Language change saves your current game and returns to setup.">Language change saves your current game and returns to setup.</p>
 <label id="folder-label" for="folder" data-i18n="Select your extracted game installation folder">Select your extracted game installation folder</label>
-<div class="actions"><button id="pick-folder" type="button" data-i18n="Choose game folder">Choose game folder</button><button id="reuse-folder" type="button" data-i18n="Use last game folder">Use last game folder</button></div>
+<div class="actions"><button id="pick-folder" type="button" data-i18n="Choose game folder">Choose game folder</button><button id="reuse-folder" type="button" data-i18n="Use remembered game folder">Use remembered game folder</button></div>
 <input type="file" id="folder" webkitdirectory multiple>
 <label for="zip-file" data-i18n="Or import a local game ZIP">Or import a local game ZIP</label>
 <input type="file" id="zip-file" accept=".zip,application/zip">
 <p class="fineprint" data-i18n="On phones, choose a ZIP containing your original game files.">On phones, choose a ZIP containing your original game files.</p>
-<p id="folder-status" role="status"></p><p data-i18n="Local game data stays on your device.">Local game data stays on your device.</p></div>
+<p id="folder-status" role="status"></p><p id="folder-label-status" role="status" aria-live="polite"></p><p id="folder-memory-status" role="status" aria-live="polite"></p><p data-i18n="Local game data stays on your device.">Local game data stays on your device.</p></div>
 <div class="panel"><h3 data-i18n="Players &amp; saves">Players &amp; saves</h3>
 <p class="fineprint"><span data-i18n="The original game is required.">The original game is required.</span> <a id="purchase-game" href="https://store.steampowered.com/app/3320/Insaniquarium_Deluxe/" target="_blank" rel="noopener noreferrer" data-i18n="Get Insaniquarium Deluxe on Steam">Get Insaniquarium Deluxe on Steam</a></p>
 <label for="profile-list" data-i18n="Local players">Local players</label>
@@ -130,6 +146,9 @@ header{background:#0b2939d9;border-radius:12px;padding:12px 14px;border:1px soli
 </div>
 <p id="profile-status" role="status"></p></details></div></div>
 <button id="boot" disabled data-i18n="Load classic game">Load classic game</button>
+<button type="button" id="export-session-diagnostic" hidden disabled data-i18n="Export session diagnostic">Export session diagnostic</button>
+<p id="session-diagnostic-status" role="status" aria-live="polite"></p>
+<button type="button" id="cancel-load" hidden disabled data-i18n="Cancel loading">Cancel loading</button>
 <details id="shell-transfer">
 <summary data-i18n="Transfer shells">Transfer shells</summary>
 <p data-i18n="Complete the first tank before transferring shells.">Complete the first tank before transferring shells.</p>

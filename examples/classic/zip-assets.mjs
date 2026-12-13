@@ -15,26 +15,29 @@ function pathName(bytes,utf8){
  const parts=path.split('/');if(parts.some((p,i)=>p==='.'||p==='..'||!p&&i!==parts.length-1))throw zipError();
  return path;
 }
-async function inflate(blob,expected){
+async function inflate(blob,expected,signal){
+ signal?.throwIfAborted();
  let stream;try{stream=blob.stream().pipeThrough(new DecompressionStream('deflate-raw'));}
  catch{throw Error('ZIP decompression is unavailable in this browser.');}
  const reader=stream.getReader(),out=new Uint8Array(expected);let offset=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;
+ try{for(;;){const {done,value}=await reader.read();signal?.throwIfAborted();if(done)break;
   if(offset+value.length>expected){await reader.cancel();throw zipError();}out.set(value,offset);offset+=value.length;}
- }finally{reader.releaseLock();}
+ }finally{if(signal?.aborted)try{await reader.cancel();}catch{}reader.releaseLock();}
  if(offset!==expected)throw zipError();return out;
 }
 const allowed=new Set(['images','data','sounds','properties','fishsongs','music']);
 const extensions=/\.(?:gif|jpg|jpeg|png|webp|txt|xml|au|ogg|wav|mp3|mo3|tga|j2k|jp2)$/i;
 const mime=path=>({gif:'image/gif',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',xml:'text/xml',txt:'text/plain',ogg:'audio/ogg',wav:'audio/wav',mp3:'audio/mpeg'}[path.split('.').pop().toLowerCase()]??'application/octet-stream');
-export async function readGameZip(file){
+export async function readGameZip(file,signal){
+ signal?.throwIfAborted();
+ const read=async blob=>{signal?.throwIfAborted();const data=await blob.arrayBuffer();signal?.throwIfAborted();return data;};
  if(!file||file.size<22||file.size>MAX_ZIP)throw Error('Game ZIP must be smaller than 128 MiB.');
- const tailStart=Math.max(0,file.size-65557),tail=new DataView(await file.slice(tailStart).arrayBuffer());let end=-1;
+ const tailStart=Math.max(0,file.size-65557),tail=new DataView(await read(file.slice(tailStart)));let end=-1;
  for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===signatures.end&&i+22+tail.getUint16(i+20,true)===tail.byteLength){end=i;break;}
  if(end<0||tail.getUint16(end+4,true)||tail.getUint16(end+6,true))throw zipError();
  const count=tail.getUint16(end+10,true),cdSize=tail.getUint32(end+12,true),cdOffset=tail.getUint32(end+16,true);
  if(!count||count>MAX_ENTRIES||count!==tail.getUint16(end+8,true)||cdSize>8*1024*1024||cdOffset+cdSize!==tailStart+end)throw zipError();
- const cd=new Uint8Array(await file.slice(cdOffset,cdOffset+cdSize).arrayBuffer()),view=new DataView(cd.buffer),entries=[];
+ const cd=new Uint8Array(await read(file.slice(cdOffset,cdOffset+cdSize))),view=new DataView(cd.buffer),entries=[];
  let off=0;
  for(let i=0;i<count;i++){
   if(off+46>cd.length||view.getUint32(off,true)!==signatures.central)throw zipError();
@@ -50,23 +53,26 @@ export async function readGameZip(file){
  if(roots.length!==1)throw Error('ZIP must contain one game folder with properties/resources.xml.');
  const root=roots[0].path.slice(0,-'properties/resources.xml'.length),seen=new Set(),files=[],paths=new Map();let total=0;
  for(const e of entries){
+  signal?.throwIfAborted();
   if(!e.path.startsWith(root)||e.path.endsWith('/'))continue;
   const relative=e.path.slice(root.length),lower=relative.toLowerCase();
   if(!allowed.has(lower.split('/')[0])||!extensions.test(relative))continue;
   if(seen.has(lower)||e.flags&1||![0,8].includes(e.method)||e.size>MAX_ENTRY||e.compressed>MAX_ENTRY||total+e.size>MAX_TOTAL)throw zipError();
   seen.add(lower);total+=e.size;
-  const header=new DataView(await file.slice(e.local,e.local+30).arrayBuffer());
+  const header=new DataView(await read(file.slice(e.local,e.local+30)));
   if(header.byteLength!==30||header.getUint32(0,true)!==signatures.local||header.getUint16(8,true)!==e.method||header.getUint16(6,true)!==e.flags)throw zipError();
   const localName=header.getUint16(26,true),start=e.local+30+localName+header.getUint16(28,true);
   if(start+e.compressed>cdOffset)throw zipError();
-  const actualName=pathName(new Uint8Array(await file.slice(e.local+30,e.local+30+localName).arrayBuffer()),!!(e.flags&0x800));
+  const actualName=pathName(new Uint8Array(await read(file.slice(e.local+30,e.local+30+localName))),!!(e.flags&0x800));
   if(actualName!==e.path)throw zipError();
   const blob=file.slice(start,start+e.compressed);
-  const bytes=e.method===0?new Uint8Array(await blob.arrayBuffer()):await inflate(blob,e.size);
+  const bytes=e.method===0?new Uint8Array(await read(blob)):await inflate(blob,e.size,signal);
+  signal?.throwIfAborted();
   if(bytes.length!==e.size||crc32(bytes)!==e.crc)throw zipError();
   const asset=new File([bytes],relative.split('/').at(-1),{type:mime(relative)});
   files.push(asset);paths.set(asset,'ImportedGame/'+relative);
  }
+ signal?.throwIfAborted();
  if(!seen.has('properties/resources.xml'))throw zipError();
  return {files,paths,label:file.name||'Game ZIP',handle:null,archive:true};
 }

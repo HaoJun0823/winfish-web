@@ -1,3 +1,4 @@
+import {commitStorageChanges} from './StorageTransaction.js';
 import {validDisplayName} from './Names.js';
 import {ADVENTURE_RECORDS_KEY,loadAdventureRecords,validateAdventureRecords,type AdventureRecords} from './AdventureRecords.js';
 import {validLocale} from '../i18n/Localizer.js';
@@ -31,29 +32,55 @@ export function parseBackup(text:string):SaveBackup{
  const timeTrialRecords=parseRecords(raw.timeTrialRecords,true),challengeRecords=parseRecords(raw.challengeRecords,false);
  return {format:'winfish-web-checkpoint',version:1,profile:p,timeTrialRecords,challengeRecords,...(raw.adventureRecords!==undefined?{adventureRecords:validateAdventureRecords(raw.adventureRecords)}:{})};
 }
-export function importBackup(text:string,storage:BackupStorage):SaveBackup{
-
+function backupChanges(b:SaveBackup):[string,string][]{
+ return [
+   [profileKey(b.profile.name),JSON.stringify({version:1,...b.profile})],
+   [TRIAL,JSON.stringify(b.timeTrialRecords)],
+   [CHALLENGE,JSON.stringify(b.challengeRecords)],
+   ...(b.adventureRecords?[[ADVENTURE_RECORDS_KEY,JSON.stringify(b.adventureRecords)] as [string,string]]:[])
+ ];
+}
+const SELECTED='winfish-web:selected-profile:v1';
+export interface BackupImportPreview{
+ readonly text:string;
+ readonly backup:SaveBackup;
+ readonly before:readonly (readonly [string,string|null])[];
+ readonly changedKeys:readonly string[];
+ readonly targetStatus:'new'|'valid'|'unreadable';
+ readonly existing?:ClassicProfile;
+}
+export class BackupPreviewChangedError extends Error{
+ constructor(){super('Saved data changed after preview. Choose the backup file again before importing.');this.name='BackupPreviewChangedError';}
+}
+/** Read-only preview of the exact destination data, including the separate
+ * selected-player preference. This is not a multi-tab atomic snapshot. */
+export function prepareBackupImport(text:string,storage:ProfileStorage):BackupImportPreview{
+ const backup=parseBackup(text),changes=backupChanges(backup);
+ const before=Object.freeze([...changes.map(([key])=>Object.freeze([key,storage.getItem(key)] as const)),
+  Object.freeze([SELECTED,storage.getItem(SELECTED)] as const)]);
+ const raw=before[0][1];
+ let existing:ClassicProfile|undefined;
+ if(raw!==null)try{existing=loadProfile(backup.profile.name,{getItem:()=>raw,setItem:()=>{throw Error('Read only');}});}catch{}
+ return Object.freeze({text:JSON.stringify(backup),backup,before,
+  changedKeys:Object.freeze(changes.filter(([,value],i)=>value!==before[i][1]).map(([key])=>key)),
+  targetStatus:raw===null?'new':existing?'valid':'unreadable',existing});
+}
+export function assertBackupImportPreview(preview:BackupImportPreview,storage:ProfileStorage):void{
+ if(preview.before.some(([key,value])=>storage.getItem(key)!==value))throw new BackupPreviewChangedError();
+}
+export function importBackup(text:string,storage:BackupStorage,preview?:BackupImportPreview):SaveBackup{
  const b=parseBackup(text);
+ if(preview){
+  if(JSON.stringify(b)!==preview.text)throw new BackupPreviewChangedError();
+  assertBackupImportPreview(preview,storage);
+ }
  const directory=storage as Partial<ProfileDirectoryStorage>;
  if(typeof directory.length==='number'&&typeof directory.key==='function'){
   const names=storedProfileNames(directory as ProfileDirectoryStorage);
   if(!names.includes(b.profile.name)&&names.some(n=>n.toLowerCase()===b.profile.name.toLowerCase()))throw Error('Backup name conflicts with an existing player; rename that player first.');
   if(!names.includes(b.profile.name)&&names.length>=MAX_PROFILES)throw Error('Player limit reached. Export and delete an unwanted player first.');
  }
- const changes:[string,string][]=[
-   [profileKey(b.profile.name),JSON.stringify({version:1,...b.profile})],
-   [TRIAL,JSON.stringify(b.timeTrialRecords)],
-   [CHALLENGE,JSON.stringify(b.challengeRecords)],
-   ...(b.adventureRecords?[[ADVENTURE_RECORDS_KEY,JSON.stringify(b.adventureRecords)] as [string,string]]:[])
- ];
- const before=changes.map(([k])=>[k,storage.getItem(k)] as const);
- try{for(const [k,v] of changes)storage.setItem(k,v);}
- catch(e){
-   let rollbackFailed=false;
-   for(const [k,v] of before)try{if(v===null)storage.removeItem(k);else storage.setItem(k,v);}catch{rollbackFailed=true;}
-   if(rollbackFailed)throw Error('Backup write failed; storage rollback also failed. Keep your exported backup.');
-   throw e;
- }
+ commitStorageChanges(storage,backupChanges(b),'Backup write failed; storage rollback also failed. Keep your exported backup.');
  return b;
 }
 export function parseStoryText(text:string):string[]{

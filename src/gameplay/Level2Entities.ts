@@ -41,6 +41,8 @@ export class Stinky{
 }
 // Alien.cpp: weak Sylv health=50, speed modifier=2, 10-tick hit cooldown.
 export class Sylv{
+  nativeShadowId?:number;
+  nativeSwimmer?:import('./NativeSwimmer.js').NativeSwimmerMotion;
   health:number;speedMod:number;vx:number;vy=0;age=0;hitFlash=0;spawn=15;turn=0;prev:number;frame=0;
   swim?:number;worldX?:number;worldY?:number;
   constructor(public x:number,public y:number,dir:number,readonly strong=false,readonly balrog=false){
@@ -102,6 +104,7 @@ export class Sylv{
 
 // Alien.cpp:93-97,797-825,875-885,923-969; Board.cpp:1534-1544.
 export class Gus extends Sylv{
+  nativeGus?:import('./NativeGus.js').NativeGusMotion;
   protected override get motionKind():OrdinaryAlienKind{return 'gus';}
   constructor(x:number,y:number,dir:number){super(x,y,dir,true);this.health=100;}
   override shot(_x:number,_y:number,_weaponLevel=2){return false;}

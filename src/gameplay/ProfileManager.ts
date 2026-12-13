@@ -1,3 +1,4 @@
+import {commitStorageChanges} from './StorageTransaction.js';
 import {validDisplayName} from './Names.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // ProfileMgr.cpp: case-insensitive names, create/rename/delete, user-specific saves.
@@ -27,10 +28,7 @@ export class ProfileManager{
  get selected(){const name=this.storage.getItem(SELECTED);return name&&this.names().includes(name)?name:null;}
  private require(name:string){if(!this.names().includes(name))throw Error('Player not found: '+name);return name;}
  private transaction(changes:readonly (readonly [string,string|null])[]){
-  const before=changes.map(([k])=>[k,this.storage.getItem(k)] as const);
-  try{for(const [k,v] of changes)if(v===null)this.storage.removeItem(k);else this.storage.setItem(k,v);}
-  catch(e){let failed=false;for(const [k,v] of [...before].reverse())try{if(v===null)this.storage.removeItem(k);else this.storage.setItem(k,v);}catch{failed=true;}
-   if(failed)throw Error('Profile operation failed and rollback failed. Keep your exported backups.');throw e;}
+  commitStorageChanges(this.storage,changes,'Profile operation failed and rollback failed. Keep your exported backups.');
  }
  create(input:string){
   const name=validatePlayerName(input.trim()),names=this.names();

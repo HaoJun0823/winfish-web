@@ -100,3 +100,48 @@ export function gekkoLarvaContact(dx:number,dy:number):0|1|2{
  if(dx> -40&&dx<40&&dy> -30&&dy<42)return 2;
  return 0;
 }
+
+// Fish.cpp::Update normal movement states. Native and Classic use the same
+// velocity rules, but only explicitly opted-in native modes own VXAbs.
+export interface OrdinarySwimState extends SwimmingPosition {
+ prevVX:number;state:number;direction:number;specialTimer:number;stateTimer:number;
+ nativeGuppyRate?:number;
+}
+const towards=(a:number,b:number)=>a<b?a+1:a>b?a-1:a;
+export function advanceOrdinarySwimState(f:OrdinarySwimState,global:(n:number,site:string)=>number,
+    left=10,right=540,trackNativeRate=false){
+ const s=f.state;
+ if(s===123){
+  if(trackNativeRate)f.nativeGuppyRate=Math.trunc(Math.abs(f.vx));f.stateTimer=0;
+  if(f.specialTimer>30){if(Math.abs(f.vx)>2)f.vx*=.95;if(Math.abs(f.vy)>2)f.vy*=.95;}
+  if(f.specialTimer>50){
+   f.specialTimer=0;f.state=global(9,'Fish::Update/recoverState')+1;
+   if(f.x>right-20||f.x<left+20||global(3,'Fish::Update/recoverDirection')===0)f.vx*=-1;
+  }
+ }else if(s===0||s===1||s===2){
+  if(f.bought===0)f.vy=s===0?.5:-.5;
+  if(f.specialTimer>39){
+   f.specialTimer=0;
+   if(s===0){if(f.vx<-.5)f.vx+=.5;else if(f.vx>.5)f.vx-=.5;}
+   else f.vx=towards(f.vx,s===1?1:-1);
+   if(trackNativeRate)f.nativeGuppyRate=Math.trunc(Math.abs(f.vx));
+  }
+  f.y-=(s===0?.25:.5)/f.speedMod;
+ }else if(s===3||s===4){
+  if(f.specialTimer>39){
+   f.specialTimer=0;f.vx=towards(f.vx,s===3?-1:1);f.vy=towards(f.vy,3);
+   if(trackNativeRate){
+    if(f.nativeGuppyRate!<5){if(f.vy<4)f.nativeGuppyRate!++;}
+    else f.nativeGuppyRate!--;
+   }
+  }
+  if(f.y>240)f.state=0;
+ }else if(s>=5){
+  if(f.bought===0)f.vy=f.y>=115?-.5:-.1;
+  if(f.specialTimer>39){
+   f.specialTimer=0;
+   if(f.direction===1){f.vx+=f.vx<0?2:1;if(trackNativeRate)f.nativeGuppyRate=Math.trunc(Math.abs(f.vx));if(f.x>250){f.direction=-1;f.vx-=2;}}
+   else if(f.direction===-1){f.vx-=f.vx>0?2:1;if(trackNativeRate)f.nativeGuppyRate=Math.trunc(Math.abs(f.vx));if(f.x<175){f.direction=1;f.vx+=2;}}
+  }
+ }
+}

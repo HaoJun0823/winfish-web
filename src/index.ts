@@ -48,3 +48,8 @@ export * from './gameplay/Names.js';
 export * from './i18n/build-info.generated.js';
 export * from './gameplay/StoreDescription.js';
 export * from './screens/AquariumAmbience.js';
+
+export {NativeMTRand,makeNativeRunRandom,makeNativeRuntimeRandom,makeNativeWidgetRandom,makeNativePetRandom,makeNativeGuppyRandom,makeNativeOscarRandom,makeNativeUltraRandom,makeNativeCoinRandom,makeNativeInvasionRandom,makeNativeGusRandom,makeNativeSwimmerRandom,makeNativeGroundRandom,makeNativeBilaterusRandom,makeNativeProtectionRandom,makeNativeInputRandom,makeNativeShotRandom,makeNativeDeadFishRandom,makeNativeWarpRandom,makeNativeBoardClockRandom,makeNativeBoardUIRandom,makeNativeSettlementRandom,makeNativeVisibilityRandom,makeNativeCaptureRandom,makeNativeModalRandom,makeNativeHeldDrawRandom,makeNativeDynamicDrawRandom,makeNativeCrownOrderRandom} from './gameplay/NativeRandom.js';
+export type {MTState,NativeRunState,NativeRunRandom,NativeArgumentOrder} from './gameplay/NativeRandom.js';
+
+export {StorageRollbackError} from './gameplay/StorageTransaction.js';

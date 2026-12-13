@@ -17,6 +17,7 @@ import {drawHelpArt} from '../dist/screens/HelpArt.js';
 // SPDX-License-Identifier: AGPL-3.0-only
 // CPU smoke test over decoded files produced from the caller's own game ZIP.
 import {readFile} from 'node:fs/promises';
+import {auditNativeWidgetAtlases} from './qa/native-widget-atlas-audit.mjs';
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {CampaignRandomTrace,nextAuditState,assertAuditState} from './campaign-random-trace.mjs';
 import {playPostgameEntry} from './bonus-adventure-replay.mjs';
@@ -65,6 +66,11 @@ for(const r of manifest.resources){
  if(value===null||value===-1)errors.push(rm.GetErrorText());else ok++;
 }
 console.log(JSON.stringify({definitions:manifest.resources.length,loaded:ok,program,errors},null,2));
+if(process.env.WINFISH_NATIVE_WIDGET_ATLAS_AUDIT){
+ const audit=auditNativeWidgetAtlases(id=>rm.GetImage(id));
+ writeFileSync(process.env.WINFISH_NATIVE_WIDGET_ATLAS_AUDIT,JSON.stringify(audit,null,2)+'\n');
+ if(audit.status!=='addressable')errors.push('Native widget atlas addressability audit: '+audit.status);
+}
 rm.Dispose();
 
 if(errors.length)process.exitCode=1;

@@ -11,6 +11,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    outputs:
+      transfer_sha: ${{ steps.seal.outputs.transfer_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +32,30 @@ jobs:
         run: |
           npm ci
           npm test
+      - name: Verify complete Web campaigns and backup continuation
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORTS="$RUNNER_TEMP/winfish-campaign"
+          mkdir -p "$REPORTS"
+          node tools/check-bonus-adventure.mjs --fresh > "$REPORTS/first.json"
+          node tools/check-bonus-adventure.mjs --fresh --resume > "$REPORTS/first-resume.json"
+          node tools/check-bonus-adventure.mjs > "$REPORTS/repeat.json"
+          node tools/check-bonus-adventure.mjs --resume > "$REPORTS/repeat-resume.json"
+          node tools/qa/verify-web-campaign-continuity.mjs "$REPORTS/first.json" "$REPORTS/first-resume.json" "$REPORTS/repeat.json" "$REPORTS/repeat-resume.json" > "$REPORTS/summary.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winfish-campaign-verification
+          path: ${{ runner.temp }}/winfish-campaign/*.json
+          if-no-files-found: warn
+      - name: Verify offline provenance contracts
+        run: |
+          python3 -B tools/qa/source-provenance-test.py
+          python3 -B tools/qa/stage-provenance-test.py
+          python3 -B tools/qa/desktop-asar-test.py
+          python3 -B tools/qa/native-container-test.py
+          python3 -B tools/qa/release-transfer-test.py
       - name: Verify source tag
         shell: bash
         run: |
@@ -39,15 +65,22 @@ jobs:
             exit 1
           fi
       - name: Bundle corresponding source
-        run: python3 scripts/archive-client-source.py release
+        run: python3 scripts/archive-client-source.py release --expect-commit "$(git rev-parse HEAD)"
+      - name: Seal source transfer
+        id: seal
+        shell: bash
+        run: |
+          python3 -B tools/qa/release-transfer.py seal release --target verify --out "$RUNNER_TEMP/winfish-transfer" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: winfish-source
-          path: release/*-source.zip
+          path: ${{ runner.temp }}/winfish-transfer/*
           if-no-files-found: error
   windows:
     needs: verify
     runs-on: windows-2022
+    outputs:
+      transfer_sha: ${{ steps.seal.outputs.transfer_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,6 +101,11 @@ jobs:
           npm ci
           npm run build
           npm run stage:client -- packaging/windows/web
+      - name: Verify native staged payload provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/qa/prepare-native-client-proof.py packaging/windows/web --out "$RUNNER_TEMP/winfish-native-proof" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --npm-cache "$(npm config get cache)"
       - name: Package unsigned portable EXE
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -89,14 +127,36 @@ jobs:
           name: windows-wrapper-lockfile
           path: packaging/windows/package-lock.json
           if-no-files-found: error
+      - name: Seal verified artifact transfer
+        id: seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROOF="$RUNNER_TEMP/winfish-native-proof"
+          PROOF_SHA=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$PROOF/receipt.json")
+          MANIFEST_SHA=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifestSha256"])' "$PROOF/stage-provenance.json")
+          python -B tools/qa/verify-desktop-asar.py packaging/windows/release --target windows --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --manifest-sha256 "$MANIFEST_SHA" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --npm-cache "$(npm config get cache)" > "$PROOF/desktop-provenance.json"
+          python -B tools/qa/release-transfer.py seal packaging/windows/release --target windows --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --out "$RUNNER_TEMP/winfish-transfer" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: winfish-windows-x64
-          path: packaging/windows/release/*-portable.exe
+          path: ${{ runner.temp }}/winfish-transfer/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-windows-x64-proof
+          path: |
+            ${{ runner.temp }}/winfish-native-proof/receipt.json
+            ${{ runner.temp }}/winfish-native-proof/typescript-inventory.json
+            ${{ runner.temp }}/winfish-native-proof/*-source.zip
+            ${{ runner.temp }}/winfish-native-proof/*-portable.html
+            ${{ runner.temp }}/winfish-native-proof/*-provenance.json
           if-no-files-found: error
   android:
     needs: verify
     runs-on: ubuntu-24.04
+    outputs:
+      transfer_sha: ${{ steps.seal.outputs.transfer_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -112,10 +172,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # ubuntu-24.04 ships Android SDK + cmdline-tools preinstalled, but
-      # `sdkmanager` is not on PATH. android-actions/setup-android@v3 runs
-      # `sdkmanager tools` which no longer exists, so call the binary by
-      # absolute path instead of relying on that action.
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -126,12 +183,13 @@ jobs:
           npm ci
           npm run build
           npm run stage:client -- packaging/android/app/src/main/assets/web
-      - name: Install Android SDK packages
+      - name: Verify native staged payload provenance
+        shell: bash
         run: |
-          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
-          [[ -n "$SDKMANAGER" ]] || { echo "sdkmanager not found under ANDROID_HOME=$ANDROID_HOME" >&2; exit 1; }
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          set -euo pipefail
+          python3 -B tools/qa/prepare-native-client-proof.py packaging/android/app/src/main/assets/web --out "$RUNNER_TEMP/winfish-native-proof" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --npm-cache "$(npm config get cache)"
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build APK (release if signing is configured)
         shell: bash
         env:
@@ -143,6 +201,10 @@ jobs:
           set -euo pipefail
           VERSION=$(node -p "require('./package.json').version")
           mkdir -p release
+          PROOF="$RUNNER_TEMP/winfish-native-proof"
+          PROOF_SHA=$(sha256sum "$PROOF/receipt.json" | cut -d' ' -f1)
+          MANIFEST_SHA=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifestSha256"])' "$PROOF/stage-provenance.json")
+          python3 tools/qa/android/run-file-gates.py
           if [[ -n "$ANDROID_KEYSTORE_B64" || -n "$ANDROID_KEYSTORE_PASSWORD" || -n "$ANDROID_KEY_ALIAS" || -n "$ANDROID_KEY_PASSWORD" ]]; then
             [[ -n "$ANDROID_KEYSTORE_B64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]] || { echo "All four Android signing secrets are required"; exit 1; }
             export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/winfish-signing.jks"
@@ -157,11 +219,31 @@ jobs:
             OUTPUT="release/WinFish-Web-$VERSION-debug.apk"
           fi
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
+          python3 tools/qa/verify-client-package.py "$APK" --kind apk --expect-version "$VERSION" --manifest-sha256 "$MANIFEST_SHA"
+          python3 -B tools/qa/verify-stage-provenance.py "$APK" --kind apk --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --npm-cache "$(npm config get cache)" --manifest-sha256 "$MANIFEST_SHA" > "$PROOF/apk-provenance.json"
           cp "$APK" "$OUTPUT"
+      - name: Seal verified artifact transfer
+        id: seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROOF="$RUNNER_TEMP/winfish-native-proof"
+          PROOF_SHA=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$PROOF/receipt.json")
+          python3 -B tools/qa/release-transfer.py seal release --target android --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --out "$RUNNER_TEMP/winfish-transfer" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: winfish-android
-          path: release/*.apk
+          path: ${{ runner.temp }}/winfish-transfer/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-android-proof
+          path: |
+            ${{ runner.temp }}/winfish-native-proof/receipt.json
+            ${{ runner.temp }}/winfish-native-proof/typescript-inventory.json
+            ${{ runner.temp }}/winfish-native-proof/*-source.zip
+            ${{ runner.temp }}/winfish-native-proof/*-portable.html
+            ${{ runner.temp }}/winfish-native-proof/*-provenance.json
           if-no-files-found: error
   linux-x64:
     needs: verify
@@ -194,6 +276,8 @@ jobs:
   web:
     needs: verify
     runs-on: ubuntu-24.04
+    outputs:
+      transfer_sha: ${{ steps.seal.outputs.transfer_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -205,22 +289,96 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             poplib-web/package-lock.json
-      - name: Build portable HTML and static website
+      - name: Build and verify static website
         run: |
           npm ci --prefix poplib-web
           npm run build --prefix poplib-web
           npm ci
           npm run build:html
-          npm run stage:client -- release/static-site
           VERSION=$(node -p "require('./package.json').version")
+          WINFISH_SHA=$(git rev-parse HEAD)
+          POPLIB_SHA=$(git -C poplib-web rev-parse HEAD)
+          PROOF="$RUNNER_TEMP/winfish-static-proof"
+          python3 tools/qa/verify-reproducible-build.py --out "$PROOF" --expect-commit "$WINFISH_SHA" --expect-poplib "$POPLIB_SHA" --compare-existing "release/WinFish-Web-$VERSION-portable.html"
+          PROOF_SHA=$(sha256sum "$PROOF/receipt.json" | cut -d' ' -f1)
+          npm run stage:client -- release/static-site
+          MANIFEST_SHA=$(sha256sum release/static-site/bundle-info.json | cut -d' ' -f1)
+          NPM_CACHE=$(npm config get cache)
+          # npm ci has already fetched the lockfile-addressed tarball.
+          # No fallback to trusting installed vendor bytes alone.
+          python3 tools/qa/verify-stage-provenance.py release/static-site --kind stage --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --expect-commit "$WINFISH_SHA" --expect-poplib "$POPLIB_SHA" --npm-cache "$NPM_CACHE" --manifest-sha256 "$MANIFEST_SHA" > "$PROOF/stage-provenance.json"
           tar -czf "release/WinFish-Web-$VERSION-static-site.tar.gz" -C release/static-site .
+          python3 tools/qa/verify-client-package.py "release/WinFish-Web-$VERSION-static-site.tar.gz" --kind static-tar --expect-version "$VERSION" --manifest-sha256 "$MANIFEST_SHA"
+          python3 tools/qa/verify-stage-provenance.py "release/WinFish-Web-$VERSION-static-site.tar.gz" --kind static-tar --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --expect-commit "$WINFISH_SHA" --expect-poplib "$POPLIB_SHA" --npm-cache "$NPM_CACHE" --manifest-sha256 "$MANIFEST_SHA" > "$PROOF/static-provenance.json"
+      - name: Seal verified artifact transfer
+        id: seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROOF="$RUNNER_TEMP/winfish-static-proof"
+          PROOF_SHA=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$PROOF/receipt.json")
+          python3 -B tools/qa/release-transfer.py seal release --target web --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --out "$RUNNER_TEMP/winfish-transfer" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --github-output "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: winfish-web
-          path: |
-            release/*-portable.html
-            release/*-static-site.tar.gz
+          path: ${{ runner.temp }}/winfish-transfer/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-static-proof
+          path: |
+            ${{ runner.temp }}/winfish-static-proof/receipt.json
+            ${{ runner.temp }}/winfish-static-proof/typescript-inventory.json
+            ${{ runner.temp }}/winfish-static-proof/*-source.zip
+            ${{ runner.temp }}/winfish-static-proof/*-portable.html
+            ${{ runner.temp }}/winfish-static-proof/stage-provenance.json
+            ${{ runner.temp }}/winfish-static-proof/static-provenance.json
+          if-no-files-found: error
+  portable:
+    needs: verify
+    runs-on: ubuntu-24.04
+    outputs:
+      transfer_sha: ${{ steps.seal.outputs.transfer_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build standalone HTML independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Only TypeScript is required for this clean committed-source build.
+          # The verifier checks the installed version against both locks.
+          COMPILER_VERSION=$(node -p "require('./package.json').devDependencies.typescript")
+          npm install --prefix "$RUNNER_TEMP/winfish-compiler" --no-audit --no-fund --ignore-scripts --save-exact "typescript@$COMPILER_VERSION"
+          PROOF="$RUNNER_TEMP/winfish-portable-proof"
+          python3 -B tools/qa/verify-reproducible-build.py --out "$PROOF" --typescript "$RUNNER_TEMP/winfish-compiler/node_modules/typescript" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)"
+      - name: Seal standalone HTML transfer
+        id: seal
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROOF="$RUNNER_TEMP/winfish-portable-proof"
+          PROOF_SHA=$(sha256sum "$PROOF/receipt.json" | cut -d' ' -f1)
+          python3 -B tools/qa/release-transfer.py seal "$PROOF" --target portable --proof "$PROOF" --receipt-sha256 "$PROOF_SHA" --out "$RUNNER_TEMP/winfish-transfer" --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)" --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-portable
+          path: ${{ runner.temp }}/winfish-transfer/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winfish-portable-proof
+          path: |
+            ${{ runner.temp }}/winfish-portable-proof/receipt.json
+            ${{ runner.temp }}/winfish-portable-proof/typescript-inventory.json
+            ${{ runner.temp }}/winfish-portable-proof/*-source.zip
+            ${{ runner.temp }}/winfish-portable-proof/*-portable.html
+          if-no-files-found: error
+
   release:
     # Publish only builds that actually succeeded. A failed platform is
     # simply absent from the release; a fully failed run creates no release.
@@ -233,61 +391,77 @@ jobs:
            needs.linux-arm64.result == 'success' ||
            needs.macos-x64.result == 'success' ||
            needs.macos-arm64.result == 'success' ||
-           needs.web.result == 'success') }}
-    needs: [verify, windows, android, linux-x64, linux-arm64, macos-x64, macos-arm64, web]
+           needs.web.result == 'success' ||
+           needs.portable.result == 'success') }}
+    needs: [verify, windows, android, linux-x64, linux-arm64, macos-x64, macos-arm64, web, portable]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Download source archive
         if: needs.verify.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-source
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/verify
       - name: Download Windows client
         if: needs.windows.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-windows-x64
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/windows
       - name: Download Android client
         if: needs.android.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-android
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/android
       - name: Download linux-x64 client
         if: needs.linux-x64.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-linux-x64
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/linux-x64
       - name: Download linux-arm64 client
         if: needs.linux-arm64.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-linux-arm64
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/linux-arm64
       - name: Download macos-x64 client
         if: needs.macos-x64.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-mac-x64
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/macos-x64
       - name: Download macos-arm64 client
         if: needs.macos-arm64.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-mac-arm64
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/macos-arm64
       - name: Download web builds
         if: needs.web.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: winfish-web
-          path: release
+          path: ${{ runner.temp }}/winfish-incoming/web
+      - name: Download standalone HTML
+        if: needs.portable.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: winfish-portable
+          path: ${{ runner.temp }}/winfish-incoming/portable
+      - name: Verify all successful job transfers before publication
+        shell: bash
+        env:
+          WINFISH_RELEASE_NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          python3 -B tools/qa/release-transfer.py assemble "$RUNNER_TEMP/winfish-incoming" --out release --expect-commit "$(git rev-parse HEAD)" --expect-poplib "$(git -C poplib-web rev-parse HEAD)"
       - name: Create checksums for published files
         shell: bash
         working-directory: release
@@ -299,7 +473,7 @@ jobs:
             echo "No successful build artifacts found" >&2
             exit 1
           fi
-          sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum "${files[@]}" transfer-*.json release-index.json > SHA256SUMS.txt
       - name: Publish release with successful builds only
         env:
           GH_TOKEN: ${{ github.token }}

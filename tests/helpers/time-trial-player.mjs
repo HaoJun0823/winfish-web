@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Ordinary actions only. The same strategy can run via model methods or widget clicks.
 import {Gus,Psychosquid,Bilaterus,EnergyBall} from '../../dist/index.js';
-export function trialPlayer(m,actions){
+import {diagnosticFeedingPoint,feedingPolicies} from '../../tools/bonus-adventure-replay.mjs';
+export function trialPlayer(m,actions,{feedingPolicy='legacy'}={}){
+ if(!Object.hasOwn(feedingPolicies,feedingPolicy))throw new Error('Unknown feeding policy');
  let foodDrops=0,attacks=0,peakMoney=0,peakPets=0;
  const seen=new Set();
  const step=()=>{
@@ -49,7 +51,7 @@ export function trialPlayer(m,actions){
    const bs=m.breeders.filter(f=>f.hunger<490),gs=m.fish.filter(f=>f.hunger<490&&
     (f.size>0||(!m.grubbers.length&&!m.oscars.length)||m.fish.filter(g=>g.size>=1).length<3||m.fish.filter(g=>g.size===0).length>5));
    const f=[...bs,...gs].sort((a,b)=>a.hunger-b.hunger)[0];
-   if(f){const old=m.food.length;actions.click(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));if(m.food.length>old)foodDrops++;}
+   if(f){const old=m.food.length,{x,y}=diagnosticFeedingPoint(f,feedingPolicy);actions.click(x,y);if(m.food.length>old)foodDrops++;}
   }
  };
  return {step,stats:()=>({ticks:m.tickCount,score:m.money,foodDrops,attacks,peakMoney,peakPets,purchased:[...m.trialPurchasedPets],seen:[...seen]})};

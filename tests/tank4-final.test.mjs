@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Tank1Model,Fish,Breeder,Ultra,Oscar,Amp,Gash,Angie,Gus,Sylv,Destructor,Ulysees,Bilaterus,Psychosquid,EnergyBall,newProfile,completeLevel,completeBonus,saveProfile,loadProfile} from '../dist/index.js';
-function rng(seed=17){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
-const model=(l,pets=[],seed=17)=>new Tank1Model(rng(seed),l,pets,4);
+import {createHash} from 'node:crypto';
+import {diagnosticFeedingPoint} from '../tools/bonus-adventure-replay.mjs';
+import {Tank1Model,Fish,Breeder,Ultra,Oscar,Amp,Gash,Angie,Gus,Sylv,Destructor,Ulysees,Bilaterus,Psychosquid,EnergyBall,newProfile,completeLevel,completeBonus,saveProfile,loadProfile,makeRunRandom,captureRun,restoreRun} from '../dist/index.js';
+const model=(l,pets=[],seed=17)=>new Tank1Model(makeRunRandom(seed),l,pets,4);
 test('Amp charges only outside battle, sounds once, and requires three clicks',()=>{
  const m=model(3,[16]),p=m.amp;assert.ok(p instanceof Amp);
  p.chargeTicks=2999;m.alien=new Sylv(300,100,1);m.tick();assert.equal(p.chargeTicks,2999);
@@ -69,15 +70,29 @@ test('4-5 reveals the mastermind, does not unlock Presto or create a fourth bonu
  const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
  saveProfile(p,storage);assert.deepEqual(loadProfile('Player',storage),p);
 });
-function play(level,pets,seed){
- const m=model(level,pets,seed);let births=0,oscarBought=false,ultraBought=false,treasures=0,kills=0,heads=0,discharges=0,gashDamage=0,revivals=0,reflections=0,gusFood=0,dual=0;
- const seen=new Set();
+function play(level,pets,seed,{resume=false}={}){
+ let m=model(level,pets,seed);let births=0,oscarBought=false,ultraBought=false,treasures=0,kills=0,heads=0,discharges=0,gashDamage=0,revivals=0,reflections=0,gusFood=0,dual=0;
+ const seen=new Set(),checkpointHash=createHash('sha256');
+ let checkpoints=0,combatCheckpoints=0,feedingCheckpoints=0;
  for(let i=0;i<500000&&!m.won;i++){
   for(const e of m.drainEvents()){
     if(e.kind==='gameover')throw Error(`Game over Tank 4-${level} @ ${m.tickCount}`);
     if(e.kind==='sound'&&e.name==='BABY')births++;
     if(e.kind==='sound'&&e.name==='EXPLOSION1')kills++;
     if(e.kind==='sound'&&e.name==='HEAL')revivals++;
+  }
+  // Save at a stable boundary after processing queued events and before
+  // issuing the next player actions. Both runs hash the full save graph;
+  // only the resumed run replaces the model using the real JSON codec.
+  if(i===1||i%777===0){
+   const snap=captureRun(m),serialized=JSON.stringify(snap);
+   checkpointHash.update(serialized+'\n');checkpoints++;
+   if(m.aliens.length||m.missiles.length)combatCheckpoints++;
+   if(m.food.length)feedingCheckpoints++;
+   if(resume){
+    m=restoreRun(JSON.parse(serialized));
+    assert.deepEqual(captureRun(m),snap,'save graph changed on restoration');
+   }
   }
   for(const a of m.aliens)seen.add(a instanceof Ulysees?'ulysees':a instanceof Destructor?'destructor':a instanceof Bilaterus?'bilaterus':a instanceof Gus?'gus':a instanceof Psychosquid?'psychosquid':a.balrog?'balrog':'sylv');
   if(m.aliens.length>1)dual++;
@@ -116,15 +131,25 @@ function play(level,pets,seed){
   if(!m.alien&&!m.missiles.length&&!m.won&&m.food.length<m.foodLimit){
     const bs=m.breeders.filter(f=>f.hunger<490),gs=m.fish.filter(f=>f.hunger<490&&(f.size>0||m.fish.filter(g=>g.size>=1).length<Math.min(5,m.breeders.length+1)||m.fish.filter(g=>g.size===0).length>8));
     const f=[...bs,...gs].sort((a,b)=>a.hunger-b.hunger)[0];
-    if(f&&f.hunger<490)m.dropFood(Math.max(31,Math.min(586,f.x+25)),Math.max(61,Math.min(399,f.y+18)));
+    if(f&&f.hunger<490){
+     const {x,y}=diagnosticFeedingPoint(f,'above');m.dropFood(x,y);
+    }
   }
   const hp=m.aliens.map(a=>[a,a.health]);m.tick();if(m.gash)gashDamage+=hp.filter(([a,h])=>h-a.health===3||h-a.health===.5).length;
  }
  assert.ok(m.won,JSON.stringify({level,ticks:m.tickCount,money:m.money,eggs:m.eggPieces,births,treasures,kills,heads,breeders:m.breeders.length,fish:m.fish.length,oscars:m.oscars.length,ultras:m.ultras.length,seen:[...seen]}));
  assert.ok(births&&oscarBought&&ultraBought&&treasures&&kills);
- if(level===3)assert.ok(discharges&&gusFood,JSON.stringify({discharges,gusFood,ticks:m.tickCount}));if(level===4)assert.ok(gashDamage);if(level===5)assert.ok(dual);
- return {ticks:m.tickCount,births,treasures,kills,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen:[...seen]};
+ if(level===3)assert.ok(discharges&&gusFood,JSON.stringify({discharges,gusFood,ticks:m.tickCount}));if(level===4)assert.ok(gashDamage&&heads&&dual);if(level===5)assert.ok(dual&&revivals);
+ assert.equal(m.eggPieces,3);
+ assert.ok(checkpoints>1&&combatCheckpoints>0&&feedingCheckpoints>0);
+ return {ticks:m.tickCount,money:m.money,eggPieces:m.eggPieces,births,treasures,kills,heads,discharges,gashDamage,revivals,reflections,gusFood,dual,seen:[...seen],checkpoints,combatCheckpoints,feedingCheckpoints,checkpointSha256:checkpointHash.digest('hex')};
 }
-test('Tank 4-3 normal-action win with Amp and changing invasions',()=>console.log('Tank 4-3:',play(3,[3,13,16],2026)));
-test('Tank 4-4 normal-action win with Gash and paired ground enemies',()=>console.log('Tank 4-4:',play(4,[3,13,17],2026)));
-test('Tank 4-5 normal-action win with Angie and variable combined invasions',()=>console.log('Tank 4-5:',play(5,[3,13,18],2026)));
+function verifyPlay(level,pets,seed=2026){
+ const uninterrupted=play(level,pets,seed);
+ const restored=play(level,pets,seed,{resume:true});
+ assert.deepEqual(restored,uninterrupted,'restored play diverged');
+ console.log(`Tank 4-${level}:`,uninterrupted);
+}
+test('Tank 4-3 normal-action win with Amp and changing invasions',()=>verifyPlay(3,[3,13,16]));
+test('Tank 4-4 normal-action win with Gash and paired ground enemies',()=>verifyPlay(4,[3,13,17]));
+test('Tank 4-5 normal-action win with Angie and variable combined invasions',()=>verifyPlay(5,[3,13,18]));

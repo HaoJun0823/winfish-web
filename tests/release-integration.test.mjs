@@ -15,7 +15,7 @@ test('Shared desktop wrapper preserves v0.24 app identity and adds distinct Linu
 });
 test('One release workflow gates each artifact independently and hashes HTML and desktop archives',()=>{
  const ci=read('.github/workflows/client-build.yml');
- for(const id of ['verify','windows','android','linux-x64','linux-arm64','macos-x64','macos-arm64','web'])assert.ok(ci.includes('needs.'+id+'.result == \'success\''),id);
+ for(const id of ['verify','windows','android','linux-x64','linux-arm64','macos-x64','macos-arm64','web','portable'])assert.ok(ci.includes('needs.'+id+'.result == \'success\''),id);
  assert.match(ci,/files=\(\*\.exe \*\.apk \*\.zip \*\.AppImage \*\.tar\.gz \*\.dmg \*\.html\)/);
  assert.match(ci,/docs\/release-notes\.md/);assert.match(read('docs/release-notes.md'),/store\.steampowered\.com\/app\/3320/);
  assert.match(read('.github/workflows/desktop-unix-build.yml'),/workflow_call:/);
@@ -37,4 +37,24 @@ test('desktop and mobile original-game links are fixed to the official Steam pro
  const java=read('packaging/android/app/src/main/java/io/github/haojun0823/winfishweb/MainActivity.java');
  assert.ok(java.includes('GAME_STORE="'+url+'"'));assert.match(java,/@JavascriptInterface public void openGameStore\(\)/);
  assert.ok(!java.includes('@JavascriptInterface public void openUrl('));
+});
+
+test('Portable HTML and static site have independent CI results and transfer scopes',()=>{
+ const ci=read('.github/workflows/client-build.yml'),portable=ci.split('\n  portable:\n')[1].split('\n  release:\n')[0],web=ci.split('\n  web:\n')[1].split('\n  portable:\n')[0];
+ assert.match(portable,/--target portable/);assert.match(portable,/verify-reproducible-build\.py/);
+ assert.doesNotMatch(portable,/stage:client|npm ci|--npm-cache|static-provenance/);
+ assert.match(web,/--target web/);assert.match(web,/static-provenance\.json/);
+ assert.match(ci,/needs: \[verify, windows, android, linux-x64, linux-arm64, macos-x64, macos-arm64, web, portable\]/);
+ assert.match(ci,/path: \$\{\{ runner.temp \}\}\/winfish-incoming\/portable/);
+});
+
+test('Common release verification runs complete first and repeat campaigns before packaging',()=>{
+ const ci=read('.github/workflows/client-build.yml'),verify=ci.split('\n  verify:\n')[1].split('\n  windows:\n')[0];
+ assert.match(verify,/node tools\/check-bonus-adventure\.mjs --fresh >/);
+ assert.match(verify,/node tools\/check-bonus-adventure\.mjs --fresh --resume >/);
+ assert.match(verify,/node tools\/check-bonus-adventure\.mjs >/);
+ assert.match(verify,/node tools\/check-bonus-adventure\.mjs --resume >/);
+ assert.match(verify,/verify-web-campaign-continuity\.mjs/);
+ assert.ok(verify.indexOf('verify-web-campaign-continuity.mjs')<verify.indexOf('Seal source transfer'));
+ assert.match(verify,/name: winfish-campaign-verification/);
 });

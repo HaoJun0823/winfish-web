@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""Build matching source archive from tracked Git objects of both repositories."""
-from pathlib import Path
-from io import BytesIO
-import json, subprocess, sys, zipfile
-
-root = Path(__file__).resolve().parents[1]
-out = (root / (sys.argv[1] if len(sys.argv) > 1 else 'release')).resolve()
-out.mkdir(parents=True, exist_ok=True)
-version = json.loads((root / 'package.json').read_text())['version']
-sub = root / 'poplib-web'
-expected = subprocess.check_output(['git','ls-tree','HEAD','poplib-web'], cwd=root, text=True).split()[2]
-actual = subprocess.check_output(['git','rev-parse','HEAD'], cwd=sub, text=True).strip()
-if expected != actual:
-    raise SystemExit('Submodule does not match the committed gitlink')
-archive = out / f'WinFish-Web-{version}-source.zip'
-with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as target:
-    for repo, prefix in [(root, 'winfish-web/'), (sub, 'winfish-web/poplib-web/')]:
-        raw = subprocess.check_output(['git','archive','--format=zip','HEAD'], cwd=repo)
-        with zipfile.ZipFile(BytesIO(raw)) as source:
-            for entry in source.infolist():
-                if entry.is_dir():
-                    continue
-                target.writestr(prefix+entry.filename, source.read(entry))
-print(archive)
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Build or verify exact committed source archive (never working-tree files)."""
+import argparse,json,pathlib,subprocess,zipfile
+from client_source import committed_sources,archive_bytes,verify_archive,write_new_or_identical,MAX_TOTAL
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("out",nargs="?",default="release")
+    p.add_argument("--expect-commit");p.add_argument("--expect-poplib");p.add_argument("--verify",type=pathlib.Path)
+    a=p.parse_args()
+    try:
+        identity,files=committed_sources(ROOT,a.expect_commit,a.expect_poplib)
+        if a.verify:
+            if not a.verify.is_file() or a.verify.is_symlink() or a.verify.stat().st_size>MAX_TOTAL+8*1024*1024:raise ValueError("Missing, linked or oversized source archive")
+            raw=a.verify.read_bytes();target=a.verify
+        else:raw=archive_bytes(identity,files);target=(ROOT/a.out).resolve()/f"WinFish-Web-{identity['gameVersion']}-source.zip"
+        report=verify_archive(raw,identity,files)
+        if not a.verify:write_new_or_identical(target,raw)
+        print(json.dumps({"status":"passed","path":str(target),**report},indent=2));return 0
+    except (OSError,ValueError,KeyError,subprocess.CalledProcessError,zipfile.BadZipFile) as error:
+        print(json.dumps({"status":"failed","error":str(error)},indent=2));return 1
+if __name__=="__main__":raise SystemExit(main())

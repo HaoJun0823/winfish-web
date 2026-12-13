@@ -1,0 +1,1773 @@
+{
+  "scope": "Web driver external method call log for fixed first-1200-tick prefixes; raw Web args and results are observations, not native input or availability. At native GUI boundary cast pointer coordinates to int and map actions to original Board paths; do not force Web results. Seed inputs at Board ctor entry.",
+  "cases": [
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "legacy",
+      "case": "4-3-breeder",
+      "seed": 17,
+      "initialBreeder": {
+        "x": 474,
+        "y": 365,
+        "hunger": 435,
+        "state": 5
+      },
+      "firstMeal": null,
+      "firstBirth": null,
+      "firstFood": {
+        "tick": 0,
+        "x": 499,
+        "y": 373,
+        "delay": 26
+      },
+      "firstBreederDeath": 435,
+      "firstGuppyGlobalDraw": null,
+      "firstGuppyStateDraw": null,
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            499,
+            383
+          ],
+          "result": true
+        },
+        {
+          "tick": 40,
+          "method": "dropFood",
+          "args": [
+            500.25,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 78,
+          "method": "dropFood",
+          "args": [
+            550.25,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 116,
+          "method": "dropFood",
+          "args": [
+            547.75,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 154,
+          "method": "dropFood",
+          "args": [
+            549.875,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 192,
+          "method": "dropFood",
+          "args": [
+            508.625,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 230,
+          "method": "dropFood",
+          "args": [
+            535.625,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 268,
+          "method": "dropFood",
+          "args": [
+            494.375,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 306,
+          "method": "dropFood",
+          "args": [
+            521.375,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 344,
+          "method": "dropFood",
+          "args": [
+            480.125,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 382,
+          "method": "dropFood",
+          "args": [
+            507.125,
+            390.9375
+          ],
+          "result": true
+        },
+        {
+          "tick": 418,
+          "method": "dropFood",
+          "args": [
+            463,
+            388.3125
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "gameover",
+      "ticks": 435,
+      "breeders": 0,
+      "fish": 0,
+      "coverage": {
+        "births": 0,
+        "oscarBought": false,
+        "breederAndGuppy": false,
+        "coins": 0,
+        "shots": 0,
+        "food": 12,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "legacy",
+      "case": "4-3-breeder",
+      "seed": 101,
+      "initialBreeder": {
+        "x": 477,
+        "y": 324,
+        "hunger": 474,
+        "state": 3
+      },
+      "firstMeal": {
+        "tick": 40,
+        "hunger": 800,
+        "x": 478.25,
+        "y": 360.40625
+      },
+      "firstBirth": null,
+      "firstFood": {
+        "tick": 0,
+        "x": 502,
+        "y": 332,
+        "delay": 26
+      },
+      "firstBreederDeath": 840,
+      "firstGuppyGlobalDraw": null,
+      "firstGuppyStateDraw": null,
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            502,
+            342
+          ],
+          "result": true
+        },
+        {
+          "tick": 351,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 388,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            390.1875
+          ],
+          "result": true
+        },
+        {
+          "tick": 424,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 461,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 498,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 535,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 572,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 609,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 646,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 683,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 720,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 757,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 794,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 831,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "gameover",
+      "ticks": 840,
+      "breeders": 0,
+      "fish": 0,
+      "coverage": {
+        "births": 0,
+        "oscarBought": false,
+        "breederAndGuppy": false,
+        "coins": 0,
+        "shots": 0,
+        "food": 15,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "legacy",
+      "case": "4-3-breeder",
+      "seed": 2026,
+      "initialBreeder": {
+        "x": 147,
+        "y": 276,
+        "hunger": 503,
+        "state": 5
+      },
+      "firstMeal": null,
+      "firstBirth": null,
+      "firstFood": {
+        "tick": 14,
+        "x": 185,
+        "y": 280,
+        "delay": 26
+      },
+      "firstBreederDeath": 503,
+      "firstGuppyGlobalDraw": null,
+      "firstGuppyStateDraw": null,
+      "actions": [
+        {
+          "tick": 14,
+          "method": "dropFood",
+          "args": [
+            185.29999999999984,
+            290.5
+          ],
+          "result": true
+        },
+        {
+          "tick": 116,
+          "method": "dropFood",
+          "args": [
+            196.9499999999992,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 154,
+          "method": "dropFood",
+          "args": [
+            155.04999999999876,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 192,
+          "method": "dropFood",
+          "args": [
+            168.64999999999856,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 230,
+          "method": "dropFood",
+          "args": [
+            176.79999999999873,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 268,
+          "method": "dropFood",
+          "args": [
+            201.2499999999986,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 306,
+          "method": "dropFood",
+          "args": [
+            171.0999999999986,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 344,
+          "method": "dropFood",
+          "args": [
+            195.54999999999848,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 382,
+          "method": "dropFood",
+          "args": [
+            165.39999999999847,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 420,
+          "method": "dropFood",
+          "args": [
+            189.84999999999835,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 458,
+          "method": "dropFood",
+          "args": [
+            159.69999999999834,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 496,
+          "method": "dropFood",
+          "args": [
+            184.14999999999822,
+            387.75
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "gameover",
+      "ticks": 503,
+      "breeders": 0,
+      "fish": 0,
+      "coverage": {
+        "births": 0,
+        "oscarBought": false,
+        "breederAndGuppy": false,
+        "coins": 0,
+        "shots": 0,
+        "food": 12,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "legacy",
+      "case": "4-4-ground",
+      "seed": 17,
+      "initialBreeder": {
+        "x": 474,
+        "y": 365,
+        "hunger": 435,
+        "state": 5
+      },
+      "firstMeal": null,
+      "firstBirth": null,
+      "firstFood": {
+        "tick": 0,
+        "x": 499,
+        "y": 373,
+        "delay": 26
+      },
+      "firstBreederDeath": 435,
+      "firstGuppyGlobalDraw": null,
+      "firstGuppyStateDraw": null,
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            499,
+            383
+          ],
+          "result": true
+        },
+        {
+          "tick": 40,
+          "method": "dropFood",
+          "args": [
+            500.25,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 78,
+          "method": "dropFood",
+          "args": [
+            550.25,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 116,
+          "method": "dropFood",
+          "args": [
+            547.75,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 154,
+          "method": "dropFood",
+          "args": [
+            549.875,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 192,
+          "method": "dropFood",
+          "args": [
+            508.625,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 230,
+          "method": "dropFood",
+          "args": [
+            535.625,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 268,
+          "method": "dropFood",
+          "args": [
+            494.375,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 306,
+          "method": "dropFood",
+          "args": [
+            521.375,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 344,
+          "method": "dropFood",
+          "args": [
+            480.125,
+            387.6875
+          ],
+          "result": true
+        },
+        {
+          "tick": 382,
+          "method": "dropFood",
+          "args": [
+            507.125,
+            390.9375
+          ],
+          "result": true
+        },
+        {
+          "tick": 418,
+          "method": "dropFood",
+          "args": [
+            463,
+            388.3125
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "gameover",
+      "ticks": 435,
+      "breeders": 0,
+      "fish": 0,
+      "coverage": {
+        "births": 0,
+        "oscarBought": false,
+        "breederAndGuppy": false,
+        "coins": 0,
+        "shots": 0,
+        "food": 12,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0,
+        "seen": []
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "legacy",
+      "case": "4-4-ground",
+      "seed": 101,
+      "initialBreeder": {
+        "x": 477,
+        "y": 324,
+        "hunger": 474,
+        "state": 3
+      },
+      "firstMeal": {
+        "tick": 40,
+        "hunger": 800,
+        "x": 478.25,
+        "y": 360.40625
+      },
+      "firstBirth": null,
+      "firstFood": {
+        "tick": 0,
+        "x": 502,
+        "y": 332,
+        "delay": 26
+      },
+      "firstBreederDeath": 840,
+      "firstGuppyGlobalDraw": null,
+      "firstGuppyStateDraw": null,
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            502,
+            342
+          ],
+          "result": true
+        },
+        {
+          "tick": 351,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 388,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            390.1875
+          ],
+          "result": true
+        },
+        {
+          "tick": 424,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 461,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 498,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 535,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 572,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 609,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 646,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 683,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 720,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 757,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 794,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 831,
+          "method": "dropFood",
+          "args": [
+            565.0625,
+            388.3125
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "gameover",
+      "ticks": 840,
+      "breeders": 0,
+      "fish": 0,
+      "coverage": {
+        "births": 0,
+        "oscarBought": false,
+        "breederAndGuppy": false,
+        "coins": 0,
+        "shots": 0,
+        "food": 15,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0,
+        "seen": []
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "legacy",
+      "case": "4-4-ground",
+      "seed": 2026,
+      "initialBreeder": {
+        "x": 147,
+        "y": 276,
+        "hunger": 503,
+        "state": 5
+      },
+      "firstMeal": null,
+      "firstBirth": null,
+      "firstFood": {
+        "tick": 14,
+        "x": 185,
+        "y": 280,
+        "delay": 26
+      },
+      "firstBreederDeath": 503,
+      "firstGuppyGlobalDraw": null,
+      "firstGuppyStateDraw": null,
+      "actions": [
+        {
+          "tick": 14,
+          "method": "dropFood",
+          "args": [
+            185.29999999999984,
+            290.5
+          ],
+          "result": true
+        },
+        {
+          "tick": 116,
+          "method": "dropFood",
+          "args": [
+            196.9499999999992,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 154,
+          "method": "dropFood",
+          "args": [
+            155.04999999999876,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 192,
+          "method": "dropFood",
+          "args": [
+            168.64999999999856,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 230,
+          "method": "dropFood",
+          "args": [
+            176.79999999999873,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 268,
+          "method": "dropFood",
+          "args": [
+            201.2499999999986,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 306,
+          "method": "dropFood",
+          "args": [
+            171.0999999999986,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 344,
+          "method": "dropFood",
+          "args": [
+            195.54999999999848,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 382,
+          "method": "dropFood",
+          "args": [
+            165.39999999999847,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 420,
+          "method": "dropFood",
+          "args": [
+            189.84999999999835,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 458,
+          "method": "dropFood",
+          "args": [
+            159.69999999999834,
+            387.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 496,
+          "method": "dropFood",
+          "args": [
+            184.14999999999822,
+            387.75
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "gameover",
+      "ticks": 503,
+      "breeders": 0,
+      "fish": 0,
+      "coverage": {
+        "births": 0,
+        "oscarBought": false,
+        "breederAndGuppy": false,
+        "coins": 0,
+        "shots": 0,
+        "food": 12,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0,
+        "seen": []
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "above",
+      "case": "4-3-breeder",
+      "seed": 17,
+      "initialBreeder": {
+        "x": 474,
+        "y": 365,
+        "hunger": 435,
+        "state": 5
+      },
+      "firstMeal": {
+        "tick": 9,
+        "hunger": 800,
+        "x": 474,
+        "y": 361.0625
+      },
+      "firstBirth": {
+        "tick": 930,
+        "age": 1,
+        "x": 67.94444444444444,
+        "y": 156.13888888888889,
+        "vx": -0.1,
+        "hunger": 533,
+        "state": 0
+      },
+      "firstFood": {
+        "tick": 0,
+        "x": 494,
+        "y": 350,
+        "delay": 0
+      },
+      "firstBreederDeath": null,
+      "firstGuppyGlobalDraw": {
+        "tick": 930,
+        "site": "Fish::Init/direction",
+        "before": 385,
+        "after": 386,
+        "raw": 1000147127
+      },
+      "firstGuppyStateDraw": {
+        "tick": 950,
+        "site": "Fish::Update/stateChance",
+        "before": 397,
+        "after": 398,
+        "raw": 190683604
+      },
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            504,
+            360
+          ],
+          "result": true
+        },
+        {
+          "tick": 320,
+          "method": "dropFood",
+          "args": [
+            39.9375,
+            279.0625
+          ],
+          "result": true
+        },
+        {
+          "tick": 638,
+          "method": "dropFood",
+          "args": [
+            523,
+            175.1875
+          ],
+          "result": true
+        },
+        {
+          "tick": 956,
+          "method": "dropFood",
+          "args": [
+            50.000000000000036,
+            167.0625
+          ],
+          "result": true
+        },
+        {
+          "tick": 996,
+          "method": "dropFood",
+          "args": [
+            62.500000000000036,
+            215.8125
+          ],
+          "result": true
+        },
+        {
+          "tick": 1041,
+          "method": "dropFood",
+          "args": [
+            69.27500000000018,
+            182
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "timeout",
+      "ticks": 1200,
+      "breeders": 1,
+      "fish": 2,
+      "coverage": {
+        "births": 2,
+        "oscarBought": false,
+        "breederAndGuppy": true,
+        "coins": 0,
+        "shots": 0,
+        "food": 6,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "above",
+      "case": "4-3-breeder",
+      "seed": 101,
+      "initialBreeder": {
+        "x": 477,
+        "y": 324,
+        "hunger": 474,
+        "state": 3
+      },
+      "firstMeal": {
+        "tick": 9,
+        "hunger": 800,
+        "x": 477,
+        "y": 320.0625
+      },
+      "firstBirth": {
+        "tick": 618,
+        "age": 1,
+        "x": 451.9375,
+        "y": 348.6875,
+        "vx": -0.10000000000000009,
+        "hunger": 504,
+        "state": 8
+      },
+      "firstFood": {
+        "tick": 0,
+        "x": 497,
+        "y": 309,
+        "delay": 0
+      },
+      "firstBreederDeath": null,
+      "firstGuppyGlobalDraw": {
+        "tick": 618,
+        "site": "Fish::Init/direction",
+        "before": 84,
+        "after": 85,
+        "raw": 1305147895
+      },
+      "firstGuppyStateDraw": {
+        "tick": 638,
+        "site": "Fish::Update/stateChance",
+        "before": 90,
+        "after": 91,
+        "raw": 408346532
+      },
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            507,
+            319
+          ],
+          "result": true
+        },
+        {
+          "tick": 320,
+          "method": "dropFood",
+          "args": [
+            507,
+            365.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 633,
+          "method": "dropFood",
+          "args": [
+            481,
+            339
+          ],
+          "result": true
+        },
+        {
+          "tick": 679,
+          "method": "dropFood",
+          "args": [
+            469.5,
+            335.15625
+          ],
+          "result": true
+        },
+        {
+          "tick": 974,
+          "method": "dropFood",
+          "args": [
+            499.2499999999995,
+            108.35000000000008
+          ],
+          "result": true
+        },
+        {
+          "tick": 990,
+          "method": "dropFood",
+          "args": [
+            131.09375,
+            243.40625
+          ],
+          "result": true
+        },
+        {
+          "tick": 999,
+          "method": "dropFood",
+          "args": [
+            295.40625,
+            203
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "timeout",
+      "ticks": 1200,
+      "breeders": 1,
+      "fish": 2,
+      "coverage": {
+        "births": 2,
+        "oscarBought": false,
+        "breederAndGuppy": true,
+        "coins": 0,
+        "shots": 0,
+        "food": 7,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "above",
+      "case": "4-3-breeder",
+      "seed": 2026,
+      "initialBreeder": {
+        "x": 147,
+        "y": 276,
+        "hunger": 503,
+        "state": 5
+      },
+      "firstMeal": {
+        "tick": 22,
+        "hunger": 800,
+        "x": 167.67499999999984,
+        "y": 265.99999999999994
+      },
+      "firstBirth": {
+        "tick": 680,
+        "age": 1,
+        "x": 483.9375,
+        "y": 103.9375,
+        "vx": -0.10000000000000009,
+        "hunger": 474,
+        "state": 6
+      },
+      "firstFood": {
+        "tick": 14,
+        "x": 180,
+        "y": 257,
+        "delay": 0
+      },
+      "firstBreederDeath": null,
+      "firstGuppyGlobalDraw": {
+        "tick": 680,
+        "site": "Fish::Init/direction",
+        "before": 377,
+        "after": 378,
+        "raw": 328338331
+      },
+      "firstGuppyStateDraw": {
+        "tick": 700,
+        "site": "Fish::Update/stateChance",
+        "before": 383,
+        "after": 384,
+        "raw": 1698698798
+      },
+      "actions": [
+        {
+          "tick": 14,
+          "method": "dropFood",
+          "args": [
+            190.29999999999984,
+            267.5
+          ],
+          "result": true
+        },
+        {
+          "tick": 333,
+          "method": "dropFood",
+          "args": [
+            143.79999999999984,
+            183.24999999999994
+          ],
+          "result": true
+        },
+        {
+          "tick": 652,
+          "method": "dropFood",
+          "args": [
+            490.97499999999826,
+            89.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 680,
+          "method": "dropFood",
+          "args": [
+            513.9375,
+            98.9375
+          ],
+          "result": true
+        },
+        {
+          "tick": 941,
+          "method": "dropFood",
+          "args": [
+            100.25,
+            301.875
+          ],
+          "result": true
+        },
+        {
+          "tick": 973,
+          "method": "dropFood",
+          "args": [
+            494,
+            170
+          ],
+          "result": true
+        },
+        {
+          "tick": 1002,
+          "method": "dropFood",
+          "args": [
+            44.5,
+            89.9375
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "timeout",
+      "ticks": 1200,
+      "breeders": 1,
+      "fish": 2,
+      "coverage": {
+        "births": 2,
+        "oscarBought": false,
+        "breederAndGuppy": true,
+        "coins": 0,
+        "shots": 0,
+        "food": 7,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "above",
+      "case": "4-4-ground",
+      "seed": 17,
+      "initialBreeder": {
+        "x": 474,
+        "y": 365,
+        "hunger": 435,
+        "state": 5
+      },
+      "firstMeal": {
+        "tick": 9,
+        "hunger": 800,
+        "x": 474,
+        "y": 361.0625
+      },
+      "firstBirth": {
+        "tick": 930,
+        "age": 1,
+        "x": 67.94444444444444,
+        "y": 156.13888888888889,
+        "vx": -0.1,
+        "hunger": 533,
+        "state": 0
+      },
+      "firstFood": {
+        "tick": 0,
+        "x": 494,
+        "y": 350,
+        "delay": 0
+      },
+      "firstBreederDeath": null,
+      "firstGuppyGlobalDraw": {
+        "tick": 930,
+        "site": "Fish::Init/direction",
+        "before": 385,
+        "after": 386,
+        "raw": 1000147127
+      },
+      "firstGuppyStateDraw": {
+        "tick": 950,
+        "site": "Fish::Update/stateChance",
+        "before": 397,
+        "after": 398,
+        "raw": 190683604
+      },
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            504,
+            360
+          ],
+          "result": true
+        },
+        {
+          "tick": 320,
+          "method": "dropFood",
+          "args": [
+            39.9375,
+            279.0625
+          ],
+          "result": true
+        },
+        {
+          "tick": 638,
+          "method": "dropFood",
+          "args": [
+            523,
+            175.1875
+          ],
+          "result": true
+        },
+        {
+          "tick": 956,
+          "method": "dropFood",
+          "args": [
+            50.000000000000036,
+            167.0625
+          ],
+          "result": true
+        },
+        {
+          "tick": 996,
+          "method": "dropFood",
+          "args": [
+            62.500000000000036,
+            215.8125
+          ],
+          "result": true
+        },
+        {
+          "tick": 1041,
+          "method": "dropFood",
+          "args": [
+            69.27500000000018,
+            182
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "timeout",
+      "ticks": 1200,
+      "breeders": 1,
+      "fish": 2,
+      "coverage": {
+        "births": 2,
+        "oscarBought": false,
+        "breederAndGuppy": true,
+        "coins": 0,
+        "shots": 0,
+        "food": 6,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0,
+        "seen": []
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "above",
+      "case": "4-4-ground",
+      "seed": 101,
+      "initialBreeder": {
+        "x": 477,
+        "y": 324,
+        "hunger": 474,
+        "state": 3
+      },
+      "firstMeal": {
+        "tick": 9,
+        "hunger": 800,
+        "x": 477,
+        "y": 320.0625
+      },
+      "firstBirth": {
+        "tick": 618,
+        "age": 1,
+        "x": 451.9375,
+        "y": 348.6875,
+        "vx": -0.10000000000000009,
+        "hunger": 504,
+        "state": 8
+      },
+      "firstFood": {
+        "tick": 0,
+        "x": 497,
+        "y": 309,
+        "delay": 0
+      },
+      "firstBreederDeath": null,
+      "firstGuppyGlobalDraw": {
+        "tick": 618,
+        "site": "Fish::Init/direction",
+        "before": 84,
+        "after": 85,
+        "raw": 1305147895
+      },
+      "firstGuppyStateDraw": {
+        "tick": 638,
+        "site": "Fish::Update/stateChance",
+        "before": 90,
+        "after": 91,
+        "raw": 408346532
+      },
+      "actions": [
+        {
+          "tick": 0,
+          "method": "dropFood",
+          "args": [
+            507,
+            319
+          ],
+          "result": true
+        },
+        {
+          "tick": 320,
+          "method": "dropFood",
+          "args": [
+            507,
+            365.3125
+          ],
+          "result": true
+        },
+        {
+          "tick": 633,
+          "method": "dropFood",
+          "args": [
+            481,
+            339
+          ],
+          "result": true
+        },
+        {
+          "tick": 679,
+          "method": "dropFood",
+          "args": [
+            469.5,
+            335.15625
+          ],
+          "result": true
+        },
+        {
+          "tick": 974,
+          "method": "dropFood",
+          "args": [
+            499.2499999999995,
+            108.35000000000008
+          ],
+          "result": true
+        },
+        {
+          "tick": 990,
+          "method": "dropFood",
+          "args": [
+            131.09375,
+            243.40625
+          ],
+          "result": true
+        },
+        {
+          "tick": 999,
+          "method": "dropFood",
+          "args": [
+            295.40625,
+            203
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "timeout",
+      "ticks": 1200,
+      "breeders": 1,
+      "fish": 2,
+      "coverage": {
+        "births": 2,
+        "oscarBought": false,
+        "breederAndGuppy": true,
+        "coins": 0,
+        "shots": 0,
+        "food": 7,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0,
+        "seen": []
+      }
+    },
+    {
+      "mode": "guppy",
+      "order": "rtl",
+      "policy": "above",
+      "case": "4-4-ground",
+      "seed": 2026,
+      "initialBreeder": {
+        "x": 147,
+        "y": 276,
+        "hunger": 503,
+        "state": 5
+      },
+      "firstMeal": {
+        "tick": 22,
+        "hunger": 800,
+        "x": 167.67499999999984,
+        "y": 265.99999999999994
+      },
+      "firstBirth": {
+        "tick": 680,
+        "age": 1,
+        "x": 483.9375,
+        "y": 103.9375,
+        "vx": -0.10000000000000009,
+        "hunger": 474,
+        "state": 6
+      },
+      "firstFood": {
+        "tick": 14,
+        "x": 180,
+        "y": 257,
+        "delay": 0
+      },
+      "firstBreederDeath": null,
+      "firstGuppyGlobalDraw": {
+        "tick": 680,
+        "site": "Fish::Init/direction",
+        "before": 377,
+        "after": 378,
+        "raw": 328338331
+      },
+      "firstGuppyStateDraw": {
+        "tick": 700,
+        "site": "Fish::Update/stateChance",
+        "before": 383,
+        "after": 384,
+        "raw": 1698698798
+      },
+      "actions": [
+        {
+          "tick": 14,
+          "method": "dropFood",
+          "args": [
+            190.29999999999984,
+            267.5
+          ],
+          "result": true
+        },
+        {
+          "tick": 333,
+          "method": "dropFood",
+          "args": [
+            143.79999999999984,
+            183.24999999999994
+          ],
+          "result": true
+        },
+        {
+          "tick": 652,
+          "method": "dropFood",
+          "args": [
+            490.97499999999826,
+            89.75
+          ],
+          "result": true
+        },
+        {
+          "tick": 680,
+          "method": "dropFood",
+          "args": [
+            513.9375,
+            98.9375
+          ],
+          "result": true
+        },
+        {
+          "tick": 941,
+          "method": "dropFood",
+          "args": [
+            100.25,
+            301.875
+          ],
+          "result": true
+        },
+        {
+          "tick": 973,
+          "method": "dropFood",
+          "args": [
+            494,
+            170
+          ],
+          "result": true
+        },
+        {
+          "tick": 1002,
+          "method": "dropFood",
+          "args": [
+            44.5,
+            89.9375
+          ],
+          "result": true
+        }
+      ],
+      "prefixOutcome": "timeout",
+      "ticks": 1200,
+      "breeders": 1,
+      "fish": 2,
+      "coverage": {
+        "births": 2,
+        "oscarBought": false,
+        "breederAndGuppy": true,
+        "coins": 0,
+        "shots": 0,
+        "food": 7,
+        "kills": 0,
+        "warnings": 0,
+        "loans": 0,
+        "rescues": 0,
+        "ultraBought": false,
+        "treasures": 0,
+        "ultraMeals": 0,
+        "seen": []
+      }
+    }
+  ]
+}

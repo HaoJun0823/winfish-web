@@ -81,10 +81,16 @@ export class FishSongLibrary{
   return chosen;
  }
 }
-export async function loadFishSongs(source:{paths:readonly string[];readText(path:string):Promise<string|null>},onError?:(e:unknown)=>void){
+export async function loadFishSongs(source:{paths:readonly string[];readText(path:string):Promise<string|null>},onError?:(e:unknown)=>void,signal?:AbortSignal){
+ signal?.throwIfAborted();
  const paths=source.paths.filter(p=>/^fishsongs\/[a-z0-9_-]+\.txt$/i.test(p)).slice(0,512);
  const songs:FishSongData[]=[];
- for(const path of paths)try{const text=await source.readText(path);if(text!==null)songs.push(parseFishSong(text,path.split('/').at(-1)!));}catch(e){onError?.(e);}
+ for(const path of paths){
+  signal?.throwIfAborted();
+  try{const text=await source.readText(path);signal?.throwIfAborted();if(text!==null)songs.push(parseFishSong(text,path.split('/').at(-1)!));}
+  catch(e){signal?.throwIfAborted();onError?.(e);}
+ }
+ signal?.throwIfAborted();
  return new FishSongLibrary(songs);
 }
 export interface ToneEvent{sample:'TONE'|'TONEHI'|'TONESUPERHI'|'TONELO'|'APPLAUSE';semitones:number;volume:number;delayMs:number;}

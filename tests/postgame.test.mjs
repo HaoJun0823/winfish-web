@@ -61,16 +61,20 @@ test('Presto unlock restrictions and 24 non-overlapping native dialog positions'
 test('Brinkley rewards every third pellet, native reward hierarchy and dollar value',()=>{
  const p=new Brinkley(200,200),drops=[];
  for(let i=1;i<=135;i++){
-  p.x=200;p.y=200;p.vx=p.vy=0;
-  const food=new Food(220,220,0,3);p.tick([food],false,()=>0,t=>drops.push(t),()=>{});
-  assert.ok(food.removed);
+  // Feed at a controlled contact point, but respect the reference 45
+  // update cooldown instead of injecting 135 meals on consecutive ticks.
+  const food=new Food(p.x+20,p.y+20,0,3);p.tick([food],false,()=>0,t=>drops.push(t),()=>{});
+  assert.ok(food.removed);assert.equal(p.chew,45);
+  for(let wait=0;wait<44;wait++)p.tick([],false,()=>0,t=>drops.push(t),()=>{});
+  assert.equal(p.chew,1);
  }
  assert.equal(drops.length,45);assert.deepEqual([drops[0],drops[4],drops[14],drops[44]],[1,2,3,4]);
  assert.deepEqual([1,2,3,4].map(t=>new Coin(0,0,'bonus-shell'+t).value),[40,200,500,2000]);
 });
-test('Nostradamus drops rising snot; collection gives one dollar; starving guppy conversion',()=>{
+test('Nostradamus drops delayed falling snot; collection gives one dollar; starving guppy conversion',()=>{
  const m=model([21]);const p=m.nostradamus;p.dropTicks=p.interval-1;m.tick();
- const food=m.food.find(f=>f.snot);assert.ok(food);const cash=m.money;
+ const food=m.food.find(f=>f.snot);assert.ok(food);assert.equal(food.delay,20);
+ assert.equal(food.bounced,false);assert.ok([3,4].includes(food.frameDelay));const cash=m.money;
  m.pointerDown(food.x+20,food.y+20);m.pointerUp();assert.ok(food.pickedUp);
  for(let i=0;i<60;i++)m.tick();assert.equal(m.money,cash+1);
  const f=m.fish[0];f.x=200;f.y=200;f.hunger=100;f.vx=f.vy=0;f.bought=0;

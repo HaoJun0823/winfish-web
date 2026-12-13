@@ -66,3 +66,14 @@ test('Actual-song backup validates path and elapsed state; old saves without a l
  const q=loadProfile('Player',b),without=new VirtualTankModel(q,()=>{},()=>.5,()=>start);
  for(let i=0;i<40;i++)without.tick();assert.equal(q.virtualTank.fish[0].songFile,undefined);
 });
+
+test('Cancelled fish-song reader stops after the pending file, without treating abort as a parse error',async()=>{
+ const c=new AbortController(),reads=[],errors=[];let finish;
+ const source={paths:['fishsongs/a.txt','fishsongs/b.txt'],readText:p=>{reads.push(p);return reads.length===1?new Promise(r=>finish=r):Promise.resolve('c4 q');}};
+ const pending=loadFishSongs(source,e=>errors.push(e),c.signal);
+ assert.deepEqual(reads,['fishsongs/a.txt']);c.abort();finish('c4 q');
+ await assert.rejects(pending,e=>e.name==='AbortError');
+ assert.deepEqual(reads,['fishsongs/a.txt']);assert.deepEqual(errors,[]);
+ await assert.rejects(loadFishSongs(source,undefined,c.signal),e=>e.name==='AbortError');
+ assert.equal(reads.length,1);
+});

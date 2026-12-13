@@ -141,3 +141,60 @@ test('Page aquarium draws independent animated local art, supports static and di
   page.dispose();assert.equal(disposed,1);assert.equal(destroyed,1);assert.equal(container.hidden,true);
  }finally{globalThis.document=previous.document;globalThis.requestAnimationFrame=previous.raf;globalThis.cancelAnimationFrame=previous.caf;}
 });
+
+import {directoryEntries,readAuthorizedDirectory} from '../examples/classic/local-assets.mjs';
+
+test('Obsolete directory permission query does not open another permission prompt',async()=>{
+ const c=new AbortController();let resolve,requests=0,enumerations=0;
+ const h={kind:'directory',name:'Game',queryPermission:()=>new Promise(r=>resolve=r),
+  requestPermission:async()=>{requests++;return 'granted';},
+  async *entries(){enumerations++;}};
+ const reading=readAuthorizedDirectory(h,c.signal);
+ c.abort();resolve('prompt');
+ await assert.rejects(reading,e=>e.name==='AbortError');
+ assert.equal(requests,0);assert.equal(enumerations,0);
+});
+test('Cancelled directory read stops before the next file and closes the iterator',async()=>{
+ const c=new AbortController();let resolve,second=0,closed=0;
+ const handle={kind:'directory',name:'Game',async *entries(){
+  try{yield ['first.xml',{kind:'file',getFile:()=>new Promise(r=>resolve=r)}];
+   yield ['second.xml',{kind:'file',getFile:async()=>{second++;return new File(['two'],'second.xml');}}];}
+  finally{closed++;}
+ }};
+ const reading=directoryEntries(handle,c.signal);
+ await new Promise(setImmediate);c.abort();resolve(new File(['one'],'first.xml'));
+ await assert.rejects(reading,e=>e.name==='AbortError');
+ assert.equal(second,0);assert.equal(closed,1);
+});
+test('Already cancelled ZIP and directory operations perform no I/O',async()=>{
+ const c=new AbortController();c.abort();let io=0;
+ await assert.rejects(readGameZip({size:24,slice(){io++;throw Error('unexpected read');}},c.signal),e=>e.name==='AbortError');
+ await assert.rejects(readAuthorizedDirectory({kind:'directory',queryPermission(){io++;throw Error('unexpected query');}},c.signal),e=>e.name==='AbortError');
+ assert.equal(io,0);
+});
+test('Aborted ZIP read stops after the pending Blob read and fresh read still works',async()=>{
+ const source=zip([['properties/resources.xml','<ResourceManifest/>',0],['images/a.gif','gif']]);
+ let release,reads=0;
+ const c=new AbortController(),delayed={size:source.size,name:source.name,slice(...args){
+  const blob=source.slice(...args);reads++;
+  if(reads===1)return {arrayBuffer:()=>new Promise(r=>release=async()=>r(await blob.arrayBuffer()))};
+  return blob;
+ }};
+ const reading=readGameZip(delayed,c.signal);
+ c.abort();await release();
+ await assert.rejects(reading,e=>e.name==='AbortError');assert.equal(reads,1);
+ const next=await readGameZip(source,new AbortController().signal);
+ assert.equal(next.files.length,2);
+ assert.equal(await new DirectoryAssetSource(next.files,next.paths).readText('properties/resources.xml'),'<ResourceManifest/>');
+});
+
+test('Cancelled cursor reader stops before the next cursor and never converts the late image to a URL',async()=>{
+ const {originalCursors}=await import('../examples/classic/local-assets.mjs');
+ const c=new AbortController(),reads=[];let finish,converted=0;
+ class Loader{load(path){reads.push(path);return reads.length===1?new Promise(r=>finish=r):Promise.resolve({mWidth:4,mHeight:4,source:{toDataURL(){converted++;return 'data:';}}});}}
+ const pending=originalCursors({},Loader,class{},c.signal);
+ assert.deepEqual(reads,['images/cursor_pointer']);c.abort();
+ finish({mWidth:4,mHeight:4,source:{toDataURL(){converted++;return 'data:';}}});
+ await assert.rejects(pending,e=>e.name==='AbortError');
+ assert.deepEqual(reads,['images/cursor_pointer']);assert.equal(converted,0);
+});

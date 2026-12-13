@@ -26,13 +26,15 @@ test('Breeder atlas keeps separate hungry eating rows and turn priority for ever
   for(const hungry of [false,true])assert.equal(classicBreederRow(size,-19,8,hungry),size*3+1);
  }
 });
-test('Actual Breeder grows and fades from hungry after a pellet without changing birth parameters',()=>{
+test('Actual Breeder grows and fades from hungry after a pellet with native hunger floor',()=>{
  const m=board(),f=new Breeder(200,150,()=>0);
  Object.assign(f,{hunger:200,hungerWasVisible:true,vx:0,vy:0,foodAte:f.foodNeeded-1});
  m.breeders=[f];m.fish=[];m.food=[new Food(220,170,0,3)];m.aliens=[];
+ const birthInterval=f.birthInterval;
  m.tick();
- assert.equal(f.size,1);assert.equal(f.hunger,699);assert.equal(f.hungerFade,5);
- assert.equal(f.hungerWasVisible,false);assert.ok(f.birthTicks>=900);
+ // Unk02(false) runs before the +500 nutrition (37c46e0).
+ assert.equal(f.size,1);assert.equal(f.hunger,800);assert.equal(f.hungerFade,5);
+ assert.equal(f.hungerWasVisible,false);assert.equal(f.birthTicks,901);assert.equal(f.birthInterval,birthInterval);
  assert.equal(f.growth,9);assert.equal(f.timesFed,1);
  const snap=captureRun(m),copy=restoreRun(JSON.parse(JSON.stringify(snap)));
  assert.deepEqual(captureRun(copy),snap);
@@ -59,14 +61,23 @@ test('Breeder renderer uses distinct hungry source row with identical geometry a
  assert.deepEqual(a.dest,b.dest);assert.equal(b.mirror,true);assert.equal(b.color.mAlpha,153);
  assert.equal(g.GetColorizeImages(),false);assert.equal(g.GetColor().mAlpha,99);
 });
-test('First-meal alternate feeding is deterministic, preserving original seed2026 legacy result',async()=>{
- const old=await traceFirstMeal(repo);
- assert.equal(old.firstMealTick,66);assert.equal(old.lastTick,201);
- const options={seed:2026,feedingPolicy:'above'};
- const a=await traceFirstMeal(repo,408,options);
- assert.equal(a.firstMealTick,9);assert.equal(a.lastTick,201);
- assert.deepEqual(a,await traceFirstMeal(repo,408,options));
- assert.equal(a.drops[0].actual.delay,0);
+test('Web first-meal prefixes are reproducible, and ordinary above-fish feeding succeeds across seeds',async()=>{
+ for(const seed of [17,101,2026,65537])for(const feedingPolicy of ['legacy','above']){
+  const options={seed,feedingPolicy},a=await traceFirstMeal(repo,408,options);
+  assert.deepEqual(a,await traceFirstMeal(repo,408,options));
+  assert.ok(a.drops.length>0);
+  for(const drop of a.drops)assert.deepEqual(drop.nativeReference,{...drop.actual,allowed:true});
+  if(feedingPolicy==='above'){
+   assert.ok(Number.isInteger(a.firstMealTick)&&a.firstMealTick>0&&a.firstMealTick<=a.lastTick);
+   assert.equal(a.survivingBreeders,1);
+   assert.equal(a.drops[0].actual.delay,0);
+   const before=a.rows.find(r=>r.tick===a.firstMealTick-1),after=a.rows.find(r=>r.tick===a.firstMealTick);
+   assert.ok(before&&after);
+   assert.ok(after.breeders[0].timesFed>before.breeders[0].timesFed);
+   assert.ok(after.breeders[0].hunger>before.breeders[0].hunger);
+   assert.ok(after.food.length<before.food.length,'meal did not remove its pellet');
+  }
+ }
 });
 test('Diagnostic rejects unknown policies and invalid seeds or limits',async()=>{
  await assert.rejects(traceFirstMeal(repo,408,{seed:-1}),/uint32/);
